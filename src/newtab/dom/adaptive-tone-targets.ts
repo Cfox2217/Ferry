@@ -10,7 +10,6 @@ import type { SettingsStore } from '../../platform/settings-store';
 import type { BookmarkSectionParts } from '../bookmarks/bookmark-section-parts';
 import { NEWTAB_GLASS_ADAPTIVE_SELECTOR } from '../newtab-config';
 import type { BottomDockParts } from '../shortcuts/bottom-dock-parts';
-import type { QuoteRuntime } from '../top-content/quotes';
 import type { AdaptiveToneTarget } from '../wallpaper/wallpaper-adaptive-tone';
 import { getShortcutTileIcon } from './shortcut-tiles';
 import { getTopContentSample } from './top-content';
@@ -23,7 +22,6 @@ interface AdaptiveToneTargetsDeps {
   shortcutTiles: readonly HTMLElement[];
   shortcutGroupHeaders: readonly HTMLElement[];
   topContentContainer: HTMLElement;
-  quoteRuntime: Pick<QuoteRuntime, 'element' | 'getTextElement'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   bookmarkTitleWrap: HTMLElement;
   bookmarkPagerPrevButton: HTMLElement;
@@ -40,7 +38,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
-    quoteRuntime,
     bookmarkParts,
     bookmarkTitleWrap,
     bookmarkPagerPrevButton,
@@ -91,14 +88,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
       });
     });
     const topContentSample = getTopContentSample(topContentContainer);
-    const quoteElement = quoteRuntime.element;
-    const quoteSample = quoteRuntime.getTextElement() || quoteElement;
-    // A quote at the top is the wordmark's caption: both read the wallpaper under
-    // the pair and share one ink, so the line never flips against the mark above it.
-    const quoteIsCaption = Boolean(quoteElement && !quoteElement.hidden &&
-      quoteElement.getAttribute('data-position') === 'top' &&
-      topContentContainer && topContentContainer.getAttribute('data-visible') !== 'false');
-    const captionSample = quoteIsCaption ? [topContentSample, quoteSample] : null;
     const targets: AdaptiveToneTarget[] = [
       {
         element: bookmarkParts.topbar && bookmarkParts.topbar.element,
@@ -116,19 +105,11 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
       },
       {
         element: topContentContainer,
-        sampleElement: captionSample || topContentSample,
-        toneGroup: captionSample ? 'top-caption' : '',
+        sampleElement: topContentSample,
         // A clock ink the user fixed; a caption under the clock keeps the sampled one.
         ink: getFixedTimeInk(settings.get(newtabTopContentMode), settings.get(newtabTimeInk)),
         minWidth: 220,
         minHeight: 72
-      },
-      {
-        element: quoteElement,
-        sampleElement: captionSample || quoteSample,
-        toneGroup: captionSample ? 'top-caption' : '',
-        minWidth: 160,
-        minHeight: 32
       },
       // The heading link and breadcrumbs fill with the title's solid tone while pointed at.
       {

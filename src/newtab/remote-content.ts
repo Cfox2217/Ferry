@@ -4,7 +4,8 @@ import type { StorageAreaLike, StorageItems } from '../domain/storage-port';
 import type { DailyQuote, RemoteWallpaper } from './remote-content-types';
 import { WALLPAPER_CATALOG as CATALOG } from './wallpaper/wallpaper-catalog';
 import { bingCatalogCache, bingDailyCache, bingWallpaperMeta } from '../domain/settings/newtab-wallpaper';
-import { quoteCache } from '../domain/settings/newtab-quote';
+
+const QUOTE_CACHE_KEY = '_x_extension_newtab_quote_cache_2026_unique_';
 
 type CatalogCategory = keyof typeof CATALOG;
 type CatalogRow = readonly (string | number)[];
@@ -348,7 +349,7 @@ function createClient(options?: RemoteContentClientOptions | null) {
     const pendingQuote = quoteTasks.get(taskKey);
     if (pendingQuote) return pendingQuote;
     const task = lock('lumno-daily-quote', async (): Promise<DailyQuote> => {
-      const cache = await readRecord(area, quoteCache.key);
+      const cache = await readRecord(area, QUOTE_CACHE_KEY);
       const entry = isRecord(cache[type]) ? cache[type] : null;
       const entryQuote = entry ? readCachedQuote(entry.quote) : null;
       const entryDay = entry && typeof entry.day === 'string' ? entry.day : '';
@@ -362,8 +363,8 @@ function createClient(options?: RemoteContentClientOptions | null) {
         // The pool is large but not endless; one more draw keeps a reroll from showing the same line.
         if (quote && entryQuote && quote.text === entryQuote.text) quote = normalizeQuote(await request(url));
         if (!quote) throw new Error('Invalid quote response.');
-        const latest = await readRecord(area, quoteCache.key);
-        await write(area, quoteCache.key, { ...latest, [type]: { quote, day: localDay(now()) } });
+        const latest = await readRecord(area, QUOTE_CACHE_KEY);
+        await write(area, QUOTE_CACHE_KEY, { ...latest, [type]: { quote, day: localDay(now()) } });
         return quote;
       }
       try {
@@ -371,8 +372,8 @@ function createClient(options?: RemoteContentClientOptions | null) {
         const quote = normalizeQuote(data);
         if (!quote) throw new Error('Invalid quote response.');
         // Read again so concurrently updated categories are not overwritten.
-        const latest = await readRecord(area, quoteCache.key);
-        await write(area, quoteCache.key, { ...latest, [type]: { quote, day: localDay(now()) } });
+        const latest = await readRecord(area, QUOTE_CACHE_KEY);
+        await write(area, QUOTE_CACHE_KEY, { ...latest, [type]: { quote, day: localDay(now()) } });
         return quote;
       } catch {
         const fallback = typeof config.fallbackQuote === 'function' ? config.fallbackQuote() : config.fallbackQuote;
@@ -380,8 +381,8 @@ function createClient(options?: RemoteContentClientOptions | null) {
           text: 'A journey of a thousand miles begins with a single step.', author: 'Laozi',
           source: 'Tao Te Ching', url: 'https://hitokoto.cn/'
         };
-        const latest = await readRecord(area, quoteCache.key);
-        await write(area, quoteCache.key, { ...latest,
+        const latest = await readRecord(area, QUOTE_CACHE_KEY);
+        await write(area, QUOTE_CACHE_KEY, { ...latest,
           [type]: { quote, day: entryDay, retryAt: now() + 15 * 60 * 1000 } }).catch(() => {});
         return quote;
       }

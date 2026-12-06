@@ -7,7 +7,6 @@ import type { Setting, SettingArea, SettingFamily } from './define';
 import * as Features from './features';
 import * as Locale from './locale';
 import * as NewtabPage from './newtab-page';
-import * as NewtabQuote from './newtab-quote';
 import * as NewtabShortcuts from './newtab-shortcuts';
 import * as NewtabTime from './newtab-time';
 import * as NewtabWallpaper from './newtab-wallpaper';
@@ -23,7 +22,6 @@ const AREA_MODULES: readonly object[] = [
   NewtabPage,
   NewtabShortcuts,
   NewtabTime,
-  NewtabQuote,
   NewtabWallpaper,
   Bookmarks,
   RecentSites,

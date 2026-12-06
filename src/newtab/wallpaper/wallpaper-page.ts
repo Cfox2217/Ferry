@@ -4,7 +4,6 @@ import type { StorageAreaLike } from '../../domain/storage-port';
 import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
-import type { QuoteRuntime } from '../top-content/quotes';
 import type { AdaptiveToneTarget } from './wallpaper-adaptive-tone';
 import * as NEWTAB_WALLPAPER from './wallpaper';
 import type { SectionPanelSettings } from './runtime/panel-actions';
@@ -59,7 +58,6 @@ interface WallpaperPageDeps {
   // Settles once the auto-focus setting is read.
   initialNewtabInputAutoFocusReadyTask: PromiseLike<unknown>;
   followTheme(): PromiseLike<unknown>;
-  quoteRuntime: Pick<QuoteRuntime, 'element' | 'getTextElement' | 'bindSettings' | 'settingsState' | 'getProviderLabel' | 'updateLanguage'>;
   sectionPanelSettings: SectionPanelSettings & { updateLanguage(): void };
   appliedTheme: Pick<AppliedThemeMode, 'events'>;
   locale: Pick<SurfaceLocale, 'store'>;
@@ -68,7 +66,6 @@ interface WallpaperPageDeps {
 function createWallpaperPage(deps: WallpaperPageDeps) {
   const {
     getAdaptiveToneTargets,
-    quoteRuntime,
     settings,
     preview,
     localStorageArea,
@@ -107,7 +104,6 @@ function createWallpaperPage(deps: WallpaperPageDeps) {
     chromeObj: chrome,
     extensionRoutes: EXTENSION_ROUTES,
     localWallpaperStorageArea: localStorageArea,
-    getQuoteRuntime: () => quoteRuntime,
     getSectionPanelSettings: () => sectionPanelSettings,
     searchWidthConfig: SEARCH_WIDTH_CONFIG,
     t,

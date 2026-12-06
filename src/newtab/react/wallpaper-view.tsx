@@ -19,9 +19,9 @@ import { SearchSection } from './wallpaper-panel/search-section';
 import { ShortcutsSection } from './wallpaper-panel/shortcuts-section';
 import { BookmarkSettingsSection } from './wallpaper-panel/bookmark-settings-section';
 import { RecentSettingsSection } from './wallpaper-panel/recent-settings-section';
-import { QuoteSection } from './wallpaper-panel/quote-section';
 import { WallpaperSection } from './wallpaper-panel/wallpaper-section';
 import { FaviconSection } from './wallpaper-panel/favicon-section';
+import { QuoteSection } from './wallpaper-panel/quote-section';
 import { getPagePortals } from '../app/portals';
 import { useLayoutEffect } from 'react';
 import { useStore } from '../../shared/react/use-store';
@@ -88,7 +88,7 @@ function WallpaperPanel(props: WallpaperPanelProps) {
               <RecentSettingsSection settings={panel.sectionSettings} />
             </>
           ) : null}
-          {panel.quoteSettings ? (
+                    {panel.quoteSettings ? (
             <>
               <div {...ref('quoteDivider')} className="x-nt-panel-divider" />
               <QuoteSection panel={panel} settings={panel.quoteSettings} />

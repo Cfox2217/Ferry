@@ -6,7 +6,6 @@ import type { StorageAreaLike } from '../../domain/storage-port';
 import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
-import type { QuoteRuntime } from '../top-content/quotes';
 import type { AdaptiveToneTarget, ToneScheduleOptions } from './wallpaper-adaptive-tone';
 import type { WallpaperEffectPrefs, WallpaperEffectStoragePrefs } from '../dom/wallpaper-effects';
 import type { SearchWidthConfig, SliderConfig } from './runtime/panel-settings';
@@ -153,7 +152,6 @@ interface WallpaperRuntimeOptions {
   // The page's own adaptive tone targets.
   getAdaptiveToneTargets?: () => ReadonlyArray<AdaptiveToneTarget | null | undefined>;
   fetchRemoteContent?: (url: string, init: RequestInit) => Promise<Response>;
-  getQuoteRuntime?: () => Pick<QuoteRuntime, 'bindSettings' | 'settingsState' | 'getProviderLabel' | 'updateLanguage'> | null | undefined;
   getSectionPanelSettings?: () => (SectionPanelSettings & { updateLanguage(): void }) | null | undefined;
 }
 
@@ -1068,8 +1066,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 
   function updateWallpaperLanguageStrings(): void {
     renderWallpaperPanelState();
-    const quoteRuntime = options.getQuoteRuntime && options.getQuoteRuntime();
-    if (quoteRuntime) quoteRuntime.updateLanguage();
     const sectionSettings = options.getSectionPanelSettings && options.getSectionPanelSettings();
     if (sectionSettings) sectionSettings.updateLanguage();
   }

@@ -19,7 +19,6 @@ interface BottomDockRuntimeDeps {
   searchBox: Pick<SearchBoxParts, 'inputParts'>;
   suggestionsContainer: HTMLElement;
   searchLayer: HTMLElement;
-  quoteRuntime: { element: HTMLElement | null };
   shortcutSection: HTMLElement;
   recentSection: HTMLElement;
   topContentContainer: HTMLElement;
@@ -31,7 +30,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
     topContentContainer,
     recentSection,
     shortcutSection,
-    quoteRuntime,
     searchLayer,
     suggestionsContainer,
     searchBox,
@@ -71,7 +69,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
     inputParts: () => searchBox.inputParts,
     topContentContainer: () => topContentContainer,
     shortcutSection: () => shortcutSection,
-    quoteSection: () => quoteRuntime.element,
     bookmarkSection,
     recentSection,
     suggestionsContainer: suggestionsContainer,
@@ -104,7 +101,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       { key: 'topContent', element: topContentContainer },
       { key: 'search', element: root },
       { key: 'shortcuts', element: shortcutSection },
-      { key: 'quote', element: quoteRuntime.element },
       { key: 'bookmarks', element: bookmarkSection, mover: bottomDock },
       { key: 'recent', element: recentSection, mover: bottomDock }
     ],

@@ -1,8 +1,6 @@
-// The content above the search box: the quote, and the wordmark or clock
-// with its settings, its clock face and its entry animation.
-import * as LumnoNewtabQuotes from '../../top-content/quotes';
+// The content above the search box: the wordmark or clock with its
+// settings, its clock face and its entry animation.
 import * as NEWTAB_TOP_CONTENT_RUNTIME from '../../top-content/top-content';
-import { adaptiveToneEvents } from '../../wallpaper/tone-requests';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
 import type { NavigationPart } from '../shell/navigation';
@@ -17,30 +15,12 @@ interface TopContentPartDeps {
 }
 
 function createTopContentPart(ctx: PageContext, deps: TopContentPartDeps) {
-  const { localStorageArea, locale, preview, root, settings, t } = ctx;
-  const shortcutSection = ctx.structure.shortcut.section;
+  const { locale, preview, settings } = ctx;
   const topContentContainer = ctx.structure.topContent;
-  const { appliedTheme, showToast, topActionTooltipController } = deps.shell;
+  const { appliedTheme } = deps.shell;
   const { openExternalNewTabUrl } = deps.navigation;
   const { recentCards } = deps.recentCore;
-  const {
-    updateBookmarkSectionPosition,
-    updateSearchEntryLayout,
-    updateSuggestionsFloatingLayout
-  } = deps.layout;
-
-  const quoteRuntime = LumnoNewtabQuotes.createRuntime({
-    documentObj: document, windowObj: window,
-    settings, localStorageArea, t, showToast,
-    locale,
-    getSearchRoot: () => root,
-    getShortcutSection: () => shortcutSection,
-    getTooltipController: () => topActionTooltipController,
-    onLayout: () => window.requestAnimationFrame(() => {
-      updateBookmarkSectionPosition();
-      adaptiveToneEvents.emit('stale', {});
-    })
-  });
+  const { updateSearchEntryLayout, updateSuggestionsFloatingLayout } = deps.layout;
 
   const {
     captureRecentCardLayout,
@@ -74,7 +54,6 @@ function createTopContentPart(ctx: PageContext, deps: TopContentPartDeps) {
     captureRecentCardLayout,
     finishWordmarkEntryAnimation,
     initialTimeFontReadyTask,
-    quoteRuntime,
     renderNewtabTopContent,
     shouldAnimateNewtabLayoutShift,
     shouldSkipNewtabEntryMotion

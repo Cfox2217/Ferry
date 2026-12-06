@@ -67,8 +67,7 @@ function startNewtab(): void {
       shortcuts: shortcutsReady,
       recentSites: sources.recentSitesReadyTask,
       fonts: fontsReady,
-      timeFont: appearance.initialTimeFontReadyTask,
-      quote: search.initialQuoteReadyTask
+      timeFont: appearance.initialTimeFontReadyTask
     },
     loadData: () => {
       const { recent, bookmarks } = sections.startSectionDataPass();

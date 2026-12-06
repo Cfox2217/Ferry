@@ -139,7 +139,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     updateBookmarkSectionPosition,
     viewportActivity
   } = deps.layout;
-  const { quoteRuntime, shouldAnimateNewtabLayoutShift } = deps.topContent;
+  const { shouldAnimateNewtabLayoutShift } = deps.topContent;
   const {
     getBookmarkPageCount,
     navigateBookmarkFolder,
@@ -250,7 +250,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     recentSection,
     bottomDockParts,
     shortcutSection,
-    quoteRuntime,
     searchLayer,
     suggestionsContainer,
     searchBox,

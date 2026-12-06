@@ -3,7 +3,6 @@
 import type { Translate } from '../../newtab-types';
 import type { EffectSliderKey, ThemeScope, WallpaperPanelActions } from '../../react/wallpaper-panel/panel-model';
 import type { SliderChange } from '../../react/wallpaper-panel/panel-primitives';
-import type { QuoteRuntime } from '../../top-content/quotes';
 import type { Store } from '../../../shared/state/store';
 import type { SectionSettingsSlot } from '../../react/wallpaper-view';
 import type { WallpaperEffectPrefs } from '../../dom/wallpaper-effects';
@@ -75,7 +74,6 @@ interface PanelActionsDeps extends
   shortcutSizeConfig: SliderConfig;
   shortcutGapConfig: SliderConfig;
   options: {
-    getQuoteRuntime?: () => Pick<QuoteRuntime, 'bindSettings' | 'settingsState'> | null | undefined;
     getSectionPanelSettings?: () => SectionPanelSettings | null | undefined;
   };
   document: Document;
@@ -347,11 +345,7 @@ function createPanelActions(deps: PanelActionsDeps) {
     }
     wallpaperPanelRendered = true;
     const controller = panelView.controller;
-    const quoteRuntime = options.getQuoteRuntime && options.getQuoteRuntime();
-    if (quoteRuntime) {
-      quoteRuntime.bindSettings();
-      if (controller) controller.attachSettings({ quote: quoteRuntime.settingsState });
-    }
+
     const sectionSettings = options.getSectionPanelSettings && options.getSectionPanelSettings();
     if (sectionSettings) {
       sectionSettings.bindSettings();

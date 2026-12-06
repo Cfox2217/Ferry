@@ -42,7 +42,6 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   const { positionBookmarkCascadeLevels } = deps.bookmarkMenus;
   const {
     applyNewtabTopContentVisibility,
-    quoteRuntime,
     renderNewtabTopContent,
     shouldSkipNewtabEntryMotion
   } = deps.topContent;
@@ -88,7 +87,6 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
     bookmarkParts.topbar.mount(document.body);
   }
   bottomDockRuntime.mount(document.body);
-  const initialQuoteReadyTask = quoteRuntime.mount().catch(() => true);
   const wallpaperControl = wallpaperRuntime.getControlElement();
   if (wallpaperControl) {
     document.body.appendChild(wallpaperControl);
@@ -116,9 +114,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   }, { passive: true });
   bottomDockRuntime.onScroll(() => adaptiveToneEvents.emit('stale', {}), { passive: true });
 
-  return {
-    initialQuoteReadyTask
-  };
+  return {};
 }
 
 type MountPart = ReturnType<typeof createMountPart>;

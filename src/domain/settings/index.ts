@@ -6,7 +6,6 @@ export * from './define';
 export * from './features';
 export * from './locale';
 export * from './newtab-page';
-export * from './newtab-quote';
 export * from './newtab-shortcuts';
 export * from './newtab-time';
 export * from './newtab-wallpaper';

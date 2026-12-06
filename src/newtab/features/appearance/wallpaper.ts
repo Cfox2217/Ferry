@@ -69,7 +69,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     updateBookmarkSectionPosition,
     viewportActivity
   } = deps.layout;
-  const { finishWordmarkEntryAnimation, quoteRuntime, shouldSkipNewtabEntryMotion } = deps.topContent;
+  const { finishWordmarkEntryAnimation, shouldSkipNewtabEntryMotion } = deps.topContent;
 
   const sectionPanelSettings = LumnoNewtabSectionPanelSettings.createRuntime({
     windowObj: window,
@@ -122,7 +122,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
-    quoteRuntime,
     bookmarkParts,
     bookmarkTitleWrap: pageStructureRuntime.bookmark.titleWrap,
     bookmarkPagerPrevButton: pageStructureRuntime.bookmark.previousButton,
@@ -140,7 +139,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     locale,
     appliedTheme,
     sectionPanelSettings,
-    quoteRuntime,
     settings,
     preview,
     localStorageArea,
