@@ -49,7 +49,6 @@ const ENTRIES = [
   // (src/platform/injection.ts, src/domain/injected-commands.ts)
   { name: 'icon-font-preload', kind: 'injected', source: 'src/shared/icon-font-preload.ts' },
   { name: 'overlay', kind: 'injected', source: 'src/overlay/overlay-app.ts' },
-  { name: 'ai-prompt-submit', kind: 'injected', source: 'src/content/ai-prompt-submit.ts' },
 
 
   // Registered by the background in the page's main world

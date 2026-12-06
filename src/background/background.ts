@@ -1,7 +1,6 @@
 // The worker runs these modules in this order before its own code: the
 // shared and background modules first, then the services split out of this
 // file.
-import '../domain/blacklist-utils';
 import * as LumnoUrlGuards from '../platform/url-guards';
 import '../domain/shortcut-key-matcher';
 import '../shared/favicon/favicon-theme';
@@ -27,8 +26,6 @@ import '../domain/search/utils/navigation-matching';
 import '../domain/search/utils/site-search-providers';
 import '../domain/search/utils/site-search-matching';
 import '../shared/search/site-search-store';
-import '../domain/search/aggregate-search-store';
-import './ai-provider-submit';
 import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
 import './newtab-fallback';
 import '../platform/browser-profile';

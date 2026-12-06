@@ -7,7 +7,6 @@
 const INJECTED_APP_PATHS = Object.freeze({
   'icon-font-preload': 'build/injected/icon-font-preload.js',
   overlay: 'build/injected/overlay.js',
-  'ai-prompt-submit': 'build/injected/ai-prompt-submit.js'
 });
 
 type InjectedAppName = keyof typeof INJECTED_APP_PATHS;
