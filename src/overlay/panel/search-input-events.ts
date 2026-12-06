@@ -24,9 +24,9 @@ interface SearchInputEventsDeps {
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
   applyNoTranslate(element: Element): unknown;
-  clearSiteSearchTabHint(): void;
+  clearScopeTabHint(): void;
   isSlashCommandInput(input: string): boolean;
-  setSiteSearchTabHint(provider: InputModeProvider): void;
+  setScopeTabHint(provider: InputModeProvider): void;
   // Stops the answers on their way.
   suggestionSource: Pick<SuggestionSource, 'cancel'>;
   notifyOverlayLoadingSession(input: HTMLInputElement | null): void;
@@ -63,9 +63,9 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
     searchAutocomplete,
     searchQuery,
     applyNoTranslate,
-    clearSiteSearchTabHint,
+    clearScopeTabHint,
     isSlashCommandInput,
-    setSiteSearchTabHint,
+    setScopeTabHint,
     suggestionSource,
     notifyOverlayLoadingSession,
     updateModeBadge,
@@ -116,7 +116,7 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
 
   function clearPendingSearchTriggerHint(): void {
     searchMode.setHints(null);
-    clearSiteSearchTabHint();
+    clearScopeTabHint();
   }
 
   // Shows the Tab hint for an exact trigger as soon as it is typed.
@@ -136,7 +136,7 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
     const localScope = searchMatching.getLocalSearchScopeCandidate(triggerInput, shortcutRules);
     if (localScope) {
       searchMode.setHints({ scope: localScope, rawInput: triggerInput });
-      setSiteSearchTabHint(getLocalSearchScopeTabHintProvider(locale, localScope));
+      setScopeTabHint(getLocalSearchScopeTabHintProvider(locale, localScope));
       return;
     }
 

@@ -231,13 +231,13 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
     }
   }
 
-  function setSiteSearchTabHint(provider: InputModeProvider): void {
+  function setScopeTabHint(provider: InputModeProvider): void {
     if (elements.inputModeController) {
       elements.inputModeController.setTabHintVisible(true, provider);
     }
   }
 
-  function clearSiteSearchTabHint(): void {
+  function clearScopeTabHint(): void {
     if (elements.inputModeController) {
       elements.inputModeController.setTabHintVisible(false);
     }
@@ -250,8 +250,8 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
     setOverlayResultsCollapsed,
     shouldShowOpenTabsForEmptyQuery,
     updateInputRightPadding,
-    setSiteSearchTabHint,
-    clearSiteSearchTabHint
+    setScopeTabHint,
+    clearScopeTabHint
   };
 }
 

@@ -31,12 +31,6 @@ interface InlineSearchState {
   url?: string;
 }
 
-// A typed trigger that would switch to a site search on Tab.
-interface SiteSearchTrigger<Provider> {
-  provider: Provider;
-  rawInput: string;
-}
-
 // A typed trigger that would narrow search to one local source on Tab.
 interface LocalSearchScopeTrigger {
   scope: LocalSearchScope;
@@ -62,7 +56,6 @@ export type {
   InlineSearchState,
   LocalSearchScopeTrigger,
   OverlaySuggestion,
-  SiteSearchTrigger,
   StorageChangeListener,
   StorageChangeListeners,
   StorageChangeRecord,

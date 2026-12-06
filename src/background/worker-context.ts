@@ -156,7 +156,7 @@ function loadLocaleMessages(rawLocale: unknown): Promise<Record<string, LocaleMe
   return loading;
 }
 
-// A host as the favicon and site-search lookups key it.
+// A host as the favicon lookups key it.
 function normalizeHost(hostname: unknown): string {
   if (!hostname) {
     return '';

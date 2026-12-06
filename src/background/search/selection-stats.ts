@@ -40,9 +40,6 @@ function shouldRecordSearchSuggestionSelectionPayload(selection: unknown): selec
   const type = String(selection.type || '').trim();
   if (type === 'newtab' ||
       type === 'googleSuggest' ||
-      type === 'siteSearch' ||
-      type === 'inlineSiteSearch' ||
-      type === 'siteSearchPrompt' ||
       type === 'modeSwitch' ||
       type === 'commandNewTab' ||
       type === 'commandSettings') {
