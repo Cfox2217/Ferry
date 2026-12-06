@@ -11,7 +11,7 @@ A minimal Manifest V3 extension for Chromium browsers. It replaces the New Tab w
 - **Bookmark sync** — WebDAV only, compatible with floccus XBEL files. Point it at Nutstore/Jianguoyun, Nextcloud, or your own WebDAV server from Settings → Bookmark sync.
 - **Chromium only, Simplified Chinese and English only.**
 
-There are no online wallpapers, recent-site cards, daily quotes, site-search prefixes, AI search, tab switcher, picture-in-picture, or Firefox build.
+There are no online wallpapers, recent-site cards, daily quotes, site-search prefixes, aggregate search, help-center search, blacklists, custom shortcut icons, AI search, tab switcher, picture-in-picture, or Firefox build.
 
 ## Install (unpacked)
 
