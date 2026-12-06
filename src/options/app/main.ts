@@ -5,14 +5,10 @@
 import { createElement } from 'react';
 import * as SETTINGS from '../../domain/settings';
 import * as LumnoShortcutDisplay from '../../domain/shortcut-display';
-import * as LumnoBrowserProfile from '../../platform/browser-profile';
 import * as ProviderStorage from '../../platform/provider-storage';
 import { getContextSettingsStore, readStoredSetting } from '../../platform/settings-store';
-import type { SettingsStore } from '../../platform/settings-store';
 import { createToastController } from '../../shared/react/toast';
 import * as LumnoTooltip from '../../shared/ui/tooltip';
-import { Account } from '../features/account/account';
-import { loadDeviceSnapshots } from '../features/account/device-snapshots-lazy';
 import { AggregateSearches } from '../features/aggregate-search/searches';
 import { APPEARANCE_TAB_SETTINGS } from '../features/appearance/appearance-tab';
 import { PageTheme } from '../features/appearance/page-theme';
@@ -25,10 +21,7 @@ import { OptionsNavigation } from '../features/navigation/navigation';
 import { SEARCH_SOURCES_TAB_SETTINGS } from '../features/search-sources/search-sources-tab';
 import { BrowserCommands } from '../features/shortcuts/browser-commands';
 import { SiteSearchProviders } from '../features/site-search/providers';
-import { formatTemplate } from '../format-template';
-import { createAggregateSearchModel } from '../options-aggregate-search';
 import { createSearchSourceOrderController } from '../options-search-source-order';
-import { createSyncTransfer } from '../options-sync-transfer';
 import type { OptionsPage } from './context';
 import { createPageFeedback } from './feedback';
 import { notifyNewtab } from './notify-newtab';
@@ -54,38 +47,6 @@ function createFeedback(portals: PortalHost): PageFeedback {
     }),
     toast: createToastController(toastElement, portals, { windowObj: window, duration: 2200 }),
     toastElement
-  });
-}
-
-function createAccount(
-  settingsStore: SettingsStore,
-  locale: SurfaceLocale,
-  feedback: PageFeedback,
-  providerStorage: ReturnType<typeof ProviderStorage.getProviderStorage>
-): Account {
-  return new Account({
-    sync: {
-      beginToast: feedback.beginToast,
-      browserName: LumnoBrowserProfile.getBrowserInternalProfile(navigator).name || 'Chrome',
-      chromeApi: chrome,
-      documentObj: document,
-      formatTemplate,
-      getActivePrimaryAreaName: () => providerStorage.runtime.getActiveAreaName(),
-      getMessage: locale.t,
-      loadDeviceSnapshots: () => loadDeviceSnapshots(providerStorage.runtime),
-      localStorageArea: chrome.storage ? chrome.storage.local || null : null,
-      settings: SETTINGS,
-      showToast: feedback.showToast,
-      storageArea: providerStorage.area,
-      syncTransfer: createSyncTransfer({
-        deriveLegacyAutoGroupEnabled: createAggregateSearchModel().deriveLegacyAutoGroupEnabled,
-        settings: SETTINGS
-      })
-    },
-    webdav: { chromeApi: chrome, getMessage: locale.t },
-    settingsStore,
-    locale,
-    showTooltipFor: feedback.showTooltipFor
   });
 }
 
@@ -123,7 +84,6 @@ function createPage(portals: PortalHost, host: HTMLElement) {
       write: (value) => settingsStore.set(SETTINGS.searchSourceOrder, SETTINGS.searchSourceOrder.parse(value))
     }),
     pageTheme: new PageTheme(settingsStore, { doc: document, win: window, animatePanel: (mutate) => panelMotion.animate(mutate) }),
-    account: createAccount(settingsStore, locale, feedback, providerStorage),
     showToast: feedback.showToast,
     notifyNewtab,
     hideTooltip: feedback.hideTooltip,
@@ -146,7 +106,6 @@ function follow(page: OptionsPage, navigation: OptionsNavigation, providerStorag
   page.locale.store.subscribe(() => {
     document.documentElement.lang = SETTINGS.localeToHtmlLang(page.locale.store.getSnapshot().locale);
   });
-  page.account.start(providerStorage.runtime);
   commands.follow(window, document);
   // The search shortcut falls back to another chord when the browser has none.
   settingsStore.subscribe(SETTINGS.fallbackShortcut, () => commands.load());

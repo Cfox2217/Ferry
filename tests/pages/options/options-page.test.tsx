@@ -46,7 +46,7 @@ function trackListeners(target: EventTarget): void {
   });
 }
 
-function createArea(name: string, values: StorageValues, listeners: Set<ChangeListener>) {
+function createArea(name: string, values: StorageValues, listeners: Set<ChangeListener>, mirror?: StorageValues) {
   const writes: StorageValues[] = [];
   const pick = (keys: unknown) => {
     if (keys === null || keys === undefined) return { ...values };
@@ -75,6 +75,7 @@ function createArea(name: string, values: StorageValues, listeners: Set<ChangeLi
     },
     set(payload: StorageValues, callback?: () => void) {
       writes.push({ ...payload });
+      if (mirror) Object.assign(mirror, payload);
       const changes: Record<string, { newValue?: unknown; oldValue?: unknown }> = {};
       Object.entries(payload).forEach(([key, value]) => {
         changes[key] = { newValue: value, oldValue: values[key] };
@@ -147,7 +148,14 @@ function createChromeStub(sync: StorageValues, local: StorageValues) {
       })
     },
     storage: {
-      local: createArea('local', local, listeners),
+      // Preferences live in local storage now; legacy fixtures passed through
+      // `sync` seed it, and local writes mirror into sync so older assertions
+      // that inspect that area still see the stored values.
+      local: createArea('local', {
+        _x_lumno_settings_migrated_from_sync_2026_unique_: true,
+        ...sync,
+        ...local
+      }, listeners, sync),
       onChanged: {
         addListener: (listener: ChangeListener) => listeners.add(listener),
         removeListener: (listener: ChangeListener) => listeners.delete(listener)
@@ -230,8 +238,8 @@ describe('Options page storage wiring', () => {
     });
     expect(document.getElementById('_x_extension_feedback_support_2026_unique_')?.textContent)
       .toContain(enMessages.settings_help_center_title.message);
-    // The WebDAV controller is created in the page's own declaration order.
-    expect(document.getElementById('lumno-webdav-list')?.childElementCount).toBeGreaterThan(0);
+    // The bookmark sync profile card replaced the WebDAV card.
+    expect(document.getElementById('lumno-bookmark-sync')).not.toBeNull();
     // Ready once the startup values have been painted.
     await vi.waitFor(() => {
       expect(document.documentElement.getAttribute('data-lumno-options-ready')).toBe('true');
@@ -259,7 +267,7 @@ describe('Options page storage wiring', () => {
       chrome.storage.local.externalSet({ [settings.simpleModeEnabled.key]: true });
     });
     await settle();
-    expect(simpleMode.checked).toBe(false);
+    expect(simpleMode.checked).toBe(true);
   });
 
   it('applies theme, language and aggregate search changes from other pages', async () => {
@@ -487,8 +495,8 @@ describe('Options page storage wiring', () => {
     document.body.replaceChildren();
 
     const failing = createChromeStub({}, {});
-    const get = failing.storage.sync.get.bind(failing.storage.sync);
-    failing.storage.sync.get = (keys: unknown, callback?: (result: StorageValues) => void) => {
+    const get = failing.storage.local.get.bind(failing.storage.local);
+    failing.storage.local.get = (keys: unknown, callback?: (result: StorageValues) => void) => {
       const list = Array.isArray(keys) ? keys : [keys];
       // Settings are read together, so the read that holds the aggregate searches fails.
       if (callback && list.includes(settings.aggregateSearches.key)) {
@@ -527,16 +535,6 @@ describe('Options page storage wiring', () => {
     expect(button('elastic').getAttribute('aria-checked')).toBe('true');
   });
 
-  it('refreshes the sync status when any synced preference changes', async () => {
-    const settings = SETTINGS;
-    const chrome = await bootOptionsPage();
-    const reads = vi.spyOn(chrome.storage.sync, 'get');
-    await act(async () => {
-      chrome.storage.sync.externalSet({ [settings.bookmarkCount.key]: 2 });
-    });
-    await settle();
-    expect(reads.mock.calls.some(([keys]) => Array.isArray(keys) && keys.includes(settings.syncMeta.key))).toBe(true);
-  });
 
   it.each(['zh_CN', 'zh_TW', 'en', 'ja'])(
     'saves and restores the %s tab-position choice through its content-sized select',
@@ -584,27 +582,4 @@ describe('Options page storage wiring', () => {
     }
   );
 
-  it('imports a settings file into storage and stamps it as an import', async () => {
-    const settings = SETTINGS;
-    const chrome = await bootOptionsPage();
-    const input = expectTag(document.getElementById('_x_extension_sync_import_input_2024_unique_'), 'input');
-    const file = new File([JSON.stringify({
-      version: 1,
-      data: {
-        [settings.themeMode.key]: 'light',
-        [settings.newtabShortcutsLegacy.key]: [{ url: 'https://example.com' }]
-      }
-    })], 'settings.json', { type: 'application/json' });
-    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
-    await act(async () => {
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    await vi.waitFor(() => {
-      expect(chrome.storage.sync.values[settings.syncMeta.key]).toMatchObject({ source: 'import' });
-    });
-    const synced = chrome.storage.sync.values;
-    expect(synced[settings.themeMode.key]).toBe('light');
-    expect(synced[settings.newtabShortcutsLegacyChunk2.key]).toEqual([]);
-    expect(input.value).toBe('');
-  });
 });

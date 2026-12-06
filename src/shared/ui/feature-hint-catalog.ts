@@ -224,13 +224,13 @@ const FEATURE_HINTS = Object.freeze({
     roundedArrowTip: true,
     badgeIcon: 'ri-asterisk',
     badgeKey: 'newtab_webdav_feature_hint_badge',
-    badgeFallback: 'Beta',
+    badgeFallback: 'New',
     textKey: 'newtab_webdav_feature_hint_text',
-    textFallback: 'Try WebDAV sync: keep settings, icons and wallpapers in step through a WebDAV drive or NAS, even across browsers.',
+    textFallback: 'Try bookmark sync: keep one bookmark folder in step through your own WebDAV server, even across browsers.',
     linkKey: 'newtab_webdav_feature_hint_link',
     linkFallback: 'Set up',
     closeLabelKey: 'newtab_webdav_feature_hint_close',
-    closeLabelFallback: 'Dismiss WebDAV tip'
+    closeLabelFallback: 'Dismiss bookmark sync tip'
   }),
   // New installs and everyone updating to this version see it until they close it or ask a question.
   NEWTAB_HELP_CENTER_ASK: Object.freeze({

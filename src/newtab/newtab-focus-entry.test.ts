@@ -31,10 +31,10 @@ async function runEntry(run: EntryRun = {}) {
   let visibility: DocumentVisibilityState = run.visibilityState || 'visible';
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility);
   const browser = createBrowserFake({
-    sync: { [ENABLED_KEY]: run.storedValue },
+    local: { [ENABLED_KEY]: run.storedValue },
     respond: () => run.swapResponse || { ok: true, removed: true }
   });
-  const syncGet = vi.spyOn(browser.storage.sync, 'get');
+  const syncGet = vi.spyOn(browser.storage.local, 'get');
   vi.stubGlobal('chrome', run.storageAvailable === false ? {} : browser);
   vi.resetModules();
   await import('./newtab-focus-entry');

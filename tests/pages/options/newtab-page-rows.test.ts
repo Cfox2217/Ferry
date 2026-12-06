@@ -80,7 +80,7 @@ describe('Settings rows for the New Tab page', () => {
       '_x_extension_newtab_appearance_button_visible_2026_unique_']
   ])('shows the page button by default and saves turning it off (%#)', async (setting, toggleId, labelKey, storageKey) => {
     const browser = createBrowserFake();
-    const set = vi.spyOn(browser.storage.sync, 'set');
+    const set = vi.spyOn(browser.storage.local, 'set');
     await bootOptionsPage(browser);
     const toggle = getTag(document, `#${toggleId}`, 'input');
 

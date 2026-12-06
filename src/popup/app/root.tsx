@@ -5,7 +5,6 @@ import { useLayoutEffect, useState } from 'react';
 import * as AppearanceSettings from '../../domain/settings/appearance';
 import * as FeatureSettings from '../../domain/settings/features';
 import * as OverlayPanelSettings from '../../domain/settings/overlay-panel';
-import * as SyncStateSettings from '../../domain/settings/sync-state';
 import { popupSettingsExpanded } from '../../domain/settings/page-cache';
 import type { Setting } from '../../domain/settings/define';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -13,7 +12,7 @@ import { useSetting } from '../../shared/react/use-setting';
 import { useStore } from '../../shared/react/use-store';
 import type { PopupActions } from '../actions';
 import type { PopupLocale } from '../locale';
-import { buildModel, readSyncStatus } from '../model';
+import { buildModel } from '../model';
 import type { PopupSettingId, PopupSettingValues } from '../model';
 import type { PopupPageFacts } from '../page-facts';
 import { PopupView } from '../react/popup-view';
@@ -36,7 +35,6 @@ const POPUP_SETTINGS: Readonly<PopupSettings> = Object.freeze({
 const POPUP_READ_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   ...Object.values(POPUP_SETTINGS),
   FeatureSettings.documentPipEnabled,
-  SyncStateSettings.webdavStatus,
   popupSettingsExpanded
 ]);
 
@@ -71,7 +69,6 @@ function usePopupSettings(store: SettingsStore): PopupSettingValues {
 function PopupApp({ facts, locale, settingsStore, actions, tooltips, onRendered }: PopupAppProps) {
   const settings = usePopupSettings(settingsStore);
   const documentPipEnabled = useSetting(settingsStore, FeatureSettings.documentPipEnabled);
-  const syncStatus = readSyncStatus(useSetting(settingsStore, SyncStateSettings.webdavStatus));
   const settingsExpanded = useSetting(settingsStore, popupSettingsExpanded);
   const [pipMenuExpanded, setPipMenuExpanded] = useState(false);
   const run = useStore(actions.store);
@@ -86,7 +83,6 @@ function PopupApp({ facts, locale, settingsStore, actions, tooltips, onRendered 
     settings,
     settingsExpanded,
     pip: { ...facts.pip, menuExpanded: pipMenuExpanded },
-    syncStatus,
     lang: locale.lang,
     now: Date.now()
   }, locale.t);

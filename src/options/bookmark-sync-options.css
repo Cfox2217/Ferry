@@ -1,0 +1,121 @@
+/* Settings → Bookmark sync. The form is one card of labelled fields, the
+   status sits beside the title, and the destructive action is separated by a
+   rule at the bottom. */
+.lumno-bookmark-sync {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--settings-row-block-space) var(--settings-content-edge-space) calc(var(--settings-row-block-space) + 8px);
+}
+.lumno-bookmark-sync-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--settings-content-gap);
+  flex-wrap: wrap;
+}
+.lumno-bookmark-sync-heading p { margin: 0; }
+.lumno-bookmark-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--tab-border);
+  border-radius: var(--lumno-radius-pill);
+  background: var(--control-bg);
+  color: var(--panel-subtext);
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.lumno-bookmark-sync-status[data-enabled="true"] { color: var(--panel-text); }
+.lumno-bookmark-sync-status[data-tone="danger"] {
+  color: var(--duplicate-badge-text);
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+}
+.lumno-bookmark-sync-hint {
+  margin: 0;
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.6;
+  color: var(--panel-subtext);
+}
+.lumno-bookmark-sync-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+.lumno-bookmark-sync-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--panel-subtext);
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.5;
+}
+.lumno-bookmark-sync-field-wide { grid-column: 1 / -1; }
+.lumno-bookmark-sync-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--tab-border);
+  border-radius: var(--lumno-radius-md);
+  background: var(--control-bg);
+  color: var(--panel-text);
+  font: inherit;
+}
+.lumno-bookmark-sync-input:focus {
+  outline: 2px solid var(--lumno-color-accent, #2563eb);
+  outline-offset: 1px;
+}
+.lumno-bookmark-sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lumno-bookmark-sync-actions button { white-space: nowrap; }
+.lumno-bookmark-sync-actions button[data-danger="true"] {
+  color: #fff;
+  border-color: transparent;
+  background: #b91c1c;
+}
+.lumno-bookmark-sync-notice {
+  margin: 0;
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.6;
+  color: var(--panel-subtext);
+  overflow-wrap: anywhere;
+}
+.lumno-bookmark-sync-notice[data-tone="success"] { color: #15803d; }
+.lumno-bookmark-sync-notice[data-tone="danger"] { color: var(--duplicate-badge-text); }
+#_x_extension_settings_panel_2024_unique_[data-theme="dark"] .lumno-bookmark-sync-notice[data-tone="success"] { color: #86efac; }
+.lumno-bookmark-sync-summary {
+  margin: 0;
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.6;
+  color: var(--panel-subtext);
+}
+.lumno-bookmark-sync-danger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--settings-content-gap);
+  flex-wrap: wrap;
+}
+.lumno-bookmark-sync-danger p { margin: 0; }
+.lumno-bookmark-sync-confirm { display: flex; gap: 8px; }
+.lumno-bookmark-sync [hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .lumno-bookmark-sync-hint {
+  margin: 0;
+  font-size: var(--lumno-font-size-sm);
+  line-height: 1.6;
+  color: var(--panel-subtext);
+}
+.lumno-bookmark-sync-form { grid-template-columns: minmax(0, 1fr); }
+  .lumno-bookmark-sync-field-wide { grid-column: auto; }
+}

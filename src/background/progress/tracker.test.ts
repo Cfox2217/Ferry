@@ -21,7 +21,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 // The tracker over the worker fake, with a dwell timer the test runs out.
 function createTracker(pinned: Record<string, unknown>[], options: TrackerOptions = {}) {
-  const fake = installWorkerFake({ sync: { [pinnedRecentSites.key]: pinned } });
+  const fake = installWorkerFake({ local: { [pinnedRecentSites.key]: pinned } });
   const timers: { callback: () => unknown; cleared: boolean; fired: boolean }[] = [];
   fake.chrome.scripting.executeScript.mockImplementation((injection, callback) => {
     const tab = fake.tabs.find((each) => each.id === injection.target.tabId);
@@ -87,7 +87,7 @@ function createTracker(pinned: Record<string, unknown>[], options: TrackerOption
       await settleWorker(10);
     },
     pinned(): Record<string, unknown>[] {
-      const value = fake.storage.sync.values[pinnedRecentSites.key];
+      const value = fake.storage.local.values[pinnedRecentSites.key];
       return Array.isArray(value) ? value.filter(isRecord) : [];
     },
     history(): Record<string, Record<string, unknown>[]> {

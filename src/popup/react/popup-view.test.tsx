@@ -65,7 +65,6 @@ function createModel(overrides: Partial<PopupModel> = {}): PopupModel {
       { id: 'shortcuts', label: 'Shortcuts', iconName: 'ri-keyboard-box-line' },
       { id: 'settings', label: 'Settings', iconName: 'ri-settings-3-line' }
     ],
-    sync: { label: 'WebDAV synced · 2 minutes ago', tone: 'ok' },
     version: 'Lumno 1.1.3',
     ...overrides
   };
@@ -232,9 +231,7 @@ describe('Toolbar popup', () => {
   });
 
   it('shows footer links as named icons', () => {
-    const { host, handlers } = mount(createModel({
-      sync: { label: 'WebDAV sync failed', tone: 'error' }
-    }));
+    const { host, handlers } = mount(createModel());
     expect(host.querySelector('.x-lumno-popup__version')?.textContent).toBe('Lumno 1.1.3');
     const links = Array.from(getTags(host, '[data-link]', 'button'));
     expect(links.map((link) => [link.getAttribute('aria-label'), link.dataset.tooltip, link.textContent]))
@@ -244,22 +241,10 @@ describe('Toolbar popup', () => {
         ['Shortcuts', 'Shortcuts', ''],
         ['Settings', 'Settings', '']
       ]);
-    const sync = queryHtmlTag(host, '.x-lumno-popup__sync', 'button');
-    expect(sync?.getAttribute('aria-label')).toBe('WebDAV sync failed');
-    expect(sync?.dataset.tone).toBe('error');
-    expect(sync?.querySelector('.ri-error-warning-line')).not.toBeNull();
     act(() => links[2].click());
-    act(() => sync?.click());
     act(() => links[0].click());
     expect(handlers.onLink.mock.calls.map((call) => call[0]))
-      .toEqual(['shortcuts', 'sync', 'release']);
-  });
-
-  it('shows a throttled sync as waiting', () => {
-    const { host } = mount(createModel({ sync: { label: 'WebDAV waiting to retry', tone: 'waiting' } }));
-    const sync = queryHtmlTag(host, '.x-lumno-popup__sync', 'button');
-    expect(sync?.dataset.tone).toBe('waiting');
-    expect(sync?.querySelector('.ri-time-line')).not.toBeNull();
+      .toEqual(['shortcuts', 'release']);
   });
 
   it('shows a control\'s tooltip on hover and focus, and binds the page lines for long text', () => {
@@ -278,10 +263,5 @@ describe('Toolbar popup', () => {
     expect(copy.classList.contains('_x_extension_tooltip_host_2026_unique_')).toBe(true);
     expect(handlers.bindTruncationTooltip.mock.calls.map(([element]) => element?.className))
       .toEqual(['x-lumno-popup__page-title', 'x-lumno-popup__page-host']);
-  });
-
-  it('leaves the sync link out without WebDAV', () => {
-    const { host } = mount(createModel({ sync: null }));
-    expect(host.querySelector('.x-lumno-popup__sync')).toBeNull();
   });
 });

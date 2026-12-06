@@ -4,7 +4,6 @@
 // shares one store (getContextSettingsStore), which every module adds the
 // settings it needs to.
 import type { Setting, SettingFamily } from '../domain/settings/define';
-import { localPrimary } from '../domain/settings/sync-state';
 import type { StorageAreaLike, StorageChanges, StorageItems, StoredValuePort } from '../domain/storage-port';
 import { callStorage, isRecord } from './storage-call';
 import { SettingsAreas, isStoreArea, readWebStorage, writeWebStorage } from './settings-areas';
@@ -238,12 +237,6 @@ class ContextSettingsStore implements SettingsStore {
   // The storage listener, one function so unfollowing removes the one listen() added.
   private readonly storageListener = (changes: StorageChanges, areaName: string): void => {
     if (this.destroyed || !changes) return;
-    if (this.areas.hasPreferences() && areaName === 'local' && Object.hasOwn(changes, localPrimary.key)) {
-      // The user moved settings between browser sync and this device: every
-      // preference now reads from the other area.
-      const preferences = Array.from(this.values.byKey.values()).filter((setting) => setting.area === 'preferences');
-      void this.areas.preferences().ready.then(() => this.readArea('preferences', preferences));
-    }
     Object.keys(changes).forEach((key) => this.applyChange(key, changes[key].newValue, areaName));
   };
 

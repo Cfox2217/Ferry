@@ -2,10 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readLocaleMessages } from '../domain/locale-messages';
-import { localPrimary } from '../domain/settings';
 import { themeMode } from '../domain/settings/appearance';
 import { language } from '../domain/settings/locale';
-import { DEFAULT_MAX_SHORTCUTS, SHORTCUTS_SYNC_KEYS } from '../domain/shortcuts/constants';
+import { DEFAULT_MAX_SHORTCUTS } from '../domain/shortcuts/constants';
 import { createProviderStorageRuntime } from '../platform/provider-storage';
 import { createSettingsStore } from '../platform/settings-store';
 import { loadShortcutState, saveShortcutState } from '../platform/shortcut-storage';
@@ -64,7 +63,7 @@ describe('the page menu item that adds a page to the shortcuts', () => {
   });
 
   it("follows the language picked in Lumno, not only the browser's", async () => {
-    const menu = createMenu({ sync: { [language.key]: 'zh_CN' } });
+    const menu = createMenu({ local: { [language.key]: 'zh_CN' } });
     menu.controller.start();
     await settleWorker();
 
@@ -75,14 +74,14 @@ describe('the page menu item that adds a page to the shortcuts', () => {
       contexts: ['page'],
       documentUrlPatterns: ['http://*/*', 'https://*/*']
     });
-    await menu.fake.chrome.storage.sync.set({ [language.key]: 'en' });
+    await menu.fake.chrome.storage.local.set({ [language.key]: 'en' });
     await settleWorker();
     expect(menu.menuItem()).toMatchObject({ title: 'Add to Lumno New Tab shortcuts' });
   });
 
   it('saves the page at the end of the last group under its site name and says so in the page', async () => {
-    const menu = createMenu({ sync: { [language.key]: 'zh_CN', [themeMode.key]: 'dark' } });
-    const area = menu.fake.chrome.storage.sync;
+    const menu = createMenu({ local: { [language.key]: 'zh_CN', [themeMode.key]: 'dark' } });
+    const area = menu.fake.chrome.storage.local;
     await saveShortcutState(area, {
       groups: [{ id: 'g0', title: '' }, { id: 'gwork', title: 'Work' }],
       items: [
@@ -115,14 +114,14 @@ describe('the page menu item that adds a page to the shortcuts', () => {
       menu.click('https://example.com/one', browserTab({ id: 7, title: 'One' })),
       menu.click('https://example.org/two', browserTab({ id: 8, title: 'Two' }))
     ]);
-    const state = await loadShortcutState(menu.fake.chrome.storage.sync);
+    const state = await loadShortcutState(menu.fake.chrome.storage.local);
 
     expect(state.items.slice(-2).map((item) => ('url' in item ? item.url : ''))).toEqual(['https://example.com/one', 'https://example.org/two']);
     expect(await menu.controller.handleClick({ menuItemId: 'other', editable: false, pageUrl: '' }, browserTab({ id: 7 }))).toBeNull();
   });
 
   it('keeps the shortcut on this device in local mode, also on a page that takes no scripts', async () => {
-    const menu = createMenu({ local: { [localPrimary.key]: true }, uiLanguage: 'ja', scriptingFails: true });
+    const menu = createMenu({ local: { uiLanguage: 'ja' }, uiLanguage: 'ja', scriptingFails: true });
     menu.controller.start();
     await settleWorker();
 
@@ -130,12 +129,11 @@ describe('the page menu item that adds a page to the shortcuts', () => {
     expect(await menu.click('https://example.com/', browserTab({ id: 3, title: 'Example Domain' }))).toMatchObject({ status: 'added' });
     const state = await loadShortcutState(menu.fake.chrome.storage.local);
     expect(state.items.map((item) => ('url' in item ? item.url : ''))).toContain('https://example.com/');
-    expect(menu.fake.storage.sync.values[SHORTCUTS_SYNC_KEYS[0]]).toBeUndefined();
   });
 
   it('refuses a page when the list is full', async () => {
     const menu = createMenu({ uiLanguage: 'en' });
-    await saveShortcutState(menu.fake.chrome.storage.sync, {
+    await saveShortcutState(menu.fake.chrome.storage.local, {
       items: Array.from({ length: DEFAULT_MAX_SHORTCUTS }, (_, index) => ({ id: `s${index}`, title: `S${index}`, url: `https://site${index}.example/` }))
     }, { allowOverflow: true, maxItemBytes: Number.MAX_SAFE_INTEGER, maxTotalBytes: Number.MAX_SAFE_INTEGER });
 

@@ -11,7 +11,6 @@ import type {
   PopupModel,
   PopupNoticeModel,
   PopupSectionModel,
-  PopupSyncModel
 } from './react/popup-view';
 
 type Translate = (key: string, fallback: string) => string;
@@ -39,14 +38,6 @@ interface PopupSettingValues {
 
 type PopupSettingId = keyof PopupSettingValues;
 
-// WebDAV's status as the worker stores it, read as untrusted.
-interface PopupSyncStatus {
-  enabled: boolean;
-  state: string;
-  error: string;
-  lastSyncAt: number | null;
-}
-
 // The page among the New Tab's pinned recent sites.
 interface PopupRecentPin {
   pinned: boolean;
@@ -69,7 +60,6 @@ interface PopupState {
   settingsExpanded: boolean;
   // The page's video and the auto picture-in-picture switch.
   pip: { supported: boolean; hasVideo: boolean; active: boolean; menuExpanded: boolean };
-  syncStatus: PopupSyncStatus | null;
   version: string;
   lang: string;
   now: number;
@@ -93,10 +83,6 @@ interface PageOrigins {
   isBrowserInternalUrl?(url: string): boolean;
 }
 
-const SYNC_ATTENTION_STATES: readonly string[] = Object.freeze(['conflict', 'choice']);
-const SYNC_BUSY_STATES: readonly string[] = Object.freeze(['syncing', 'pending']);
-// Rate limits the background waits out for minutes to hours before retrying.
-const SYNC_THROTTLE_ERRORS: readonly string[] = Object.freeze(['http-429', 'http-503']);
 
 function getHost(url: string): string {
   try {
@@ -167,34 +153,6 @@ function formatSyncTime(lastSyncAt: number, now: number, lang: string): string {
   return format.format(-Math.round(hours / 24), 'day');
 }
 
-function buildSyncModel(status: PopupSyncStatus | null, t: Translate, now: number, lang: string): PopupSyncModel | null {
-  if (!status || status.enabled !== true) {
-    return null;
-  }
-  if (status.state === 'error') {
-    return { label: t('popup_sync_error', 'WebDAV sync failed'), tone: 'error' };
-  }
-  if (SYNC_ATTENTION_STATES.includes(status.state)) {
-    return { label: t('popup_sync_attention', 'WebDAV sync needs you'), tone: 'error' };
-  }
-  // A throttled connection is pending too, but nothing runs until the server's
-  // wait is over, so it must not look like a sync in progress.
-  if (status.state === 'pending' && SYNC_THROTTLE_ERRORS.includes(status.error)) {
-    return { label: t('popup_sync_waiting', 'WebDAV waiting to retry'), tone: 'waiting' };
-  }
-  if (SYNC_BUSY_STATES.includes(status.state)) {
-    return { label: t('popup_sync_busy', 'WebDAV syncing'), tone: 'busy' };
-  }
-  if (status.lastSyncAt !== null && status.lastSyncAt > 0) {
-    return {
-      label: `${t('popup_sync_ready', 'WebDAV synced')} · ${formatSyncTime(status.lastSyncAt, now, lang)}`,
-      tone: 'ok'
-    };
-  }
-  return null;
-}
-
-// Video picture-in-picture runs in the page, so browser pages never get it.
 function showsPip(state: PopupState): boolean {
   return state.pip.supported === true && Boolean(state.tab) && !state.restricted;
 }
@@ -393,7 +351,6 @@ function buildModel(state: PopupState, t: Translate): PopupModel {
       sections: buildSettingSections(state.settings, t)
     },
     links: buildLinks(t),
-    sync: buildSyncModel(state.syncStatus, t, state.now, state.lang),
     version: `Lumno ${state.version || ''}`.trim()
   };
 }
@@ -402,19 +359,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object';
 }
 
-function readSyncStatus(value: unknown): PopupSyncStatus | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-  return {
-    enabled: value.enabled === true,
-    state: typeof value.state === 'string' ? value.state : '',
-    error: typeof value.error === 'string' ? value.error : '',
-    lastSyncAt: typeof value.lastSyncAt === 'number' && Number.isFinite(value.lastSyncAt) ? value.lastSyncAt : null
-  };
-}
-
-export { buildModel, describePage, formatSyncTime, isRecord, isWebUrl, readSyncStatus };
+export { buildModel, describePage, formatSyncTime, isRecord, isWebUrl };
 export type {
   PageDescription,
   PageOrigins,
@@ -422,7 +367,6 @@ export type {
   PopupSettingId,
   PopupSettingValues,
   PopupState,
-  PopupSyncStatus,
   PopupTab,
   Translate
 };

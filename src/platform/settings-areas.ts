@@ -93,7 +93,12 @@ class SettingsAreas {
 
   // Whether a change in `areaName` reaches settings of `area`.
   matches(area: StoreArea, areaName: string): boolean {
-    if (area === 'preferences') return Boolean(this.provider && this.provider.isActiveAreaName(areaName));
+    // Preferences now live on this device. Changes that still arrive in the
+    // old browser-sync area are followed so an upgrade does not look like a
+    // frozen page; Lumno itself only ever writes local.
+    if (area === 'preferences') {
+      return areaName === 'sync' || Boolean(this.provider && this.provider.isActiveAreaName(areaName));
+    }
     if (area === 'browserSync') return areaName === 'sync';
     if (area === 'session') return areaName === (this.storage && this.storage.session ? 'session' : 'local');
     return areaName === 'local';

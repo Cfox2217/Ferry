@@ -70,7 +70,7 @@ afterEach(async () => {
 });
 
 const curatedTileIds = (runtime: WallpaperRuntime) => panelState(runtime).wallpaper.curated.tiles.map((tile) => tile.id);
-const writesTo = (browser: BrowserFake) => vi.spyOn(browser.storage.sync, 'set');
+const writesTo = (browser: BrowserFake) => vi.spyOn(browser.storage.local, 'set');
 
 async function openCurated(sync: Record<string, unknown>, options: Parameters<typeof createRuntime>[0] = {}) {
   const harness = await createRuntime({ sync, ...options });

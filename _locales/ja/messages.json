@@ -1002,16 +1002,16 @@
     "message": "新しい壁紙のヒントを閉じる"
   },
   "newtab_webdav_feature_hint_badge": {
-    "message": "ベータ版"
+    "message": "新機能"
   },
   "newtab_webdav_feature_hint_text": {
-    "message": "WebDAV 同期を試せます：WebDAV ストレージや NAS で設定・アイコン・壁紙を同期でき、別のブラウザ間でも使えます。"
+    "message": "ブックマーク同期：自分の WebDAV サーバーで書籤フォルダーを同期できます。"
   },
   "newtab_webdav_feature_hint_link": {
     "message": "設定する"
   },
   "newtab_webdav_feature_hint_close": {
-    "message": "WebDAV のヒントを閉じる"
+    "message": "ブックマーク同期のヒントを閉じる"
   },
   "newtab_help_center_ask_feature_hint_badge": {
     "message": "新機能"
@@ -3768,7 +3768,7 @@
     "message": "ページの操作"
   },
   "popup_action_shortcut": {
-    "message": "ショートカット\u200b追加"
+    "message": "ショートカット​追加"
   },
   "popup_action_copy": {
     "message": "リンクをコピー"
@@ -3849,10 +3849,10 @@
     "message": "このページでは使えません"
   },
   "popup_action_pin_recent": {
-    "message": "最近のアクセスに\u200b固定"
+    "message": "最近のアクセスに​固定"
   },
   "popup_action_unpin_recent": {
-    "message": "固定を\u200b解除"
+    "message": "固定を​解除"
   },
   "popup_action_pin_recent_tooltip": {
     "message": "新しいタブの最近のアクセスに固定"
@@ -3865,5 +3865,170 @@
   },
   "popup_recent_unpinned": {
     "message": "固定を解除しました"
+  },
+  "settings_tab_bookmark_sync": {
+    "message": "ブックマーク同期"
+  },
+  "bookmark_sync_title": {
+    "message": "ブックマーク同期"
+  },
+  "bookmark_sync_desc": {
+    "message": "選択したブックマークフォルダーを自分の WebDAV サーバーに同期します。同期するのはブックマークだけです。設定はこの端末に残ります。"
+  },
+  "bookmark_sync_url_label": {
+    "message": "WebDAV URL"
+  },
+  "bookmark_sync_file_label": {
+    "message": "ブックマークファイル"
+  },
+  "bookmark_sync_username_label": {
+    "message": "ユーザー名"
+  },
+  "bookmark_sync_password_label": {
+    "message": "アプリパスワード"
+  },
+  "bookmark_sync_folder_label": {
+    "message": "ローカルのブックマークフォルダー"
+  },
+  "bookmark_sync_folder_choose": {
+    "message": "選択…"
+  },
+  "bookmark_sync_interval_label": {
+    "message": "自動同期"
+  },
+  "bookmark_sync_interval_manual": {
+    "message": "手動のみ"
+  },
+  "bookmark_sync_interval_minutes": {
+    "message": "{n} 分"
+  },
+  "bookmark_sync_interval_hours": {
+    "message": "{n} 時間"
+  },
+  "bookmark_sync_interval_days": {
+    "message": "{n} 日"
+  },
+  "bookmark_sync_save": {
+    "message": "保存して同期"
+  },
+  "bookmark_sync_now": {
+    "message": "今すぐ同期"
+  },
+  "bookmark_sync_test": {
+    "message": "接続を確認"
+  },
+  "bookmark_sync_disable": {
+    "message": "同期をオフ"
+  },
+  "bookmark_sync_disabled": {
+    "message": "自動同期をオフにしました。"
+  },
+  "bookmark_sync_forget_title": {
+    "message": "同期設定を削除"
+  },
+  "bookmark_sync_forget_desc": {
+    "message": "この端末に保存したサーバーアドレス、パスワード、同期キャッシュを削除します。端末とサーバーのブックマークは削除しません。"
+  },
+  "bookmark_sync_forget": {
+    "message": "設定を削除"
+  },
+  "bookmark_sync_forget_confirm": {
+    "message": "削除"
+  },
+  "bookmark_sync_forgotten": {
+    "message": "同期設定を削除しました。"
+  },
+  "bookmark_sync_status_loading": {
+    "message": "状態を読み込み中…"
+  },
+  "bookmark_sync_status_off": {
+    "message": "オフです。"
+  },
+  "bookmark_sync_status_unconfigured": {
+    "message": "まだ設定されていません。"
+  },
+  "bookmark_sync_status_syncing": {
+    "message": "同期中…"
+  },
+  "bookmark_sync_status_last": {
+    "message": "前回の同期：{time}"
+  },
+  "bookmark_sync_status_ready": {
+    "message": "オンです。最初の同期を待っています。"
+  },
+  "bookmark_sync_result": {
+    "message": "完了：ローカル {local} 件、サーバー {remote} 件の変更、競合 {conflicts} 件。"
+  },
+  "bookmark_sync_summary": {
+    "message": "前回の同期：ローカル {local} 件、サーバー {remote} 件を変更、競合 {conflicts} 件。"
+  },
+  "bookmark_sync_test_ok": {
+    "message": "接続できました。"
+  },
+  "bookmark_sync_saved": {
+    "message": "保存して同期をオンにしました。"
+  },
+  "bookmark_sync_error_url_required": {
+    "message": "WebDAV アドレスを入力してください。"
+  },
+  "bookmark_sync_error_url_invalid": {
+    "message": "WebDAV アドレスの形式が正しくありません。"
+  },
+  "bookmark_sync_error_url_insecure": {
+    "message": "https:// のアドレスを使ってください（ローカルテストでは http://localhost も可）。"
+  },
+  "bookmark_sync_error_file_name": {
+    "message": "ブックマークファイル名は / で始められず、..、?、# を含められません。"
+  },
+  "bookmark_sync_error_folder": {
+    "message": "同期するローカルのブックマークフォルダーを選択してください。"
+  },
+  "bookmark_sync_error_folder_missing": {
+    "message": "選択したブックマークフォルダーがありません。選び直してください。"
+  },
+  "bookmark_sync_error_auth": {
+    "message": "サーバーがユーザー名またはパスワードを拒否しました。"
+  },
+  "bookmark_sync_error_network": {
+    "message": "サーバーに接続できません。アドレスとネットワークを確認してください。"
+  },
+  "bookmark_sync_error_timeout": {
+    "message": "サーバーの応答がタイムアウトしました。"
+  },
+  "bookmark_sync_error_locked": {
+    "message": "別の端末が同期中です。しばらくしてからお試しください。"
+  },
+  "bookmark_sync_error_not_found": {
+    "message": "サーバーにそのディレクトリまたはファイルがありません。"
+  },
+  "bookmark_sync_error_redirect": {
+    "message": "サーバーがリダイレクトしました。最終的なアドレスを入力してください。"
+  },
+  "bookmark_sync_error_xbel": {
+    "message": "サーバー上のファイルが有効な XBEL ではありません。"
+  },
+  "bookmark_sync_error_failsafe": {
+    "message": "削除されるブックマークが多すぎるため停止しました。サーバーのファイルを確認するか、設定を保存し直してください。"
+  },
+  "bookmark_sync_error_profile": {
+    "message": "同期設定が不完全です。先にサーバーとフォルダーを保存してください。"
+  },
+  "bookmark_sync_error_bookmarks": {
+    "message": "ブラウザのブックマーク API を利用できません。"
+  },
+  "bookmark_sync_error_disabled": {
+    "message": "ブックマーク同期はオフです。"
+  },
+  "bookmark_sync_error_forbidden": {
+    "message": "ブックマーク同期を管理できるのは設定ページだけです。"
+  },
+  "bookmark_sync_error_generic": {
+    "message": "同期に失敗しました：{reason}"
+  },
+  "bookmark_sync_url_hint": {
+    "message": "書き込み可能なフォルダーを指定してください。Nutstore の /dav/ ルートは書き込み不可です。/dav/我的坚果云/ などのフォルダーを使ってください。"
+  },
+  "bookmark_sync_error_read_only": {
+    "message": "このフォルダーは読み取り専用です。書き込み可能なフォルダーを指定してください。Nutstore の /dav/ ルートは書き込みできないため、/dav/我的坚果云/ などを使ってください。"
   }
 }

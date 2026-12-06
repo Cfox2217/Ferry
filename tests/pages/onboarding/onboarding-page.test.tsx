@@ -124,7 +124,7 @@ describe('Onboarding page runtime', () => {
     await waitForFirstRender(root);
 
     const blueprint = onboardingContent.getOnboardingBlueprint('ja');
-    expect(chrome.storage.sync.get).toHaveBeenCalledWith(
+    expect(chrome.storage.local.get).toHaveBeenCalledWith(
       [LANGUAGE_STORAGE_KEY],
       expect.any(Function)
     );

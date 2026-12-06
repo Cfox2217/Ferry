@@ -78,14 +78,13 @@ describe('extension pages', () => {
     expect(page.created().map((properties) => properties.active)).toEqual([false, false]);
   });
 
-  it('opens the release notes once per version and remembers it in sync only', async () => {
+  it('opens the release notes once per version and remembers it on this device', async () => {
     const page = await loadPages();
 
     expect(await page.openRelease({ reason: 'update', oncePerVersion: true, disposition: 'backgroundTab' })).toBe(true);
     expect(page.created()).toHaveLength(1);
     expect(page.created()[0].active).toBe(false);
-    expect(page.fake.storage.sync.values[releasePageOpened.key]).toMatchObject({ version: 'v0.9.9' });
-    expect(page.fake.storage.local.values[releasePageOpened.key]).toBeUndefined();
+    expect(page.fake.storage.local.values[releasePageOpened.key]).toMatchObject({ version: 'v0.9.9' });
 
     expect(await page.openRelease({ reason: 'update', oncePerVersion: true })).toBe(false);
     expect(page.created()).toHaveLength(1);
@@ -93,6 +92,6 @@ describe('extension pages', () => {
     page.fake.chrome.runtime.getManifest.mockReturnValue({ manifest_version: 3, name: 'Lumno', version: '0.10.0' });
     expect(await page.openRelease({ reason: 'update', oncePerVersion: true })).toBe(true);
     expect(page.created()).toHaveLength(2);
-    expect(page.fake.storage.sync.values[releasePageOpened.key]).toMatchObject({ version: 'v0.10.0' });
+    expect(page.fake.storage.local.values[releasePageOpened.key]).toMatchObject({ version: 'v0.10.0' });
   });
 });

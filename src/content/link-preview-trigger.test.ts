@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { linkPreviewEnabled, localPrimary } from '../domain/settings';
+import { linkPreviewEnabled } from '../domain/settings';
 import { loadLinkPreviewTrigger } from '../../tests/fakes/link-preview-trigger';
 import { settleWorker } from '../../tests/fakes/worker';
 
@@ -146,7 +146,7 @@ describe('Shift+click on a link', () => {
 
     const local = await loadLinkPreviewTrigger({
       sync: { [linkPreviewEnabled.key]: true },
-      local: { [linkPreviewEnabled.key]: false, [localPrimary.key]: true }
+      local: { [linkPreviewEnabled.key]: false }
     });
     await settleWorker();
     expect(local.press('out')).toEqual([]);

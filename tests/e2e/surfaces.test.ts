@@ -51,6 +51,10 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
   }
 ];
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
 // A round's values under their storage keys.
 function storedValues(round: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(round).map(([name, value]) => {
@@ -102,10 +106,28 @@ describe('extension pages', () => {
         message: `${file} rendered no text`
       });
       await delay(1500);
+      if (file === 'src/options/options.html') {
+        // The bookmark sync card renders, and the worker accepts the
+        // Settings page as the sender that may read the profile.
+        const sync = await page.evaluate(`(async () => {
+          const reply = await chrome.runtime.sendMessage({ action: 'bookmarkSync', operation: 'status' });
+          return {
+            card: Boolean(document.getElementById('lumno-bookmark-sync')),
+            ok: Boolean(reply && reply.ok),
+            enabled: Boolean(reply && reply.state && reply.state.enabled),
+            error: reply && reply.error ? String(reply.error) : ''
+          };
+        })()`);
+        expect(isRecord(sync), JSON.stringify(sync)).toBe(true);
+        const result = isRecord(sync) ? sync : {};
+        expect(result.card, JSON.stringify(result)).toBe(true);
+        expect(result.ok, JSON.stringify(result)).toBe(true);
+        expect(result.enabled, JSON.stringify(result)).toBe(false);
+      }
       if (file === 'newtab.html') {
         for (const values of rounds) {
           await page.evaluate(`Promise.all([
-            chrome.storage.sync.set(${JSON.stringify(values)}),
+            chrome.storage.local.set(${JSON.stringify(values)}),
             chrome.storage.local.set(${JSON.stringify(values)})
           ])`);
           await delay(1200);

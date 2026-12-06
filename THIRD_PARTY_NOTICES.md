@@ -22,6 +22,16 @@ in the repository.
 | @number-flow/react, number-flow | MIT |
 | react-colorful | MIT |
 | [pinyin-pro](https://github.com/zh-lx/pinyin-pro) | MIT |
+| [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser) | MIT |
+
+## Design references
+
+The bookmark sync follows the sync model and XBEL file format of
+[floccus](https://github.com/floccusaddon/floccus) (MPL-2.0). Its code is not
+included: the implementation in `src/domain/bookmark-sync/` and
+`src/background/bookmark-sync/` is written for Lumno, and the file format is
+documented publicly. A bookmark file written by either extension can be read
+by the other.
 
 ## Data
 

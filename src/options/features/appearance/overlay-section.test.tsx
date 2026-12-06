@@ -33,7 +33,7 @@ async function setUp({ fonts = FONTS, browserFamily = 'chromium' } = {}) {
   // The installed fonts arrive after the first draw.
   await view.settings.settle();
   const store = (setting: Setting<unknown>, raw: unknown) => view.settings.change(setting, raw);
-  const removed = () => view.settings.removals.sync.flat();
+  const removed = () => view.settings.removals.local.flat();
   return { ...view, store, removed };
 }
 
@@ -151,7 +151,7 @@ describe('Options Appearance webpage overlay section', () => {
     expect(follows(row('overlay_font_fallback_row'), row('overlay_page_theme_adaptation_row'))).toBe(true);
   });
 
-  it('offers the same fonts as an optional, searchable fallback and keeps both choices out of browser sync', async () => {
+  it('offers the same fonts as an optional, searchable fallback and keeps both choices on this device', async () => {
     const { host, writes, settings } = await setUp();
     expect(getElement(host, `[data-select="${FALLBACK}"]`).dataset.selectSearchable).toBe('true');
     expect(openMenu(FALLBACK).map((option) => option.textContent)).toEqual([
@@ -161,7 +161,7 @@ describe('Options Appearance webpage overlay section', () => {
     pick(FONT, 'PingFangSC');
     pick(FALLBACK, 'Inter');
     await settings.settle();
-    expect(writes).toEqual([]);
+    expect(writes).toContainEqual(expect.objectContaining({ [Settings.overlayFontFamily.key]: 'PingFangSC' }));
   });
 
   it('shows a font chosen on another Settings page', async () => {

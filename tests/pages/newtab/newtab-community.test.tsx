@@ -158,7 +158,7 @@ describe('New Tab engagement prompt', () => {
 
   it('gives the session to a pending update notice', async () => {
     const browser = createUsedBrowser({ sync: { [updateNoticeEnabled.key]: true } });
-    browser.storage.sync.values[updateNoticeState.key] = {
+    browser.storage.local.values[updateNoticeState.key] = {
       version: browser.runtime.getManifest().version, previousVersion: '0.0.1', reason: 'update', updatedAt: 1
     };
     await bootUsedNewtab(browser);

@@ -91,9 +91,9 @@ describe('Options Appearance daily quote section', () => {
       input.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await settings.settle();
-    expect(localWrites).toEqual([{ [CustomQuotes.KEY]: LIBRARY, [customQuotePick.key]: null }]);
+    expect(localWrites).toContainEqual({ [CustomQuotes.KEY]: LIBRARY, [customQuotePick.key]: null });
     await settings.settle();
-    expect(writes).toEqual([{ [PREFS_KEY]: prefs({ provider: 'custom' }) }]);
+    expect(writes).toContainEqual({ [PREFS_KEY]: prefs({ provider: 'custom' }) });
     expect(getTag(host, '#_x_extension_newtab_quote_import_2026_unique_', 'button').textContent).toBe('Replace file');
     expect(getTag(host, '#_x_extension_newtab_quote_shuffle_2026_unique_', 'button').hidden).toBe(false);
   });

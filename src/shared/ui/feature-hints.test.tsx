@@ -188,7 +188,7 @@ describe('feature hints', () => {
   it('settles hidden when destroyed before storage answers, and ignores the late answer', async () => {
     const chromeApi = createBrowserFake();
     const pending: { answer: (() => void) | null } = { answer: null };
-    chromeApi.storage.sync.get = (_keys: unknown, callback?: (result: Record<string, unknown>) => void) => {
+    chromeApi.storage.local.get = (_keys: unknown, callback?: (result: Record<string, unknown>) => void) => {
       pending.answer = () => callback?.({});
       return undefined;
     };

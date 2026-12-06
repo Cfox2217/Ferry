@@ -13,8 +13,7 @@ import * as LumnoBookmarkFolderBindings from '../platform/bookmark-folder-bindin
 import '../domain/site-display-name';
 import './page-shortcut-menu';
 import '../shared/wallpaper-local-store';
-import * as WebDavManager from './webdav-sync/manager';
-import * as WebDavRecords from './webdav-sync/records';
+import { createBookmarkSyncService, errorCode as bookmarkSyncErrorCode } from './bookmark-sync/service';
 import * as UPDATE_NOTICE from '../platform/update-notice';
 import { HAN_VARIANT_PAIRS } from '../domain/search/han-variants.generated';
 import { installHanVariantPairs } from '../domain/search/han-variants';
@@ -316,28 +315,32 @@ const shortcutFolderSyncController = chrome.bookmarks && typeof chrome.bookmarks
   ? LumnoBookmarkFolderBindings.createSyncController({ chrome, provider: providerStorageRuntime, settingsStore: workerSettings,
     onError: (error) => console.warn('[Lumno] Could not refresh folder shortcuts.', error) }) : null;
 if (shortcutFolderSyncController) shortcutFolderSyncController.start();
-const webDavSyncController = typeof indexedDB !== 'undefined'
-  ? WebDavManager.createController({ chrome }) : null;
-if (webDavSyncController) webDavSyncController.start();
+const bookmarkSyncService = chrome.bookmarks && typeof chrome.bookmarks.getTree === 'function'
+  ? createBookmarkSyncService(chrome)
+  : null;
+if (bookmarkSyncService) bookmarkSyncService.start();
 
-const handleWebDavMessage: BackgroundHandler<'webdav'> = (message, sender, sendResponse) => {
-  // Content scripts and externally connected extensions cannot use stored
-  // credentials, configure endpoints, or request arbitrary remote resources.
-  if (!WebDavRecords.isTrustedSender(chrome, sender)) {
+// Only the Settings page may read or change the profile: content scripts,
+// other extensions and Lumno's other pages must never see the password.
+function isBookmarkSyncSender(sender: chrome.runtime.MessageSender): boolean {
+  if (!sender || sender.id !== chrome.runtime.id) return false;
+  // An extension page's sender carries its chrome-extension:// URL; a
+  // content script on a web page carries that page's URL instead.
+  const page = String(sender.url || '');
+  return page.startsWith(chrome.runtime.getURL(''));
+}
+
+const handleBookmarkSyncMessage: BackgroundHandler<'bookmarkSync'> = (message, sender, sendResponse) => {
+  if (!isBookmarkSyncSender(sender)) {
     sendResponse({ ok: false, error: 'forbidden' });
     return;
   }
-  if (!webDavSyncController) {
-    sendResponse({ ok: false, error: 'private-storage-unavailable' });
+  if (!bookmarkSyncService) {
+    sendResponse({ ok: false, error: 'bookmarks-unavailable' });
     return;
   }
-  const request = WebDavRecords.readWebDavRequest(message);
-  if (!request) {
-    sendResponse({ ok: false, error: 'invalid-request' });
-    return;
-  }
-  webDavSyncController.handle(request).then((result) => sendResponse({ ok: true, ...result }))
-    .catch((error: unknown) => sendResponse(WebDavRecords.failureReply(error)));
+  bookmarkSyncService.handle(message).then((reply) => sendResponse(reply))
+    .catch((error: unknown) => sendResponse({ ok: false, error: bookmarkSyncErrorCode(error) }));
   return true;
 };
 
@@ -356,7 +359,7 @@ const webAppearance = LumnoWebAppearance.create();
 // and the router rejects an action registered twice. Exported for the
 // background tests that check which actions it accepts.
 export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
-  { webdav: handleWebDavMessage },
+  { bookmarkSync: handleBookmarkSyncMessage },
   TAB_MESSAGE_HANDLERS,
   SHORTCUT_MESSAGE_HANDLERS,
   PIP_MESSAGE_HANDLERS,

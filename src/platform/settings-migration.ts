@@ -62,6 +62,8 @@ async function runSettingsMigrations(chromeApi: StorageChromeApi | null | undefi
     readArea(chromeApi, localArea, reads.local)
   ]);
   const plan = planSettingsMigrations(version, { sync: syncValues, local: localValues });
+  // The sync writes below only remove values an older version kept there;
+  // no setting is ever written to browser sync any more.
   await writeArea(chromeApi, syncArea, plan.patch.sync);
   await writeArea(chromeApi, localArea, plan.patch.local);
   await callStorage(chromeApi, (done) => localArea.set({ [settingsSchemaVersion.key]: plan.version }, done));

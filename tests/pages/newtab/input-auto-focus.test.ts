@@ -46,7 +46,7 @@ async function openNewtab(sync: Record<string, unknown>, search = '') {
   // The tab is in the foreground (JSDOM reports no focus by default).
   vi.spyOn(document, 'hasFocus').mockReturnValue(true);
   const browser = createBrowserFake({ sync });
-  const set = vi.spyOn(browser.storage.sync, 'set');
+  const set = vi.spyOn(browser.storage.local, 'set');
   await bootNewtab(browser);
   await pause(250);
   return { ...address, set };

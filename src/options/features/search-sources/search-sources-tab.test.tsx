@@ -45,8 +45,8 @@ async function setUpWithProviders(stored: Record<string, unknown> = {}) {
   });
   await view.settings.settle();
   const saved = () => ({
-    custom: readKeys(view.settings.data.sync[Settings.siteSearchCustom.key]),
-    disabled: view.settings.data.sync[Settings.siteSearchDisabled.key]
+    custom: readKeys(view.settings.data.local[Settings.siteSearchCustom.key]),
+    disabled: view.settings.data.local[Settings.siteSearchDisabled.key]
   });
   return { ...view, saved };
 }

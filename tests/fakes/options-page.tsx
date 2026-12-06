@@ -67,11 +67,6 @@ function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
       win: window,
       animatePanel: (mutateLayout) => mutateLayout()
     }),
-    // The account cards reach browser storage and the worker as they start;
-    // tests of them build their own.
-    get account(): OptionsPage['account'] {
-      throw new Error('This Options view test has no account');
-    },
     showToast,
     notifyNewtab,
     hideTooltip: vi.fn(),

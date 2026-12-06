@@ -113,7 +113,7 @@ describe('Tab switcher placement', () => {
 });
 
 describe('Tab switcher theme', () => {
-  it('applies the stored theme, follows its changes in sync storage, and reads it again on reopening', async () => {
+  it('applies the stored theme, follows its changes in local storage, and reads it again on reopening', async () => {
     const page = await bootTabSwitcherPage({ sync: { [THEME_KEY]: 'dark' } });
     openDefault(page);
     await settle();
@@ -122,7 +122,7 @@ describe('Tab switcher theme', () => {
     page.changeStorage(THEME_KEY, 'light');
     expect(themeOf(page)).toBe('light');
     page.changeStorage(THEME_KEY, 'dark', 'local');
-    expect(themeOf(page)).toBe('light');
+    expect(themeOf(page)).toBe('dark');
 
     page.press('Escape');
     page.changeStorage(THEME_KEY, 'dark');

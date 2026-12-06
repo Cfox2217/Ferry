@@ -38,7 +38,7 @@ describe('the mask and filter sliders', () => {
   it('snap to their marks only while dragged, and the mask saves once it settles', async () => {
     installImageFake();
     const { runtime, browser } = await createRuntime();
-    const syncWrites = vi.spyOn(browser.storage.sync, 'set');
+    const syncWrites = vi.spyOn(browser.storage.local, 'set');
     runtime.createControls();
     openPanel(runtime);
     await runtime.bootstrapInitialWallpaperOverlay();

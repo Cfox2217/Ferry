@@ -18,7 +18,7 @@ async function openNewtabWithCards(browser: Browser, fixtures: { url(path: strin
     for (const url of ${JSON.stringify(SITES)}) {
       for (let visit = 0; visit < 3; visit += 1) await chrome.history.addUrl({ url: url + '?visit=' + visit });
     }
-    await chrome.storage.sync.set(${JSON.stringify({ [SETTINGS.recentCount.key]: 8 })});
+    await chrome.storage.local.set(${JSON.stringify({ [SETTINGS.recentCount.key]: 8 })});
   })()`);
   await page.goto(browser.extensionUrl('newtab.html'));
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);

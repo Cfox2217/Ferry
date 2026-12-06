@@ -41,7 +41,6 @@ describe('selection toolbar wiring', () => {
       'src/domain/settings/newtab-shortcuts.ts',
       'src/domain/settings/page-cache.ts',
       'src/domain/settings/schema.ts',
-      'src/domain/settings/sync-state.ts',
       'src/platform/content-registry.ts',
       'src/platform/messaging.ts',
       'src/platform/provider-storage.ts',

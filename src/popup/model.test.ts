@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import zhCnMessages from '../../_locales/zh_CN/messages.json';
 import { REPO_ROOT } from '../../tests/fakes/css';
 import { missingMessages } from '../../tests/fakes/locale-messages';
-import { buildModel, describePage, formatSyncTime, type PopupState, type PopupSyncStatus } from './model';
+import { buildModel, describePage, type PopupState } from './model';
 import type { PopupActionId, PopupActionModel, PopupModel, PopupSettingRowModel } from './react/popup-view';
 
 const zh: Record<string, { message: string }> = zhCnMessages;
@@ -29,7 +29,6 @@ function state(overrides: Partial<PopupState> = {}): PopupState {
     },
     settingsExpanded: false,
     pip: { supported: true, hasVideo: false, active: false, menuExpanded: false },
-    syncStatus: null,
     version: '1.1.3',
     lang: 'zh-CN',
     now: NOW,
@@ -97,13 +96,12 @@ describe('Popup model on a web page', () => {
     });
   });
 
-  it('ends with icon links and the version, without a sync status unless WebDAV is on', () => {
+  it('ends with icon links and the version', () => {
     const model = buildModel(state(), t);
     expect(model.links.map((link) => [link.id, link.label])).toEqual([
       ['release', '更新日志'], ['feedback', '反馈'], ['shortcuts', '设置快捷键'], ['settings', '设置']
     ]);
     model.links.forEach((link) => expect(link.iconName).toMatch(/^ri-/));
-    expect(model.sync).toBeNull();
     expect(model.version).toBe('Lumno 1.1.3');
   });
 });
@@ -203,27 +201,6 @@ describe('Popup page icons', () => {
   });
 });
 
-describe('Popup WebDAV status', () => {
-  const sync = (status: Partial<PopupSyncStatus>) =>
-    buildModel(state({ syncStatus: { enabled: true, state: 'ready', error: '', lastSyncAt: null, ...status } }), t).sync;
-
-  it('tells the last sync time, a sync in progress and states that need the person', () => {
-    expect(sync({ enabled: false, lastSyncAt: NOW })).toBeNull();
-    expect(sync({ lastSyncAt: NOW - 2 * 60 * 1000 })).toEqual({ label: 'WebDAV 已同步 · 2分钟前', tone: 'ok' });
-    expect(sync({ state: 'syncing' })?.tone).toBe('busy');
-    expect(sync({ state: 'pending' })?.tone).toBe('busy');
-    expect(sync({ state: 'error' })?.label).toBe('WebDAV 同步失败');
-    expect(sync({ state: 'conflict' })?.tone).toBe('error');
-    expect(formatSyncTime(NOW - 3 * 3600 * 1000, NOW, 'en')).toBe('3 hours ago');
-  });
-
-  it('shows a rate-limited connection as waiting, not syncing', () => {
-    ['http-429', 'http-503'].forEach((error) => {
-      expect(sync({ state: 'pending', error }), error).toEqual({ label: 'WebDAV 等待重试', tone: 'waiting' });
-    });
-  });
-});
-
 describe('Popup strings', () => {
   it('finds every string the model asks for in every language', () => {
     const keys = new Set<string>();
@@ -240,10 +217,7 @@ describe('Popup strings', () => {
       state({ pip: { ...PIP_WITH_VIDEO, menuExpanded: true } }),
       state({ pip: { ...PIP_WITH_VIDEO, active: true } }),
       state({ tab: browserPage, restricted: true, documentPipEnabled: true }),
-      state({ tab: null }),
-      ...['ready', 'syncing', 'error', 'conflict'].map((syncState) =>
-        state({ syncStatus: { enabled: true, state: syncState, error: '', lastSyncAt: NOW } })),
-      state({ syncStatus: { enabled: true, state: 'pending', error: 'http-429', lastSyncAt: NOW } })
+      state({ tab: null })
     ].forEach((each) => buildModel(each, record));
     expect(keys.size).toBeGreaterThan(20);
     expect(missingMessages(keys)).toEqual([]);

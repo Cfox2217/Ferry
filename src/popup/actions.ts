@@ -69,7 +69,7 @@ class PopupActions {
         ? this.ports.sendMessage({ action: 'openReleasePage', reason: 'manual' })
         : this.ports.sendMessage({
           action: 'openOptionsPage',
-          ...(id === 'feedback' ? { hash: 'general' } : id === 'sync' ? { hash: 'account' } : {})
+          ...(id === 'feedback' ? { hash: 'general' } : {})
         });
     reply.then(() => this.ports.closePopup());
   }

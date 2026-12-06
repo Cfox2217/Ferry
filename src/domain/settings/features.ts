@@ -247,11 +247,12 @@ const engagementNoticeState = defineSetting({
   schema: opaque()
 });
 
-// Feature hints the user closed, by hint id and version: on every signed-in
-// browser, on this device, or for this browser session.
+// Feature hints the user closed, by hint id and version. The first family
+// keeps its old prefix (dismissals written by earlier versions) but now
+// lives on this device: settings no longer sync.
 const featureHintDismissedEverywhere = defineSettingFamily({
   prefix: '_x_lumno_feature_hint_sync_dismissed_2026_',
-  area: 'browserSync',
+  area: 'device',
   schema: flag(false)
 });
 

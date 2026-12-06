@@ -8,7 +8,7 @@ import * as LumnoMessaging from '../../platform/messaging';
 import { useStore } from '../../shared/react/use-store';
 import { followStickyTabs } from '../dom/sticky-tabs';
 import { markBrowserUnsupportedSettings } from '../dom/unsupported-settings';
-import { AccountTab } from '../features/account/account-tab';
+import { BookmarkSyncTab } from '../features/bookmark-sync/bookmark-sync-tab';
 import { AppearanceTab } from '../features/appearance/appearance-tab';
 import { BlacklistTab } from '../features/blacklist/blacklist-tab';
 import { GeneralTab } from '../features/general/general-tab';
@@ -30,7 +30,7 @@ interface OptionsAppProps {
 
 const TABS: ReadonlyArray<[SettingsTabKey, () => ReactNode]> = [
   ['general', () => <GeneralTab />],
-  ['account', () => <AccountTab />],
+  ['account', () => <BookmarkSyncTab />],
   ['appearance', () => <AppearanceTab />],
   ['shortcuts', () => <SearchSourcesTab />],
   ['blacklist', () => <BlacklistTab />],

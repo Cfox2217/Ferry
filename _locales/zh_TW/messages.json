@@ -1002,16 +1002,16 @@
     "message": "關閉新桌布提示"
   },
   "newtab_webdav_feature_hint_badge": {
-    "message": "測試中"
+    "message": "新功能"
   },
   "newtab_webdav_feature_hint_text": {
-    "message": "WebDAV 同步開放測試：透過雲端硬碟或 NAS 同步設定、圖示和桌布，還能跨瀏覽器使用。"
+    "message": "書籤同步開放測試：透過你自己的 WebDAV 伺服器同步一個書籤資料夾，還能跨瀏覽器使用。"
   },
   "newtab_webdav_feature_hint_link": {
-    "message": "前往設定"
+    "message": "去設定"
   },
   "newtab_webdav_feature_hint_close": {
-    "message": "關閉 WebDAV 提示"
+    "message": "關閉書籤同步提示"
   },
   "newtab_help_center_ask_feature_hint_badge": {
     "message": "新功能"
@@ -3865,5 +3865,170 @@
   },
   "popup_recent_unpinned": {
     "message": "已取消釘選"
+  },
+  "settings_tab_bookmark_sync": {
+    "message": "書籤同步"
+  },
+  "bookmark_sync_title": {
+    "message": "書籤同步"
+  },
+  "bookmark_sync_desc": {
+    "message": "把選取的書籤資料夾同步到你自己的 WebDAV 伺服器。只同步書籤；設定只保存在本機。"
+  },
+  "bookmark_sync_url_label": {
+    "message": "WebDAV 位址"
+  },
+  "bookmark_sync_file_label": {
+    "message": "書籤檔案"
+  },
+  "bookmark_sync_username_label": {
+    "message": "使用者名稱"
+  },
+  "bookmark_sync_password_label": {
+    "message": "應用程式密碼"
+  },
+  "bookmark_sync_folder_label": {
+    "message": "本機書籤資料夾"
+  },
+  "bookmark_sync_folder_choose": {
+    "message": "請選擇…"
+  },
+  "bookmark_sync_interval_label": {
+    "message": "自動同步"
+  },
+  "bookmark_sync_interval_manual": {
+    "message": "僅手動"
+  },
+  "bookmark_sync_interval_minutes": {
+    "message": "{n} 分鐘"
+  },
+  "bookmark_sync_interval_hours": {
+    "message": "{n} 小時"
+  },
+  "bookmark_sync_interval_days": {
+    "message": "{n} 天"
+  },
+  "bookmark_sync_save": {
+    "message": "儲存並同步"
+  },
+  "bookmark_sync_now": {
+    "message": "立即同步"
+  },
+  "bookmark_sync_test": {
+    "message": "測試連線"
+  },
+  "bookmark_sync_disable": {
+    "message": "關閉同步"
+  },
+  "bookmark_sync_disabled": {
+    "message": "已關閉自動同步。"
+  },
+  "bookmark_sync_forget_title": {
+    "message": "清除同步設定"
+  },
+  "bookmark_sync_forget_desc": {
+    "message": "刪除本機保存的伺服器位址、密碼和同步快取；不會刪除本機或伺服器上的書籤。"
+  },
+  "bookmark_sync_forget": {
+    "message": "清除設定"
+  },
+  "bookmark_sync_forget_confirm": {
+    "message": "確認清除"
+  },
+  "bookmark_sync_forgotten": {
+    "message": "同步設定已清除。"
+  },
+  "bookmark_sync_status_loading": {
+    "message": "正在讀取狀態…"
+  },
+  "bookmark_sync_status_off": {
+    "message": "未開啟。"
+  },
+  "bookmark_sync_status_unconfigured": {
+    "message": "尚未設定。"
+  },
+  "bookmark_sync_status_syncing": {
+    "message": "正在同步…"
+  },
+  "bookmark_sync_status_last": {
+    "message": "上次同步：{time}"
+  },
+  "bookmark_sync_status_ready": {
+    "message": "已開啟，等待首次同步。"
+  },
+  "bookmark_sync_result": {
+    "message": "完成：本機 {local} 項、伺服器 {remote} 項變更，衝突 {conflicts} 個。"
+  },
+  "bookmark_sync_summary": {
+    "message": "上次同步改動：本機 {local} 項，伺服器 {remote} 項，衝突 {conflicts} 個。"
+  },
+  "bookmark_sync_test_ok": {
+    "message": "連線成功。"
+  },
+  "bookmark_sync_saved": {
+    "message": "已儲存並開啟同步。"
+  },
+  "bookmark_sync_error_url_required": {
+    "message": "請填寫 WebDAV 位址。"
+  },
+  "bookmark_sync_error_url_invalid": {
+    "message": "WebDAV 位址格式不正確。"
+  },
+  "bookmark_sync_error_url_insecure": {
+    "message": "請使用 https:// 位址（本機測試可用 http://localhost）。"
+  },
+  "bookmark_sync_error_file_name": {
+    "message": "書籤檔案名稱不能以 / 開頭，也不能包含 ..、? 或 #。"
+  },
+  "bookmark_sync_error_folder": {
+    "message": "請選擇要同步的本機書籤資料夾。"
+  },
+  "bookmark_sync_error_folder_missing": {
+    "message": "選取的書籤資料夾已不存在，請重新選擇。"
+  },
+  "bookmark_sync_error_auth": {
+    "message": "伺服器拒絕了使用者名稱或密碼。"
+  },
+  "bookmark_sync_error_network": {
+    "message": "無法連線伺服器，請檢查位址和網路。"
+  },
+  "bookmark_sync_error_timeout": {
+    "message": "連線伺服器逾時。"
+  },
+  "bookmark_sync_error_locked": {
+    "message": "另一個裝置正在同步，請稍後再試。"
+  },
+  "bookmark_sync_error_not_found": {
+    "message": "伺服器上找不到該目錄或檔案。"
+  },
+  "bookmark_sync_error_redirect": {
+    "message": "伺服器回傳了重新導向，請直接填寫最終位址。"
+  },
+  "bookmark_sync_error_xbel": {
+    "message": "伺服器上的書籤檔案不是有效的 XBEL 檔案。"
+  },
+  "bookmark_sync_error_failsafe": {
+    "message": "這次同步會刪除過多書籤，已停止以防誤刪。請檢查伺服器檔案或重新儲存設定。"
+  },
+  "bookmark_sync_error_profile": {
+    "message": "同步設定不完整，請先儲存伺服器和資料夾。"
+  },
+  "bookmark_sync_error_bookmarks": {
+    "message": "瀏覽器書籤介面不可用。"
+  },
+  "bookmark_sync_error_disabled": {
+    "message": "書籤同步尚未開啟。"
+  },
+  "bookmark_sync_error_forbidden": {
+    "message": "只有設定頁可以管理書籤同步。"
+  },
+  "bookmark_sync_error_generic": {
+    "message": "同步失敗：{reason}"
+  },
+  "bookmark_sync_url_hint": {
+    "message": "位址要填到可寫目錄。堅果雲的 /dav/ 根目錄不可寫，請使用 /dav/我的堅果雲/ 這類子目錄。"
+  },
+  "bookmark_sync_error_read_only": {
+    "message": "該目錄唯讀。請填寫可寫目錄；堅果雲根目錄 /dav/ 不可寫，請使用 /dav/我的堅果雲/。"
   }
 }

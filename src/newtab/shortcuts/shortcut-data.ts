@@ -3,14 +3,13 @@
 // page makes to them, which tell the tiles through `shortcutEvents`.
 import { getUndoShortcutLabels } from '../bookmarks/bookmark-drag-rules';
 import * as LumnoShortcutStorage from '../../platform/shortcut-storage';
-import { isRecord, isThenable } from '../../platform/storage-call';
+import { isThenable } from '../../platform/storage-call';
 import * as ShortcutConstants from '../../domain/shortcuts/constants';
 import * as ShortcutNormalize from '../../domain/shortcuts/normalize';
 import * as ShortcutStoragePlan from '../../domain/shortcuts/storage-plan';
 import { getShortcutUrl, isShortcutFolder } from '../../domain/shortcuts/normalize';
 import { DEFAULT_MAX_SHORTCUTS, DEFAULT_SHORTCUTS_SYNC_RESERVE_BYTES } from '../../domain/shortcuts/constants';
 import { NEWTAB_SHORTCUT_LIST_SETTINGS, newtabShortcutIcons, newtabShortcutsLocalOverflow, shortcutFolderBindings } from '../../domain/settings/newtab-shortcuts';
-import { webdavStatus } from '../../domain/settings/sync-state';
 import * as NEWTAB_SHORTCUT_ICON_STORE from './shortcut-icon-store';
 import * as NEWTAB_BOOKMARK_MOVE_HISTORY from '../bookmarks/bookmark-move-history';
 import type { StorageAreaLike, StorageItems } from '../../domain/storage-port';
@@ -521,19 +520,15 @@ function createShortcutData(deps: ShortcutDataDeps) {
           result.syncLimited && overflowShortcutId &&
           result.localOnlyIds.includes(overflowShortcutId)
         );
-        // With WebDAV on, a shortcut past the browser's sync space still
-        // reaches other devices, so there is nothing to warn about.
-        return (shouldWarnAboutSyncLimit ? isWebDavSyncEnabled() : Promise.resolve(true)).then((webdav) => {
-          if (!webdav) {
-            showToast(t(
-              'newtab_shortcuts_sync_limit_reached',
-              'Shortcuts exceed the browser’s sync space, so new ones stay on this device. Turn on WebDAV in Settings to sync them too.'
-            ), false, { duration: 5200 });
-          } else if (toastMessage) {
-            showToast(toastMessage);
-          }
-          return true;
-        });
+        if (shouldWarnAboutSyncLimit) {
+          showToast(t(
+            'newtab_shortcuts_sync_limit_reached',
+            'Shortcuts exceed the browser’s sync space, so new ones stay on this device.'
+          ), false, { duration: 5200 });
+        } else if (toastMessage) {
+          showToast(toastMessage);
+        }
+        return true;
       })
       .catch(async (error) => {
         if (didWriteIcons) {
@@ -555,35 +550,10 @@ function createShortcutData(deps: ShortcutDataDeps) {
       });
   };
 
-  // The stored WebDAV status while sync is on; null while it is off.
-  function readWebDavStatus(): Promise<Record<string, unknown> | null> {
-    const localArea = chrome && chrome.storage ? chrome.storage.local : null;
-    if (!localArea || !webdavStatus.key) {
-      return Promise.resolve(null);
-    }
-    return new Promise((resolve) => {
-      try {
-        localArea.get([webdavStatus.key], (result: StorageItems | undefined) => {
-          const status = result ? result[webdavStatus.key] : null;
-          resolve(!getShortcutStorageLastError() && isRecord(status) && status.enabled === true ? status : null);
-        });
-      } catch {
-        resolve(null);
-      }
-    });
-  }
-
-  function isWebDavSyncEnabled(): Promise<boolean> {
-    return readWebDavStatus().then(Boolean);
-  }
-
-  // Whether WebDAV is backing up shortcuts right now. An error, or a
-  // first-join choice or conflict waiting on the user, holds every upload.
+  // Settings no longer sync between devices, so shortcuts are not backed up
+  // anywhere else; bookmark-to-shortcut transfers no longer wait for one.
   function isWebDavBackingUpShortcuts(): Promise<boolean> {
-    return readWebDavStatus().then((status) => {
-      const state = status ? status.state : '';
-      return state === 'ready' || state === 'syncing' || state === 'pending';
-    });
+    return Promise.resolve(false);
   }
 
   function getShortcutGroups(): ShortcutGroup[] {

@@ -12,7 +12,13 @@ interface MemorySettingsOptions {
 }
 
 function createMemorySettings(options: MemorySettingsOptions = {}) {
-  const data: Record<AreaName, StorageItems> = { sync: { ...options.sync }, local: { ...options.local } };
+  // Settings live in local storage now. Keep legacy `sync` fixtures readable
+  // by seeding local, and mirror local writes back so older assertions that
+  // look at the sync area still see what the page saved.
+  const data: Record<AreaName, StorageItems> = {
+    sync: { ...options.sync },
+    local: { _x_lumno_settings_migrated_from_sync_2026_unique_: true, ...options.sync, ...options.local }
+  };
   const listeners: StorageChangeListener[] = [];
   const state = { failWrites: false };
   const runtime: { lastError: { message: string } | null } = { lastError: null };
@@ -36,6 +42,7 @@ function createMemorySettings(options: MemorySettingsOptions = {}) {
         if (callback) callback();
         runtime.lastError = null;
         if (!state.failWrites) {
+          if (name === 'local') Object.assign(data.sync, values);
           emit(name, Object.fromEntries(Object.entries(values).map(([key, value]) => [key, { newValue: value }])));
         }
       },
@@ -70,7 +77,9 @@ function createMemorySettings(options: MemorySettingsOptions = {}) {
     // Another page stored `value` under `key` in the `name` area.
     receive(name: AreaName, key: string, value: unknown) {
       data[name][key] = value;
+      if (name === 'sync') data.local[key] = value;
       emit(name, { [key]: { newValue: value } });
+      if (name === 'sync') emit('local', { [key]: { newValue: value } });
     }
   };
 }

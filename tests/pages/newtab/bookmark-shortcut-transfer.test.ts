@@ -5,9 +5,9 @@ import { required } from '../../fakes/dom';
 import { openDragPage, type DragPage, type DragPageOptions } from './drag-page';
 
 // Dragging between New Tab's bookmarks, shortcuts and recent sites, and the
-// undo (⌘Z) / redo (⇧⌘Z) history those drags share. With a WebDAV backup
-// covering the shortcuts, a bookmark dragged to the shortcuts moves there;
-// without one it is copied.
+// undo (⌘Z) / redo (⇧⌘Z) history those drags share. Shortcuts are not backed
+// up to another device, so a bookmark dragged to the shortcuts is copied and
+// the bookmark stays where it is.
 
 const FOLDER_ITEM_ICONS_KEY = '_x_extension_shortcut_folder_item_icons_2026_unique_';
 const SHORTCUT_ICONS_KEY = '_x_extension_newtab_shortcut_icons_2026_unique_';
@@ -38,20 +38,7 @@ async function storedShortcut(newtab: DragPage, title: string) {
 }
 
 describe('a bookmark dragged to the shortcuts', () => {
-  it('moves there with a backup, silently, and undo and redo replay it', async () => {
-    const newtab = await open({ webdavBackup: true });
-    await newtab.dragTo(newtab.card('link'), newtab.shortcutSlot(1));
-    expect(state(newtab)).toEqual([['One', 'Link', 'Two'], ['Start', 'Folder']]);
-    for (let cycle = 0; cycle < 3; cycle += 1) {
-      await newtab.undo();
-      expect(state(newtab)).toEqual([['One', 'Two'], ['Start', 'Link', 'Folder']]);
-      await newtab.redo();
-      expect(state(newtab)).toEqual([['One', 'Link', 'Two'], ['Start', 'Folder']]);
-    }
-    expect(newtab.toast()).toBe('');
-  });
-
-  it('is copied without a backup, leaving the bookmarks untouched through undo and redo', async () => {
+  it('is copied, leaving the bookmarks untouched through undo and redo', async () => {
     const newtab = await open();
     await newtab.dragTo(newtab.card('link'), newtab.shortcutSlot(1));
     expect(state(newtab)).toEqual([['One', 'Link', 'Two'], ['Start', 'Link', 'Folder']]);
@@ -66,16 +53,6 @@ describe('a bookmark dragged to the shortcuts', () => {
     expect(newtab.bookmarks.changes()).toEqual([]);
   });
 
-  it('moves the shortcut that has its website already rather than adding another', async () => {
-    const newtab = await open({
-      webdavBackup: true,
-      bookmarks: [{ id: '20', title: 'Start', url: 'https://start.example/' }, { id: 'dup', title: 'One again', url: 'https://one.example/' }]
-    });
-    await newtab.dragTo(newtab.card('dup'), newtab.shortcutSlot(2));
-    expect(newtab.shortcuts()).toEqual(['Two', 'One']);
-    await newtab.undo();
-    expect(state(newtab)).toEqual([['One', 'Two'], ['Start', 'One again']]);
-  });
 });
 
 describe('a shortcut dragged to the bookmarks', () => {
@@ -176,7 +153,7 @@ describe('failures during a transfer', () => {
   });
 
   it('keeps the bookmark where it was when the shortcuts cannot be saved', async () => {
-    const newtab = await open({ webdavBackup: true });
+    const newtab = await open();
     newtab.failWrites(true);
     await newtab.dragTo(newtab.card('link'), newtab.shortcutSlot(1));
     newtab.failWrites(false);
@@ -206,7 +183,7 @@ describe('sorting the shortcuts', () => {
       expect(newtab.shortcuts()).toEqual(['Two', 'One']);
     }
     expect(newtab.toast()).toBe('');
-    const saves = vi.spyOn(newtab.browser.storage.sync, 'set');
+    const saves = vi.spyOn(newtab.browser.storage.local, 'set');
     await newtab.drag(newtab.tile('One'), [[newtab.shortcutSlot(0)[0], 420], [newtab.shortcutSlot(2)[0] + 30, 432]]);
     await newtab.advance(200);
     expect(newtab.shortcuts()).toEqual(['Two', 'One']);

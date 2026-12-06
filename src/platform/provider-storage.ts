@@ -1,17 +1,15 @@
 // The area provider-scoped settings live in: browser sync, or this device's
 // local storage when the user keeps them here (local-primary mode).
-import { localPrimary } from '../domain/settings/sync-state';
 import type {
   StorageAreaLike,
   StorageChangeEventLike,
   StorageChangeListener,
-  StorageChanges,
   StorageItems,
   StorageKeys
 } from '../domain/storage-port';
 
 import type { AreaName, FacadeCallback, ProviderStorageOptions, ProviderStorageRuntime, StorageAreaFacade, StorageChromeApi, StorageMethod } from './settings-storage';
-import { STORAGE_ACCESS_DENIED_PATTERN, errorMessage, getStorageRetryDelay, isStorageRateLimitError, rateLimitRetryingAreas, toError } from './settings-storage';
+import { getStorageRetryDelay, isStorageRateLimitError, rateLimitRetryingAreas, toError } from './settings-storage';
 
 // One provider storage runtime (and storage listener) per extension API
 // object in each script.
@@ -21,15 +19,19 @@ const providerStorageRuntimes = new WeakMap<object, ProviderStorageRuntime>();
 // so a failed read is retried instead of silently choosing browser sync.
 const MODE_READ_RETRY_DELAYS_MS = [100, 400, 1600];
 
-// Which area holds the settings: browser sync, or this device's local
-// storage while the user keeps them here. Read once, then followed.
+// Settings now live on this device only. The sync area is still read once
+// after upgrading: values the previous version kept there are copied into
+// local storage where local has none, so a user's customization survives the
+// removal of settings sync. Nothing is ever written back to sync.
+const MIGRATED_FLAG_KEY = '_x_lumno_settings_migrated_from_sync_2026_unique_';
+const SETTINGS_SYNC_MIGRATED_KEY = MIGRATED_FLAG_KEY;
+
 class StorageMode {
-  activeAreaName: AreaName;
-  // False only when the mode could not be read at all; the active area is
-  // then the default, not a choice the user made.
+  activeAreaName: AreaName = 'local';
   known = true;
-  // A change seen before the first read answered wins over that read.
-  private observedChange = false;
+  // Until the one-time copy from browser sync succeeded, a key missing from
+  // local storage is still read from sync. Writes always go local.
+  fallbackToSync = false;
   private readonly chromeApi: StorageChromeApi | null | undefined;
   readonly syncArea: StorageAreaLike | null;
   readonly localArea: StorageAreaLike | null;
@@ -41,69 +43,90 @@ class StorageMode {
     this.syncArea = storage && storage.sync ? storage.sync : null;
     this.localArea = storage && storage.local ? storage.local : this.syncArea;
     this.retryDelays = retryDelays;
-    this.activeAreaName = this.syncArea ? 'sync' : (this.localArea ? 'local' : '');
   }
 
   activeArea(): StorageAreaLike | null {
-    return this.activeAreaName === 'local' ? this.localArea : (this.syncArea || this.localArea);
+    return this.localArea;
   }
 
-  // Reads which area holds the settings, retrying a read that fails before
-  // giving up on the default.
+  // Copies settings the previous version kept in browser sync into local
+  // storage once. A failed read leaves the flag unset, so the next start
+  // tries again; the active area is local either way.
   read(): Promise<AreaName> {
     return new Promise<AreaName>((resolve) => {
-      const modeArea = this.localArea;
-      if (!modeArea || typeof modeArea.get !== 'function') {
-        resolve(this.activeAreaName);
+      const localArea = this.localArea;
+      const syncArea = this.syncArea;
+      if (!localArea || typeof localArea.get !== 'function'
+          || !syncArea || typeof syncArea.get !== 'function' || syncArea === localArea) {
+        resolve('local');
         return;
       }
-      this.readAttempt(modeArea, 0, resolve);
+      if (typeof localArea.set !== 'function') {
+        // A read-only stand-in (tests, a locked storage): read through to
+        // sync for the values local does not have yet.
+        this.fallbackToSync = true;
+        resolve('local');
+        return;
+      }
+      localArea.get([MIGRATED_FLAG_KEY], (flagItems) => {
+        if (!flagItems || flagItems[MIGRATED_FLAG_KEY] === true) {
+          resolve('local');
+          return;
+        }
+        const migrate = (syncItems: StorageItems | null | undefined): void => {
+          if (!syncItems || typeof syncItems !== 'object') {
+            resolve('local');
+            return;
+          }
+          const keys = Object.keys(syncItems).filter((key) => key !== MIGRATED_FLAG_KEY);
+          if (keys.length === 0) {
+            // Nothing to carry over. Leave storage untouched (a flag write
+            // here would look like a setting change to every page), and
+            // simply check again the next time a worker starts.
+            resolve('local');
+            return;
+          }
+          localArea.get(keys, (localItems) => {
+            const local = localItems && typeof localItems === 'object' ? localItems : {};
+            const missing: StorageItems = {};
+            for (const key of keys) {
+              if (typeof syncItems[key] !== 'undefined' && typeof local[key] === 'undefined') {
+                missing[key] = syncItems[key];
+              }
+            }
+            if (Object.keys(missing).length === 0) {
+              // Everything is already on this device; no flag is needed to
+              // keep it that way.
+              resolve('local');
+              return;
+            }
+            localArea.set({ ...missing, [MIGRATED_FLAG_KEY]: true }, () => resolve('local'));
+          });
+        };
+        // Chrome reads every key for null. A stand-in that cannot answer
+        // that simply skips the copy; local storage stays authoritative.
+        try {
+          const pending = syncArea.get(null, (items) => {
+            if (items === null || items === undefined) resolve('local');
+            else migrate(items);
+          });
+          if (pending && typeof pending.then === 'function') {
+            pending.then((items) => migrate(items)).catch(() => resolve('local'));
+          }
+        } catch (_error) {
+          resolve('local');
+        }
+      });
     });
   }
 
-  // Follows the user switching where settings are kept.
-  watch(onChanged: StorageChangeEventLike | null | undefined): void {
-    if (!onChanged || typeof onChanged.addListener !== 'function') {
-      return;
-    }
-    onChanged.addListener((changes: StorageChanges, areaName: string) => {
-      if (areaName === 'local' && changes[localPrimary.key]) {
-        this.observedChange = true;
-        this.known = true;
-        this.activeAreaName = changes[localPrimary.key].newValue === true ? 'local' : (this.syncArea ? 'sync' : 'local');
-      }
-    });
+  // There is no mode to follow any more.
+  watch(_onChanged: StorageChangeEventLike | null | undefined): void {
+    // no-op
   }
 
-  private readAttempt(modeArea: StorageAreaLike, attempt: number, resolve: (name: AreaName) => void): void {
-    let settled = false;
-    const finish = (result: StorageItems | null | undefined, error?: unknown): void => {
-      if (settled) return;
-      settled = true;
-      const lastError = error || (this.chromeApi && this.chromeApi.runtime && this.chromeApi.runtime.lastError);
-      if (lastError && !this.observedChange && this.retryAfterFailure(modeArea, attempt, lastError, resolve)) return;
-      if (!lastError && !this.observedChange && result && result[localPrimary.key] === true) this.activeAreaName = 'local';
-      resolve(this.activeAreaName);
-    };
-    try {
-      const pending = modeArea.get([localPrimary.key], (result) => finish(result));
-      if (pending && typeof pending.then === 'function') {
-        pending.then((result) => finish(result)).catch((error: unknown) => finish(null, error || new Error('storage-read-failed')));
-      }
-    } catch (error) { finish(null, error); }
-  }
-
-  // Tries again after a failed read; true when it will. Still unreadable
-  // after the last try: keeps the default but says so, so callers that
-  // would copy settings elsewhere can refuse instead of guessing.
-  private retryAfterFailure(modeArea: StorageAreaLike, attempt: number, lastError: unknown, resolve: (name: AreaName) => void): boolean {
-    const accessDenied = STORAGE_ACCESS_DENIED_PATTERN.test(errorMessage(lastError));
-    if (!accessDenied && attempt < this.retryDelays.length) {
-      setTimeout(() => this.readAttempt(modeArea, attempt + 1, resolve), this.retryDelays[attempt]);
-      return true;
-    }
-    this.known = false;
-    try { console.warn('[Lumno] Could not read the settings storage mode.', lastError); } catch (_error) { /* ignore */ }
+  private retryAfterFailure(_modeArea: StorageAreaLike, _attempt: number, _lastError: unknown, resolve: (name: AreaName) => void): boolean {
+    resolve('local');
     return false;
   }
 }
@@ -228,7 +251,24 @@ function createAreaFacade(provider: ProviderStorage, modeReady: Promise<AreaName
       const callback = typeof keysOrCallback === 'function' ? keysOrCallback : maybeCallback;
       const keys = typeof keysOrCallback === 'function' || keysOrCallback === undefined ? null : keysOrCallback;
       return invoke<StorageItems>(provider, modeReady, {
-        method: 'get', writtenKeys: null, emptyResult: {}, operation: (target, done) => target.get(keys, done), callback: callback || null
+        method: 'get', writtenKeys: null, emptyResult: {},
+        operation: (target, done) => target.get(keys, (items) => {
+          const syncArea = provider.mode.syncArea;
+          if (!provider.mode.fallbackToSync || !syncArea || keys === null || !items) {
+            done(items);
+            return;
+          }
+          const keyList = Array.isArray(keys)
+            ? keys
+            : (typeof keys === 'string' ? [keys] : Object.keys(keys));
+          const missing = keyList.filter((key) => typeof items[key] === 'undefined');
+          if (!missing.length) {
+            done(items);
+            return;
+          }
+          syncArea.get(missing, (fallback) => done({ ...(fallback || {}), ...items }));
+        }),
+        callback: callback || null
       });
     },
     set(items: StorageItems, callback?: FacadeCallback<void>) {
@@ -321,6 +361,7 @@ function addStorageChangeListener(
 
 export {
   MODE_READ_RETRY_DELAYS_MS,
+  SETTINGS_SYNC_MIGRATED_KEY,
   addStorageChangeListener,
   createProviderStorageRuntime,
   getProviderStorage

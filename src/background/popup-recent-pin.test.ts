@@ -14,7 +14,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const page = { url: 'https://km.woa.com/articles/1', title: 'Seedance 2.5' };
 
 function createPin(pinned?: unknown, series = false) {
-  const fake = createWorkerFake({ sync: pinned === undefined ? {} : { [KEY]: pinned } });
+  const fake = createWorkerFake({ local: pinned === undefined ? {} : { [KEY]: pinned } });
   const pin = createController({
     store,
     settingsStore: createSettingsStore({ chromeApi: fake.chrome, settings: WORKER_SETTINGS }),
@@ -23,7 +23,7 @@ function createPin(pinned?: unknown, series = false) {
     createProgressId: () => 'p1'
   });
   const stored = (): Record<string, unknown>[] => {
-    const value = fake.storage.sync.values[KEY];
+    const value = fake.storage.local.values[KEY];
     return Array.isArray(value) ? value.filter(isRecord) : [];
   };
   return { pin, stored };

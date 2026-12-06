@@ -3,7 +3,6 @@
 // first, this device's overflow record for whatever does not fit.
 import * as LumnoSettings from '../domain/settings';
 import { getSiteDisplayName } from '../domain/site-display-name';
-import { isRecord } from '../platform/storage-call';
 import { createShortcutListStorage } from '../platform/shortcut-list-storage';
 import type { ShortcutListStorage } from '../platform/shortcut-list-storage';
 import type { SettingsStore } from '../platform/settings-store';
@@ -12,7 +11,6 @@ import { createInjectedAppRun } from '../platform/injection';
 import type { PageShortcutToastCommand } from '../domain/injected-commands';
 import { themeMode } from '../domain/settings/appearance';
 import { language } from '../domain/settings/locale';
-import { webdavStatus } from '../domain/settings/sync-state';
 import type { ProviderStorageRuntime } from '../platform/settings-storage';
 import { DEFAULT_MAX_SHORTCUTS } from '../domain/shortcuts/constants';
 import { createShortcutRecord, isShortcutFolder } from '../domain/shortcuts/normalize';
@@ -139,12 +137,6 @@ function getShortcutTitle(ctx: PageShortcutMenuContext, url: string, pageTitle: 
   return name || pageTitle || host;
 }
 
-async function isWebDavSyncEnabled(ctx: PageShortcutMenuContext): Promise<boolean> {
-  await ctx.settingsStore.ready;
-  const status = ctx.settingsStore.get(webdavStatus);
-  return isRecord(status) && status.enabled === true;
-}
-
 // Adds the page to the end of the last group, as the New Tab does for a
 // site added from its context menus.
 async function addPage(ctx: PageShortcutMenuContext, page: PageToShortcut, messages: Record<string, LocaleMessage>): Promise<AddResult> {
@@ -182,9 +174,7 @@ async function describeResult(ctx: PageShortcutMenuContext, result: AddResult, m
   if (result.status !== 'added') {
     return { message: translate(ctx, messages, 'toast_error', 'Action failed. Try again.'), error: true };
   }
-  // With WebDAV on, a shortcut past the browser's sync space still
-  // reaches other devices, so there is nothing to warn about.
-  if (result.localOnly && !(await isWebDavSyncEnabled(ctx))) {
+  if (result.localOnly) {
     return {
       message: translate(ctx, 
         messages,

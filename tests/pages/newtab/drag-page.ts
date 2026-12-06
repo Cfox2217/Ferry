@@ -13,7 +13,6 @@ import { onTestFinished, vi } from 'vitest';
 import { createShortcutStoragePlan } from '../../../src/domain/shortcuts/storage-plan';
 import { motionEffectsEnabled } from '../../../src/domain/settings/appearance';
 import { recentCount, recentMode } from '../../../src/domain/settings/recent-sites';
-import { webdavStatus } from '../../../src/domain/settings/sync-state';
 import { createBrowserFake, type BrowserFake, type FakeHistoryItem } from '../../fakes/browser';
 import { createBookmarksFake, type BookmarkInput, type BookmarksFake } from '../../fakes/bookmarks';
 import { createLayout, type Layout, type Row } from '../../fakes/layout';
@@ -39,7 +38,6 @@ interface DragPageOptions {
   sync?: Record<string, unknown>;
   local?: Record<string, unknown>;
   // A WebDAV backup covers the shortcuts, so bookmarks move instead of being copied.
-  webdavBackup?: boolean;
   // History entries shown as recent sites.
   recent?: FakeHistoryItem[];
   // Leaves the rows without boxes, for a test that lays the page out itself.
@@ -153,7 +151,6 @@ function storagePayload(options: DragPageOptions): { sync: Record<string, unknow
     ...options.sync
   };
   const local: Record<string, unknown> = {
-    ...(options.webdavBackup ? { [webdavStatus.key]: { enabled: true, state: 'ready' } } : {}),
     ...options.local
   };
   return { sync, local };

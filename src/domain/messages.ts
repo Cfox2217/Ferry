@@ -10,6 +10,7 @@ import type { KeyDescriptor } from './shortcut-key-matcher';
 import type { SearchSourceType, SiteSearchProvider, SuggestionLike } from './search/types';
 import type { ThemeColorConfidence, ThemeRgb } from './favicon/types';
 import type { HelpSearchResult } from './search/help-center/types';
+import type { BookmarkSyncReply, BookmarkSyncRequest } from './bookmark-sync/types';
 
 // A message that carries nothing besides its action.
 type NoFields = Record<never, never>;
@@ -367,6 +368,7 @@ interface BackgroundMessages {
   getWebAppearance: { request: NoFields; reply: WebAppearanceState };
   setWebAppearance: { request: { mode: WebAppearanceMode }; reply: OkReply & { mode?: WebAppearanceMode; controllable?: boolean } };
   webdav: { request: WebDavRequest; reply: WebDavReply };
+  bookmarkSync: { request: BookmarkSyncRequest; reply: BookmarkSyncReply };
 }
 
 type BackgroundAction = keyof BackgroundMessages;

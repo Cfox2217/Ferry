@@ -59,7 +59,7 @@ function createDevice(initial: { sync?: StorageItems; local?: StorageItems } = {
     onImportEnded: event('onImportEnded')
   };
   const sync = createArea('sync', initial.sync || {}, listeners);
-  const local = createArea('local', initial.local || {}, listeners);
+  const local = createArea('local', { ...(initial.sync || {}), ...(initial.local || {}) }, listeners);
   const chrome = {
     runtime: { lastError: null },
     bookmarks,
@@ -163,9 +163,9 @@ describeTests('shortcut folder bindings', () => {
     const device = createDevice();
     const item = folderEntry();
     const other = folderEntry('entry-other');
-    await saveShortcuts(device.sync, [item, other]);
-    await saveShortcuts(device.sync, [{ ...item, title: 'Updated' }, other]);
-    expect(await loadShortcuts(device.sync)).toHaveLength(2);
+    await saveShortcuts(device.local, [item, other]);
+    await saveShortcuts(device.local, [{ ...item, title: 'Updated' }, other]);
+    expect(await loadShortcuts(device.local)).toHaveLength(2);
   });
 });
 
@@ -177,7 +177,7 @@ describeTests('the background folder controller', () => {
     controller.start();
     await controller.refresh();
     await controller.refresh();
-    const [migrated] = await loadShortcuts(device.sync);
+    const [migrated] = await loadShortcuts(device.local);
     expect(migrated).toHaveProperty('folderRef');
     expect(migrated).not.toHaveProperty('folderId');
 
@@ -186,13 +186,13 @@ describeTests('the background folder controller', () => {
     folder.title = 'Moved';
     device.setTree(renamed);
     await controller.refresh();
-    expect((await loadShortcuts(device.sync))[0]).toMatchObject({ folderRef: { path: ['Moved'] } });
+    expect((await loadShortcuts(device.local))[0]).toMatchObject({ folderRef: { path: ['Moved'] } });
 
     folder.parentId = '88';
     barOf(renamed).children = [{ id: '88', parentId: '1', title: 'Design', children: [folder] }];
     device.setTree(renamed, 'onMoved');
     await controller.refresh();
-    expect((await loadShortcuts(device.sync))[0]).toMatchObject({ folderRef: { path: ['Design', 'Moved'] } });
+    expect((await loadShortcuts(device.local))[0]).toMatchObject({ folderRef: { path: ['Design', 'Moved'] } });
     expect(device.sync.values[shortcutFolderBindings.key]).toBeUndefined();
   });
 
@@ -201,7 +201,7 @@ describeTests('the background folder controller', () => {
     // bookmark; writing the older list over that save would lose the site.
     const device = createDevice({ local: { [shortcutFolderBindings.key]: { 'entry-a': { folderId: '42' } } } });
     const dragged = required(createShortcutRecord({ url: 'https://example.com/site', title: 'Site' }, { now: 2 }), 'the site');
-    await saveShortcuts(device.sync, [folderEntry()]);
+    await saveShortcuts(device.local, [folderEntry()]);
     const emptied = folderTree();
     folderOf(emptied).children = [];
     device.setTree(emptied);
@@ -213,13 +213,13 @@ describeTests('the background folder controller', () => {
         return;
       }
       newTabSaved = true;
-      void saveShortcuts(device.sync, [folderEntry(), dragged]).then(() => callback(nodes));
+      void saveShortcuts(device.local, [folderEntry(), dragged]).then(() => callback(nodes));
     });
 
     await controllerOf(device).refresh();
 
     const fingerprint = describe('42', buildNodeMap(emptied))?.fingerprint;
-    await expect.poll(async () => (await loadShortcuts(device.sync))[0]).toMatchObject({ folderRef: { fingerprint } });
-    expect((await loadShortcuts(device.sync)).map((row) => row.title)).toEqual(['灵感', 'Site']);
+    await expect.poll(async () => (await loadShortcuts(device.local))[0]).toMatchObject({ folderRef: { fingerprint } });
+    expect((await loadShortcuts(device.local)).map((row) => row.title)).toEqual(['灵感', 'Site']);
   });
 });

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { defineSetting, defineSettingFamily } from '../domain/settings/define';
 import { flag, oneOf, opaque } from '../domain/settings/schema';
-import { localPrimary } from '../domain/settings/sync-state';
 import type { StorageChangeListener, StorageItems } from '../domain/storage-port';
 import { createSettingsStore, getContextSettingsStore } from './settings-store';
 import type { SettingsStoreChromeApi } from './settings-areas';
@@ -76,8 +75,9 @@ describe('settings store', () => {
     await store.ready;
     expect(store.get(theme)).toBe('dark');
     expect(store.get(device)).toBe(true);
-    expect(chromeApi.storage.sync.reads).toEqual([['test_theme']]);
-    // The local area also answers the settings storage mode first.
+    // The old sync value was copied into local storage, and the preference
+    // is read from there.
+    expect(chromeApi.storage.local.items.test_theme).toBe('dark');
     expect(chromeApi.storage.local.reads.filter((keys) => keys.includes('test_device'))).toHaveLength(1);
   });
 
@@ -89,32 +89,20 @@ describe('settings store', () => {
     expect(store.getStored(theme)).toBe('purple');
   });
 
-  it('applies changes from the area each setting lives in, and only those', async () => {
+  it('applies preference changes from local storage and legacy browser sync, and device changes only from local', async () => {
     const { api, listeners } = createChrome();
     const store = createSettingsStore({ chromeApi: api, settings: [theme, device] });
     await store.ready;
     const seen = vi.fn();
     store.subscribe([theme, device], (setting) => seen(setting.key));
     listeners.forEach((listener) => listener({ test_theme: { newValue: 'light' } }, 'local'));
-    expect(store.get(theme)).toBe('system');
-    listeners.forEach((listener) => listener({ test_theme: { newValue: 'light' }, test_device: { newValue: true } }, 'sync'));
     expect(store.get(theme)).toBe('light');
+    listeners.forEach((listener) => listener({ test_theme: { newValue: 'dark' }, test_device: { newValue: true } }, 'sync'));
+    expect(store.get(theme)).toBe('dark');
     expect(store.get(device)).toBe(false);
     listeners.forEach((listener) => listener({ test_device: { newValue: true } }, 'local'));
     expect(store.get(device)).toBe(true);
-    expect(seen.mock.calls).toEqual([['test_theme'], ['test_device']]);
-  });
-
-  it('follows preferences to this device when the user keeps settings here', async () => {
-    const { api, chromeApi, listeners } = createChrome({ test_theme: 'dark' }, { test_theme: 'light' });
-    const store = createSettingsStore({ chromeApi: api, settings: [theme] });
-    await store.ready;
-    expect(store.get(theme)).toBe('dark');
-    chromeApi.storage.local.items[localPrimary.key] = true;
-    listeners.forEach((listener) => listener({ [localPrimary.key]: { newValue: true } }, 'local'));
-    await vi.waitFor(() => expect(store.get(theme)).toBe('light'));
-    listeners.forEach((listener) => listener({ test_theme: { newValue: 'system' } }, 'sync'));
-    expect(store.get(theme)).toBe('light');
+    expect(seen.mock.calls).toEqual([['test_theme'], ['test_theme'], ['test_device']]);
   });
 
   it('writes through the schema and tells subscribers once', async () => {
@@ -125,7 +113,7 @@ describe('settings store', () => {
     store.subscribe(theme, seen);
     await store.set(theme, 'dark');
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(chromeApi.storage.sync.items.test_theme).toBe('dark');
+    expect(chromeApi.storage.local.items.test_theme).toBe('dark');
     expect(store.get(theme)).toBe('dark');
     expect(seen).toHaveBeenCalledTimes(1);
   });
@@ -175,12 +163,12 @@ describe('settings store', () => {
     await Promise.all([store.include([theme, device]), store.include(device)]);
     expect(store.get(theme)).toBe('dark');
     expect(store.get(device)).toBe(true);
-    expect(chromeApi.storage.sync.reads).toEqual([['test_theme']]);
+    expect(chromeApi.storage.local.items.test_theme).toBe('dark');
     expect(chromeApi.storage.local.reads.filter((keys) => keys.includes('test_device'))).toHaveLength(1);
     unsubscribe();
     expect(listeners).toHaveLength(following - 1);
     // Values nobody followed are read again.
-    chromeApi.storage.sync.items.test_theme = 'light';
+    chromeApi.storage.local.items.test_theme = 'light';
     await store.include(theme);
     expect(store.get(theme)).toBe('light');
   });
@@ -190,7 +178,8 @@ describe('settings store', () => {
     const other = defineSetting({ key: 'test_other', area: 'preferences', schema: opaque() });
     const store = createSettingsStore({ chromeApi: api, settings: [] });
     await Promise.all([store.include(theme), store.include(other)]);
-    expect(chromeApi.storage.sync.reads).toEqual([['test_theme', 'test_other']]);
+    expect(chromeApi.storage.local.reads.filter((keys) => keys.includes('test_theme') || keys.includes('test_other')))
+      .toContainEqual(['test_theme', 'test_other']);
   });
 
   it('tells member listeners which member of a family changed', async () => {
@@ -209,12 +198,14 @@ describe('settings store', () => {
     const { api, chromeApi } = createChrome();
     const store = createSettingsStore({ chromeApi: api, settings: [] });
     await store.set(theme, 'dark');
-    expect(chromeApi.storage.sync.items.test_theme).toBe('dark');
+    expect(chromeApi.storage.local.items.test_theme).toBe('dark');
   });
 
   it('does not report a first read as a change', async () => {
     const { api } = createChrome({ test_theme: 'dark' });
     const store = createSettingsStore({ chromeApi: api, settings: [] });
+    await store.ready;
+    await store.include(theme);
     const seen = vi.fn();
     store.subscribe(theme, seen);
     await store.include(theme);

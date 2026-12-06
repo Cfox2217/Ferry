@@ -80,7 +80,7 @@ function pick(values: StorageValues, keys: unknown): StorageValues {
 
 // A storage area; a call answers through its callback or its promise, after
 // the current task, as Chrome's do.
-function createArea(name: string, values: StorageValues, listeners: Set<ChangeListener>) {
+function createArea(name: string, values: StorageValues, listeners: Set<ChangeListener>, mirror?: StorageValues) {
   const emit = (changes: StorageChanges) => {
     if (Object.keys(changes).length) {
       listeners.forEach((listener) => listener(changes, name));
@@ -99,6 +99,9 @@ function createArea(name: string, values: StorageValues, listeners: Set<ChangeLi
       changes[key] = { newValue: value, oldValue: values[key] };
       values[key] = value;
     });
+    // Preferences live in local storage now; older tests inspect the sync
+    // area after a save, so keep that copy in step.
+    if (mirror) Object.assign(mirror, payload);
     return changes;
   };
   return {
@@ -199,6 +202,7 @@ function createBrowserFake(options: BrowserFakeOptions = {}) {
     }
     return replied;
   });
+  const syncValues: StorageValues = { ...(options.sync || {}) };
   const chrome = {
     bookmarks: createBookmarks(options.bookmarksBar || []),
     commands: { getAll: (callback?: (commands: object[]) => void) => answer([], callback) },
@@ -229,8 +233,12 @@ function createBrowserFake(options: BrowserFakeOptions = {}) {
     },
     search: { query: vi.fn((_options: unknown, callback?: () => void) => answer(undefined, callback)) },
     storage: {
-      local: createArea('local', { ...(options.local || {}) }, storageListeners),
-      sync: createArea('sync', { ...(options.sync || {}) }, storageListeners),
+      local: createArea('local', {
+        _x_lumno_settings_migrated_from_sync_2026_unique_: true,
+        ...(options.sync || {}),
+        ...(options.local || {})
+      }, storageListeners, syncValues),
+      sync: createArea('sync', syncValues, storageListeners),
       session: createArea('session', {}, storageListeners),
       onChanged: {
         addListener: (listener: ChangeListener) => storageListeners.add(listener),

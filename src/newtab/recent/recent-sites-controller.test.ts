@@ -67,7 +67,7 @@ async function setUp(pinned: unknown[], history: unknown, trackingEnabled = true
     controller,
     settings,
     toasts,
-    pinned: () => storedCards(settings.data.sync),
+    pinned: () => storedCards(settings.data.local),
     history: () => settings.data.local[HISTORY_KEY]
   };
 }
@@ -247,7 +247,7 @@ describe('removing a recent site', () => {
 
     await chooseRemove(setup, docs);
     expect(setup.controller.isRecentSiteHidden(docs)).toBe(true);
-    expect(setup.settings.data.sync[hiddenRecentSites.key]).toEqual([expect.objectContaining({ url: docs.url })]);
+    expect(setup.settings.data.local[hiddenRecentSites.key]).toEqual([expect.objectContaining({ url: docs.url })]);
     expect(setup.toasts.map((toast) => toast.isError)).toEqual([false]);
     expect(warn).toHaveBeenCalledWith('[Lumno] Failed to redraw the recent sites', expect.any(Error));
   });

@@ -16,14 +16,14 @@ describe('feature hint catalog', () => {
     expect(hint.textFallback).toMatch(/\{shortcut\}[\s\S]*tab switcher/i);
   });
 
-  it('marks WebDAV sync as a beta above the settings button until it is acknowledged', () => {
-    const hint = required(getFeatureHint('newtab-webdav-sync'), 'WebDAV hint');
+  it('points the bookmark sync hint at the settings button until it is acknowledged', () => {
+    const hint = required(getFeatureHint('newtab-webdav-sync'), 'bookmark sync hint');
     expect(hint).toMatchObject({
       introducedIn: '0.9.58',
       placement: 'above newtab settings button',
       arrowAlign: 'end',
       widthMode: 'content',
-      badgeFallback: 'Beta',
+      badgeFallback: 'New',
       className: 'x-lumno-feature-hint--newtab-webdav-sync',
       rememberOnFirstShow: false,
       linkKey: 'newtab_webdav_feature_hint_link'

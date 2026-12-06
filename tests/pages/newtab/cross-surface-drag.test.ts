@@ -62,7 +62,7 @@ describe('Escape during a shortcut reorder', () => {
         { url: 'https://three.example/', title: 'Three' }
       ]
     });
-    const saves = vi.spyOn(newtab.browser.storage.sync, 'set');
+    const saves = vi.spyOn(newtab.browser.storage.local, 'set');
     await newtab.drag(newtab.tile('One'), [[newtab.shortcutSlot(3)[0], 432]], { release: false });
     expect(newtab.shortcuts()).toEqual(['Two', 'Three', 'One']);
     expect(document.body.getAttribute('data-drag-source')).toBe('shortcut');

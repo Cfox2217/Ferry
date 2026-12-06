@@ -7,7 +7,7 @@ import { bootOptionsPage } from './boot';
 describe('Options startup', () => {
   it('reads its startup settings together, marks itself ready and opens the General tab', async () => {
     const browser = createBrowserFake();
-    const reads = vi.spyOn(browser.storage.sync, 'get');
+    const reads = vi.spyOn(browser.storage.local, 'get');
     await bootOptionsPage(browser);
     await vi.waitFor(() => {
       expect(document.documentElement.getAttribute('data-lumno-options-ready')).toBe('true');

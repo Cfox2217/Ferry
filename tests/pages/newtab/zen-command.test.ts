@@ -25,7 +25,7 @@ describe('/zen on New Tab', () => {
     ['a click', (search, row) => search.click(row)]
   ])('turns Zen on and off with %s, keeping each section’s setting', async (_how, activate) => {
     const browser = createBrowserFake();
-    const set = vi.spyOn(browser.storage.sync, 'set');
+    const set = vi.spyOn(browser.storage.local, 'set');
     const search = await openSearchPage(browser);
     const before = sections();
     expect(before.some((section) => section.visible === 'true')).toBe(true);

@@ -30,7 +30,7 @@ describe('/present on New Tab', () => {
         { url: 'https://notes.example.com/', title: 'Notes', lastVisitTime: NOW - 2000, visitCount: 2 }
       ]
     });
-    const set = vi.spyOn(browser.storage.sync, 'set');
+    const set = vi.spyOn(browser.storage.local, 'set');
     const search = await openSearchPage(browser);
     await vi.waitFor(() => expect(sections().find((section) => section.id === RECENT_SECTION_ID)?.visible).toBe('true'));
     const before = sections();

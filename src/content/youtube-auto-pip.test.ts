@@ -63,7 +63,7 @@ describe('YouTube auto PiP', () => {
   });
 
   it('stays off when the stored setting is false and writes nothing', async () => {
-    const page = await loadYoutubeAutoPip('https://www.youtube.com/watch?v=abc', { sync: { [AUTO_PIP_KEY]: false } });
+    const page = await loadYoutubeAutoPip('https://www.youtube.com/watch?v=abc', { local: { [AUTO_PIP_KEY]: false } });
     expect(page.storageWrites).toEqual([]);
     page.setVisibility('hidden');
     await vi.advanceTimersByTimeAsync(100);

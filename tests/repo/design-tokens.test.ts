@@ -8,7 +8,7 @@ const PAGES = ['newtab.html', 'src/options/options.html', 'src/onboarding/onboar
 
 const TOKEN_STYLESHEETS = [
   ...readdirSync(repoPath('src/shared')).filter((file) => file.endsWith('.css')).map((file) => `src/shared/${file}`),
-  'src/options/options.css', 'src/options/webdav-options.css', 'src/newtab/newtab.css',
+  'src/options/options.css', 'src/options/bookmark-sync-options.css', 'src/newtab/newtab.css',
   'src/newtab/shortcuts/shortcut-dialog.css', 'src/newtab/bookmarks/folder-color-picker.css',
   'src/newtab/remote-content.css', 'src/onboarding/onboarding.css', 'src/overlay/suggestions-view.css'
 ];

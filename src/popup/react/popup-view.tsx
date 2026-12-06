@@ -5,7 +5,7 @@ import { RemixIcon } from '../../shared/react/remix-icon';
 import type { RemixIconName } from '../../shared/ui/remix-icon';
 
 export type PopupActionId = 'clip' | 'shortcut' | 'copy' | 'search' | 'pin' | 'pip';
-export type PopupLinkId = 'settings' | 'shortcuts' | 'feedback' | 'release' | 'sync';
+export type PopupLinkId = 'settings' | 'shortcuts' | 'feedback' | 'release';
 
 export interface PopupPageModel {
   title: string;
@@ -72,12 +72,6 @@ export interface PopupLinkModel {
   iconName: RemixIconName;
 }
 
-export interface PopupSyncModel {
-  /** Tooltip and accessible name, such as "WebDAV synced 3 minutes ago". */
-  label: string;
-  tone: 'ok' | 'busy' | 'waiting' | 'error';
-}
-
 export interface PopupModel {
   page: PopupPageModel;
   actionsLabel: string;
@@ -87,7 +81,6 @@ export interface PopupModel {
   /** The settings sit behind one disclosure; they are rarely changed. */
   settings: { label: string; expanded: boolean; sections: PopupSectionModel[] };
   links: PopupLinkModel[];
-  sync: PopupSyncModel | null;
   version: string;
 }
 
@@ -121,12 +114,6 @@ function tooltipProps(text: string | undefined, handlers: PopupHandlers) {
 
 // The shared tooltip's host class, which stops CSS tooltips from showing too.
 const TOOLTIP_HOST_CLASS = '_x_extension_tooltip_host_2026_unique_';
-
-// Synced and syncing share the cloud; a wait or a failure gets its own icon.
-const SYNC_ICONS: Partial<Record<PopupSyncModel['tone'], RemixIconName>> = {
-  waiting: 'ri-time-line',
-  error: 'ri-error-warning-line'
-};
 
 function ActionCell({
   action,
@@ -356,18 +343,6 @@ export function PopupView({ model, handlers }: { model: PopupModel; handlers: Po
 
       <footer className="x-lumno-popup__footer">
         <span className="x-lumno-popup__version">{model.version}</span>
-        {model.sync ? (
-          <button
-            aria-label={model.sync.label}
-            className={`x-lumno-popup__icon-button x-lumno-popup__sync ${TOOLTIP_HOST_CLASS}`}
-            data-tone={model.sync.tone}
-            {...tooltipProps(model.sync.label, handlers)}
-            onClick={() => handlers.onLink('sync')}
-            type="button"
-          >
-            <RemixIcon name={SYNC_ICONS[model.sync.tone] || 'ri-cloud-line'} />
-          </button>
-        ) : null}
         <nav className="x-lumno-popup__links">
           {model.links.map((link) => (
             <button

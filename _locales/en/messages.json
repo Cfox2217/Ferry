@@ -1002,16 +1002,16 @@
     "message": "Dismiss new wallpapers tip"
   },
   "newtab_webdav_feature_hint_badge": {
-    "message": "Beta"
+    "message": "New"
   },
   "newtab_webdav_feature_hint_text": {
-    "message": "Try WebDAV sync: keep settings, icons and wallpapers in step through a WebDAV drive or NAS, even across browsers."
+    "message": "Try bookmark sync: keep one bookmark folder in step through your own WebDAV server, even across browsers."
   },
   "newtab_webdav_feature_hint_link": {
     "message": "Set up"
   },
   "newtab_webdav_feature_hint_close": {
-    "message": "Dismiss WebDAV tip"
+    "message": "Dismiss bookmark sync tip"
   },
   "newtab_help_center_ask_feature_hint_badge": {
     "message": "New"
@@ -3865,5 +3865,170 @@
   },
   "popup_recent_unpinned": {
     "message": "Unpinned from Recent"
+  },
+  "settings_tab_bookmark_sync": {
+    "message": "Bookmarks"
+  },
+  "bookmark_sync_title": {
+    "message": "Bookmark sync"
+  },
+  "bookmark_sync_desc": {
+    "message": "Mirror a bookmark folder to your own WebDAV server. Bookmarks only: Lumno settings stay on this device."
+  },
+  "bookmark_sync_url_label": {
+    "message": "WebDAV URL"
+  },
+  "bookmark_sync_file_label": {
+    "message": "Bookmark file"
+  },
+  "bookmark_sync_username_label": {
+    "message": "Username"
+  },
+  "bookmark_sync_password_label": {
+    "message": "App password"
+  },
+  "bookmark_sync_folder_label": {
+    "message": "Local bookmark folder"
+  },
+  "bookmark_sync_folder_choose": {
+    "message": "Choose…"
+  },
+  "bookmark_sync_interval_label": {
+    "message": "Sync automatically"
+  },
+  "bookmark_sync_interval_manual": {
+    "message": "Manual only"
+  },
+  "bookmark_sync_interval_minutes": {
+    "message": "{n} minutes"
+  },
+  "bookmark_sync_interval_hours": {
+    "message": "{n} hours"
+  },
+  "bookmark_sync_interval_days": {
+    "message": "{n} days"
+  },
+  "bookmark_sync_save": {
+    "message": "Save and sync"
+  },
+  "bookmark_sync_now": {
+    "message": "Sync now"
+  },
+  "bookmark_sync_test": {
+    "message": "Test connection"
+  },
+  "bookmark_sync_disable": {
+    "message": "Turn off"
+  },
+  "bookmark_sync_disabled": {
+    "message": "Automatic sync is off."
+  },
+  "bookmark_sync_forget_title": {
+    "message": "Remove sync profile"
+  },
+  "bookmark_sync_forget_desc": {
+    "message": "Deletes the server address, password and sync cache from this device. Bookmarks on this device and on the server are not touched."
+  },
+  "bookmark_sync_forget": {
+    "message": "Remove profile"
+  },
+  "bookmark_sync_forget_confirm": {
+    "message": "Remove"
+  },
+  "bookmark_sync_forgotten": {
+    "message": "Sync profile removed."
+  },
+  "bookmark_sync_status_loading": {
+    "message": "Reading status…"
+  },
+  "bookmark_sync_status_off": {
+    "message": "Off."
+  },
+  "bookmark_sync_status_unconfigured": {
+    "message": "Not set up yet."
+  },
+  "bookmark_sync_status_syncing": {
+    "message": "Syncing…"
+  },
+  "bookmark_sync_status_last": {
+    "message": "Last sync: {time}"
+  },
+  "bookmark_sync_status_ready": {
+    "message": "On, waiting for the first sync."
+  },
+  "bookmark_sync_result": {
+    "message": "Done: {local} local changes, {remote} server changes, {conflicts} conflicts."
+  },
+  "bookmark_sync_summary": {
+    "message": "Last run changed {local} local items and {remote} server items; {conflicts} conflicts."
+  },
+  "bookmark_sync_test_ok": {
+    "message": "Connection works."
+  },
+  "bookmark_sync_saved": {
+    "message": "Saved and turned on."
+  },
+  "bookmark_sync_error_url_required": {
+    "message": "Enter the WebDAV address."
+  },
+  "bookmark_sync_error_url_invalid": {
+    "message": "That WebDAV address is not valid."
+  },
+  "bookmark_sync_error_url_insecure": {
+    "message": "Use an https:// address (http://localhost is allowed for local testing)."
+  },
+  "bookmark_sync_error_file_name": {
+    "message": "The bookmark file name cannot start with / or contain .., ? or #."
+  },
+  "bookmark_sync_error_folder": {
+    "message": "Choose the local bookmark folder to sync."
+  },
+  "bookmark_sync_error_folder_missing": {
+    "message": "The chosen bookmark folder no longer exists. Choose another."
+  },
+  "bookmark_sync_error_auth": {
+    "message": "The server rejected the username or password."
+  },
+  "bookmark_sync_error_network": {
+    "message": "Could not reach the server. Check the address and the network."
+  },
+  "bookmark_sync_error_timeout": {
+    "message": "The server took too long to answer."
+  },
+  "bookmark_sync_error_locked": {
+    "message": "Another device is syncing. Try again shortly."
+  },
+  "bookmark_sync_error_not_found": {
+    "message": "The server has no such directory or file."
+  },
+  "bookmark_sync_error_redirect": {
+    "message": "The server redirected the request. Enter the final address."
+  },
+  "bookmark_sync_error_xbel": {
+    "message": "The file on the server is not valid XBEL."
+  },
+  "bookmark_sync_error_failsafe": {
+    "message": "This sync would delete too many bookmarks, so it stopped. Check the server file or save the profile again."
+  },
+  "bookmark_sync_error_profile": {
+    "message": "The sync profile is incomplete. Save the server and folder first."
+  },
+  "bookmark_sync_error_bookmarks": {
+    "message": "The browser bookmark API is unavailable."
+  },
+  "bookmark_sync_error_disabled": {
+    "message": "Bookmark sync is off."
+  },
+  "bookmark_sync_error_forbidden": {
+    "message": "Only Settings can manage bookmark sync."
+  },
+  "bookmark_sync_error_generic": {
+    "message": "Sync failed: {reason}"
+  },
+  "bookmark_sync_url_hint": {
+    "message": "Use a writable folder. Nutstore's /dav/ root is read-only; use a folder such as /dav/我的坚果云/."
+  },
+  "bookmark_sync_error_read_only": {
+    "message": "That folder is read-only. Enter a writable folder; Nutstore's /dav/ root is read-only, so use a folder such as /dav/我的坚果云/."
   }
 }

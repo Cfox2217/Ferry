@@ -4,26 +4,26 @@ import { LANGUAGE_MESSAGES_KEY } from '../domain/settings/removed';
 import { siteSearchIconCache } from '../domain/settings/search';
 import { bootWorker } from '../../tests/fakes/worker';
 
-// The worker moves this device's legacy local settings into browser sync on
-// startup, and drops from sync what must not live there.
+// The worker keeps settings on this device: nothing is copied into browser
+// sync, and values already in sync are neither read nor written back.
 describe('worker startup settings', () => {
-  it('moves the local settings into sync and drops the language cache and the bookmark bar material from it', async () => {
-    const topbarSync = Object.fromEntries(settings.BOOKMARK_TOPBAR_SURFACE_KEYS.map((key) => [key, key.includes('mode') ? 'clear' : '#aabbcc']));
+  it('keeps settings on this device and out of browser sync', async () => {
     const fake = await bootWorker({
       local: {
         [settings.overlayEnterAnimation.key]: 'fade',
         [settings.bookmarkViewMode.key]: 'top',
         [settings.bookmarkFolderIconsVisible.key]: false
       },
-      sync: { [LANGUAGE_MESSAGES_KEY]: { hello: 'world' }, ...topbarSync }
+      sync: { [LANGUAGE_MESSAGES_KEY]: { hello: 'world' } }
     });
+    const local = fake.storage.local.values;
     const sync = fake.storage.sync.values;
 
     await vi.waitFor(() => {
-      expect([sync[settings.overlayEnterAnimation.key], sync[settings.bookmarkViewMode.key], sync[settings.bookmarkFolderIconsVisible.key]])
+      expect([local[settings.overlayEnterAnimation.key], local[settings.bookmarkViewMode.key], local[settings.bookmarkFolderIconsVisible.key]])
         .toEqual(['fade', 'top', false]);
-      expect(Object.hasOwn(sync, LANGUAGE_MESSAGES_KEY)).toBe(false);
-      expect(settings.BOOKMARK_TOPBAR_SURFACE_KEYS.filter((key) => Object.hasOwn(sync, key))).toEqual([]);
+      expect(Object.hasOwn(sync, settings.overlayEnterAnimation.key)).toBe(false);
+      expect(Object.hasOwn(sync, settings.bookmarkViewMode.key)).toBe(false);
     });
   });
 });

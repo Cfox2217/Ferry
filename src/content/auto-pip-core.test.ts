@@ -151,7 +151,7 @@ describe('auto PiP setting', () => {
   });
 
   it('reads a stored false as off without writing it', async () => {
-    const { core, state, fake } = createHarness({ sync: { [KEY]: false } });
+    const { core, state, fake } = createHarness({ local: { [KEY]: false } });
     core.syncAutoPipEnabledSetting();
     await vi.advanceTimersByTimeAsync(5);
     expect(state.autoPipEnabled).toBe(false);

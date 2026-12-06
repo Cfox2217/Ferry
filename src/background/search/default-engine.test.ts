@@ -17,7 +17,7 @@ describe('the default search engine', () => {
     expect(defaultEngine.updateDefaultSearchEngineFromUrl('https://yandex.tm/search/?text=test')).toBe(true);
 
     expect(defaultEngine.buildDefaultSearchUrl('a b')).toBe('https://yandex.tm/search/?text=a%20b');
-    await expect.poll(() => fake.storage.sync.values[DEFAULT_ENGINE_KEY]).toMatchObject({
+    await expect.poll(() => fake.storage.local.values[DEFAULT_ENGINE_KEY]).toMatchObject({
       id: 'yandex',
       host: 'yandex.tm',
       searchTemplate: 'https://yandex.tm/search/?text={query}'

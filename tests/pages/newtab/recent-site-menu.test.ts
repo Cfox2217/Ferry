@@ -18,7 +18,7 @@ const cards = () => getElements(document, '#_x_extension_newtab_recent_sites_202
 
 async function open() {
   const newtab = await openDragPage({ unplaced: true, recent: HISTORY });
-  const writes = [vi.spyOn(newtab.browser.storage.sync, 'set'), vi.spyOn(newtab.browser.storage.local, 'set')];
+  const writes = [vi.spyOn(newtab.browser.storage.local, 'set'), vi.spyOn(newtab.browser.storage.sync, 'set')];
   const written = () => writes.flatMap((spy) => spy.mock.calls.map((call) => call[0]));
   return { newtab, written };
 }

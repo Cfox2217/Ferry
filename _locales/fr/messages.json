@@ -27,16 +27,16 @@
     "message": "Nouvel onglet"
   },
   "newtab_theme_scope_select_label": {
-    "message": "Appliquer les changements de thème à\u00a0: {scope}"
+    "message": "Appliquer les changements de thème à : {scope}"
   },
   "newtab_theme_scope_help_label": {
     "message": "À propos de la portée du thème"
   },
   "newtab_theme_scope_help": {
-    "message": "Global\u00a0: thème par défaut de toutes les pages.\nNouvel onglet\u00a0: s’applique uniquement à la page Nouvel onglet. Choisissez «\u00a0Suivre Global\u00a0» pour rester synchronisé."
+    "message": "Global : thème par défaut de toutes les pages.\nNouvel onglet : s’applique uniquement à la page Nouvel onglet. Choisissez « Suivre Global » pour rester synchronisé."
   },
   "newtab_theme_follow_global": {
-    "message": "Suivre «\u00a0Global\u00a0»"
+    "message": "Suivre « Global »"
   },
   "newtab_search_section_title": {
     "message": "Champ de recherche"
@@ -60,7 +60,7 @@
     "message": "Paramètres d’apparence"
   },
   "newtab_help_footer_prompt": {
-    "message": "Vous ne savez pas à quoi sert une option\u00a0?"
+    "message": "Vous ne savez pas à quoi sert une option ?"
   },
   "newtab_help_footer_action": {
     "message": "Consulter le centre d’aide"
@@ -90,7 +90,7 @@
     "message": "Rechercher en arrière-plan"
   },
   "settings_selection_quick_actions_group_desc": {
-    "message": "Regrouper toutes les pages d’IA dans le groupe d’onglets «\u00a0Recherche IA\u00a0»"
+    "message": "Regrouper toutes les pages d’IA dans le groupe d’onglets « Recherche IA »"
   },
   "selection_quick_actions_group_name": {
     "message": "Recherche IA"
@@ -165,7 +165,7 @@
     "message": "Terme ou courte expression pertinente détectée"
   },
   "selection_debug_reason_explain_score": {
-    "message": "«\u00a0Expliquer\u00a0» a obtenu le meilleur score"
+    "message": "« Expliquer » a obtenu le meilleur score"
   },
   "selection_debug_reason_top_score": {
     "message": "Cette action a obtenu le meilleur score de correspondance"
@@ -174,7 +174,7 @@
     "message": "Les actions rapides sur la sélection sont désactivées"
   },
   "selection_debug_rejection_sensitive": {
-    "message": "Champ sensible (mot de passe ou paiement)\u00a0; le contenu n’a pas été lu"
+    "message": "Champ sensible (mot de passe ou paiement) ; le contenu n’a pas été lu"
   },
   "selection_debug_rejection_no_selection": {
     "message": "Aucune sélection de texte valide détectée"
@@ -192,7 +192,7 @@
     "message": "Adresse e-mail"
   },
   "selection_debug_rejection_generic_ui": {
-    "message": "Texte d’interface générique comme «\u00a0En savoir plus / Enregistrer / Suivant\u00a0»"
+    "message": "Texte d’interface générique comme « En savoir plus / Enregistrer / Suivant »"
   },
   "selection_debug_rejection_plain_number": {
     "message": "Simple nombre, sans calcul ni conversion"
@@ -204,7 +204,7 @@
     "message": "Aucune tâche explicite, aucun terme pertinent ni texte suffisant"
   },
   "selection_debug_primary_meta": {
-    "message": "Principale\u00a0: {action} · Score {score} · Confiance {confidence}"
+    "message": "Principale : {action} · Score {score} · Confiance {confidence}"
   },
   "selection_debug_confidence_high": {
     "message": "élevée"
@@ -222,7 +222,7 @@
     "message": "Repli général, complété dans un ordre fixe et sans doublons"
   },
   "selection_debug_sort_footer": {
-    "message": "Le premier élément a le meilleur score d’intention\u00a0; les suivants respectent l’ordre «\u00a0Expliquer → Approfondir → Traduire\u00a0»."
+    "message": "Le premier élément a le meilleur score d’intention ; les suivants respectent l’ordre « Expliquer → Approfondir → Traduire »."
   },
   "settings_global_section_title": {
     "message": "Paramètres globaux"
@@ -384,7 +384,7 @@
     "message": "Ordre des onglets ouverts"
   },
   "settings_overlay_open_tabs_order_desc": {
-    "message": "Ordre des onglets affichés avant la saisie. «\u00a0Utilisés récemment\u00a0» omet l’onglet actuel."
+    "message": "Ordre des onglets affichés avant la saisie. « Utilisés récemment » omet l’onglet actuel."
   },
   "overlay_open_tabs_order_recent": {
     "message": "Utilisés récemment"
@@ -474,7 +474,7 @@
     "message": "Si vous changez d’onglet pendant la lecture d’une vidéo, elle continue dans une fenêtre flottante"
   },
   "settings_auto_pip_unsupported_tooltip": {
-    "message": "Firefox ne permet pas aux extensions de passer automatiquement les vidéos Web en Picture-in-picture\u00a0: cette fonctionnalité n’est donc pas disponible."
+    "message": "Firefox ne permet pas aux extensions de passer automatiquement les vidéos Web en Picture-in-picture : cette fonctionnalité n’est donc pas disponible."
   },
   "settings_pinned_tab_recovery_title": {
     "message": "Restaurer les onglets épinglés après redémarrage"
@@ -486,7 +486,7 @@
     "message": "Appui simple sur Command pour les sauts numérotés"
   },
   "settings_number_shortcut_instant_desc": {
-    "message": "Si cette option est activée, un simple appui sur Command/Ctrl dans la barre de commandes ou les suggestions de recherche affiche aussitôt les badges de saut numérotés\u00a0; «\u00a0Ouvrir dans un onglet en arrière-plan\u00a0» n’utilise plus Command (le clic du milieu ouvre toujours en arrière-plan)"
+    "message": "Si cette option est activée, un simple appui sur Command/Ctrl dans la barre de commandes ou les suggestions de recherche affiche aussitôt les badges de saut numérotés ; « Ouvrir dans un onglet en arrière-plan » n’utilise plus Command (le clic du milieu ouvre toujours en arrière-plan)"
   },
   "settings_macos_ctrl_suggestion_navigation_title": {
     "message": "Navigation au clavier sur Mac"
@@ -573,7 +573,7 @@
     "message": "Utiliser dans Dia"
   },
   "settings_shortcuts_dia_tooltip": {
-    "message": "Dia ne permet pas aux extensions de remplacer le nouvel onglet, donc le Nouvel onglet de Lumno n'y est pas disponible. La barre de commandes fonctionne normalement.\n\nPour ouvrir la barre de commandes avec ⌘T\u00a0: les raccourcis de Dia sont prioritaires, donc ouvrez d'abord Settings → Shortcuts dans Dia et remplacez le ⌘T de «\u00a0New Tab\u00a0» par une autre touche. Cliquez ensuite sur le bouton en bas à droite et définissez «\u00a0Open command bar\u00a0» sur ⌘T.\n\nSi le raccourci clavier ne répond pas dans Dia, passez sa portée de In Dia à Global."
+    "message": "Dia ne permet pas aux extensions de remplacer le nouvel onglet, donc le Nouvel onglet de Lumno n'y est pas disponible. La barre de commandes fonctionne normalement.\n\nPour ouvrir la barre de commandes avec ⌘T : les raccourcis de Dia sont prioritaires, donc ouvrez d'abord Settings → Shortcuts dans Dia et remplacez le ⌘T de « New Tab » par une autre touche. Cliquez ensuite sur le bouton en bas à droite et définissez « Open command bar » sur ⌘T.\n\nSi le raccourci clavier ne répond pas dans Dia, passez sa portée de In Dia à Global."
   },
   "settings_shortcuts_section_title": {
     "message": "Raccourcis clavier"
@@ -585,13 +585,13 @@
     "message": "Fermer les autres onglets"
   },
   "overlay_close_other_tabs_confirm": {
-    "message": "Fermer les autres onglets de cette fenêtre\u00a0? Les onglets épinglés et groupés restent ouverts."
+    "message": "Fermer les autres onglets de cette fenêtre ? Les onglets épinglés et groupés restent ouverts."
   },
   "overlay_close_other_tabs_confirm_button": {
     "message": "Fermer"
   },
   "settings_shortcuts_status": {
-    "message": "Actuel\u00a0: {shortcut}"
+    "message": "Actuel : {shortcut}"
   },
   "settings_shortcuts_unset": {
     "message": "Non défini"
@@ -603,7 +603,7 @@
     "message": "Dans les navigateurs Chromium, le raccourci clavier de la barre de commandes se définit ou se modifie depuis la page des raccourcis d’extensions."
   },
   "settings_shortcuts_browser_tooltip__firefox": {
-    "message": "Dans Firefox, définissez ou modifiez le raccourci clavier de la barre de commandes via «\u00a0Gérer les raccourcis d’extensions\u00a0» dans le gestionnaire de modules complémentaires."
+    "message": "Dans Firefox, définissez ou modifiez le raccourci clavier de la barre de commandes via « Gérer les raccourcis d’extensions » dans le gestionnaire de modules complémentaires."
   },
   "settings_shortcuts_save": {
     "message": "Enregistrer"
@@ -639,7 +639,7 @@
     "message": "Pour utiliser Lumno sur des pages PDF ou HTML locales, autorisez l’accès aux URL de fichiers"
   },
   "newtab_file_access_notice_body": {
-    "message": "Lumno n’a pas encore accès aux URL de fichiers. Ouvrez la page de détails de l’extension, activez «\u00a0Autoriser l’accès aux URL de fichiers\u00a0», puis revenez sur cette page et appuyez à nouveau sur le raccourci clavier."
+    "message": "Lumno n’a pas encore accès aux URL de fichiers. Ouvrez la page de détails de l’extension, activez « Autoriser l’accès aux URL de fichiers », puis revenez sur cette page et appuyez à nouveau sur le raccourci clavier."
   },
   "newtab_file_access_notice_open_cta": {
     "message": "Autoriser l’accès"
@@ -678,7 +678,7 @@
     "message": "Favoris par ligne"
   },
   "settings_bookmark_columns_desc": {
-    "message": "Définit le maximum par ligne\u00a0; les écrans plus étroits s’adaptent automatiquement"
+    "message": "Définit le maximum par ligne ; les écrans plus étroits s’adaptent automatiquement"
   },
   "settings_bookmark_adaptive_count_tooltip": {
     "message": "Il s’agit du maximum lorsque la largeur le permet. Le nombre réellement affiché s’adapte à l’espace disponible."
@@ -732,13 +732,13 @@
     "message": "Lit les polices installées sur cet ordinateur. S’applique uniquement à cet appareil et n’est pas synchronisé."
   },
   "settings_overlay_font_missing": {
-    "message": "«\u00a0{font}\u00a0» n’est pas installée sur cet appareil\u00a0: la barre utilise la police par défaut"
+    "message": "« {font} » n’est pas installée sur cet appareil : la barre utilise la police par défaut"
   },
   "settings_overlay_font_missing_reset": {
     "message": "Par défaut"
   },
   "settings_overlay_font_fallback_missing": {
-    "message": "«\u00a0{font}\u00a0» n’est pas installée sur cet appareil\u00a0: la police de secours est ignorée"
+    "message": "« {font} » n’est pas installée sur cet appareil : la police de secours est ignorée"
   },
   "settings_overlay_font_fallback_missing_reset": {
     "message": "Effacer"
@@ -762,13 +762,13 @@
     "message": "Aucune"
   },
   "settings_overlay_font_unsupported_tooltip": {
-    "message": "Firefox ne permet pas aux extensions de lister les polices installées\u00a0: la barre utilise donc sa police par défaut"
+    "message": "Firefox ne permet pas aux extensions de lister les polices installées : la barre utilise donc sa police par défaut"
   },
   "settings_overlay_page_theme_adaptation_title": {
     "message": "Adapter les couleurs du thème à chaque page Web"
   },
   "settings_overlay_page_theme_adaptation_tooltip": {
-    "message": "Visible uniquement si le mode du thème est réglé sur «\u00a0Suivre le système\u00a0». Désactivé, le mode clair/sombre ne s’adapte plus à la couleur de thème de la page Web."
+    "message": "Visible uniquement si le mode du thème est réglé sur « Suivre le système ». Désactivé, le mode clair/sombre ne s’adapte plus à la couleur de thème de la page Web."
   },
   "recent_mode_latest": {
     "message": "Récents"
@@ -858,7 +858,7 @@
     "message": "Raccourcis"
   },
   "settings_newtab_shortcut_add_title": {
-    "message": "Afficher «\u00a0+\u00a0»"
+    "message": "Afficher « + »"
   },
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "Agrandissement façon Dock de macOS"
@@ -996,22 +996,22 @@
     "message": "Nouveau"
   },
   "newtab_wallpaper_sources_feature_hint_text": {
-    "message": "Nouveaux fonds d’écran\u00a0: des collections nature, ville et art qui peuvent changer chaque jour, ou ajoutez-en un via un lien d’image."
+    "message": "Nouveaux fonds d’écran : des collections nature, ville et art qui peuvent changer chaque jour, ou ajoutez-en un via un lien d’image."
   },
   "newtab_wallpaper_sources_feature_hint_close": {
     "message": "Ignorer l’astuce sur les nouveaux fonds d’écran"
   },
   "newtab_webdav_feature_hint_badge": {
-    "message": "Bêta"
+    "message": "New"
   },
   "newtab_webdav_feature_hint_text": {
-    "message": "Essayez la synchronisation WebDAV\u00a0: gardez paramètres, icônes et fonds d’écran synchronisés via un stockage WebDAV ou un NAS, même entre navigateurs."
+    "message": "Try bookmark sync: keep one bookmark folder in step through your own WebDAV server, even across browsers."
   },
   "newtab_webdav_feature_hint_link": {
-    "message": "Configurer"
+    "message": "Set up"
   },
   "newtab_webdav_feature_hint_close": {
-    "message": "Ignorer l’astuce WebDAV"
+    "message": "Dismiss bookmark sync tip"
   },
   "newtab_help_center_ask_feature_hint_badge": {
     "message": "Nouveau"
@@ -1029,7 +1029,7 @@
     "message": "Nouveau"
   },
   "newtab_ai_quick_jump_feature_hint_text": {
-    "message": "Accédez aux sites d’IA populaires avec votre prompt en un clic. Saisissez «\u00a0gemini\u00a0» puis appuyez sur Tab."
+    "message": "Accédez aux sites d’IA populaires avec votre prompt en un clic. Saisissez « gemini » puis appuyez sur Tab."
   },
   "newtab_ai_quick_jump_feature_hint_link": {
     "message": "Sites compatibles"
@@ -1071,7 +1071,7 @@
     "message": "Lumno"
   },
   "engagement_notice_text": {
-    "message": "Vous aimez Lumno\u00a0? Pourquoi ne pas"
+    "message": "Vous aimez Lumno ? Pourquoi ne pas"
   },
   "engagement_notice_connector": {
     "message": "ou"
@@ -1407,7 +1407,7 @@
     "message": "Tout le site"
   },
   "blacklist_match_exact_tooltip": {
-    "message": "Bloque uniquement cette page\n────────\nPar exemple, si vous saisissez x.com/home, seule cette page sera masquée\u00a0; les autres resteront visibles."
+    "message": "Bloque uniquement cette page\n────────\nPar exemple, si vous saisissez x.com/home, seule cette page sera masquée ; les autres resteront visibles."
   },
   "blacklist_match_prefix_tooltip": {
     "message": "Bloque uniquement les pages de ce site sous ce chemin\n────────\nPar exemple, si vous saisissez baidu.com/search, baidu.com/search et baidu.com/search/1 seront masquées, mais baidu.com/news restera visible."
@@ -1425,10 +1425,10 @@
     "message": "Ne correspond pas"
   },
   "blacklist_preview_www_note": {
-    "message": "La version www. est aussi couverte\u00a0: baidu.com correspondra également à www.baidu.com."
+    "message": "La version www. est aussi couverte : baidu.com correspondra également à www.baidu.com."
   },
   "blacklist_placeholder_url": {
-    "message": "Adresse complète pour «\u00a0Cette page\u00a0», domaine du site pour «\u00a0Tout le site\u00a0»"
+    "message": "Adresse complète pour « Cette page », domaine du site pour « Tout le site »"
   },
   "blacklist_placeholder_domain": {
     "message": "baidu.com"
@@ -1440,7 +1440,7 @@
     "message": "x.com/home"
   },
   "blacklist_placeholder_suffix": {
-    "message": "ex.\u00a0: baidu.com"
+    "message": "ex. : baidu.com"
   },
   "blacklist_add": {
     "message": "Ajouter"
@@ -1503,7 +1503,7 @@
     "message": "Afficher dans"
   },
   "shortcuts_placeholder_required": {
-    "message": "Obligatoire — séparez-en plusieurs par des virgules, ex.\u00a0: jd,bili"
+    "message": "Obligatoire — séparez-en plusieurs par des virgules, ex. : jd,bili"
   },
   "shortcuts_placeholder_optional_default": {
     "message": "Facultatif — par défaut, le mot-clé"
@@ -1512,7 +1512,7 @@
     "message": "https://example.com/search?q={query}"
   },
   "shortcuts_placeholder_alias": {
-    "message": "Facultatif — ex.\u00a0: Bilibili, YouTube"
+    "message": "Facultatif — ex. : Bilibili, YouTube"
   },
   "shortcuts_insert_query": {
     "message": "Insérer la variable de requête"
@@ -1572,16 +1572,16 @@
     "message": "Effacé"
   },
   "confirm_clear_custom": {
-    "message": "Effacer toutes les recherches personnalisées\u00a0?"
+    "message": "Effacer toutes les recherches personnalisées ?"
   },
   "confirm_clear_blacklist": {
-    "message": "Effacer les règles de masquage\u00a0?"
+    "message": "Effacer les règles de masquage ?"
   },
   "confirm_clear_favicon_blacklist": {
-    "message": "Effacer les règles d’exclusion\u00a0?"
+    "message": "Effacer les règles d’exclusion ?"
   },
   "confirm_reset_builtin": {
-    "message": "Réinitialiser la liste intégrée\u00a0?"
+    "message": "Réinitialiser la liste intégrée ?"
   },
   "confirm_ok": {
     "message": "Confirmer"
@@ -1590,7 +1590,7 @@
     "message": "Annuler"
   },
   "confirm_remove_item": {
-    "message": "Supprimer cet élément\u00a0?"
+    "message": "Supprimer cet élément ?"
   },
   "shortcuts_error_key": {
     "message": "Veuillez saisir un mot-clé."
@@ -1701,10 +1701,10 @@
     "message": "Ouvrir dans un nouvel onglet"
   },
   "bookmarks_open_group_confirm_title": {
-    "message": "Ouvrir {count} onglets\u00a0?"
+    "message": "Ouvrir {count} onglets ?"
   },
   "bookmarks_open_group_confirm_description": {
-    "message": "Tous les favoris de «\u00a0{folder}\u00a0» et de ses sous-dossiers s’ouvriront dans un même groupe d’onglets."
+    "message": "Tous les favoris de « {folder} » et de ses sous-dossiers s’ouvriront dans un même groupe d’onglets."
   },
   "bookmarks_open_group_confirm_button": {
     "message": "Ouvrir"
@@ -1713,7 +1713,7 @@
     "message": "Dossier sans titre"
   },
   "bookmarks_open_group_partial_failed": {
-    "message": "{openedCount} onglets ouverts\u00a0; {failedCount} n’ont pas pu être ouverts."
+    "message": "{openedCount} onglets ouverts ; {failedCount} n’ont pas pu être ouverts."
   },
   "bookmarks_open_group_failed": {
     "message": "Impossible d’ouvrir ce dossier de favoris"
@@ -1767,7 +1767,7 @@
     "message": "Impossible de supprimer le favori"
   },
   "bookmarks_move_success": {
-    "message": "«\u00a0{title}\u00a0» déplacé · {shortcut} pour annuler"
+    "message": "« {title} » déplacé · {shortcut} pour annuler"
   },
   "bookmarks_move_undone": {
     "message": "Déplacement annulé · {shortcut} pour rétablir"
@@ -1836,16 +1836,16 @@
     "message": "Ouvrir {url}"
   },
   "open_browser_url": {
-    "message": "Ouvrir {browser}\u00a0: {url}"
+    "message": "Ouvrir {browser} : {url}"
   },
   "mode_badge": {
-    "message": "Mode\u00a0: {mode}"
+    "message": "Mode : {mode}"
   },
   "mode_badge_follow_system": {
-    "message": "Mode\u00a0: {mode} (système)"
+    "message": "Mode : {mode} (système)"
   },
   "mode_badge_follow_site": {
-    "message": "Mode\u00a0: {mode} (site)"
+    "message": "Mode : {mode} (site)"
   },
   "theme_label_dark": {
     "message": "Sombre"
@@ -1875,7 +1875,7 @@
     "message": "Copier l’URL de la page actuelle"
   },
   "mode_switch_title": {
-    "message": "{name}\u00a0: passer en mode {mode}"
+    "message": "{name} : passer en mode {mode}"
   },
   "web_appearance_switch_title": {
     "message": "Apparence des sites web : passer en {mode}"
@@ -1887,28 +1887,28 @@
     "message": "Automatique"
   },
   "zen_badge_on": {
-    "message": "Zen\u00a0: activé"
+    "message": "Zen : activé"
   },
   "zen_badge_off": {
-    "message": "Zen\u00a0: désactivé"
+    "message": "Zen : désactivé"
   },
   "zen_enable_title": {
-    "message": "{name}\u00a0: activer le mode Zen"
+    "message": "{name} : activer le mode Zen"
   },
   "zen_disable_title": {
-    "message": "{name}\u00a0: quitter le mode Zen"
+    "message": "{name} : quitter le mode Zen"
   },
   "presentation_badge_on": {
-    "message": "Présentation\u00a0: activée"
+    "message": "Présentation : activée"
   },
   "presentation_badge_off": {
-    "message": "Présentation\u00a0: désactivée"
+    "message": "Présentation : désactivée"
   },
   "presentation_enable_title": {
-    "message": "{name}\u00a0: activer le mode présentation, qui masque les sites récents, les favoris et les résultats fréquents, favoris et historique"
+    "message": "{name} : activer le mode présentation, qui masque les sites récents, les favoris et les résultats fréquents, favoris et historique"
   },
   "presentation_disable_title": {
-    "message": "{name}\u00a0: quitter le mode présentation et réafficher les sites récents, les favoris et tous les résultats"
+    "message": "{name} : quitter le mode présentation et réafficher les sites récents, les favoris et tous les résultats"
   },
   "switch_to_tab": {
     "message": "Basculer"
@@ -2019,19 +2019,19 @@
     "message": "Rechercher dans {site}"
   },
   "search_in_site_query": {
-    "message": "Rechercher «\u00a0{query}\u00a0» dans {site}"
+    "message": "Rechercher « {query} » dans {site}"
   },
   "ask_ai_provider": {
     "message": "Demander à {site}"
   },
   "ask_ai_provider_query": {
-    "message": "Demander «\u00a0{query}\u00a0» à {site}"
+    "message": "Demander « {query} » à {site}"
   },
   "site_search_tab_hint": {
     "message": "Rechercher sur {site}"
   },
   "search_query": {
-    "message": "Rechercher «\u00a0{query}\u00a0»"
+    "message": "Rechercher « {query} »"
   },
   "search_in_site_ellipsis": {
     "message": "Rechercher dans {site}…"
@@ -2067,10 +2067,10 @@
     "message": "Aucun résultat correspondant"
   },
   "local_search_tab_hint": {
-    "message": "Rechercher uniquement dans\u00a0: {source}"
+    "message": "Rechercher uniquement dans : {source}"
   },
   "search_scope_switcher_label": {
-    "message": "Portée de la recherche\u00a0: {scope}. Activez pour changer."
+    "message": "Portée de la recherche : {scope}. Activez pour changer."
   },
   "search_scope_current": {
     "message": "Actuelle"
@@ -2097,13 +2097,13 @@
     "message": "Tapez pour filtrer"
   },
   "search_scope_menu_filter_query": {
-    "message": "Recherche\u00a0: {query}"
+    "message": "Recherche : {query}"
   },
   "search_scope_panel_placeholder": {
     "message": "Rechercher dans un site précis…"
   },
   "search_scope_active_placeholder": {
-    "message": "Recherchez dans cette portée\u00a0; appuyez à nouveau sur Tab pour ouvrir le panneau des portées…"
+    "message": "Recherchez dans cette portée ; appuyez à nouveau sur Tab pour ouvrir le panneau des portées…"
   },
   "search_scope_group_engines": {
     "message": "Moteurs de recherche"
@@ -2124,7 +2124,7 @@
     "message": "Rechercher avec {name}"
   },
   "aggregate_search_action_query": {
-    "message": "Rechercher «\u00a0{query}\u00a0» avec {name}"
+    "message": "Rechercher « {query} » avec {name}"
   },
   "aggregate_search_group_title": {
     "message": "Recherche combinée"
@@ -2136,7 +2136,7 @@
     "message": "Effacer les recherches combinées"
   },
   "confirm_clear_aggregate_search": {
-    "message": "Effacer toutes les recherches combinées\u00a0?"
+    "message": "Effacer toutes les recherches combinées ?"
   },
   "aggregate_search_name_label": {
     "message": "Nom"
@@ -2169,7 +2169,7 @@
     "message": "Créer automatiquement des groupes d’onglets"
   },
   "settings_aggregate_search_auto_group_desc": {
-    "message": "Si cette option est activée, tous les onglets ouverts par une recherche combinée sont placés dans un groupe nommé «\u00a0Nom de la recherche\u00a0: requête\u00a0»"
+    "message": "Si cette option est activée, tous les onglets ouverts par une recherche combinée sont placés dans un groupe nommé « Nom de la recherche : requête »"
   },
   "aggregate_search_badge": {
     "message": "Combinée"
@@ -2232,7 +2232,7 @@
     "message": "Synchronisation indisponible"
   },
   "sync_status_unavailable_hint": {
-    "message": "Synchronisation indisponible\u00a0: vérifiez que votre navigateur prend en charge la synchronisation intégrée et qu’elle est activée."
+    "message": "Synchronisation indisponible : vérifiez que votre navigateur prend en charge la synchronisation intégrée et qu’elle est activée."
   },
   "sync_status_ready": {
     "message": "Synchronisation automatique activée"
@@ -2244,7 +2244,7 @@
     "message": "Échec de la synchronisation"
   },
   "sync_status_failed_reason": {
-    "message": "Échec de la synchronisation\u00a0: {reason}"
+    "message": "Échec de la synchronisation : {reason}"
   },
   "sync_action_now": {
     "message": "Synchroniser"
@@ -2262,7 +2262,7 @@
     "message": "Importer les paramètres"
   },
   "sync_tooltip_last_manual": {
-    "message": "Dernière importation/synchronisation manuelle\u00a0: {time}"
+    "message": "Dernière importation/synchronisation manuelle : {time}"
   },
   "sync_tooltip_default": {
     "message": "Synchronisation manuelle"
@@ -2505,7 +2505,7 @@
     "message": "Ouvrir le panneau des portées"
   },
   "shortcut_reference_search_open_scope_menu_desc": {
-    "message": "Champ vide\u00a0: appuyez deux fois sur Tab\u00a0; avec une portée sélectionnée\u00a0: appuyez une fois sur Tab"
+    "message": "Champ vide : appuyez deux fois sur Tab ; avec une portée sélectionnée : appuyez une fois sur Tab"
   },
   "shortcut_reference_search_close_title": {
     "message": "Fermer ou quitter le mode"
@@ -2559,7 +2559,7 @@
     "message": "Masquer"
   },
   "newtab_shortcuts_add_hidden": {
-    "message": "«\u00a0+\u00a0» masqué. Réactivez-le dans Paramètres → Apparence → Raccourcis → Afficher «\u00a0+\u00a0»."
+    "message": "« + » masqué. Réactivez-le dans Paramètres → Apparence → Raccourcis → Afficher « + »."
   },
   "newtab_shortcuts_dialog_title": {
     "message": "Ajouter un raccourci"
@@ -2577,10 +2577,10 @@
     "message": "À propos des URL acceptées"
   },
   "newtab_shortcuts_url_info": {
-    "message": "Les pages internes du navigateur sont aussi acceptées, par exemple\u00a0:\nchrome://inspect/#devices"
+    "message": "Les pages internes du navigateur sont aussi acceptées, par exemple :\nchrome://inspect/#devices"
   },
   "newtab_shortcuts_url_info__firefox": {
-    "message": "Firefox ne permet pas aux extensions d’ouvrir les pages internes comme about:config\u00a0: utilisez une adresse Web."
+    "message": "Firefox ne permet pas aux extensions d’ouvrir les pages internes comme about:config : utilisez une adresse Web."
   },
   "newtab_shortcuts_url_placeholder": {
     "message": "https://example.com"
@@ -2688,7 +2688,7 @@
     "message": "À propos des icônes locales"
   },
   "newtab_shortcuts_icon_info": {
-    "message": "Formats PNG, JPG et WebP acceptés. Une icône carrée transparente de 128×128 px ou plus est recommandée. Enregistrée par défaut sur cet appareil\u00a0; synchronisation WebDAV disponible."
+    "message": "Formats PNG, JPG et WebP acceptés. Une icône carrée transparente de 128×128 px ou plus est recommandée. Enregistrée par défaut sur cet appareil ; synchronisation WebDAV disponible."
   },
   "newtab_shortcuts_folder_item_icon_info": {
     "message": "Formats PNG, JPG et WebP acceptés. Une icône carrée transparente de 128×128 px ou plus est recommandée. Enregistrée uniquement sur cet appareil."
@@ -2790,7 +2790,7 @@
     "message": "Déjà dans les raccourcis"
   },
   "newtab_shortcuts_sync_limit_reached": {
-    "message": "Les raccourcis dépassent l’espace de synchronisation du navigateur\u00a0: les nouveaux restent sur cet appareil. Activez WebDAV dans les paramètres pour les synchroniser aussi."
+    "message": "Les raccourcis dépassent l’espace de synchronisation du navigateur : les nouveaux restent sur cet appareil. Activez WebDAV dans les paramètres pour les synchroniser aussi."
   },
   "newtab_shortcuts_edited": {
     "message": "Raccourci mis à jour"
@@ -2814,7 +2814,7 @@
     "message": "Raccourci ajouté à nouveau · {shortcut} pour annuler"
   },
   "newtab_recent_added_to_folder": {
-    "message": "Ajouté à «\u00a0{folder}\u00a0»"
+    "message": "Ajouté à « {folder} »"
   },
   "newtab_shortcuts_open_folder": {
     "message": "Ouvrir le dossier"
@@ -2862,7 +2862,7 @@
     "message": "Sélecteur d’onglets"
   },
   "settings_tab_switcher_desc": {
-    "message": "Passez rapidement d’un onglet récent à l’autre\u00a0; {shortcut} par défaut, personnalisable"
+    "message": "Passez rapidement d’un onglet récent à l’autre ; {shortcut} par défaut, personnalisable"
   },
   "settings_tab_switcher_ctrl_tab_link": {
     "message": "Changer avec {shortcut}, comme dans Arc"
@@ -2922,7 +2922,7 @@
     "message": "L’adresse du serveur, le dossier et le nom d’utilisateur sont synchronisés avec vos autres appareils via votre navigateur, mais pas le mot de passe d’application. Conservez-le en lieu sûr pour le saisir sur vos nouveaux appareils."
   },
   "webdav_password_hint_synced": {
-    "message": "L’adresse du serveur, le dossier et le nom d’utilisateur proviennent de votre autre appareil. Le mot de passe d’application n’est pas synchronisé\u00a0: saisissez-le ici."
+    "message": "L’adresse du serveur, le dossier et le nom d’utilisateur proviennent de votre autre appareil. Le mot de passe d’application n’est pas synchronisé : saisissez-le ici."
   },
   "webdav_suggestion_label": {
     "message": "Depuis un autre appareil"
@@ -2955,7 +2955,7 @@
     "message": "Le serveur contient déjà des paramètres Lumno. Conservez l’un des deux côtés, ou fusionnez les fonds d’écran des deux en gardant les autres paramètres du serveur. Les données de cet appareil sont d’abord sauvegardées."
   },
   "webdav_conflict_hint": {
-    "message": "Cet appareil et le serveur ont modifié le même élément. Choisissez la version à conserver\u00a0; les autres modifications sont fusionnées automatiquement."
+    "message": "Cet appareil et le serveur ont modifié le même élément. Choisissez la version à conserver ; les autres modifications sont fusionnées automatiquement."
   },
   "webdav_error_endpoint": {
     "message": "Saisissez une adresse WebDAV HTTPS valide."
@@ -2976,10 +2976,10 @@
     "message": "Limite de requêtes du serveur atteinte. Réessayez plus tard."
   },
   "webdav_error_unavailable": {
-    "message": "Le serveur est temporairement indisponible (HTTP 503). Nutstore répond aussi ainsi après trop de requêtes en peu de temps\u00a0: réessayez dans quelques minutes. Les données de cet appareil sont conservées."
+    "message": "Le serveur est temporairement indisponible (HTTP 503). Nutstore répond aussi ainsi après trop de requêtes en peu de temps : réessayez dans quelques minutes. Les données de cet appareil sont conservées."
   },
   "webdav_warning_throttled": {
-    "message": "Le serveur refuse les requêtes pour le moment (HTTP {status}), généralement parce que trop de requêtes ont été envoyées en peu de temps\u00a0; Nutstore et des services similaires les limitent ainsi. Lumno réessaiera automatiquement dans {time}. Les données de cet appareil sont conservées."
+    "message": "Le serveur refuse les requêtes pour le moment (HTTP {status}), généralement parce que trop de requêtes ont été envoyées en peu de temps ; Nutstore et des services similaires les limitent ainsi. Lumno réessaiera automatiquement dans {time}. Les données de cet appareil sont conservées."
   },
   "webdav_error_capacity": {
     "message": "Le stockage WebDAV est plein. Libérez de l’espace et réessayez."
@@ -3069,7 +3069,7 @@
     "message": "Une image de cet appareil dépasse la limite de synchronisation (96 KB par icône, 2 MB par fond d’écran). Rien n’a été modifié de part et d’autre."
   },
   "webdav_error_shortcut_id_conflict": {
-    "message": "Un raccourci distant partage son ID avec un raccourci de dossier de favoris de cet appareil\u00a0: impossible de les fusionner. Les données locales sont conservées."
+    "message": "Un raccourci distant partage son ID avec un raccourci de dossier de favoris de cet appareil : impossible de les fusionner. Les données locales sont conservées."
   },
   "webdav_error_write_failed": {
     "message": "Le serveur a refusé d’écrire les fichiers de synchronisation. Vérifiez les droits d’écriture du dossier et l’espace libre. Les données locales sont conservées."
@@ -3078,7 +3078,7 @@
     "message": "Impossible de créer le dossier de synchronisation sur le serveur. Vérifiez l’adresse du serveur et les droits du dossier."
   },
   "webdav_error_folder_create_refused": {
-    "message": "Le serveur a refusé de créer un nouveau dossier (MKCOL 405)\u00a0: le verrou de synchronisation ne peut pas être mis en place. Vérifiez que le compte peut créer des dossiers, que le montage n’est pas en lecture seule et qu’aucun proxy ne bloque MKCOL."
+    "message": "Le serveur a refusé de créer un nouveau dossier (MKCOL 405) : le verrou de synchronisation ne peut pas être mis en place. Vérifiez que le compte peut créer des dossiers, que le montage n’est pas en lecture seule et qu’aucun proxy ne bloque MKCOL."
   },
   "webdav_error_http": {
     "message": "Le serveur a renvoyé une erreur (HTTP {status}). Réessayez plus tard. Les données locales sont conservées."
@@ -3147,7 +3147,7 @@
     "message": "Un autre appareil écrit sur le serveur. Réessayez plus tard. Si le blocage persiste, suivez le guide WebDAV pour supprimer un verrou résiduel."
   },
   "webdav_error_lock_recovery": {
-    "message": "L’écriture distante n’a pas pu se terminer en toute sécurité\u00a0: sa protection a donc été conservée. Suspendez la synchronisation sur tous les appareils et vérifiez que la requête interrompue est terminée avant de supprimer v1/write-lock du dossier de synchronisation distant."
+    "message": "L’écriture distante n’a pas pu se terminer en toute sécurité : sa protection a donc été conservée. Suspendez la synchronisation sur tous les appareils et vérifiez que la requête interrompue est terminée avant de supprimer v1/write-lock du dossier de synchronisation distant."
   },
   "webdav_error_outdated": {
     "message": "Rechargez l’extension Lumno, puis actualisez les paramètres pour utiliser plusieurs connexions WebDAV."
@@ -3156,7 +3156,7 @@
     "message": "Synchronisation WebDAV"
   },
   "webdav_beta_hint": {
-    "message": "En bêta\u00a0: synchronisez paramètres, icônes personnalisées et fonds d’écran via un stockage WebDAV ou un NAS. Contrairement à la synchronisation intégrée du navigateur, elle fonctionne entre navigateurs et inclut icônes et fonds d’écran."
+    "message": "En bêta : synchronisez paramètres, icônes personnalisées et fonds d’écran via un stockage WebDAV ou un NAS. Contrairement à la synchronisation intégrée du navigateur, elle fonctionne entre navigateurs et inclut icônes et fonds d’écran."
   },
   "webdav_setup_hint": {
     "message": "Synchronisez paramètres, icônes personnalisées et fonds d’écran via Nutstore ou un autre service WebDAV, en plus de la synchronisation du navigateur."
@@ -3234,13 +3234,13 @@
     "message": "Serveur"
   },
   "webdav_diff_added": {
-    "message": "Ajouts\u00a0: {items}"
+    "message": "Ajouts : {items}"
   },
   "webdav_diff_removed": {
-    "message": "Suppressions\u00a0: {items}"
+    "message": "Suppressions : {items}"
   },
   "webdav_diff_changed": {
-    "message": "Modifications\u00a0: {items}"
+    "message": "Modifications : {items}"
   },
   "webdav_diff_more": {
     "message": "{count} au total"
@@ -3291,7 +3291,7 @@
     "message": "Supprimer la connexion WebDAV"
   },
   "webdav_remove_confirm": {
-    "message": "Supprimer cette connexion locale\u00a0? Les fichiers sur le serveur seront conservés."
+    "message": "Supprimer cette connexion locale ? Les fichiers sur le serveur seront conservés."
   },
   "newtab_quote_title": {
     "message": "Citation du jour"
@@ -3420,7 +3420,7 @@
     "message": "Afficher d’autres"
   },
   "newtab_curated_photo_by": {
-    "message": "Photo\u00a0: {name}"
+    "message": "Photo : {name}"
   },
   "newtab_curated_source_meta": {
     "message": "Unsplash · via Lorem Picsum"
@@ -3519,7 +3519,7 @@
     "message": "Suivre la progression des séries et romans épinglés"
   },
   "settings_progress_tracking_desc": {
-    "message": "Épinglez une série ou un roman\u00a0: sa carte vous suit jusqu’à l’épisode ou au chapitre suivant, pour reprendre là où vous en étiez"
+    "message": "Épinglez une série ou un roman : sa carte vous suit jusqu’à l’épisode ou au chapitre suivant, pour reprendre là où vous en étiez"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "Ouvrir dans un nouvel onglet au clic"
@@ -3600,7 +3600,7 @@
     "message": "Supprimer le groupe et les sites"
   },
   "newtab_shortcuts_group_delete_confirm_title": {
-    "message": "Supprimer «\u00a0{group}\u00a0» et ses sites\u00a0?"
+    "message": "Supprimer « {group} » et ses sites ?"
   },
   "newtab_shortcuts_group_delete_confirm_description": {
     "message": "Le groupe et ses {count} sites seront supprimés."
@@ -3621,25 +3621,25 @@
     "message": "Vous pouvez créer jusqu’à {count} groupes."
   },
   "options_shortcut_sync_all": {
-    "message": "Raccourcis\u00a0: les {count} sont synchronisés avec le navigateur."
+    "message": "Raccourcis : les {count} sont synchronisés avec le navigateur."
   },
   "options_shortcut_sync_split_webdav": {
-    "message": "Raccourcis\u00a0: {synced} synchronisés avec le navigateur\u00a0; les {local} autres via WebDAV."
+    "message": "Raccourcis : {synced} synchronisés avec le navigateur ; les {local} autres via WebDAV."
   },
   "options_shortcut_sync_split_local": {
-    "message": "Raccourcis\u00a0: {synced} synchronisés avec le navigateur\u00a0; {local} dépassent son espace de synchronisation et restent sur cet appareil. Activez WebDAV pour les synchroniser aussi."
+    "message": "Raccourcis : {synced} synchronisés avec le navigateur ; {local} dépassent son espace de synchronisation et restent sur cet appareil. Activez WebDAV pour les synchroniser aussi."
   },
   "options_shortcut_sync_failed_local": {
-    "message": "Impossible d’enregistrer les raccourcis dans la synchronisation du navigateur\u00a0; les {count} restent sur cet appareil pour l’instant."
+    "message": "Impossible d’enregistrer les raccourcis dans la synchronisation du navigateur ; les {count} restent sur cet appareil pour l’instant."
   },
   "options_shortcut_sync_failed_webdav": {
-    "message": "Impossible d’enregistrer les raccourcis dans la synchronisation du navigateur\u00a0; les {count} sont synchronisés via WebDAV pour l’instant."
+    "message": "Impossible d’enregistrer les raccourcis dans la synchronisation du navigateur ; les {count} sont synchronisés via WebDAV pour l’instant."
   },
   "options_shortcut_sync_none_local": {
-    "message": "Raccourcis\u00a0: la synchronisation du navigateur est pleine, les {count} restent donc sur cet appareil. Activez WebDAV pour les synchroniser."
+    "message": "Raccourcis : la synchronisation du navigateur est pleine, les {count} restent donc sur cet appareil. Activez WebDAV pour les synchroniser."
   },
   "options_shortcut_sync_none_webdav": {
-    "message": "Raccourcis\u00a0: la synchronisation du navigateur est pleine, les {count} sont donc synchronisés via WebDAV."
+    "message": "Raccourcis : la synchronisation du navigateur est pleine, les {count} sont donc synchronisés via WebDAV."
   },
   "newtab_shortcuts_add_site": {
     "message": "Ajouter un site"
@@ -3648,7 +3648,7 @@
     "message": "Renommer le groupe"
   },
   "newtab_shortcuts_group_name_placeholder": {
-    "message": "Facultatif\u00a0; un groupe sans titre ne fait que commencer une nouvelle ligne"
+    "message": "Facultatif ; un groupe sans titre ne fait que commencer une nouvelle ligne"
   },
   "newtab_style_section_title": {
     "message": "Style"
@@ -3741,13 +3741,13 @@
     "message": "Importation…"
   },
   "newtab_quote_import_hint": {
-    "message": "Une nouvelle citation s’affiche chaque jour\u00a0; «\u00a0Une autre\u00a0» la change à tout moment. TXT / MD\u00a0: une ligne de contenu non vide par citation. Jusqu’à 1 MB, 1 000 citations, 500 caractères chacune\u00a0; conservé sur cet appareil, hors synchronisation du navigateur\u00a0; synchronisé par WebDAV s’il est activé."
+    "message": "Une nouvelle citation s’affiche chaque jour ; « Une autre » la change à tout moment. TXT / MD : une ligne de contenu non vide par citation. Jusqu’à 1 MB, 1 000 citations, 500 caractères chacune ; conservé sur cet appareil, hors synchronisation du navigateur ; synchronisé par WebDAV s’il est activé."
   },
   "newtab_quote_count": {
-    "message": "Citations\u00a0: {count}"
+    "message": "Citations : {count}"
   },
   "newtab_quote_import_error": {
-    "message": "Échec de l’importation\u00a0: le fichier ne respecte pas les limites de format ou de taille. Votre collection précédente est conservée."
+    "message": "Échec de l’importation : le fichier ne respecte pas les limites de format ou de taille. Votre collection précédente est conservée."
   },
   "newtab_quote_library": {
     "message": "Citations"
@@ -3792,13 +3792,13 @@
     "message": "Échec de la synchro WebDAV"
   },
   "popup_sync_attention": {
-    "message": "Synchro WebDAV\u00a0: action requise"
+    "message": "Synchro WebDAV : action requise"
   },
   "popup_sync_busy": {
     "message": "Synchro WebDAV en cours"
   },
   "popup_sync_waiting": {
-    "message": "WebDAV\u00a0: nouvelle tentative en attente"
+    "message": "WebDAV : nouvelle tentative en attente"
   },
   "popup_release_notes": {
     "message": "Nouveautés"
@@ -3865,5 +3865,170 @@
   },
   "popup_recent_unpinned": {
     "message": "Retiré des récents épinglés"
+  },
+  "settings_tab_bookmark_sync": {
+    "message": "Bookmarks"
+  },
+  "bookmark_sync_title": {
+    "message": "Bookmark sync"
+  },
+  "bookmark_sync_desc": {
+    "message": "Mirror a bookmark folder to your own WebDAV server. Bookmarks only: Lumno settings stay on this device."
+  },
+  "bookmark_sync_url_label": {
+    "message": "WebDAV URL"
+  },
+  "bookmark_sync_file_label": {
+    "message": "Bookmark file"
+  },
+  "bookmark_sync_username_label": {
+    "message": "Username"
+  },
+  "bookmark_sync_password_label": {
+    "message": "App password"
+  },
+  "bookmark_sync_folder_label": {
+    "message": "Local bookmark folder"
+  },
+  "bookmark_sync_folder_choose": {
+    "message": "Choose…"
+  },
+  "bookmark_sync_interval_label": {
+    "message": "Sync automatically"
+  },
+  "bookmark_sync_interval_manual": {
+    "message": "Manual only"
+  },
+  "bookmark_sync_interval_minutes": {
+    "message": "{n} minutes"
+  },
+  "bookmark_sync_interval_hours": {
+    "message": "{n} hours"
+  },
+  "bookmark_sync_interval_days": {
+    "message": "{n} days"
+  },
+  "bookmark_sync_save": {
+    "message": "Save and sync"
+  },
+  "bookmark_sync_now": {
+    "message": "Sync now"
+  },
+  "bookmark_sync_test": {
+    "message": "Test connection"
+  },
+  "bookmark_sync_disable": {
+    "message": "Turn off"
+  },
+  "bookmark_sync_disabled": {
+    "message": "Automatic sync is off."
+  },
+  "bookmark_sync_forget_title": {
+    "message": "Remove sync profile"
+  },
+  "bookmark_sync_forget_desc": {
+    "message": "Deletes the server address, password and sync cache from this device. Bookmarks on this device and on the server are not touched."
+  },
+  "bookmark_sync_forget": {
+    "message": "Remove profile"
+  },
+  "bookmark_sync_forget_confirm": {
+    "message": "Remove"
+  },
+  "bookmark_sync_forgotten": {
+    "message": "Sync profile removed."
+  },
+  "bookmark_sync_status_loading": {
+    "message": "Reading status…"
+  },
+  "bookmark_sync_status_off": {
+    "message": "Off."
+  },
+  "bookmark_sync_status_unconfigured": {
+    "message": "Not set up yet."
+  },
+  "bookmark_sync_status_syncing": {
+    "message": "Syncing…"
+  },
+  "bookmark_sync_status_last": {
+    "message": "Last sync: {time}"
+  },
+  "bookmark_sync_status_ready": {
+    "message": "On, waiting for the first sync."
+  },
+  "bookmark_sync_result": {
+    "message": "Done: {local} local changes, {remote} server changes, {conflicts} conflicts."
+  },
+  "bookmark_sync_summary": {
+    "message": "Last run changed {local} local items and {remote} server items; {conflicts} conflicts."
+  },
+  "bookmark_sync_test_ok": {
+    "message": "Connection works."
+  },
+  "bookmark_sync_saved": {
+    "message": "Saved and turned on."
+  },
+  "bookmark_sync_error_url_required": {
+    "message": "Enter the WebDAV address."
+  },
+  "bookmark_sync_error_url_invalid": {
+    "message": "That WebDAV address is not valid."
+  },
+  "bookmark_sync_error_url_insecure": {
+    "message": "Use an https:// address (http://localhost is allowed for local testing)."
+  },
+  "bookmark_sync_error_file_name": {
+    "message": "The bookmark file name cannot start with / or contain .., ? or #."
+  },
+  "bookmark_sync_error_folder": {
+    "message": "Choose the local bookmark folder to sync."
+  },
+  "bookmark_sync_error_folder_missing": {
+    "message": "The chosen bookmark folder no longer exists. Choose another."
+  },
+  "bookmark_sync_error_auth": {
+    "message": "The server rejected the username or password."
+  },
+  "bookmark_sync_error_network": {
+    "message": "Could not reach the server. Check the address and the network."
+  },
+  "bookmark_sync_error_timeout": {
+    "message": "The server took too long to answer."
+  },
+  "bookmark_sync_error_locked": {
+    "message": "Another device is syncing. Try again shortly."
+  },
+  "bookmark_sync_error_not_found": {
+    "message": "The server has no such directory or file."
+  },
+  "bookmark_sync_error_redirect": {
+    "message": "The server redirected the request. Enter the final address."
+  },
+  "bookmark_sync_error_xbel": {
+    "message": "The file on the server is not valid XBEL."
+  },
+  "bookmark_sync_error_failsafe": {
+    "message": "This sync would delete too many bookmarks, so it stopped. Check the server file or save the profile again."
+  },
+  "bookmark_sync_error_profile": {
+    "message": "The sync profile is incomplete. Save the server and folder first."
+  },
+  "bookmark_sync_error_bookmarks": {
+    "message": "The browser bookmark API is unavailable."
+  },
+  "bookmark_sync_error_disabled": {
+    "message": "Bookmark sync is off."
+  },
+  "bookmark_sync_error_forbidden": {
+    "message": "Only Settings can manage bookmark sync."
+  },
+  "bookmark_sync_error_generic": {
+    "message": "Sync failed: {reason}"
+  },
+  "bookmark_sync_url_hint": {
+    "message": "Use a writable folder. Nutstore's /dav/ root is read-only; use a folder such as /dav/我的坚果云/."
+  },
+  "bookmark_sync_error_read_only": {
+    "message": "That folder is read-only. Enter a writable folder; Nutstore's /dav/ root is read-only, so use a folder such as /dav/我的坚果云/."
   }
 }

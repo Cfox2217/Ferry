@@ -14,7 +14,7 @@ async function openOtherNewtab(fake: WorkerFake, tabId: number) {
 }
 
 function automaticChoices(fake: WorkerFake): unknown[] {
-  return fake.chrome.storage.sync.set.mock.calls.map(([payload]) => payload)
+  return fake.chrome.storage.local.set.mock.calls.map(([payload]) => payload)
     .filter((payload) => restrictedActionAutoBrowserSettingDone.key in payload);
 }
 
@@ -29,7 +29,7 @@ describe("another extension's New Tab", () => {
   });
 
   it('leaves a choice made before as it is', async () => {
-    const fake = await bootWorker({ sync: { [restrictedActionAutoBrowserSettingDone.key]: true } });
+    const fake = await bootWorker({ local: { [restrictedActionAutoBrowserSettingDone.key]: true } });
     await openOtherNewtab(fake, 51);
 
     expect(automaticChoices(fake)).toEqual([]);

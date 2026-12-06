@@ -79,7 +79,7 @@ describe('search overlay', () => {
   });
 
   flow('lists the current page second when the open tabs are ordered by frequency', async ({ browser, fixtures }) => {
-    await browser.worker.evaluate(`chrome.storage.sync.set(${JSON.stringify({ [SETTINGS.overlayOpenTabsOrder.key]: 'frequent' })})`);
+    await browser.worker.evaluate(`chrome.storage.local.set(${JSON.stringify({ [SETTINGS.overlayOpenTabsOrder.key]: 'frequent' })})`);
     const other = await browser.openPage(fixtures.url('/fixture.html'));
     const web = await browser.openPage(fixtures.url('/page.html'));
     await focusTab(browser, other);
@@ -138,7 +138,7 @@ describe('search overlay', () => {
     const web = await browser.openPage(fixtures.url('/page.html'));
     const key = JSON.stringify(SETTINGS.overlayOpenInCurrentTab.key);
     await browser.worker.evaluate(`Promise.all([
-      chrome.storage.sync.set({ ${key}: true }),
+      chrome.storage.local.set({ ${key}: true }),
       chrome.storage.local.set({ ${key}: true })
     ])`);
     const tabCount = async () => Number(await browser.worker.evaluate('chrome.tabs.query({}).then((tabs) => tabs.length)'));

@@ -96,11 +96,11 @@ Give the search bar, cards, menus and dialogs an **Acrylic** or **Liquid glass**
 
 ### Toolbar popup
 
-Click the Lumno icon in the toolbar to add the current page to your New Tab shortcuts, copy its link, open the command bar, clip the page or start picture-in-picture. Quick settings switch the theme and command bar options, and the footer shows the WebDAV sync status.
+Click the Lumno icon in the toolbar to add the current page to your New Tab shortcuts, copy its link, open the command bar, clip the page or start picture-in-picture. Quick settings switch the theme and command bar options.
 
-### Sync with Chrome or your own WebDAV server
+### Bookmark sync with your own WebDAV server
 
-Settings sync through Chrome's built-in sync by default. Optional [WebDAV sync](#webdav-sync) (Beta) also carries custom shortcut icons and uploaded wallpapers, and works with Nutstore (Jianguoyun) and self-hosted servers. When a server throttles requests, Lumno backs off and retries on its own.
+Settings stay on each device. [Bookmark sync](#bookmark-sync) mirrors one bookmark folder through your own [WebDAV](#bookmark-sync) server — Nutstore (Jianguoyun), Nextcloud, or a self-hosted drive — and keeps the format compatible with floccus. It is off until you configure it.
 
 ### Browser helpers and languages
 
@@ -170,13 +170,13 @@ Lumno is built for Chromium browsers and also ships a Firefox build. Browsers bu
 | Tab switcher on `about:` pages | Works differently | Shows the browser's logo instead of a page preview, because Firefox only returns a blurred capture of those pages |
 | New Tab search box focus | Works differently | Firefox focuses the address bar on new tabs; with auto focus on, Lumno reopens the tab so focus lands in its search box |
 | "Open shortcut settings" | Works differently | Opens the Add-ons Manager; choose **Manage Extension Shortcuts** from the gear menu |
-| Settings sync | Works differently | Uses Firefox Sync instead of Chrome sync. WebDAV sync works across Chrome and Firefox, including both open on the same computer |
+| Bookmark sync | Same | Mirrors a bookmark folder through your WebDAV server, including between Chrome and Firefox on the same computer. Settings stay on each device |
 
 **Chromium-based browsers.** Brave, Arc, Vivaldi, Opera and others use the Chrome Web Store build with the same features as Chrome, though some reserve or remap extension shortcuts. In Dia, the New Tab page is unavailable but the command bar works. Dia's own shortcuts take priority, so to open the command bar with ⌘T, first change Dia's "New Tab" shortcut away from ⌘T in Dia's Settings → Shortcuts, then set "Open command bar" to ⌘T on the browser's extension shortcuts page. If the shortcut does nothing, change its scope there from **In Dia** to **Global**.
 
 ## Privacy
 
-Lumno is local-first. Bookmarks, history and tabs are read on your device to power search and are never sent to Lumno or developer servers. There is no Lumno account, analytics or ad tracking. Two features contact third parties by default: search suggestions send what you type to your default search engine's suggestion service (never URLs, host names, file paths or the prefilled page address), and site icons the browser has not cached come from Google's icon service (Gstatic), which learns only the site's origin, never the page. Daily quotes, online wallpapers and WebDAV only connect after you turn them on. Read the full [privacy policy](https://lumno.kubai.design/privacy/).
+Lumno is local-first. Bookmarks, history and tabs are read on your device to power search and are never sent to Lumno or developer servers. There is no Lumno account, analytics or ad tracking. Two features contact third parties by default: search suggestions send what you type to your default search engine's suggestion service (never URLs, host names, file paths or the prefilled page address), and site icons the browser has not cached come from Google's icon service (Gstatic), which learns only the site's origin, never the page. Daily quotes, online wallpapers and bookmark sync only connect after you turn them on. Read the full [privacy policy](https://lumno.kubai.design/privacy/).
 
 ## FAQ
 
@@ -190,7 +190,7 @@ Yes. Lumno is free and open source under the GPL-3.0 license.
 Any Chromium-based browser that supports Manifest V3 extensions (Google Chrome, Microsoft Edge, Brave, Arc, Vivaldi, Opera and others), plus Firefox 140 or later and Firefox-based browsers such as Zen and LibreWolf. A few features are unavailable in Firefox; see [Browser compatibility](#browser-compatibility). Safari is not supported.
 
 **Does Lumno sync my settings across devices?**
-Yes. Settings sync through Chrome's built-in sync when you are signed in to the browser. Turn on [WebDAV sync](#webdav-sync) to also sync custom icons and wallpapers through your own server.
+No. Settings stay on this device. [Bookmark sync](#bookmark-sync) can keep a bookmark folder in step through your own WebDAV server.
 
 **Why doesn't the command bar open on some pages?**
 Browsers block extensions on internal pages such as `chrome://` and on the Chrome Web Store. On those pages Lumno falls back to the new tab page. For local files, enable "Allow access to file URLs".
@@ -217,11 +217,11 @@ This changes only Lumno's tab switcher shortcut, and the browser's own Ctrl+Tab 
 **How is Lumno different from the default Chrome tab search?**
 Lumno searches tabs, bookmarks, history and top sites together, adds site and AI search prefixes, aggregate search and a recent tab switcher, and works as an overlay on the current page instead of only in the toolbar.
 
-## WebDAV sync
+## Bookmark sync
 
-WebDAV is a Beta feature under **Settings → Account & sync**. Add a connection with the HTTPS endpoint, directory, username and app password, then choose **Save and turn on sync**. It runs alongside the existing Chrome sync and adds custom shortcut icons and uploaded wallpapers; images stay out of Chrome Sync. Connection details are saved only on each device.
+Bookmark sync lives under **Settings → Bookmarks**. Choose the local bookmark folder to mirror, enter the HTTPS WebDAV directory, the file name (`bookmarks.xbel`), username and an app password, then choose **Save and sync**. The profile is stored on this device only.
 
-Existing server data requires an explicit initial-version choice. Later conflicts let you choose a version for conflicting content while merging other changes, with backups before replacement. The UI shows the last successful sync time. Turning WebDAV off keeps Chrome sync running.
+The file is XBEL, the same format floccus uses, so either extension can read a file the other wrote. The first sync merges both sides without deleting anything; later runs use the last successful sync as the base. When both sides changed the same item, this device wins and the status line reports the conflict. A lock file keeps two devices from writing at once, and the sync stops if a run would delete an unusually large share of either tree. Automatic sync can run every few minutes or only when you press **Sync now**.
 
 ## Development
 
@@ -257,7 +257,7 @@ Every test is TypeScript and runs in Vitest: `npx vitest run <paths>` runs the t
 | Path | Purpose |
 | --- | --- |
 | `manifest.json` | Manifest V3 configuration, permissions, commands, content scripts, and new tab override |
-| `src/background/` | Service worker entry and its `*-service.ts` parts: command routing, overlay opening, search data, site/AI search, tab switcher, PiP ownership, pinned-tab recovery, WebDAV sync |
+| `src/background/` | Service worker entry and its `*-service.ts` parts: command routing, overlay opening, search data, site/AI search, tab switcher, PiP ownership, pinned-tab recovery, bookmark sync |
 | `src/newtab/` | New tab page runtime; feature folders `bookmarks/`, `shortcuts/`, `recent/`, `wallpaper/`, `search/`, `top-content/`, `theme/` |
 | `src/overlay/` | In-page command bar overlay (`search-panel.ts` with its parts in `panel/`), theme/language sync, and site fixes |
 | `src/content/` | Page hotkey listener, selection quick actions, Web Clip PiP, and auto video PiP |

@@ -42,7 +42,7 @@ function readReply(value: unknown): { ok?: unknown } {
 async function createWorker(options: WorkerOptions = {}) {
   const fake: WorkerFake = await bootWorker({
     tabs: options.closedSource ? [] : [{ ...SOURCE }],
-    sync: options.position ? { [searchResultTabPosition.key]: options.position } : {}
+    local: options.position ? { [searchResultTabPosition.key]: options.position } : {}
   });
   const { chrome } = fake;
   const searched: object[] = [];
@@ -157,7 +157,7 @@ describe('search result tab position', () => {
     expect(worker.searched).toEqual([{ text: 'hello', tabId: 10 }]);
     worker.fake.chrome.tabs.onUpdated.fire(10, { url: 'https://www.bing.com/search?q=hello' }, { ...SOURCE });
     await settleWorker(30);
-    expect(worker.fake.storage.sync.values[defaultSearchEngine.key]).toMatchObject({ id: 'bing' });
+    expect(worker.fake.storage.local.values[defaultSearchEngine.key]).toMatchObject({ id: 'bing' });
   });
 
   it('loads a typed URL in the source tab for a current-tab search', async () => {

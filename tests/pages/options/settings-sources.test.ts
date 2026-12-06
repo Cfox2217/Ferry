@@ -5,10 +5,9 @@ import { createBrowserFake } from '../../fakes/browser';
 import { getElement, getElementById, getElements } from '../../fakes/dom';
 import { bootOptionsPage, settle } from './boot';
 
-// What Settings draws and writes: old local choices move into sync instead
-// of losing to defaults, a picked theme is saved as the global theme, info
-// affordances are the shared InfoButton, and the page measures on one
-// resize listener.
+// What Settings draws and writes: a picked theme is saved as the global
+// theme, info affordances are the shared InfoButton, and the page measures
+// on one resize listener.
 
 type Values = Record<string, unknown>;
 
@@ -16,7 +15,7 @@ const INFO = '._x_extension_info_button_2026_unique_';
 
 async function openOptions(stored: { sync?: Values; local?: Values } = {}) {
   const browser = createBrowserFake({ sync: { [settings.language.key]: 'en', ...stored.sync }, local: stored.local });
-  const syncWrites = vi.spyOn(browser.storage.sync, 'set');
+  const syncWrites = vi.spyOn(browser.storage.local, 'set');
   await bootOptionsPage(browser);
   await vi.waitFor(() => {
     expect(document.documentElement.getAttribute('data-lumno-options-ready')).toBe('true');
@@ -25,22 +24,7 @@ async function openOptions(stored: { sync?: Values; local?: Values } = {}) {
 }
 
 describe('Options settings storage', () => {
-  it('moves an old local bookmark view mode into sync', async () => {
-    const { browser } = await openOptions({ local: { [settings.bookmarkViewMode.key]: 'top' } });
 
-    await vi.waitFor(() => {
-      expect(browser.storage.sync.values[settings.bookmarkViewMode.key]).toBe('top');
-    });
-  });
-
-  it('moves an old local opening animation into sync instead of saving the default over it, and shows it', async () => {
-    const { browser } = await openOptions({ local: { [settings.overlayEnterAnimation.key]: 'fade' } });
-
-    await vi.waitFor(() => {
-      expect(browser.storage.sync.values[settings.overlayEnterAnimation.key]).toBe('fade');
-      expect(getElement(document, '[data-overlay-enter-animation="fade"]').getAttribute('aria-checked')).toBe('true');
-    });
-  });
 
   it('saves a picked theme through the shared global theme update', async () => {
     const { syncWrites } = await openOptions({ sync: { [settings.themeMode.key]: 'light' } });

@@ -85,7 +85,7 @@ describe('update notice data', () => {
 
   it('publishes the notice once, with the release title it looked up', async () => {
     const chromeApi = createBrowserFake();
-    const set = vi.spyOn(chromeApi.storage.sync, 'set');
+    const set = vi.spyOn(chromeApi.storage.local, 'set');
     await publishUpdateNotice({
       chromeApi,
       settingsStore: createSettingsStore({ chromeApi, settings: [] }),
@@ -96,6 +96,6 @@ describe('update notice data', () => {
     });
     const writes = set.mock.calls.filter(([values]) => updateNoticeState.key in values);
     expect(writes).toHaveLength(1);
-    expect(chromeApi.storage.sync.values[updateNoticeState.key]).toMatchObject({ version: 'v0.9.10', title: 'Minor Bug Fixes' });
+    expect(chromeApi.storage.local.values[updateNoticeState.key]).toMatchObject({ version: 'v0.9.10', title: 'Minor Bug Fixes' });
   });
 });

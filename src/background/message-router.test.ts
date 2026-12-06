@@ -108,7 +108,7 @@ describe('the sender policy', () => {
 // Every runtime message the extension's pages and content scripts send must
 // keep reaching a background handler.
 const EXPECTED_BACKGROUND_ACTIONS = [
-  'webdav',
+  'bookmarkSync',
   'switchToTab', 'closeTabFromTabSwitcher', 'notifyTopFrameDocumentStarted', 'notifyOverlayClosed',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'trackSearchTab', 'closeOtherTabsForOverlay',
   'swapNewtabForFocus',
@@ -173,7 +173,7 @@ describe("the worker's message routes", () => {
   });
 
   it.each([
-    'webdav', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',
+    'bookmarkSync', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',
     'swapNewtabForFocus', 'trackSearchTab', 'getFileSchemeAccessStatus', 'popupOpenDocumentPipPicker', 'popupShowSearch',
     'popupAddPageShortcut', 'popupShowPageToast', 'popupGetRecentPin', 'popupToggleRecentPin'
   ])('refuses %s from a web page', async (action) => {

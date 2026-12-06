@@ -35,7 +35,6 @@ import {
   siteSearchCustom,
   siteSearchDisabled
 } from '../domain/settings/search';
-import { webdavStatus } from '../domain/settings/sync-state';
 import { themeMode } from '../domain/settings/appearance';
 import {
   NEWTAB_SHORTCUT_LIST_SETTINGS,
@@ -83,8 +82,7 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   newtabShortcutsLocalOverflow,
   newtabShortcutIcons,
   newtabShortcutFaviconCache,
-  shortcutFolderBindings,
-  webdavStatus
+  shortcutFolderBindings
 ]);
 
 export { WORKER_SETTINGS };

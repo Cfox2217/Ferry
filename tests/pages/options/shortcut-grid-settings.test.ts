@@ -31,7 +31,7 @@ describe('the shortcut grid settings in Settings', () => {
 
   it('save a typed and a slid column count, the typed one in the shared input', async () => {
     const browser = createBrowserFake({ sync: { [COLUMNS]: 8 } });
-    const set = vi.spyOn(browser.storage.sync, 'set');
+    const set = vi.spyOn(browser.storage.local, 'set');
     await bootOptionsPage(browser);
     const valueInput = expectTag(getElementById('_x_extension_newtab_shortcut_columns_control_2026_unique_')
       .querySelector('input:not([type="range"])'), 'input', 'the typed column count');

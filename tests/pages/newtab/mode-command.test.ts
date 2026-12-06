@@ -15,7 +15,7 @@ type Activate = (search: SearchPage, row: HTMLElement) => Promise<unknown>;
 
 async function runMode(sync: Record<string, unknown>, activate: Activate) {
   const browser = createBrowserFake({ sync });
-  const set = vi.spyOn(browser.storage.sync, 'set');
+  const set = vi.spyOn(browser.storage.local, 'set');
   const search = await openSearchPage(browser);
   await search.type('/mode');
   await search.waitForRows();

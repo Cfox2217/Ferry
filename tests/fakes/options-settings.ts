@@ -5,6 +5,7 @@ import { act } from 'react';
 import type { Setting } from '../../src/domain/settings/define';
 import type { StorageChangeListener, StorageItems } from '../../src/domain/storage-port';
 import { createSettingsStore } from '../../src/platform/settings-store';
+import { SETTINGS_SYNC_MIGRATED_KEY } from '../../src/platform/provider-storage';
 
 type AreaName = 'sync' | 'local';
 
@@ -17,7 +18,14 @@ function createOptionsTestSettings(options: OptionsTestSettingsOptions = {}) {
   const listeners: StorageChangeListener[] = [];
   const writes: Record<AreaName, StorageItems[]> = { sync: [], local: [] };
   const removals: Record<AreaName, string[][]> = { sync: [], local: [] };
-  const data: Record<AreaName, StorageItems> = { sync: { ...options.sync }, local: { ...options.local } };
+  // Settings now live in local storage. Tests written when preferences came
+  // from sync pass their values as `sync`; seed them into local too, as the
+  // one-time migration does in a real browser.
+  const data: Record<AreaName, StorageItems> = {
+    sync: { ...options.sync },
+    local: { [SETTINGS_SYNC_MIGRATED_KEY]: true, ...options.sync, ...options.local }
+  };
+  const allWrites: StorageItems[] = [];
 
   function emit(changes: Record<string, { newValue?: unknown }>, name: AreaName): void {
     listeners.slice().forEach((listener) => listener(changes, name));
@@ -34,6 +42,7 @@ function createOptionsTestSettings(options: OptionsTestSettingsOptions = {}) {
       },
       set(values: StorageItems, callback?: () => void) {
         writes[name].push(structuredClone(values));
+        allWrites.push(structuredClone(values));
         Object.assign(items, structuredClone(values));
         queueMicrotask(() => {
           if (callback) callback();
@@ -79,7 +88,7 @@ function createOptionsTestSettings(options: OptionsTestSettingsOptions = {}) {
   }
 
   // Another page stores a value.
-  async function change(setting: Setting<unknown>, value: unknown, area: AreaName = setting.area === 'preferences' || setting.area === 'browserSync' ? 'sync' : 'local'): Promise<void> {
+  async function change(setting: Setting<unknown>, value: unknown, area: AreaName = setting.area === 'preferences' || setting.area === 'browserSync' ? 'local' : 'local'): Promise<void> {
     data[area][setting.key] = structuredClone(value);
     await act(async () => {
       emit({ [setting.key]: { newValue: value } }, area);
@@ -88,7 +97,7 @@ function createOptionsTestSettings(options: OptionsTestSettingsOptions = {}) {
 
   return {
     store,
-    writes: writes.sync,
+    writes: allWrites,
     localWrites: writes.local,
     removals,
     data,

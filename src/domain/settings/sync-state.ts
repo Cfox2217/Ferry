@@ -1,58 +1,18 @@
-// How settings are kept and synced: the area the user keeps them in, WebDAV
-// connections and status, the last sync, and the storage schema version.
-import { defineSetting, defineSettingFamily } from './define';
-import { custom, flag, opaque } from './schema';
+// Device state that is not a preference: the asset revision open pages
+// watch, the last settings transfer, and the storage schema version.
+import { defineSetting } from './define';
+import { custom, opaque } from './schema';
 
-// On when the user keeps settings on this device instead of browser sync.
-// Retained for safely migrating older WebDAV installations: new connections
-// keep browser sync as the preferences source and add WebDAV alongside it.
-const localPrimary = defineSetting({
-  key: '_x_extension_local_primary_2026_unique_',
-  area: 'device',
-  schema: flag(false)
-});
-
-const webdavStatus = defineSetting({
-  key: '_x_extension_webdav_status_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
-// The status of each further WebDAV connection, by connection id; the first
-// connection keeps webdavStatus.
-const webdavConnectionStatus = defineSettingFamily({
-  prefix: '_x_extension_webdav_status_2026_unique_:',
-  area: 'device',
-  schema: opaque()
-});
-
-// Server address, directory and username of each WebDAV connection, in
-// browser sync so another device can offer to fill them in. The app
-// password never goes here, and the record is not a preference: it never
-// travels through WebDAV or settings export.
-const webdavConnections = defineSetting({
-  key: '_x_extension_webdav_connections_2026_unique_',
-  area: 'browserSync',
-  schema: opaque()
-});
-
-// Synced connections this device chose not to add.
-const webdavDismissedConnections = defineSetting({
-  key: '_x_extension_webdav_dismissed_connections_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
-// Changes whenever WebDAV replaces this device's wallpapers or icons, so
-// open pages reload them.
+// Changes whenever images this device keeps are replaced, so open pages
+// reload them.
 const assetRevision = defineSetting({
   key: '_x_extension_asset_revision_2026_unique_',
   area: 'device',
   schema: opaque()
 });
 
-// When and how settings last synced (manual sync or an import); written to
-// the area the user keeps settings in.
+// When and how settings were last written by a settings file. Kept as file
+// metadata; settings no longer sync between devices.
 const syncMeta = defineSetting({
   key: '_x_extension_sync_meta_2024_unique_',
   area: 'preferences',
@@ -70,11 +30,6 @@ const settingsSchemaVersion = defineSetting({
 
 export {
   assetRevision,
-  localPrimary,
   settingsSchemaVersion,
-  syncMeta,
-  webdavConnectionStatus,
-  webdavConnections,
-  webdavDismissedConnections,
-  webdavStatus
+  syncMeta
 };
