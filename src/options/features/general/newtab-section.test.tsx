@@ -23,10 +23,6 @@ describe('Options General New Tab section', () => {
     expect(settings.writes).toEqual([]);
   });
 
-  it('turns progress tracking on by default', () => {
-    const { host } = setUp();
-    expect(getTag(host, '#_x_extension_progress_tracking_toggle_2026_unique_', 'input').checked).toBe(true);
-  });
 
   it('saves every surface together when one of them changes', async () => {
     const { host, writes, store, settings } = setUp();

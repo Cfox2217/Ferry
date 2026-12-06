@@ -10,9 +10,9 @@
 //   await newtab.undo(); await newtab.redo();
 import { act } from 'react';
 import { onTestFinished, vi } from 'vitest';
-import { createShortcutStoragePlan } from '../../../src/domain/shortcuts/storage-plan';
 import { motionEffectsEnabled } from '../../../src/domain/settings/appearance';
 import { recentCount, recentMode } from '../../../src/domain/settings/recent-sites';
+import { shortcutFolderId } from '../../../src/domain/settings/newtab-shortcuts';
 import { createBrowserFake, type BrowserFake, type FakeHistoryItem } from '../../fakes/browser';
 import { createBookmarksFake, type BookmarkInput, type BookmarksFake } from '../../fakes/bookmarks';
 import { createLayout, type Layout, type Row } from '../../fakes/layout';
@@ -143,14 +143,44 @@ function slotX(boxes: DOMRect[], index: number): number {
   return (boxes[index - 1].right + boxes[index].left) / 2;
 }
 
+function findFolder(nodes: BookmarkInput[] | undefined, id: string): BookmarkInput | null {
+  for (const node of nodes || []) {
+    if (String(node.id || '') === id) return node;
+    const found = findFolder(node.children, id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function shortcutFolderBookmarks(shortcuts: object[], sources: BookmarkInput[]): BookmarkInput[] {
+  return shortcuts.flatMap((item): BookmarkInput[] => {
+    const record: Record<string, unknown> = {};
+    if (item && typeof item === 'object') Object.assign(record, item);
+    if (record.type === 'folder') {
+      const folderId = String(record.folderId || record.id || '');
+      const source = findFolder(sources, folderId);
+      return [{
+        id: folderId,
+        title: String(record.title || (source && source.title) || ''),
+        children: source ? source.children || [] : []
+      }];
+    }
+    return record.url ? [{
+      ...(record.id ? { id: String(record.id) } : {}),
+      title: String(record.title || ''),
+      url: String(record.url)
+    }] : [];
+  });
+}
+
 function storagePayload(options: DragPageOptions): { sync: Record<string, unknown>; local: Record<string, unknown> } {
   const sync: Record<string, unknown> = {
     [motionEffectsEnabled.key]: false,
-    ...(options.shortcuts ? createShortcutStoragePlan({ items: options.shortcuts }).payload : {}),
     ...(options.recent ? { [recentCount.key]: 8, [recentMode.key]: 'latest' } : {}),
     ...options.sync
   };
   const local: Record<string, unknown> = {
+    ...(options.shortcuts ? { [shortcutFolderId.key]: 'shortcut-folder' } : {}),
     ...options.local
   };
   return { sync, local };
@@ -184,7 +214,14 @@ async function openDragPage(options: DragPageOptions = {}) {
     history: options.recent,
     tabs: [{ id: 1, windowId: 1, index: 0, url: 'chrome://newtab/', title: 'New Tab', active: true, pinned: false }]
   });
-  const bookmarks: BookmarksFake = createBookmarksFake({ bar: options.bookmarks, other: options.otherBookmarks, runtime: base.runtime });
+  const other = options.shortcuts
+    ? (options.otherBookmarks || []).concat([{
+      id: 'shortcut-folder',
+      title: 'Shortcuts',
+      children: shortcutFolderBookmarks(options.shortcuts, (options.bookmarks || []).concat(options.otherBookmarks || []))
+    }])
+    : options.otherBookmarks;
+  const bookmarks: BookmarksFake = createBookmarksFake({ bar: options.bookmarks, other, runtime: base.runtime });
   const browser: BrowserFake = { ...base, bookmarks: bookmarks.api };
   const layout = createLayout();
   if (options.viewport) layout.viewport(options.viewport);

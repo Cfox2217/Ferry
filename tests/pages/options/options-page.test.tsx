@@ -5,11 +5,8 @@ import * as settingsModule from '../../../src/domain/settings';
 import { runPageBundle } from '../page-bundles';
 import siteSearchCatalog from '../../../assets/data/site-search.json';
 import enMessages from '../../../_locales/en/messages.json';
-import jaMessages from '../../../_locales/ja/messages.json';
 import zhCnMessages from '../../../_locales/zh_CN/messages.json';
-import zhTwMessages from '../../../_locales/zh_TW/messages.json';
-import { expectElement, expectTag, getTag, getTags } from '../../fakes/dom';
-import { queryHtmlTag } from '../../../src/shared/dom-lookup';
+import { expectTag, getTag } from '../../fakes/dom';
 
 // Boots the real Options page (markup, its preload bundle, React islands and
 // page bundle) against an in-memory chrome.storage, so the page's storage
@@ -19,9 +16,7 @@ type StorageValues = Record<string, unknown>;
 type Messages = Record<string, { message: string }>;
 const LOCALE_MESSAGES: Record<string, Messages> = {
   en: enMessages,
-  ja: jaMessages,
   zh_CN: zhCnMessages,
-  zh_TW: zhTwMessages
 };
 type ChangeListener = (changes: Record<string, { newValue?: unknown; oldValue?: unknown }>, area: string) => void;
 
@@ -114,15 +109,6 @@ function createArea(name: string, values: StorageValues, listeners: Set<ChangeLi
 }
 
 // The stored search source order's site list and group order.
-function readStoredOrder(value: unknown): { site: unknown[]; groups: unknown } {
-  if (typeof value !== 'object' || value === null || !('lists' in value) || !('groups' in value)) {
-    throw new Error('Expected a stored search source order.');
-  }
-  const lists = value.lists;
-  const site = typeof lists === 'object' && lists !== null && 'site' in lists ? lists.site : null;
-  return { site: Array.isArray(site) ? site : [], groups: value.groups };
-}
-
 // chrome.runtime.lastError between failures; a test sets it for one callback.
 function noLastError(): { message: string } | null {
   return null;
@@ -229,13 +215,6 @@ describe('Options page storage wiring', () => {
     expect(synced[settings.updateNoticeEnabled.key]).toBeUndefined();
     expect(synced[settings.simpleModeEnabled.key]).toBeUndefined();
     expect(synced[settings.motionEffectsEnabled.key]).toBe(false);
-    // An install without the auto-group choice saves the one derived from
-    // its aggregate searches.
-    await vi.waitFor(() => {
-      expect(synced[settings.aggregateSearchAutoGroupEnabled.key]).toBe(true);
-    });
-    expect(document.getElementById('_x_extension_feedback_support_2026_unique_')?.textContent)
-      .toContain(enMessages.settings_help_center_title.message);
     // The bookmark sync profile card replaced the WebDAV card.
     expect(document.getElementById('lumno-bookmark-sync')).not.toBeNull();
     // Ready once the startup values have been painted.
@@ -278,142 +257,13 @@ describe('Options page storage wiring', () => {
     expect(document.body.getAttribute('data-theme')).toBe('dark');
 
     await act(async () => {
-      chrome.storage.sync.externalSet({ [settings.language.key]: 'ja' });
+      chrome.storage.sync.externalSet({ [settings.language.key]: 'zh-CN' });
     });
     await settle();
-    expect(document.documentElement.lang).toBe('ja');
-
-    const list = expectElement(document.getElementById('_x_extension_aggregate_search_list_2026_unique_'));
-    expect(list.textContent).not.toContain('Synced tech');
-    await act(async () => {
-      chrome.storage.sync.externalSet({
-        [settings.aggregateSearches.key]: {
-          version: 1,
-          items: [{ id: 'agg-1', key: 'tech', name: 'Synced tech', sourceRefs: ['builtin:yt', 'builtin:gh'] }]
-        }
-      });
-    });
-    await settle();
-    expect(list.textContent).toContain('Synced tech');
+    expect(document.documentElement.lang).toBe('zh-CN');
   });
 
-  it('renders the stored search source order and stores moves', async () => {
-    const settings = SETTINGS;
-    const key = settings.searchSourceOrder.key;
-    const chrome = await bootOptionsPage({
-      [key]: { version: 1, groups: ['local', 'ai'], lists: { site: ['gh', 'yt'] }, local: ['history'] }
-    });
-    const chips = () => Array.from(document.querySelectorAll(
-      '#_x_extension_search_source_group_order_2026_unique_ [data-group]'
-    )).map((chip) => chip.getAttribute('data-group'));
-    const siteKeys = () => Array.from(document.querySelectorAll(
-      '#_x_extension_site_search_builtin_list_2024_unique_ > [data-key]'
-    )).map((row) => row.getAttribute('data-key'));
-    const types = () => Array.from(document.querySelectorAll(
-      '#_x_extension_search_result_source_types_2026_unique_ label'
-    )).map((label) => label.getAttribute('data-value'));
 
-    await vi.waitFor(() => expect(siteKeys().slice(0, 3)).toEqual(['gh', 'yt', 'bb']));
-    expect(chips()).toEqual(['local', 'ai', 'aggregate', 'engine', 'site']);
-    expect(types()).toEqual(['history', 'topSite', 'bookmark']);
-
-    const firstDown = queryHtmlTag(document, '#_x_extension_site_search_builtin_list_2024_unique_ > [data-key] [data-move="down"]', 'button');
-    await act(async () => {
-      firstDown?.click();
-    });
-    await settle();
-    expect(siteKeys().slice(0, 3)).toEqual(['yt', 'gh', 'bb']);
-    const stored = readStoredOrder(chrome.storage.sync.values[key]);
-    expect(stored.site.slice(0, 3)).toEqual(['yt', 'gh', 'bb']);
-    expect(stored.groups).toEqual(['local', 'ai', 'aggregate', 'engine', 'site']);
-
-    // A second move, then consecutive undos and redos from the keyboard.
-    const secondDown = getTags(document, '#_x_extension_site_search_builtin_list_2024_unique_ > [data-key] [data-move="down"]', 'button')[1];
-    await act(async () => {
-      secondDown?.click();
-    });
-    await settle();
-    expect(siteKeys().slice(0, 3)).toEqual(['yt', 'bb', 'gh']);
-    const press = async (init: KeyboardEventInit) => {
-      await act(async () => {
-        document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
-      });
-      await settle();
-    };
-    await press({ ctrlKey: true, key: 'z' });
-    expect(siteKeys().slice(0, 3)).toEqual(['yt', 'gh', 'bb']);
-    await press({ ctrlKey: true, key: 'z' });
-    expect(siteKeys().slice(0, 3)).toEqual(['gh', 'yt', 'bb']);
-    expect(readStoredOrder(chrome.storage.sync.values[key]).site.slice(0, 2))
-      .toEqual(['gh', 'yt']);
-    // Nothing older to undo.
-    await press({ ctrlKey: true, key: 'z' });
-    expect(siteKeys().slice(0, 3)).toEqual(['gh', 'yt', 'bb']);
-    await press({ ctrlKey: true, key: 'z', shiftKey: true });
-    await press({ ctrlKey: true, key: 'y' });
-    expect(siteKeys().slice(0, 3)).toEqual(['yt', 'bb', 'gh']);
-    // Text fields keep their own undo.
-    const field = document.createElement('input');
-    document.body.appendChild(field);
-    await act(async () => {
-      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ctrlKey: true, key: 'z' }));
-    });
-    await settle();
-    expect(siteKeys().slice(0, 3)).toEqual(['yt', 'bb', 'gh']);
-    field.remove();
-
-    await act(async () => {
-      chrome.storage.sync.externalSet({ [key]: { version: 1, groups: ['site'] } });
-    });
-    await settle();
-    expect(chips()).toEqual(['site', 'aggregate', 'engine', 'ai', 'local']);
-    expect(siteKeys().slice(0, 3)).toEqual(['yt', 'bb', 'gh']);
-    // The order changed elsewhere, so this page's history no longer applies.
-    await press({ ctrlKey: true, key: 'z' });
-    expect(chips()).toEqual(['site', 'aggregate', 'engine', 'ai', 'local']);
-    expect(types()).toEqual(['topSite', 'bookmark', 'history']);
-  });
-
-  it('removes site searches, follows ones added elsewhere and stores what changed', async () => {
-    const settings = SETTINGS;
-    const chrome = await bootOptionsPage();
-    const listKeys = (id: string) => Array.from(document.querySelectorAll(`#${id} > [data-key]`))
-      .map((row) => row.getAttribute('data-key'));
-    const builtinKeys = () => listKeys('_x_extension_site_search_builtin_list_2024_unique_');
-    const customKeys = () => listKeys('_x_extension_site_search_custom_list_2024_unique_');
-    const removeRow = async (listId: string, key: string) => {
-      const row = document.querySelector(`#${listId} > [data-key="${key}"]`);
-      const trigger = row ? queryHtmlTag(row, '._x_extension_popconfirm_wrap_2024_unique_ > button', 'button') : null;
-      await act(async () => {
-        trigger?.click();
-      });
-      const confirm = row
-        ? getTags(row, '._x_extension_popconfirm_2024_unique_[data-open="true"] button', 'button').pop()
-        : null;
-      await act(async () => {
-        confirm?.click();
-      });
-      await settle();
-    };
-
-    await vi.waitFor(() => expect(builtinKeys()).toContain('yt'));
-    await removeRow('_x_extension_site_search_builtin_list_2024_unique_', 'yt');
-    expect(chrome.storage.sync.values[settings.siteSearchDisabled.key]).toEqual(['yt']);
-    expect(builtinKeys()).not.toContain('yt');
-
-    // A provider added on another page shows once storage says so.
-    await act(async () => {
-      chrome.storage.sync.externalSet({
-        [settings.siteSearchCustom.key]: [{ id: 'source-1', key: 'mdn', name: 'MDN', template: 'https://developer.mozilla.org/search?q={query}' }]
-      });
-    });
-    await vi.waitFor(() => expect(customKeys()).toEqual(['mdn']));
-
-    await removeRow('_x_extension_site_search_custom_list_2024_unique_', 'mdn');
-    expect(chrome.storage.sync.values[settings.siteSearchCustom.key]).toEqual([]);
-    await vi.waitFor(() => expect(customKeys()).toEqual([]));
-    expect(chrome.storage.sync.values[settings.siteSearchDisabled.key]).toEqual(['yt']);
-  });
 
   it('binds the New Tab switches of the Appearance tab to their storage keys', async () => {
     const chrome = await bootOptionsPage();
@@ -426,7 +276,6 @@ describe('Options page storage wiring', () => {
       ['newtab_shortcut_dock_magnification', SETTINGS.newtabShortcutDockMagnificationEnabled.key,
         SETTINGS.newtabShortcutDockMagnificationEnabled.parse],
       ['bookmark_folder_icons_visible', SETTINGS.bookmarkFolderIconsVisible.key, SETTINGS.bookmarkFolderIconsVisible.parse],
-      ['newtab_feedback_button_visible', SETTINGS.newtabFeedbackButtonVisible.key, SETTINGS.newtabFeedbackButtonVisible.parse],
       ['newtab_appearance_button_visible', SETTINGS.newtabAppearanceButtonVisible.key,
         SETTINGS.newtabAppearanceButtonVisible.parse]
     ];
@@ -458,49 +307,7 @@ describe('Options page storage wiring', () => {
   });
 
 
-  it('migrates the aggregate tab-group switch from older per-search values', async () => {
-    const settings = SETTINGS;
-    const chrome = await bootOptionsPage({
-      [settings.aggregateSearches.key]: {
-        version: 1,
-        items: [{ id: 'agg-1', key: 'tech', name: 'Tech', sourceRefs: ['builtin:yt', 'builtin:gh'], autoCreateTabGroup: false }]
-      }
-    });
-    expect(toggle('_x_extension_aggregate_search_auto_group_toggle_2026_unique_').checked).toBe(false);
-    expect(chrome.storage.sync.values[settings.aggregateSearchAutoGroupEnabled.key]).toBe(false);
-  });
 
-  it('tells a failed aggregate search read apart from an empty list', async () => {
-    const settings = SETTINGS;
-    const toastText = () => document.getElementById('_x_extension_toast_2024_unique_')?.textContent || '';
-    await bootOptionsPage();
-    expect(toastText()).not.toContain('Action failed');
-    addedListeners.splice(0).forEach(([target, type, listener, options]) => {
-      target.removeEventListener(type, listener, options);
-    });
-    vi.unstubAllGlobals();
-    document.body.replaceChildren();
-
-    const failing = createChromeStub({}, {});
-    const get = failing.storage.local.get.bind(failing.storage.local);
-    failing.storage.local.get = (keys: unknown, callback?: (result: StorageValues) => void) => {
-      const list = Array.isArray(keys) ? keys : [keys];
-      // Settings are read together, so the read that holds the aggregate searches fails.
-      if (callback && list.includes(settings.aggregateSearches.key)) {
-        queueMicrotask(() => {
-          failing.runtime.lastError = { message: 'read failed' };
-          callback({});
-          failing.runtime.lastError = null;
-        });
-        return undefined;
-      }
-      return get(keys, callback);
-    };
-    await bootOptionsPage({}, {}, failing);
-    await vi.waitFor(() => {
-      expect(toastText()).toContain('Action failed');
-    });
-  });
 
   it('shows, persists and follows the overlay opening animation', async () => {
     const settings = SETTINGS;

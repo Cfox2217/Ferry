@@ -128,7 +128,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const { copySearchResultUrl, overlayHost, overlayMount, overlayStyleRoot } = deps.mount;
 
   // The search icon opens the scope panel, except while a scope is set.
-  let searchScopeIconEnabled = true;
+  let searchScopeIconEnabled = false;
 
   // The first messages are in before the panel's copy is drawn; later
   // changes redraw it.

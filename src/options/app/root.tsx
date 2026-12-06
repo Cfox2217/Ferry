@@ -10,11 +10,9 @@ import { followStickyTabs } from '../dom/sticky-tabs';
 import { markBrowserUnsupportedSettings } from '../dom/unsupported-settings';
 import { BookmarkSyncTab } from '../features/bookmark-sync/bookmark-sync-tab';
 import { AppearanceTab } from '../features/appearance/appearance-tab';
-import { BlacklistTab } from '../features/blacklist/blacklist-tab';
 import { GeneralTab } from '../features/general/general-tab';
 import type { OptionsNavigation } from '../features/navigation/navigation';
 import { getTabItems, type SettingsTabKey } from '../features/navigation/tabs';
-import { SearchSourcesTab } from '../features/search-sources/search-sources-tab';
 import { SettingsNavigation } from '../react/settings-navigation';
 import { OptionsPageContext, useMessages, useOptionsPage, type OptionsPage } from './context';
 import type { PanelMotion } from './panel-motion';
@@ -30,9 +28,7 @@ interface OptionsAppProps {
 const TABS: ReadonlyArray<[SettingsTabKey, () => ReactNode]> = [
   ['general', () => <GeneralTab />],
   ['account', () => <BookmarkSyncTab />],
-  ['appearance', () => <AppearanceTab />],
-  ['shortcuts', () => <SearchSourcesTab />],
-  ['blacklist', () => <BlacklistTab />]
+  ['appearance', () => <AppearanceTab />]
 ];
 
 // The extension's version; it opens the release notes.

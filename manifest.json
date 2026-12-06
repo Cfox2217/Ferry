@@ -39,8 +39,6 @@
         "assets/images/lumno-wordmark.svg",
         "assets/images/lumno-wordmark-dark.svg",
         "assets/images/lumno-wordmark-mask.svg",
-        "assets/images/site-search/*.png",
-        "assets/data/site-search.json",
         "assets/data/shortcut-rules.json",
         "build/pinyin.js",
         "build/han-variants.js",
@@ -51,9 +49,7 @@
         "assets/fonts/open-sans/open-sans.css",
         "assets/fonts/open-sans/OpenSans-VariableFont-wdth-wght.woff2",
         "_locales/en/messages.json",
-        "_locales/ja/messages.json",
         "_locales/zh_CN/messages.json",
-        "_locales/zh_TW/messages.json",
         "src/shared/search/search-input.css",
         "src/shared/ui/menu-surface.css",
         "src/shared/ui/feature-hints.css",
@@ -75,19 +71,12 @@
   "permissions": [
     "scripting",
     "tabs",
-    "tabGroups",
-    "history",
-    "topSites",
     "bookmarks",
     "storage",
     "search",
     "favicon",
     "alarms",
-    "unlimitedStorage",
-    "contextMenus",
-    "fontSettings",
-    "declarativeNetRequestWithHostAccess",
-    "webRequest"
+    "unlimitedStorage"
   ],
   "version": "1.4.5"
 }

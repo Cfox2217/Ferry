@@ -136,8 +136,9 @@ function createSlashCommands(deps: SlashCommandsDeps) {
     return matches;
   }
 
-  function isSlashCommandInput(input: string): boolean {
-    return String(input || '').trim().startsWith('/');
+  function isSlashCommandInput(_input: string): boolean {
+    // The pure search has no slash commands.
+    return false;
   }
 
   function getCommandMatch(rawInput: string): { command: SlashCommand; completion: string } | null {

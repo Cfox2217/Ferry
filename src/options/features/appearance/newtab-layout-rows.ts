@@ -9,10 +9,10 @@ import {
   newtabShortcutColumns,
   newtabShortcutSize,
   newtabShortcutGap,
+  shortcutFolderId,
   bookmarkCount,
   bookmarkColumns,
   bookmarkFolderIconsVisible,
-  newtabFeedbackButtonVisible,
   newtabAppearanceButtonVisible,
   NEWTAB_SHORTCUT_COLUMNS_MIN,
   NEWTAB_SHORTCUT_COLUMNS_MAX,
@@ -24,7 +24,6 @@ import {
   NEWTAB_SHORTCUT_GAP_DEFAULT
 } from '../../../domain/settings';
 import type { GetMessage } from '../../options-types';
-import type { RecentSitesRowModel } from '../../react/appearance-newtab-layout-section';
 import type { SettingsRowModel } from '../../react/settings-rows-view';
 
 interface NewtabLayoutValues {
@@ -35,12 +34,11 @@ interface NewtabLayoutValues {
   shortcutColumns: number;
   shortcutSize: number;
   shortcutGap: number;
+  shortcutFolder: string;
+  folders: ReadonlyArray<{ value: string; label: string; labelKey: string }>;
   bookmarkCount: number;
   bookmarkColumns: number;
   folderIcons: boolean;
-  recentCount: number;
-  recentMode: 'latest' | 'most';
-  feedbackButton: boolean;
   appearanceButton: boolean;
 }
 
@@ -63,6 +61,19 @@ function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
         checked: values.shortcutsVisible,
         ariaLabel: shortcutsTitle,
         ariaLabelKey: 'settings_newtab_shortcuts_title'
+      }
+    },
+    {
+      type: 'select',
+      key: shortcutFolderId.key,
+      rowId: '_x_extension_newtab_shortcut_folder_row_2026_unique_',
+      subrow: true,
+      disabled,
+      title: { text: t('settings_newtab_shortcut_folder_title', '快捷方式文件夹') },
+      select: {
+        id: '_x_extension_newtab_shortcut_folder_select_2026_unique_',
+        value: values.shortcutFolder,
+        items: [...values.folders]
       }
     },
     {
@@ -252,40 +263,8 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
   ];
 }
 
-function getRecentRow(t: GetMessage, values: NewtabLayoutValues): RecentSitesRowModel {
-  const count = values.recentCount;
-  return {
-    title: t('settings_recent_sites_title', '站点卡片'),
-    count: {
-      ariaLabel: t('settings_recent_sites_title', 'Recent site cards'),
-      id: '_x_extension_recent_count_slider_2026_unique_',
-      min: 0,
-      max: 2,
-      step: 1,
-      ticks: [
-        { align: 'start', label: '0' },
-        { label: '1' },
-        { align: 'end', label: '2' }
-      ],
-      value: count / 4
-    },
-    mode: count > 0
-      ? {
-        activeValue: values.recentMode,
-        dataAttribute: 'data-recent-mode',
-        items: [
-          { value: 'latest', labelKey: 'recent_mode_latest', label: t('recent_mode_latest', '最近访问') },
-          { value: 'most', labelKey: 'recent_mode_most', label: t('recent_mode_most', '最常访问') }
-        ],
-        select: { id: '_x_extension_recent_mode_select_2024_unique_' }
-      }
-      : null
-  };
-}
-
 function getNewtabLayoutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRowModel[] {
   const autoFocusTitle = t('newtab_input_auto_focus_title', '输入框自动聚焦');
-  const feedbackTitle = t('settings_newtab_feedback_button_visible_title', '展示反馈按钮');
   const appearanceTitle = t('settings_newtab_appearance_button_visible_title', '展示外观按钮');
   return [
     {
@@ -301,20 +280,7 @@ function getNewtabLayoutRows(t: GetMessage, values: NewtabLayoutValues): Setting
     },
     ...getShortcutRows(t, values),
     ...getBookmarkRows(t, values),
-    { type: 'slot', key: 'recent' },
     { type: 'label', key: 'page-buttons', group: true, title: { text: t('settings_newtab_page_buttons_title', '页面按钮') } },
-    {
-      type: 'toggle',
-      key: newtabFeedbackButtonVisible.key,
-      subrow: true,
-      title: { text: feedbackTitle },
-      toggle: {
-        id: '_x_extension_newtab_feedback_button_visible_toggle_2026_unique_',
-        checked: values.feedbackButton,
-        ariaLabel: feedbackTitle,
-        ariaLabelKey: 'settings_newtab_feedback_button_visible_title'
-      }
-    },
     {
       type: 'toggle',
       key: newtabAppearanceButtonVisible.key,
@@ -330,5 +296,5 @@ function getNewtabLayoutRows(t: GetMessage, values: NewtabLayoutValues): Setting
   ];
 }
 
-export { getNewtabLayoutRows, getRecentRow };
+export { getNewtabLayoutRows };
 export type { NewtabLayoutValues };

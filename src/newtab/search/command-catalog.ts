@@ -198,18 +198,17 @@ function createCommandCatalog(deps: CommandCatalogDeps) {
     }
     return THEME_MODE_ORDER[(index + 1) % THEME_MODE_ORDER.length];
   }
-  function isModeCommand(input: unknown): boolean {
-    const raw = String(input || '').trim().toLowerCase();
-    return raw === '/mode' || raw.startsWith('/mode ');
+  function isModeCommand(_input: unknown): boolean {
+    return false;
   }
   // The page mode command typed in full, or null.
   function getPageModeCommand(input: unknown): PageModeCommand | null {
     const raw = String(input || '').trim().toLowerCase();
     return PAGE_MODE_COMMANDS.find((mode) => raw === mode.command || raw.startsWith(`${mode.command} `)) || null;
   }
-  function isSlashCommandInput(input: unknown): boolean {
-    const raw = String(input || '').trim();
-    return raw.startsWith('/');
+  function isSlashCommandInput(_input: unknown): boolean {
+    // The pure search has no slash commands.
+    return false;
   }
   function isWebAppearanceCommand(input: unknown): boolean {
     const raw = String(input || '').trim().toLowerCase();

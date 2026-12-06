@@ -636,7 +636,7 @@ function createSearchBox(deps: SearchBoxDeps) {
     void modeMenu.openFromDoubleTab();
   }
   // The search icon opens the scope panel, except while a scope is set.
-  let searchScopeIconEnabled = true;
+  let searchScopeIconEnabled = false;
   function setSearchScopeIconEnabled(enabled: boolean): void {
     searchScopeIconEnabled = enabled !== false;
     if (!searchScopeIconEnabled) {

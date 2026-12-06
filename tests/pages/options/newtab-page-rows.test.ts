@@ -1,8 +1,7 @@
 import { act } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BROWSER_SYNC_KEYS } from '../../../src/domain/settings/registry';
-import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible, newtabInputAutoFocusEnabled } from '../../../src/domain/settings/newtab-page';
-import { progressTrackingEnabled } from '../../../src/domain/settings/recent-sites';
+import { newtabInputAutoFocusEnabled } from '../../../src/domain/settings/newtab-page';
 import {
   NEWTAB_TIME_FONTS,
   NEWTAB_TOP_CONTENT_BRAND,
@@ -11,7 +10,7 @@ import {
   resolveNewtabTimeFontWeight
 } from '../../../src/domain/settings/newtab-time';
 import { createBrowserFake } from '../../fakes/browser';
-import { getElement, getElementById, getElements, getTag, required } from '../../fakes/dom';
+import { getElement, getElementById, getTag, required } from '../../fakes/dom';
 import { bootOptionsPage, settle } from './boot';
 
 // Settings' rows for the New Tab page: the clock's options under the top
@@ -73,38 +72,4 @@ describe('Settings rows for the New Tab page', () => {
     expect(BROWSER_SYNC_KEYS).toContain(newtabInputAutoFocusEnabled.key);
   });
 
-  it.each([
-    [newtabFeedbackButtonVisible, '_x_extension_newtab_feedback_button_visible_toggle_2026_unique_', 'settings_newtab_feedback_button_visible_title',
-      '_x_extension_newtab_feedback_button_visible_2026_unique_'],
-    [newtabAppearanceButtonVisible, '_x_extension_newtab_appearance_button_visible_toggle_2026_unique_', 'settings_newtab_appearance_button_visible_title',
-      '_x_extension_newtab_appearance_button_visible_2026_unique_']
-  ])('shows the page button by default and saves turning it off (%#)', async (setting, toggleId, labelKey, storageKey) => {
-    const browser = createBrowserFake();
-    const set = vi.spyOn(browser.storage.local, 'set');
-    await bootOptionsPage(browser);
-    const toggle = getTag(document, `#${toggleId}`, 'input');
-
-    expect(setting.key).toBe(storageKey);
-    expect(toggle.checked).toBe(true);
-    expect(toggle.getAttribute('data-i18n-aria-label')).toBe(labelKey);
-    await act(async () => toggle.click());
-    await wait(50);
-    expect(set.mock.calls.some((call) => call[0][storageKey] === false)).toBe(true);
-  });
-
-  it('offers progress tracking in General’s New Tab section, on by default', async () => {
-    await bootOptionsPage(createBrowserFake());
-    const toggle = getTag(document, '#_x_extension_progress_tracking_toggle_2026_unique_', 'input');
-    const general = getElement(document, '[data-content="general"]');
-    const headings = getElements(general, '._x_extension_section_title_2024_unique_');
-    const heading = required(headings.find((node) => node.textContent === 'New Tab Settings'), 'the New Tab heading');
-    const next = headings[headings.indexOf(heading) + 1];
-
-    expect([toggle.type, toggle.checked]).toEqual(['checkbox', true]);
-    expect(general.contains(toggle)).toBe(true);
-    expect(follows(heading, toggle)).toBe(true);
-    if (next) expect(follows(toggle, next)).toBe(true);
-    expect(progressTrackingEnabled.parse(undefined)).toBe(true);
-    expect(progressTrackingEnabled.parse(false)).toBe(false);
-  });
 });

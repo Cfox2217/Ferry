@@ -66,10 +66,4 @@ describe('Overlay font faces', () => {
     expect(added.size).toBe(5);
   });
 
-  it('installs its own CJK face for a language with other glyph forms', async () => {
-    const added = await openOverlay('ja');
-    expect(document.getElementById(CJK_STYLE_ID)?.textContent).toMatch(/HiraginoSans-W5/);
-    // The early CJK face makes way for it.
-    expect(added.size).toBe(4);
-  });
 });

@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { describe, expect, it } from 'vitest';
-import { newtabAppearanceButtonVisible, newtabFeedbackButtonVisible } from '../../../src/domain/settings/newtab-page';
+import { newtabAppearanceButtonVisible } from '../../../src/domain/settings/newtab-page';
 import { createBrowserFake } from '../../fakes/browser';
 import { readRepoFile } from '../../fakes/css';
 import { expectElement, getElement } from '../../fakes/dom';
@@ -11,7 +11,6 @@ import { pause } from './search-page';
 // the first visible frame and live when Settings changes it. Settings' own
 // switches are covered by tests/pages/options/newtab-page-rows.test.ts.
 const BUTTONS = [
-  { setting: newtabFeedbackButtonVisible, control: '.x-nt-feedback-control', titleKey: 'settings_newtab_feedback_button_visible_title' },
   { setting: newtabAppearanceButtonVisible, control: '.x-nt-wallpaper-control', titleKey: 'settings_newtab_appearance_button_visible_title' }
 ];
 
@@ -44,7 +43,7 @@ describe('New Tab page buttons', () => {
     expect(shown(control)).toBe(false);
   });
 
-  it.each(['en', 'ja', 'zh_CN', 'zh_TW'])('names both switches in %s', (locale) => {
+  it.each(['en', 'zh_CN'])('names the switch in %s', (locale) => {
     const messages: Record<string, { message?: string } | undefined> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
     BUTTONS.forEach(({ titleKey }) => expect((messages[titleKey]?.message || '').trim()).toBeTruthy());
   });

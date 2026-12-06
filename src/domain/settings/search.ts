@@ -12,11 +12,7 @@ type SearchResultPriority = 'search' | 'autocomplete';
 // Where a result opened in a new tab goes.
 type SearchResultTabPosition = 'afterCurrent' | 'beforeCurrent' | 'end';
 
-const SEARCH_RESULT_SOURCE_TYPES: readonly SearchSourceType[] = Object.freeze(['topSite', 'bookmark', 'history']);
 
-function isUnknownArray(value: unknown): value is unknown[] {
-  return Array.isArray(value);
-}
 
 // A source type, also under the names older versions stored; '' when unknown.
 function normalizeSearchResultSourceType(value: unknown): SearchSourceType | '' {
@@ -46,23 +42,8 @@ const searchResultSourceTypes = defineSetting({
   key: '_x_extension_search_result_source_types_2026_unique_',
   area: 'preferences',
   sync: 'browser',
-  schema: custom((value): SearchSourceType[] => {
-    if (isUnknownArray(value) && value.length === 0) {
-      return [];
-    }
-    const rawItems: unknown[] = isUnknownArray(value)
-      ? value
-      : (typeof value === 'string' ? value.split(/[\s,]+/) : []);
-    const selected: SearchSourceType[] = [];
-    for (const item of rawItems) {
-      const type = normalizeSearchResultSourceType(item);
-      if (!type || selected.includes(type)) {
-        continue;
-      }
-      selected.push(type);
-    }
-    return selected.length > 0 ? selected : SEARCH_RESULT_SOURCE_TYPES.slice();
-  })
+  // Search reads bookmarks; open tabs join them in the pipeline.
+  schema: custom((): SearchSourceType[] => ['bookmark'])
 });
 
 // What decides the browser content search shows.
@@ -70,8 +51,8 @@ const SHOWN_SEARCH_RESULT_SOURCE_SETTINGS: readonly Setting<unknown>[] = Object.
 
 // The browser content search shows: none in presentation mode, else the
 // chosen types.
-function getShownSearchResultSourceTypes(settings: { get<T>(setting: Setting<T>): T }): SearchSourceType[] {
-  return settings.get(newtabPresentationMode) ? [] : settings.get(searchResultSourceTypes);
+function getShownSearchResultSourceTypes(_settings: { get<T>(setting: Setting<T>): T }): SearchSourceType[] {
+  return ['bookmark'];
 }
 
 const searchResultDisplayLimit = defineSetting({
@@ -235,7 +216,6 @@ const tabRankScoreDebug = defineSetting({
 });
 
 export {
-  SEARCH_RESULT_SOURCE_TYPES,
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   aggregateSearchAutoGroupEnabled,
   aggregateSearches,

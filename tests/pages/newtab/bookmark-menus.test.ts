@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeFolderIcon } from '../../../src/newtab/bookmarks/bookmark-folder-icon';
 import { createSvgElement } from '../../../src/shared/ui/svg-tree';
-import type { FakeBookmarkNode } from '../../fakes/bookmarks';
-import { expectElement, getElement, getElementById, getElements, required } from '../../fakes/dom';
+import { expectElement, getElement, getElements } from '../../fakes/dom';
 import { openDragPage, type DragPage } from './drag-page';
 
 // New Tab's bookmark menus: a folder shortcut opens its folder as a cascade
@@ -11,7 +10,6 @@ import { openDragPage, type DragPage } from './drag-page';
 // shortcuts, or opening a folder as a tab group.
 
 const MENU = '#_x_extension_newtab_bookmark_context_menu_2026_unique__menu';
-const TOAST_ID = '_x_extension_toast_2024_unique_';
 
 const click = (element: Element) => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
 
@@ -21,7 +19,6 @@ async function openFolderMenu(newtab: DragPage): Promise<void> {
 }
 
 const rootRows = () => getElements(document, '.x-nt-bookmark-cascade-level[data-level="0"] .x-nt-bookmark-cascade-item');
-const rootTitles = () => rootRows().map((item) => (item.textContent || '').trim());
 const rootRow = (title: string) => expectElement(rootRows().find((item) => (item.textContent || '').trim() === title), `the row ${title}`);
 
 // Right-clicks `element` and lists the menu's options as [value, disabled, label].
@@ -101,10 +98,6 @@ describe('a bookmark menu row\'s context menu', () => {
       { id: '14', title: 'Empty', children: [] }
     ] }]
   });
-  const describeTree = (node: FakeBookmarkNode): string | Record<string, unknown[]> =>
-    (node.url ? node.title : { [node.title]: (node.children || []).map(describeTree) });
-  const tree = (newtab: DragPage) => (required(newtab.bookmarks.find('10')).children || []).map(describeTree);
-  const toast = () => getElementById(TOAST_ID).textContent || '';
 
   it('opens in a new tab first and deletes last for a website', async () => {
     const newtab = await openDocs();
@@ -124,26 +117,6 @@ describe('a bookmark menu row\'s context menu', () => {
     await escape(newtab);
   });
 
-  it('deletes a folder with everything in it, silently; undo restores it where it was and redo deletes it again', async () => {
-    const newtab = await openDocs();
-    const original = tree(newtab);
-    await openFolderMenu(newtab);
-    await contextMenu(newtab, rootRow('Folder B'));
-    await choose(newtab, 'remove');
-    expect(rootTitles()).toEqual(['Link A', 'Empty']);
-    expect(tree(newtab)).toEqual(['Link A', { Empty: [] }]);
-    expect(toast()).toBe('');
-
-    await newtab.undo();
-    expect(tree(newtab)).toEqual(original);
-    if (!rootRows().length) await openFolderMenu(newtab);
-    expect(rootTitles()).toEqual(['Link A', 'Folder B', 'Empty']);
-    expect(toast()).toMatch(/Deletion undone · ⇧⌘Z/);
-
-    await newtab.redo();
-    expect(tree(newtab)).toEqual(['Link A', { Empty: [] }]);
-    expect(toast().length).toBeGreaterThan(0);
-  });
 });
 
 describe('a bookmark card\'s context menu', () => {

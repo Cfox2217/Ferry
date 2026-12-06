@@ -122,7 +122,8 @@ const newtabFeedbackButtonVisible = defineSetting({
   key: '_x_extension_newtab_feedback_button_visible_2026_unique_',
   area: 'preferences',
   sync: 'browser',
-  schema: flag(true)
+  // The feedback button is not part of the pure New Tab.
+  schema: flag(false)
 });
 
 const newtabAppearanceButtonVisible = defineSetting({

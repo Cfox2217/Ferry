@@ -94,14 +94,12 @@ describe('Options search sources styles', () => {
 describe('Options search sources copy', () => {
   it.each([
     ['en', 'Insert query variable'],
-    ['ja', '検索変数を挿入'],
     ['zh_CN', '插入查询变量'],
-    ['zh_TW', '插入查詢變數']
   ])('names the query insert button in %s', (locale, label) => {
     expect(readMessages(locale).shortcuts_insert_query?.message).toBe(label);
   });
 
-  it.each(['en', 'ja', 'zh_CN', 'zh_TW'])('words the search engine group in %s', (locale) => {
+  it.each(['en', 'zh_CN'])('words the search engine group in %s', (locale) => {
     const messages = readMessages(locale);
     ['search_scope_group_engines', 'shortcuts_empty_engines', 'shortcuts_label_display_group'].forEach((key) => {
       expect(messages[key]?.message, `${locale} ${key}`).toBeTruthy();

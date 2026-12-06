@@ -16,15 +16,7 @@ interface UiLocale {
 // `machineTranslated` marks copy that no native speaker has reviewed yet.
 const UI_LOCALE_ENTRIES: ReadonlyArray<readonly [string, string, boolean?]> = [
   ['zh_CN', '简体中文'],
-  ['zh_TW', '繁體中文'],
-  ['ja', '日本語'],
-  ['en', 'English'],
-  ['ko', '한국어', true],
-  ['de', 'Deutsch', true],
-  ['es', 'Español', true],
-  ['fr', 'Français', true],
-  ['pt_BR', 'Português (Brasil)', true],
-  ['ru', 'Русский', true]
+  ['en', 'English']
 ];
 const UI_LOCALES: readonly UiLocale[] = Object.freeze(UI_LOCALE_ENTRIES.map(([id, name, machineTranslated]) => Object.freeze({
   id,
@@ -42,16 +34,9 @@ function resolveSupportedLocale(locale: unknown): string {
     return '';
   }
   if (lower.startsWith('zh')) {
-    if (lower.includes('tw') || lower.includes('hk') || lower.includes('mo') || lower.includes('hant')) {
-      return 'zh_TW';
-    }
     return 'zh_CN';
   }
   const language = lower.split('-')[0];
-  // Portuguese from any region reads the Brazilian copy.
-  if (language === 'pt') {
-    return 'pt_BR';
-  }
   return UI_LOCALES_BY_ID.has(language) ? language : '';
 }
 

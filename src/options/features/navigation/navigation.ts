@@ -38,13 +38,8 @@ class OptionsNavigation {
 
   // Opens the linked tab: a Search sources row waits for its list.
   start(): void {
-    const { tabKey, targetKey } = readRoute(this.deps.win);
-    const tab = normalizeSettingsTabKey(tabKey);
-    this.show(tab);
-    if (tab === 'shortcuts') {
-      this.pendingTarget = targetKey;
-      this.deps.onSearchSourcesOpened();
-    }
+    const { tabKey } = readRoute(this.deps.win);
+    this.show(normalizeSettingsTabKey(tabKey));
   }
 
   // The reader's choice: a different tab starts at the top of the page.
@@ -54,9 +49,6 @@ class OptionsNavigation {
     this.show(tab);
     if (changed) {
       this.deps.win.scrollTo({ top: 0, behavior: 'auto' });
-    }
-    if (tab === 'shortcuts') {
-      this.deps.onSearchSourcesOpened();
     }
   }
 

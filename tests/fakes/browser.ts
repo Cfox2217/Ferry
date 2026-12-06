@@ -44,6 +44,7 @@ interface BrowserFakeOptions {
   sync?: StorageValues;
   local?: StorageValues;
   bookmarksBar?: FakeBookmark[];
+  otherBookmarks?: FakeBookmark[];
   history?: FakeHistoryItem[];
   tabs?: FakeTab[];
   // The worker's reply to a message, by its action and its other fields;
@@ -131,13 +132,13 @@ function createArea(name: string, values: StorageValues, listeners: Set<ChangeLi
   };
 }
 
-function createBookmarks(bar: FakeBookmark[]) {
+function createBookmarks(bar: FakeBookmark[], other: FakeBookmark[] = []) {
   const root: FakeBookmark = {
     id: '0',
     title: '',
     children: [
       { id: '1', parentId: '0', index: 0, title: 'Bookmarks bar', children: bar.map((item, index) => ({ parentId: '1', index, ...item })) },
-      { id: '2', parentId: '0', index: 1, title: 'Other bookmarks', children: [] }
+      { id: '2', parentId: '0', index: 1, title: 'Other bookmarks', children: other.map((item, index) => ({ parentId: '2', index, ...item })) }
     ]
   };
   const isBookmark = (node: FakeBookmark | null): node is FakeBookmark => node !== null;
@@ -204,7 +205,7 @@ function createBrowserFake(options: BrowserFakeOptions = {}) {
   });
   const syncValues: StorageValues = { ...(options.sync || {}) };
   const chrome = {
-    bookmarks: createBookmarks(options.bookmarksBar || []),
+    bookmarks: createBookmarks(options.bookmarksBar || [], options.otherBookmarks || []),
     commands: { getAll: (callback?: (commands: object[]) => void) => answer([], callback) },
     history: {
       search: (_query: unknown, callback?: (items: FakeHistoryItem[]) => void) => answer(history.slice(), callback),

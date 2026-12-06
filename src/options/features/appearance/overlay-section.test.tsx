@@ -231,12 +231,8 @@ describe('Options Appearance webpage overlay section', () => {
     ['en', 'Adapt theme colors to each webpage',
       'Shown only when Theme mode is set to Follow system. When turned off, light/dark mode will no longer adapt to the webpage theme color.',
       'Follow system'],
-    ['ja', 'Web ページの色に合わせてテーマを自動変更',
-      '「テーマ」が「システムに従う」の場合にのみ表示されます。オフにすると、Web ページのテーマカラーに応じたライト／ダークモードの切り替えを行いません。',
-      'システムに従う'],
     ['zh_CN', '基于网页色彩自动变更主题色',
       '仅在“深浅色模式”=“跟随系统”时显示，关闭后将不再基于网页主题色变更深浅模式。', '跟随系统设置'],
-    ['zh_TW', '依網頁色彩自動變更主題色', '僅在「深淺色模式」=「跟隨系統」時顯示，關閉後將不再依網頁主題色變更深淺模式。', '跟隨系統設定']
   ])('words page theme adaptation in %s with the system theme label it refers to', (locale, title, tooltip, systemLabel) => {
     const messages: unknown = JSON.parse(readFileSync(`_locales/${locale}/messages.json`, 'utf8'));
     const message = (key: string) => {

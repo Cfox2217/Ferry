@@ -3,7 +3,7 @@ import { readLocaleMessages } from './repository';
 
 // The New Tab shortcut copy, in the locales its tests have always checked.
 
-const LOCALES = ['zh_CN', 'zh_TW', 'en', 'ja'];
+const LOCALES = ['zh_CN', 'en'];
 
 const SHORTCUT_MESSAGES = [
   'newtab_shortcuts_add',

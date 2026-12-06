@@ -42,7 +42,7 @@ describe('Ctrl+N / Ctrl+P credits and copy', () => {
     expect(readRepoFile('README.md')).toMatch(/wanghanzhen[\s\S]*?pull\/38/);
   });
 
-  it.each(['en', 'ja', 'zh_CN', 'zh_TW'])('names and describes the experiment in %s', (locale) => {
+  it.each(['en', 'zh_CN'])('names and describes the experiment in %s', (locale) => {
     const messages: unknown = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
     expect(messages).toMatchObject({
       settings_macos_ctrl_suggestion_navigation_title: { message: expect.stringMatching(/\S/) },

@@ -883,7 +883,9 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       return Promise.resolve(restoreShortcut());
     }
     const isFolder = isShortcutFolder(shortcut);
-    const node = isFolder ? bookmarksRuntime.getNode(getShortcutFolderId(shortcut)) : null;
+    const node = isFolder
+      ? bookmarksRuntime.getNode(getShortcutFolderId(shortcut))
+      : bookmarksRuntime.getNode(shortcut.id);
     if (isFolder && !node) {
       return Promise.resolve(restoreShortcut());
     }
@@ -903,7 +905,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     const originalShortcuts = state.originalShortcuts;
     const record = NEWTAB_BOOKMARK_MOVE_HISTORY.createTransferRecord({
       bookmarkId: node && node.id,
-      snapshot: node ? { title: node.title, url: '' } : { title: shortcut.title, url: getShortcutUrl(shortcut) },
+      snapshot: node ? { title: node.title, url: String(node.url || '') } : { title: shortcut.title, url: getShortcutUrl(shortcut) },
       from,
       to,
       beforeShortcut: {

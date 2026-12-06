@@ -18,9 +18,7 @@ describe('simple mode setting', () => {
 
   it.each([
     ['en', 'Minimal mode', 'Remove more decorative elements for a cleaner search box'],
-    ['ja', 'シンプルモード', '装飾要素を減らし、検索ボックスをすっきり表示します'],
     ['zh_CN', '简洁模式', '移除更多提示元素，使搜索框更简洁'],
-    ['zh_TW', '簡潔模式', '移除更多裝飾元素，讓搜尋框更整潔']
   ])('names and explains the setting in %s', (locale, title, description) => {
     const messages = readLocaleMessages(locale);
 

@@ -65,7 +65,7 @@ describe('Options cold start', () => {
 
   it('paints the stored theme, opens the linked tab and preloads the matching background', async () => {
     loadMarkup();
-    history.replaceState(null, '', '#shortcuts:site-search-ai');
+    history.replaceState(null, '', '#appearance:site-search-ai');
     vi.stubGlobal('chrome', createBrowserFake({ sync: { [themeMode.key]: 'dark' } }));
     const appended: Array<[string, string]> = [];
     const appendChild = document.head.appendChild.bind(document.head);
@@ -84,9 +84,9 @@ describe('Options cold start', () => {
     expect(document.body.getAttribute('data-theme')).toBe('dark');
     expect(getElement(document, '#_x_extension_settings_panel_2024_unique_').dataset.theme).toBe('dark');
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#111111');
-    expect(root.getAttribute('data-options-initial-tab')).toBe('shortcuts');
-    const tabs = ['general', 'account', 'appearance', 'shortcuts', 'blacklist'];
-    const expected = tabs.map((tab): [string, string] => [tab, tab === 'shortcuts' ? 'true' : 'false']);
+    expect(root.getAttribute('data-options-initial-tab')).toBe('appearance');
+    const tabs = ['general', 'account', 'appearance'];
+    const expected = tabs.map((tab): [string, string] => [tab, tab === 'appearance' ? 'true' : 'false']);
     expect(activeValues('._x_extension_settings_tab_button_2024_unique_[data-tab]', 'data-tab')).toEqual(expected);
     expect(activeValues('._x_extension_settings_content_2024_unique_[data-content]', 'data-content')).toEqual(expected);
     // The stored preference refreshes the cache the next load paints from.

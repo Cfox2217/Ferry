@@ -2,6 +2,7 @@
 // with their undo and redo.
 import * as BOOKMARK_SHORTCUT_TRANSFER from '../../bookmarks/bookmark-shortcut-transfer';
 import * as BOOKMARK_MOVE_ACTIONS from '../../bookmarks/bookmark-move-actions';
+import { shortcutFolderId } from '../../../domain/settings/newtab-shortcuts';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
 import type { BookmarkStorePart } from './bookmark-store';
@@ -14,7 +15,7 @@ interface TransfersPartDeps {
 }
 
 function createTransfersPart(ctx: PageContext, deps: TransfersPartDeps) {
-  const { formatMessage, t } = ctx;
+  const { formatMessage, settings, t } = ctx;
   const { historyLock, showToast } = deps.shell;
   const {
     bookmarkLayoutAnimation,
@@ -50,6 +51,7 @@ function createTransfersPart(ctx: PageContext, deps: TransfersPartDeps) {
     bookmarksRuntime,
     getShortcutStoreOptions,
     getShortcutFolderId,
+    getShortcutRowFolderId: () => String(settings.get(shortcutFolderId) || ''),
     getShortcutGroups,
     bookmarkMoveHistory,
     shortcutFolderRuntime,

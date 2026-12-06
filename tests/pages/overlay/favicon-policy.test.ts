@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bootOverlayPage, settle, suggestionOf, waitFor, type OverlayPage, type OverlayPageOptions } from './boot';
-import { required } from '../../fakes/dom';
+import { bootOverlayPage, settle, waitFor, type OverlayPage, type OverlayPageOptions } from './boot';
 
 // The favicon policy in the overlay: excluded pages never reach a
 // third-party icon service, the first rows wait for the policy, a policy
@@ -65,7 +64,7 @@ describe('Overlay favicon policy', () => {
     await waitFor(() => rowIcon(page, 'Private page') === ICON_DATA, 'lifting the exclusion did not load the failed row\'s icon');
   });
 
-  it('gives browser pages the icon the browser keeps and the theme switch the packaged Lumno icon', async () => {
+  it('gives browser pages the icon the browser keeps', async () => {
     const page = await bootOpenTabsPage({ [ENHANCED_KEY]: false });
     const root = await page.open();
     await waitFor(() => (root.textContent || '').includes('Extensions'), 'the open tabs did not render');
@@ -73,9 +72,5 @@ describe('Overlay favicon policy', () => {
     const requests = faviconRequestsFor(page, 'chrome://extensions/');
     expect(requests.length).toBeGreaterThan(0);
     expect(requests.every(isOwnEndpoint)).toBe(true);
-
-    await page.type('/mode');
-    const modeRow = required(page.suggestions().map(suggestionOf).find((item) => item.type === 'modeSwitch'), 'the theme switch row');
-    expect(modeRow.favicon).toBe(chrome.runtime.getURL('assets/images/lumno.png'));
   });
 });

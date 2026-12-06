@@ -7,7 +7,7 @@ import { REPO_ROOT, readLocaleMessages } from './repository';
 // (How the pages and the worker move old local choices into sync is checked
 // in tests/pages and beside the worker's startup.)
 
-const LOCALES = ['en', 'ja', 'zh_CN', 'zh_TW'];
+const LOCALES = ['en', 'zh_CN'];
 const messages = Object.fromEntries(LOCALES.map((locale) => [locale, readLocaleMessages(locale)]));
 
 const BROWSER_SYNC_COPY: Record<string, { description: string; hint: string; unavailable: string }> = {

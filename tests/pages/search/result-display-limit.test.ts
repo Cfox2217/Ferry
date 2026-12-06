@@ -29,7 +29,7 @@ describe('Search result display limit', () => {
     expect(LIMIT).toBe('_x_extension_search_result_display_limit_2026_unique_');
   });
 
-  it.each(['en', 'ja', 'zh_CN', 'zh_TW'])('is labelled in %s', (locale) => {
+  it.each(['en', 'zh_CN'])('is labelled in %s', (locale) => {
     const messages: unknown = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
     expect(messages).toMatchObject({ settings_search_result_display_limit_title: { message: expect.stringMatching(/\S/) } });
   });

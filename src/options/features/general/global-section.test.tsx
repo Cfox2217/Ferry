@@ -38,23 +38,12 @@ describe('Options General global section', () => {
 
   it('shows the applied language, and a dropped one as following the browser', () => {
     const { host, page } = setUp();
-    act(() => page.locale.store.setState({ mode: 'ja', locale: 'ja' }));
-    expect(getTag(host, `#${LANGUAGE_SELECT}`, 'select').value).toBe('ja');
+    act(() => page.locale.store.setState({ mode: 'zh-CN', locale: 'zh-CN' }));
+    expect(getTag(host, `#${LANGUAGE_SELECT}`, 'select').value).toBe('zh-CN');
     act(() => page.locale.store.setState({ mode: 'it', locale: 'en' }));
     expect(getTag(host, `#${LANGUAGE_SELECT}`, 'select').value).toBe('system');
   });
 
-  it('notes an AI-translated language under the picker', () => {
-    const { host, page } = setUp();
-    const note = getElement(host, '#_x_extension_language_machine_note_2026_unique_');
-    const machine = Settings.UI_LOCALES.find((locale) => Settings.isMachineTranslatedLocale(locale.htmlLang));
-    const human = Settings.UI_LOCALES.find((locale) => !Settings.isMachineTranslatedLocale(locale.htmlLang));
-    expect(machine && human).toBeTruthy();
-    act(() => page.locale.store.setState({ mode: human?.htmlLang || '', locale: human?.htmlLang || '' }));
-    expect(note.hidden).toBe(true);
-    act(() => page.locale.store.setState({ mode: machine?.htmlLang || '', locale: machine?.htmlLang || '' }));
-    expect(note.hidden).toBe(false);
-  });
 
   it('saves a language chosen in the picker', async () => {
     const { host, writes, settings } = setUp();

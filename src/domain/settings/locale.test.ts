@@ -3,8 +3,8 @@ import { isMachineTranslatedLocale, localeToHtmlLang, normalizeLocale, resolveSu
 
 describe('interface language', () => {
   it('maps browser tags onto the _locales folders', () => {
-    expect(['', 'en-US', 'ja-JP', 'zh-CN', 'zh-HK', 'zh-Hant-TW'].map(normalizeLocale)).toEqual(['en', 'en', 'ja', 'zh_CN', 'zh_TW', 'zh_TW']);
-    expect(['de-AT', 'pt', 'pt-PT', 'es-419', 'ko-KR', 'ru'].map(normalizeLocale)).toEqual(['de', 'pt_BR', 'pt_BR', 'es', 'ko', 'ru']);
+    expect(['', 'en-US', 'ja-JP', 'zh-CN', 'zh-HK', 'zh-Hant-TW'].map(normalizeLocale)).toEqual(['en', 'en', 'en', 'zh_CN', 'zh_CN', 'zh_CN']);
+    expect(['de-AT', 'pt', 'pt-PT', 'es-419', 'ko-KR', 'ru'].map(normalizeLocale)).toEqual(['en', 'en', 'en', 'en', 'en', 'en']);
   });
 
   it('falls back to English for a language Lumno has no copy in', () => {
@@ -14,11 +14,11 @@ describe('interface language', () => {
   });
 
   it('gives the page its HTML language tag', () => {
-    expect(['en-US', 'ja-JP', 'zh-CN', 'zh-HK', 'pt_BR'].map(localeToHtmlLang)).toEqual(['en', 'ja', 'zh-CN', 'zh-TW', 'pt-BR']);
+    expect(['en-US', 'ja-JP', 'zh-CN', 'zh-HK', 'pt_BR'].map(localeToHtmlLang)).toEqual(['en', 'en', 'zh-CN', 'zh-CN', 'en']);
   });
 
-  it('knows which languages are machine translated', () => {
-    expect(isMachineTranslatedLocale('de')).toBe(true);
-    expect(isMachineTranslatedLocale('zh-TW')).toBe(false);
+  it('has no machine-translated languages left', () => {
+    expect(isMachineTranslatedLocale('zh-CN')).toBe(false);
+    expect(isMachineTranslatedLocale('en')).toBe(false);
   });
 });

@@ -34,6 +34,8 @@ interface BookmarkShortcutTransferDeps {
   getShortcutStoreOptions(): Parameters<typeof ShortcutNormalize.createShortcutRecord>[1];
   // The local bookmark folder a folder shortcut shows.
   getShortcutFolderId(shortcut: ShortcutItem): string;
+  // The bookmark folder the shortcut row shows.
+  getShortcutRowFolderId(): string;
   getShortcutGroups?(): ShortcutGroup[];
   bookmarkMoveHistory: BookmarkMoveHistory;
   shortcutFolderRuntime: Pick<FolderBindingRuntime, 'bind' | 'flush'>;
@@ -68,14 +70,13 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
     bookmarksRuntime,
     getShortcutStoreOptions,
     getShortcutFolderId,
+    getShortcutRowFolderId,
     getShortcutGroups,
     bookmarkMoveHistory,
     shortcutFolderRuntime,
-    getFolderItemIcon,
     updateFolderItemIcons,
     persistShortcuts,
     refreshShortcutFolderReferences,
-    isWebDavBackingUpShortcuts,
     layoutAnimation,
     showToast,
     t,
@@ -122,133 +123,31 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
     });
   }
 
-  // Whether a bookmark sits in a folder shown as a shortcut, at any depth.
-  function isInShortcutFolder(bookmarkId: unknown): boolean {
-    const folderIds = new Set(shortcutList.items
-      .filter((item) => item && isShortcutFolder(item))
-      .map((item) => String(getShortcutFolderId(item) || ''))
-      .filter(Boolean));
-    let node = bookmarksRuntime.getNode(String(bookmarkId || ''));
-    for (let depth = 0; node && node.parentId && depth < 64; depth += 1) {
-      if (folderIds.has(String(node.parentId))) return true;
-      node = bookmarksRuntime.getNode(String(node.parentId));
-    }
-    return false;
-  }
-
   // A website bookmark moves into the shortcuts only while WebDAV backs
   // them up. Otherwise the drop adds a copy marked as coming from the
   // bookmarks and the bookmark stays, like a folder always does. A site
   // taken out of a shortcut folder always moves: it was already one of the
   // shortcuts, so leaving it in the folder would show it twice.
+  // A bookmark dropped on the shortcut row moves into the row's folder (or
+  // into a folder tile's folder); every shortcut tile is a bookmark now.
   function moveBookmarkToShortcuts(state: { bookmarkId: string }, target: ShortcutDropPlan): Promise<boolean> {
-    const record = target.record;
-    if (historyLock.busy || !record) return Promise.resolve(false);
-    if (!isShortcutFolder(record) && isInShortcutFolder(state.bookmarkId)) {
-      return transferBookmarkToShortcuts(state, target, false);
-    }
-    if (isShortcutFolder(record) || typeof isWebDavBackingUpShortcuts !== 'function') {
-      return transferBookmarkToShortcuts(state, target, true);
-    }
-    historyLock.hold();
-    return isWebDavBackingUpShortcuts().then((backedUp) => {
-      historyLock.release();
-      return transferBookmarkToShortcuts(state, target, !backedUp);
-    });
-  }
-
-  function transferBookmarkToShortcuts(
-    state: { bookmarkId: string },
-    target: ShortcutDropPlan,
-    keepsBookmark: boolean
-  ): Promise<boolean> {
-    const targetRecord = target.record;
-    if (historyLock.busy || !targetRecord) return Promise.resolve(false);
     const node = bookmarksRuntime.getNode(state.bookmarkId);
-    if (!node) return Promise.resolve(false);
-    const plan = NEWTAB_CROSS_SURFACE_DRAG.planBookmarkToShortcut({
-      shortcuts: shortcutList.items,
-      record: target.record,
-      index: target.index,
-      groupId: target.groupId,
-      getFolderId: getShortcutFolderId,
-      maxShortcuts: DEFAULT_MAX_SHORTCUTS
-    });
-    if (!plan) {
-      return Promise.resolve(false);
-    }
-    const existingIndex = shortcutList.items.findIndex((item) => item.id === plan.shortcutId);
-    const beforeShortcut = existingIndex >= 0 ? {
-      snapshot: shortcutList.items[existingIndex],
-      index: existingIndex,
-      iconDataUrl: shortcutList.icons[plan.shortcutId]
-    } : null;
-    const isFolder = isShortcutFolder(targetRecord);
-    if (isShortcutFolder(targetRecord)) {
-      const index = plan.shortcuts.findIndex((item) => item.id === plan.shortcutId);
-      const original = plan.shortcuts[index];
-      if (!original || !isShortcutFolder(original)) return Promise.resolve(false);
-      const folderId = String(targetRecord.folderId || getShortcutFolderId(original));
-      const folderRef = FOLDER_REFERENCES.describe(folderId, bookmarksRuntime.getNodeMap());
-      if (!folderRef) return Promise.resolve(false);
-      const id = original.folderRef ? original.id : FOLDER_REFERENCES.createEntryId();
-      const { folderId: _localId, ...entry } = original;
-      plan.shortcuts[index] = { ...entry, id, folderRef };
-      plan.shortcutId = id;
-    }
-    // A site from a shortcut folder becomes a shortcut with the icon it
-    // showed there: the same source, and a custom image as its own.
-    const itemIcon = isFolder || typeof getFolderItemIcon !== 'function'
-      ? null
-      : getFolderItemIcon(node.id) || null;
-    let iconDataUrl = beforeShortcut ? beforeShortcut.iconDataUrl : '';
-    if (!isFolder && !beforeShortcut) {
-      const index = plan.shortcuts.findIndex((item) => item.id === plan.shortcutId);
-      const current = plan.shortcuts[index];
-      const settings = (itemIcon && itemIcon.shortcut) || {};
-      const iconSource = (itemIcon && itemIcon.iconSource) || settings.iconSource;
-      if (current && !isShortcutFolder(current)) {
-        plan.shortcuts[index] = {
-          ...current,
-          ...(keepsBookmark ? { fromBookmark: true } : {}),
-          ...(iconSource ? { iconSource } : {}),
-          ...(settings.iconPlate ? { iconPlate: settings.iconPlate } : {}),
-          ...(settings.iconPlateColor ? { iconPlateColor: settings.iconPlateColor } : {})
-        };
-      }
-      if (itemIcon && itemIcon.iconSource === 'custom') iconDataUrl = itemIcon.dataUrl || '';
-    }
-    const afterIndex = plan.shortcuts.findIndex((item) => item.id === plan.shortcutId);
-    const from = { parentId: node.parentId, index: node.index };
-    const record = NEWTAB_BOOKMARK_MOVE_HISTORY.createTransferRecord({
-      bookmarkId: node.id,
-      snapshot: { title: node.title, url: node.url },
-      from,
-      to: keepsBookmark ? from : null,
-      beforeShortcut,
-      afterShortcut: {
-        snapshot: plan.shortcuts[afterIndex],
-        index: afterIndex,
-        iconDataUrl
-      },
-      itemIcon
-    });
-    if (!record) return Promise.resolve(false);
+    if (!node || historyLock.busy) return Promise.resolve(false);
+    const destinationFolderId = target.record && isShortcutFolder(target.record)
+      ? getShortcutFolderId(target.record)
+      : getShortcutRowFolderId();
+    if (!destinationFolderId) return Promise.resolve(false);
     historyLock.hold();
     layoutAnimation.queue(state.bookmarkId);
-    return applyBookmarkShortcutTransfer(record, false).then((saved) => {
-      if (!saved) return false;
-      bookmarkMoveHistory.push(record);
-      if (isFolder) {
-        showToast(t('newtab_shortcuts_folder_added', 'Folder added to shortcuts'));
-      } else if (keepsBookmark && !beforeShortcut) {
-        showToast(t('newtab_shortcuts_added', 'Shortcut added'));
-      }
-      return true;
+    return bookmarksRuntime.runControlledMutation(() => bookmarksRuntime.move(node.id, {
+      parentId: destinationFolderId,
+      index: target.index
+    })).then(() => refreshShortcutFolderReferences()).then(() => true).catch((error) => {
+      console.warn('[Lumno] Failed to move bookmark into the shortcut folder', error);
+      showToast(t('bookmarks_move_failed', 'Could not move bookmark'), true);
+      return false;
     }).finally(() => {
       historyLock.release();
-      if (shortcutList.items.some((item) => isShortcutFolder(item))) return refreshShortcutFolderReferences();
-      return undefined;
     });
   }
 

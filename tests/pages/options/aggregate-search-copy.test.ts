@@ -19,9 +19,7 @@ describe('Aggregate search copy', () => {
 
   it.each([
     ['en', 'Aggregate search', 'Automatically group aggregate search tabs', 'Automatically create tab groups'],
-    ['ja', '一括検索', '一括検索のタブグループを自動作成', 'タブグループを自動作成'],
     ['zh_CN', '聚合搜索', '聚合搜索自动创建标签页组', '自动创建标签页组'],
-    ['zh_TW', '彙整搜尋', '彙整搜尋自動建立分頁群組', '自動建立分頁群組']
   ])('names the auto-group switch in %s, with and without the section name', (locale, defaultName, title, shortTitle) => {
     expect(message(locale, 'aggregate_search_default_name')).toBe(defaultName);
     expect(message(locale, 'settings_aggregate_search_auto_group_title')).toBe(title);

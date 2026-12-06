@@ -110,37 +110,8 @@ class SearchModeMenu {
   // With no mode, a double Tab starts the page's site search, or the
   // default engine's, and opens the menu; resolves to whether it opened.
   // Nothing happens if the mode or the typed text changed meanwhile.
-  readonly openFromDoubleTab = (): Promise<boolean> => {
-    const { catalog, engine, iconCache, mode, actions, surface } = this.options;
-    if (surface.beforeDoubleTab) {
-      surface.beforeDoubleTab();
-    }
-    const readInput = () => {
-      const input = surface.getInput();
-      return input ? String(input.value || '') : '';
-    };
-    const expected = { site: mode.site, local: mode.local, openTabs: mode.openTabs, input: readInput() };
-    const isCurrent = () => !mode.site && !mode.local && mode.site === expected.site &&
-      mode.local === expected.local && mode.openTabs === expected.openTabs && readInput() === expected.input;
-    return Promise.all([engine.ready, catalog.loadProviders(), iconCache.load()]).then(([, providers]) => {
-      const controller = surface.getModeController();
-      if (!controller || !isCurrent()) {
-        return false;
-      }
-      const pageProvider = surface.getPageProvider ? surface.getPageProvider(providers) : null;
-      const provider = pageProvider || SearchSiteSearchProviders.getSearchEngineSiteSearchProvider(engine.engine, providers);
-      if (!provider) {
-        return false;
-      }
-      if (expected.input.trim()) {
-        actions.activateSiteSearch(provider, { animatePrefix: false, preserveResults: true });
-        actions.restoreSearchModeQuery(expected.input);
-      } else {
-        actions.activateSiteSearch(provider, { animatePrefix: false });
-      }
-      return Promise.resolve(controller.openModeMenu(pageProvider ? 'input' : 'none')).then(Boolean);
-    });
-  };
+  // The pure search has no scope menu.
+  readonly openFromDoubleTab = (): Promise<boolean> => Promise.resolve(false);
 
   private buildItems(sourceOrder: unknown): ModeMenuItem[] {
     const { locale, catalog, mode, settings, surface } = this.options;

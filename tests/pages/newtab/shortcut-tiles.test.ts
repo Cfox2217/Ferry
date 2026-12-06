@@ -11,7 +11,6 @@ import {
   newtabShortcutWidth,
   newtabShortcutsVisible
 } from '../../../src/domain/settings/newtab-shortcuts';
-import { createShortcutStoragePlan } from '../../../src/domain/shortcuts/storage-plan';
 import { createBrowserFake } from '../../fakes/browser';
 import { getElement, getElementById, getElements } from '../../fakes/dom';
 import { bootReadyNewtab, settle } from './boot';
@@ -90,24 +89,16 @@ describe('the shortcut rail', () => {
     expect(newtab.shortcuts()).toHaveLength(60);
   });
 
-  it('shows shortcuts changed on another device', async () => {
+  it('shows bookmarks added to the shortcut folder elsewhere', async () => {
     const newtab = await openDragPage({ shortcuts: SITES });
 
-    await act(async () => newtab.browser.storage.sync.externalSet(
-      createShortcutStoragePlan({ items: [{ url: 'https://elsewhere.example/', title: 'Elsewhere' }] }).payload
-    ));
+    await act(async () => {
+      newtab.bookmarks.api.create({ parentId: 'shortcut-folder', title: 'Elsewhere', url: 'https://elsewhere.example/' });
+    });
     await newtab.advance(200);
-    expect(newtab.shortcuts()).toEqual(['Elsewhere']);
+    expect(newtab.shortcuts()).toEqual(['Inspect', 'One', 'Two', 'Elsewhere']);
   });
 
-  it('starts in a dark system theme with an icon on every tile', async () => {
-    const browser = createBrowserFake({ sync: createShortcutStoragePlan({ items: SITES }).payload });
-    await bootReadyNewtab(browser, { darkSystem: true });
-
-    const tiles = getElements(document, '.x-nt-shortcut-tile:not(.x-nt-shortcut-tile--add)');
-    expect(tiles).toHaveLength(3);
-    expect(tiles.every((tile) => tile.querySelector('.x-nt-shortcut-icon'))).toBe(true);
-  });
 });
 
 describe('dock magnification', () => {

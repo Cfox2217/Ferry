@@ -70,7 +70,8 @@ const newtabQuotePrefs = defineSetting({
     const font = NEWTAB_QUOTE_FONTS.find((entry) => entry.id === source.font);
     return {
       // Off until the user turns it on; a saved position alone never enables it.
-      enabled: source.enabled === true,
+      // The daily quote is not part of the pure New Tab.
+      enabled: false,
       // 'search' predates the input-box placement and still means "below shortcuts".
       position: isOneOf(NEWTAB_QUOTE_POSITIONS, source.position) ? source.position : 'search',
       category: source.category === 'poetry' ? 'poetry' : 'literature',

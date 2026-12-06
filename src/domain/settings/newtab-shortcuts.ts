@@ -3,7 +3,7 @@
 // spread over three sync items, and the older flat list) belongs to
 // domain/shortcuts-store.ts.
 import { defineSetting } from './define';
-import { flag, integer, opaque } from './schema';
+import { custom, flag, integer, opaque } from './schema';
 
 // Bounds for a stored number: values are held within min and max, and a
 // missing or invalid value becomes the fallback.
@@ -222,7 +222,14 @@ function inferNewtabShortcutColumnsFromWidth(value: unknown, options?: ShortcutC
 }
 
 // The settings that shape the shortcut grid.
+const shortcutFolderId = defineSetting({
+  key: '_x_lumno_shortcut_folder_id_2026_unique_',
+  area: 'device',
+  schema: custom((value) => (typeof value === 'string' && value.trim() ? value.trim() : '1'))
+});
+
 const NEWTAB_SHORTCUT_GRID_SETTINGS = [
+  shortcutFolderId,
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
   newtabShortcutDockMagnificationEnabled,
@@ -269,6 +276,7 @@ export {
   newtabShortcutsLocalOverflow,
   newtabShortcutsVisible,
   shortcutFolderBindings,
+  shortcutFolderId,
   shortcutFolderItemIcons
 };
 export type { RangeOptions, ShortcutColumnsFromWidthOptions };

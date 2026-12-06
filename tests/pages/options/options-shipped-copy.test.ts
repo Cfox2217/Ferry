@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import enMessages from '../../../_locales/en/messages.json';
-import jaMessages from '../../../_locales/ja/messages.json';
 import zhCnMessages from '../../../_locales/zh_CN/messages.json';
-import zhTwMessages from '../../../_locales/zh_TW/messages.json';
 
 // The Options copy each written language ships.
 
@@ -10,8 +8,6 @@ type Messages = Record<string, { message: string } | undefined>;
 
 const LOCALES: Array<[string, Messages]> = [
   ['zh_CN', zhCnMessages],
-  ['zh_TW', zhTwMessages],
-  ['ja', jaMessages],
   ['en', enMessages]
 ];
 

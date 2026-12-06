@@ -18,10 +18,8 @@ const recentCount = defineSetting({
   key: '_x_extension_recent_count_2024_unique_',
   area: 'preferences',
   sync: 'browser',
-  schema: custom((value) => {
-    const parsed = Number.parseInt(String(value), 10);
-    return parsed === 0 || parsed === 4 || parsed === 8 ? parsed : 4;
-  })
+  // Recent sites are not part of the pure New Tab.
+  schema: custom(() => 0)
 });
 
 // The site lists' format belongs to domain/recent-sites-store.ts.
@@ -44,7 +42,7 @@ const progressTrackingEnabled = defineSetting({
   key: '_x_extension_progress_tracking_enabled_2026_unique_',
   area: 'preferences',
   sync: 'browser',
-  schema: flag(true)
+  schema: flag(false)
 });
 
 // Where each tracked episode or chapter was left; the format belongs to

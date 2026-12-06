@@ -71,9 +71,7 @@ describe('the alternate favicon', () => {
 describe('the copy for the content above the search bar', () => {
   it.each([
     ['zh_CN', '搜索框上方内容', '品牌标识', '时间', '隐藏'],
-    ['zh_TW', '搜尋框上方內容', '品牌標識', '時間', '隱藏'],
     ['en', 'Content above the search bar', 'Brand', 'Time', 'Hide'],
-    ['ja', '検索ボックス上のコンテンツ', 'ブランド', '時刻', '非表示']
   ])('reads naturally in %s', (locale, title, brand, time, off) => {
     const messages: unknown = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
     const message = (key: string): unknown => {

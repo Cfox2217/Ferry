@@ -8,7 +8,7 @@ import { readLocaleMessages, type LocaleMessages } from './repository';
 // - zh_CN and zh_TW agree on whether each line ends with a period.
 // - Ellipses use "…", and English copy never uses full-width punctuation.
 
-const LOCALES = ['zh_CN', 'zh_TW', 'en', 'ja'];
+const LOCALES = ['zh_CN', 'en'];
 const FRAGMENT_KEY_PATTERN = /_(title|label|placeholder|aria|button)$/;
 const SENTENCE_END_PATTERN = /[。.？?！!:：…]$/;
 // Lead-ins that are completed by surrounding UI (links, buttons) rather than by the copy itself.
@@ -65,17 +65,4 @@ describe('UI copy punctuation', () => {
       .map((line) => `${locale}.${key}: ${line}`))).toEqual([]);
   });
 
-  it('agrees between zh_CN and zh_TW on every trailing period', () => {
-    const disagreements = Object.keys(messages.zh_CN).flatMap((key) => {
-      const zhCN = lines(messages.zh_CN[key]);
-      const zhTW = lines(messages.zh_TW[key]);
-      if (zhCN.length !== zhTW.length) {
-        return [];
-      }
-      return zhCN.flatMap((line, index) => (endsWithPeriod(line) !== endsWithPeriod(zhTW[index])
-        ? [`${key}: ${line} vs ${zhTW[index]}`]
-        : []));
-    });
-    expect(disagreements).toEqual([]);
-  });
 });

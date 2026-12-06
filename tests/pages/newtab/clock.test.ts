@@ -83,9 +83,7 @@ describe('New Tab clock', () => {
 
   it.each([
     ['en', 'Time font', 'Time font weight', 'Show seconds'],
-    ['ja', '時刻のフォント', '時刻の文字の太さ', '秒を表示'],
     ['zh_CN', '时间字体', '时间字重', '显示秒数'],
-    ['zh_TW', '時間字體', '時間字重', '顯示秒數']
   ])('names the clock settings in %s', (locale, fontTitle, weightTitle, secondsTitle) => {
     const messages: Record<string, { message?: string } | undefined> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
     expect([messages.newtab_time_font_title?.message, messages.newtab_time_font_weight_title?.message, messages.newtab_time_show_seconds_title?.message])
