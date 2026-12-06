@@ -4,14 +4,14 @@ A minimal Manifest V3 extension for Chromium browsers. It replaces the New Tab w
 
 ## Features
 
-- **Quick search** — one global shortcut (`Cmd/Ctrl+Shift+K`). Results come from bookmarks and open tabs; a typed URL opens directly, and anything else searches with the default engine.
-- **Bookmark display and management** — a paged bookmark grid with folders, drag and drop, context menus, rename, delete, and move. Every change is a normal browser bookmark change.
-- **Shortcut row** — a view of one bookmark folder chosen in Settings. Reordering the row, dropping a bookmark into it, or dragging a row tile back to the grid are `chrome.bookmarks.move` operations.
-- **New Tab beauty** — built-in and local wallpapers, wallpaper effects, acrylic or liquid-glass surfaces, and a configurable clock.
+- **Quick search** — one global shortcut (`Cmd/Ctrl+Shift+K`). Searches bookmarks and open tabs; the default engine's search action is the first search row, so Enter runs it, while a typed address or browser-page keyword opens directly from its own row above. There are no network search suggestions.
+- **Bookmarks** — the New Tab grid shows the bookmarks bar as a multi-level list. Clicking a folder opens a cascading menu; the grid pages, and every item has a context menu. Right-click a folder and choose **Use as shortcuts folder** (设为快捷方式文件夹) to make the shortcut row show that folder.
+- **Shortcut row** — a view of one bookmark folder. Reordering it, dropping a bookmark into it, or dragging a tile back to the grid are `chrome.bookmarks.move` operations.
+- **New Tab beauty** — built-in and local wallpapers, a dimming overlay, acrylic or liquid-glass surfaces, and a clock with a few built-in faces. The interface text uses the system font; there are no custom font choices.
 - **Bookmark sync** — WebDAV only, compatible with floccus XBEL files. Point it at Nutstore/Jianguoyun, Nextcloud, or your own WebDAV server from Settings → Bookmark sync.
 - **Chromium only, Simplified Chinese and English only.**
 
-There are no online wallpapers, recent-site cards, daily quotes, site-search prefixes, aggregate search, help-center search, blacklists, custom shortcut icons, AI search, tab switcher, picture-in-picture, or Firefox build.
+There are no online wallpapers, wallpaper filters, recent-site cards, daily quotes, site-search prefixes, aggregate search, help-center search, network search suggestions, blacklists, custom shortcut icons, custom fonts, minimal mode, slash commands, number shortcuts, AI search, tab switcher, picture-in-picture, or Firefox build.
 
 ## Install (unpacked)
 
@@ -24,7 +24,7 @@ There are no online wallpapers, recent-site cards, daily quotes, site-search pre
 ```sh
 npm run check:static   # syntax, locales, types, manifest, lint
 npm test               # build and all Vitest projects
-npm run test:e2e       # Playwright/CDP end-to-end tests
+npm run test:e2e       # CDP end-to-end tests in a local Chrome
 ```
 
 ## Bookmark sync
