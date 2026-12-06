@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canOpenBrowserPages, getBrowserInternalProfile, getBrowserInternalScheme } from './browser-profile';
+import { getBrowserInternalProfile, getBrowserInternalScheme } from './browser-profile';
 
 describe('browser internal pages', () => {
   it('names the internal scheme of each Chromium browser from its user agent', () => {
@@ -8,14 +8,7 @@ describe('browser internal pages', () => {
     expect(getBrowserInternalScheme('Vivaldi')).toBe('vivaldi://');
     expect(getBrowserInternalScheme('OPR/99')).toBe('opera://');
     expect(getBrowserInternalScheme('Chrome')).toBe('chrome://');
-  });
-
-  it('knows Firefox by its about: pages, which an extension may not open', () => {
-    const userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0';
-
-    expect(getBrowserInternalProfile({ userAgent })).toEqual({ scheme: 'about:', name: 'Firefox' });
-    expect(canOpenBrowserPages('about:')).toBe(false);
-    expect(canOpenBrowserPages('chrome://')).toBe(true);
+    expect(getBrowserInternalScheme('')).toBe('chrome://');
   });
 
   it('names a Chromium browser by its client hint brand', () => {

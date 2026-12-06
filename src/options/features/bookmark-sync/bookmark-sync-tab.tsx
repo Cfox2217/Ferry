@@ -134,7 +134,7 @@ export function BookmarkSyncTab() {
         setForm((current) => {
           if (current.rootId || !statusReply.state) return current;
           const preferred = list.find((folder) => folder.kind === 'bookmarks-bar')
-            || list.find((folder) => folder.id === '1' || folder.id === 'toolbar_____')
+            || list.find((folder) => folder.id === '1')
             || list[0];
           return preferred ? { ...current, rootId: preferred.id } : current;
         });

@@ -90,10 +90,9 @@ function readSearchSnapshot(value: unknown): SearchSnapshot | null {
 }
 
 // Chrome reloads the same tab, so session storage carries the search.
-// Firefox swaps in a new tab, which shares only local storage.
 function getStorage(): Storage | null {
   try {
-    return globalThis.location.protocol === 'moz-extension:' ? globalThis.localStorage : globalThis.sessionStorage;
+    return globalThis.sessionStorage;
   } catch {
     return null;
   }

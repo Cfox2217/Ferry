@@ -66,7 +66,6 @@ function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
     bindTooltips: vi.fn(),
     getViewportTopInset: () => 0,
     isMacPlatform: false,
-    browserFamily: 'chromium',
     ...options.page
   };
   const host = document.createElement('div');

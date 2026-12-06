@@ -2,16 +2,6 @@ import type { ReactNode } from 'react';
 import { InfoButton } from './info-button';
 import { ToggleControl, type ToggleControlRenderModel } from './toggle-control';
 
-// A setting the browser cannot honor: the row stays, disabled, and says why
-// in a tooltip that follows the cursor (markBrowserUnsupportedSettings).
-export interface SettingRowUnsupported {
-  // The browser family it is unsupported on, as data-browser-family names it.
-  browser: string;
-  reasonKey: string;
-  // True when the page runs in that browser.
-  active: boolean;
-}
-
 export interface SettingToggleRowModel {
   id?: string;
   title: string;
@@ -20,7 +10,6 @@ export interface SettingToggleRowModel {
   info?: string;
   description?: string;
   toggle: ToggleControlRenderModel;
-  unsupported?: SettingRowUnsupported | null;
 }
 
 export function SettingTitle({
@@ -72,14 +61,9 @@ export function SettingToggleRow({
   model: SettingToggleRowModel;
   onChange(checked: boolean): void;
 }) {
-  const unsupported = model.unsupported || null;
   return (
     <div
       className="_x_extension_setting_row_2024_unique_ _x_extension_setting_row_compact_2024_unique_"
-      data-browser-unsupported={unsupported ? unsupported.browser : undefined}
-      data-unsupported-reason-key={unsupported ? unsupported.reasonKey : undefined}
-      data-unsupported={unsupported && unsupported.active ? 'true' : undefined}
-      aria-disabled={unsupported && unsupported.active ? true : undefined}
       id={model.id}
     >
       <div>

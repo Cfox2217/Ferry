@@ -78,10 +78,7 @@ function create(options?: ShortcutRulesOptions | null): Readonly<ShortcutRules> 
 
   function getShortcutUrl(query: string, rules: readonly ShortcutRule[] | null | undefined): string | null {
     const scheme = browserProfile.getBrowserInternalProfile(navigatorLike).scheme;
-    const usableRules = browserProfile.canOpenBrowserPages(scheme)
-      ? rules
-      : (Array.isArray(rules) ? rules.filter((rule) => !rule || rule.type !== 'browserPage') : rules);
-    return getShortcutUrlForScheme(query, usableRules, scheme);
+    return getShortcutUrlForScheme(query, rules, scheme);
   }
 
   return Object.freeze({

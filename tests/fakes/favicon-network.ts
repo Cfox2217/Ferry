@@ -17,8 +17,6 @@ interface FaviconNetworkOptions {
   placeholderImage?: Uint8Array;
   proxyMode?: 'ok' | 'error' | 'timeout';
   pageImages?: Record<string, { browser: Uint8Array; proxy: Uint8Array }>;
-  // Answers by URL only (Firefox's data: icons); nothing else answers.
-  images?: Record<string, Uint8Array>;
 }
 
 // A PNG header for a square image `width` pixels wide, told apart by `marker`.
@@ -70,9 +68,6 @@ function createFaviconNetwork(options: FaviconNetworkOptions = {}) {
       return Promise.reject(new Error('offline'));
     }
     state.calls.push({ url, options: requestOptions });
-    if (options.images) {
-      return Promise.resolve(respond(url, options.images[url]));
-    }
     const isBrowser = new URL(url).protocol === 'chrome-extension:';
     if (!isBrowser && state.proxyMode === 'timeout') {
       return new Promise<never>((_resolve, reject) => {

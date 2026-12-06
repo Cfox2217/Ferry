@@ -87,11 +87,6 @@ function getBookmarkManagerUrls(): string[] {
     candidates.push(value);
   };
 
-  if (ua.includes('firefox/')) {
-    pushUnique('about:bookmarks');
-    pushUnique('chrome://bookmarks/');
-    return candidates;
-  }
   if (ua.includes('edg/')) {
     pushUnique('edge://favorites/');
     pushUnique('edge://bookmarks/');
@@ -136,16 +131,6 @@ function openBookmarkManagerPage(): Promise<string> {
 function openExtensionShortcutsPage(options?: PageOpenOptions | OpenCallback | null, callback?: OpenCallback | null): void {
   const chromeApi = getChromeApi();
   const { openOptions, done } = readOpenArguments(options, callback);
-  // Firefox cannot open about:addons from an extension; it offers this
-  // dedicated API for its shortcut manager instead.
-  const commands = chromeApi && chromeApi.commands;
-  const openShortcutSettings: unknown = commands && 'openShortcutSettings' in commands ? commands.openShortcutSettings : null;
-  if (commands && typeof openShortcutSettings === 'function') {
-    Promise.resolve()
-      .then(() => openShortcutSettings.call(commands))
-      .then(() => done(true), () => done(false));
-    return;
-  }
   if (!chromeApi || !chromeApi.tabs) {
     done(false);
     return;

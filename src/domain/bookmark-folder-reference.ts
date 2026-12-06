@@ -52,12 +52,11 @@ interface FolderShortcutLike {
 
 const ROOT_TYPES: ReadonlySet<string> = new Set<BookmarkRootType>(['bookmarks-bar', 'other', 'mobile', 'managed']);
 const SCOPES: ReadonlySet<string> = new Set<FolderReferenceScope>(['account', 'local', 'unknown']);
-// Chrome numbers its roots; Firefox uses fixed 12-character GUIDs. Mapping
-// both onto one root type keeps bookmark data portable between the browsers.
-const TREE_ROOT_IDS: ReadonlySet<string> = new Set(['0', 'root________']);
+// Chrome numbers its bookmark tree roots: 0 is the tree, 1-3 the bar, other
+// bookmarks and mobile bookmarks.
+const TREE_ROOT_IDS: ReadonlySet<string> = new Set(['0']);
 const ROOT_TYPES_BY_ID: Readonly<Record<string, string>> = Object.freeze({
-  '1': 'bookmarks-bar', '2': 'other', '3': 'mobile',
-  'toolbar_____': 'bookmarks-bar', 'unfiled_____': 'other', 'mobile______': 'mobile', 'menu________': 'menu'
+  '1': 'bookmarks-bar', '2': 'other', '3': 'mobile'
 });
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -77,19 +76,15 @@ function isTreeRootId(id: string | number | undefined): boolean {
 }
 
 function getTreeRoot(nodeMap: ReadonlyMap<string, BookmarkNode>): BookmarkNode | undefined {
-  return nodeMap.get('0') || nodeMap.get('root________');
+  return nodeMap.get('0');
 }
 
 function getBookmarkRootType(node: BookmarkNode | null | undefined): string {
   return (node && (node.folderType || ROOT_TYPES_BY_ID[String(node.id)])) || '';
 }
 
-// Firefox's bookmarks menu has no Chrome counterpart. References sync through
-// WebDAV, and older clients reject a whole state that holds a root type they
-// do not know, so it is stored as "other".
 function getRootType(node: BookmarkNode): string {
-  const type = getBookmarkRootType(node);
-  return type === 'menu' ? 'other' : type;
+  return getBookmarkRootType(node);
 }
 
 function normalizeReference(value: unknown): FolderReference | null {

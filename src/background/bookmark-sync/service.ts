@@ -121,8 +121,8 @@ class BookmarkSyncService {
       if (alarm.name === ALARM_NAME) void this.onAlarm();
     });
     const onLocalChange = (): void => this.onBookmarkChange();
-    // Firefox lacks some of these events; a missing one only means that
-    // particular change waits for the next interval instead.
+    // A browser build may lack one of these events; a missing one only
+    // means that particular change waits for the next interval instead.
     [
       this.chromeApi.bookmarks.onCreated,
       this.chromeApi.bookmarks.onRemoved,

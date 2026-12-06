@@ -108,8 +108,6 @@ type WebDavReply =
 // The request fields (besides `action`) and the reply of every background
 // action.
 interface BackgroundMessages {
-  // removed: the browser's New Tab the person was on was closed.
-  swapNewtabForFocus: { request: NoFields; reply: OkReply & { removed?: boolean } };
   switchToTab: { request: { tabId: number; windowId?: number | null }; reply: OkReply & { tabId?: number; windowId?: number | null } };
   notifyOverlayClosed: { request: NoFields; reply: OkReply };
   notifyTopFrameDocumentStarted: {

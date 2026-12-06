@@ -83,9 +83,6 @@ function bootPage(options: PageOptions = {}) {
     replace,
     prepareFocusReload,
     preparedAt,
-    sentActions: () => browser.runtime.sendMessage.mock.calls.map(([message]) => (
-      typeof message === 'object' && message !== null && 'action' in message ? message.action : undefined
-    )),
     // The background's message to this page; what the listener returned and
     // what it answered.
     async send(message: Record<string, unknown>) {
@@ -146,16 +143,6 @@ describe('the search shortcut on New Tab', () => {
     await page.send({ source: 'popup', tabId: 7 });
 
     expect(page.replace).not.toHaveBeenCalled();
-  });
-
-  it('swaps the tab in Firefox, which keeps address bar focus through same-tab navigation', async () => {
-    const page = bootPage({ href: 'moz-extension://abc/newtab.html' });
-    await page.send({ source: 'commands', tabId: 7 });
-
-    expect(page.replace).not.toHaveBeenCalled();
-    expect(page.sentActions()).toContain('swapNewtabForFocus');
-    // The swapped-in tab gets the search too.
-    expect(page.preparedAt).toEqual([0]);
   });
 
   it('focuses the input once on the reopened page although auto-focus is off', async () => {

@@ -12,31 +12,6 @@ describeTests('bookmark folder references', () => {
     expect(resolveReference(reference, buildNodeMap(folderTree('117', '900', 'Bookmarks bar')))?.id).toBe('117');
   });
 
-  it('finds a Chrome folder in Firefox, whose roots use GUIDs', () => {
-    const firefox: BookmarkNode[] = [{
-      id: 'root________',
-      children: [{
-        id: 'toolbar_____', parentId: 'root________', title: 'Bookmarks Toolbar',
-        children: [{
-          id: 'ffFolder0001', parentId: 'toolbar_____', title: '灵感',
-          children: [{ id: 'ffBookmark01', parentId: 'ffFolder0001', title: 'Design', url: 'https://example.com/design' }]
-        }]
-      }]
-    }];
-    const firefoxMap = buildNodeMap(firefox);
-    expect(resolveReference(reference, firefoxMap)?.id).toBe('ffFolder0001');
-    expect(describe('ffFolder0001', firefoxMap)?.root).toBe('bookmarks-bar');
-    expect(describe('root________', firefoxMap)).toBeNull();
-  });
-
-  it('gives a Firefox menu folder a root other clients accept, since references sync through WebDAV', () => {
-    const menu: BookmarkNode[] = [{
-      id: 'root________',
-      children: [{ id: 'menu________', parentId: 'root________', title: 'Bookmarks Menu', children: [{ id: 'ffMenuFold01', parentId: 'menu________', title: 'Reading', children: [] }] }]
-    }];
-    expect(describe('ffMenuFold01', buildNodeMap(menu))?.root).toBe('other');
-  });
-
   it('rejects a malformed reference and finds nothing in an empty tree', () => {
     expect(normalizeReference({ ...reference, path: ['x'.repeat(1025)] })).toBeNull();
     expect(normalizeReference({ ...reference, fingerprint: 'invalid' })).toBeNull();

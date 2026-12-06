@@ -46,7 +46,6 @@ type LensResizeCallback = (entries: ReadonlyArray<Pick<ResizeObserverEntry, 'tar
 // The parts of the window the liquid glass reads.
 interface LiquidGlassWindow {
   CSS?: Pick<typeof CSS, 'supports'>;
-  navigator?: Pick<Navigator, 'userAgent'>;
   innerWidth?: number;
   requestAnimationFrame(callback: FrameRequestCallback): number;
   getComputedStyle(element: Element): LensStyle;
@@ -56,15 +55,12 @@ interface LiquidGlassWindow {
 
 let filterCount = 0;
 
-export function isLiquidGlassSupported(windowObj: Pick<LiquidGlassWindow, 'CSS' | 'navigator'>) {
+export function isLiquidGlassSupported(windowObj: Pick<LiquidGlassWindow, 'CSS'>) {
   const css = windowObj.CSS;
-  const userAgent = String(windowObj.navigator?.userAgent || '');
-  // Firefox parses url() in backdrop-filter but draws nothing for it.
   return Boolean(
     css &&
       typeof css.supports === 'function' &&
-      css.supports('backdrop-filter', 'url(#a)') &&
-      !/Firefox\//.test(userAgent)
+      css.supports('backdrop-filter', 'url(#a)')
   );
 }
 

@@ -59,13 +59,6 @@ describe('the page a rule word opens', () => {
     expect(edge.getShortcutUrl('history', historyRules)).toBe('edge://history');
     expect(edge.getShortcutUrl('history of rome', historyRules)).toBeNull();
   });
-
-  it('opens only rule sites in Firefox, which keeps its about: pages from extensions', () => {
-    const firefox = create({ navigatorLike: { userAgent: 'Mozilla/5.0 (Macintosh; rv:157.0) Gecko/20100101 Firefox/157.0' } });
-
-    expect(firefox.getShortcutUrl('ext', rules)).toBeNull();
-    expect(firefox.getShortcutUrl('lumno', rules)).toBe('https://lumno.app');
-  });
 });
 
 describe('the bundled browser page rules', () => {

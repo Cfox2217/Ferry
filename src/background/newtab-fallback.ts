@@ -1,9 +1,7 @@
 // Lumno's New Tab as the place a search or shortcut lands when the page it
-// was asked from cannot take it, and the Firefox focus swap for a New Tab.
-import * as LumnoBrowserProfile from '../platform/browser-profile';
+// was asked from cannot take it.
 import * as LumnoExtensionRoutes from '../domain/extension-routes';
 import type { CreatedTabCallback, TabLike } from './open-tab';
-import type { OkReply } from '../domain/messages';
 
 interface FallbackOptions {
   // The tab the request came from; the new tab joins its group.
@@ -12,8 +10,6 @@ interface FallbackOptions {
   notice?: 'file-access' | null;
   followBrowserNewtab?: boolean;
 }
-
-type SwapReply = OkReply & { removed?: boolean };
 
 function getChromeApi(): typeof chrome | null {
   return typeof chrome !== 'undefined' ? chrome : null;
@@ -87,22 +83,12 @@ function isLocalFileLikeTargetUrl(url: unknown): boolean {
   }
 }
 
-function isFirefoxRuntime(chromeApi: typeof chrome): boolean {
-  return LumnoBrowserProfile.isFirefoxExtensionRuntime(chromeApi);
-}
-
 // Resolves whether the extension may open file URLs; null where the browser
 // has no such setting.
 function checkFileSchemeAccess(callback?: (isAllowed: boolean | null) => void): void {
   const chromeApi = getChromeApi();
   const done = typeof callback === 'function' ? callback : () => {};
   if (!chromeApi || !chromeApi.extension || typeof chromeApi.extension.isAllowedFileSchemeAccess !== 'function') {
-    done(null);
-    return;
-  }
-  // Firefox answers false but offers users no file-URL access setting, so
-  // report it as unsupported rather than prompting for a missing toggle.
-  if (isFirefoxRuntime(chromeApi)) {
     done(null);
     return;
   }
@@ -167,121 +153,11 @@ function openNewtabFallbackForUrl(url: unknown, options?: FallbackOptions | null
   });
 }
 
-function isLumnoNewtabPageUrl(chromeApi: typeof chrome | null, url: unknown): boolean {
-  if (!chromeApi || !chromeApi.runtime || typeof chromeApi.runtime.getURL !== 'function') {
-    return false;
-  }
-  try {
-    const parsed = new URL(String(url || ''));
-    const newtabUrl = new URL(chromeApi.runtime.getURL('newtab.html'));
-    return parsed.origin === newtabUrl.origin && parsed.pathname === newtabUrl.pathname;
-  } catch (_error) {
-    return false;
-  }
-}
-
-// Session stores may record the close slightly later (Zen does), so retry;
-// lastModified keeps an older, user-closed New Tab from being forgotten.
-// Firefox's sessions.forgetClosedTab, which chrome.sessions lacks.
-function getForgetClosedTab(sessions: typeof chrome.sessions): ((windowId: number, sessionId: string) => unknown) | null {
-  const forget: unknown = 'forgetClosedTab' in sessions ? sessions.forgetClosedTab : null;
-  return typeof forget === 'function'
-    ? (windowId, sessionId) => forget.call(sessions, windowId, sessionId)
-    : null;
-}
-
-function forgetClosedNewtab(chromeApi: typeof chrome, closedUrl: string, closedAfter: number, attemptsLeft?: number): void {
-  const sessions = chromeApi && chromeApi.sessions;
-  const forgetClosedTab = sessions ? getForgetClosedTab(sessions) : null;
-  if (!sessions || typeof sessions.getRecentlyClosed !== 'function' || !forgetClosedTab) {
-    return;
-  }
-  const remaining = typeof attemptsLeft === 'number' ? attemptsLeft : 3;
-  sessions.getRecentlyClosed({ maxResults: 5 }, (entries) => {
-    if (chromeApi.runtime && chromeApi.runtime.lastError) {
-      return;
-    }
-    const entry = (Array.isArray(entries) ? entries : []).find((item) => (
-      item && item.tab && item.tab.url === closedUrl && item.tab.sessionId &&
-      Number(item.lastModified) >= closedAfter
-    ));
-    const closedTab = entry && entry.tab;
-    if (!closedTab || !closedTab.sessionId) {
-      if (remaining > 1) {
-        setTimeout(() => forgetClosedNewtab(chromeApi, closedUrl, closedAfter, remaining - 1), 150);
-      }
-      return;
-    }
-    // Firefox-only API; its schema takes no callback and returns a promise.
-    try {
-      const forgetting = forgetClosedTab(closedTab.windowId, closedTab.sessionId);
-      if (forgetting instanceof Promise) {
-        forgetting.catch(() => {});
-      }
-    } catch (_error) {
-      // Keeping the closed entry is harmless.
-    }
-  });
-}
-
-// Firefox keeps URL-bar focus on a New Tab page through same-tab navigation
-// (its initial-page check ignores the query), so focus only reaches a
-// freshly created tab. Replace the sender tab with one marked #focus: a
-// query would leave the URL bar showing the extension URL once cleared,
-// because Firefox compares it with the page principal.
-function swapNewtabForFocus(
-  sourceTab: chrome.tabs.Tab | null | undefined,
-  senderUrl: unknown,
-  callback?: (reply: SwapReply) => void
-): void {
-  const chromeApi = getChromeApi();
-  const done = typeof callback === 'function' ? callback : () => {};
-  const sourceTabId = sourceTab && sourceTab.id;
-  if (!chromeApi || !sourceTab || typeof sourceTabId !== 'number' || !isLumnoNewtabPageUrl(chromeApi, senderUrl)) {
-    done({ ok: false, reason: 'invalid-sender' });
-    return;
-  }
-  // Recreating a container tab needs the cookies permission; leave it as is.
-  // Firefox's tab.cookieStoreId names the container.
-  const cookieStoreId: unknown = 'cookieStoreId' in sourceTab ? sourceTab.cookieStoreId : '';
-  if (/^firefox-container-/.test(String(cookieStoreId || ''))) {
-    done({ ok: false, reason: 'container-tab' });
-    return;
-  }
-  const focusUrl = new URL(String(senderUrl));
-  focusUrl.hash = 'focus';
-  const createProperties: chrome.tabs.CreateProperties = {
-    url: focusUrl.toString(),
-    index: sourceTab.index,
-    windowId: sourceTab.windowId,
-    active: true
-  };
-  if (typeof sourceTab.openerTabId === 'number') {
-    createProperties.openerTabId = sourceTab.openerTabId;
-  }
-  createTab({ sourceTab, createProperties }, (tab, result) => {
-    if (!tab) {
-      done({ ok: false, reason: (result && result.reason) || 'tab-create-failed' });
-      return;
-    }
-    const removeStartedAt = Date.now();
-    chromeApi.tabs.remove(sourceTabId, () => {
-      if (chromeApi.runtime && chromeApi.runtime.lastError) {
-        done({ ok: true, removed: false });
-        return;
-      }
-      forgetClosedNewtab(chromeApi, String(senderUrl), removeStartedAt);
-      done({ ok: true, removed: true });
-    });
-  });
-}
-
 export {
   buildNewtabFallbackUrl,
   checkFileSchemeAccess,
   isLocalFileLikeTargetUrl,
   openBrowserNewtabFallback,
   openNewtabFallback,
-  openNewtabFallbackForUrl,
-  swapNewtabForFocus
+  openNewtabFallbackForUrl
 };

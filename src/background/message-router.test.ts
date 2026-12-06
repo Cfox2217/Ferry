@@ -111,7 +111,6 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'bookmarkSync',
   'switchToTab', 'notifyTopFrameDocumentStarted', 'notifyOverlayClosed',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'trackSearchTab', 'closeOtherTabsForOverlay',
-  'swapNewtabForFocus',
   'getShowSearchShortcut', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions',
   'getLocaleMessages', 'getFileSchemeAccessStatus',
@@ -142,7 +141,7 @@ describe("the worker's message routes", () => {
 
   it.each([
     'bookmarkSync', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',
-    'swapNewtabForFocus', 'trackSearchTab', 'getFileSchemeAccessStatus'
+    'trackSearchTab', 'getFileSchemeAccessStatus'
   ])('refuses %s from a web page', async (action) => {
     const fake = await bootRoutes();
 

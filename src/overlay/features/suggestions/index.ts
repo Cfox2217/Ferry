@@ -66,7 +66,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     shouldBlockOverlayFaviconForHost
   } = deps.panel;
 
-  // Web clip needs Document Picture-in-Picture, which Firefox does not ship.
   const setInputScopedStyle = (element: HTMLElement | null, property: string, value: string): void => {
     if (!element) {
       return;

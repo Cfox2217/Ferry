@@ -26,14 +26,13 @@ const tree = [folder('0', '', [folder('10', '書籤欄', [
 ])])];
 
 describe('New Tab bookmarks store', () => {
-  it('finds the bookmarks bar, and Firefox’s toolbar by its fixed id', () => {
+  it('finds the bookmarks bar by its id, and by its title when the id is not 1', () => {
     expect(findBookmarksBarNode(tree)?.id).toBe('10');
-    const firefoxTree = [folder('root________', '', [
-      folder('menu________', 'Bookmarks Menu', [], 'root________'),
-      folder('toolbar_____', 'Bookmarks Toolbar', [], 'root________'),
-      folder('unfiled_____', 'Other Bookmarks', [], 'root________')
+    const titledTree = [folder('0', '', [
+      folder('menu', 'Bookmarks Menu', [], '0'),
+      folder('toolbar', 'Bookmarks bar', [], '0')
     ])];
-    expect(findBookmarksBarNode(firefoxTree)?.id).toBe('toolbar_____');
+    expect(findBookmarksBarNode(titledTree)?.id).toBe('toolbar');
   });
 
   it('caches each folder’s cards, one per bookmark even when URLs match, with a folder’s previews', () => {

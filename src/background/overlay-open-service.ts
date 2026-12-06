@@ -112,8 +112,8 @@ function openRestrictedOverlayFallback(activeTab: TargetTab, activeUrl: string, 
   openNewtabFallbackForUrl(activeUrl, { sourceTab: activeTab });
 }
 
-// Some pages pass the URL check yet refuse the overlay, such as Firefox's PDF
-// viewer, so a failed injection falls back to the New Tab too.
+// Some pages pass the URL check yet refuse the overlay, such as the browser's
+// PDF viewer, so a failed injection falls back to the New Tab too.
 function openOverlayInjectionFallback(activeTab: TargetTab, activeUrl: string, source: string): void {
   whenBackgroundSettingsReady(() => {
     logHotkeyDebug('fallback-open-after-inject-failed', {

@@ -36,7 +36,6 @@ export interface BookmarkHeaderElements {
 // A header button with the page's own tooltip in place of a native title.
 // An unavailable button stays hoverable, marked with aria-disabled.
 function HeaderButton({
-  browserOnly,
   buttonRef,
   children,
   enabled = true,
@@ -45,7 +44,6 @@ function HeaderButton({
   onActivate,
   placement
 }: {
-  browserOnly?: string;
   buttonRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
   enabled?: boolean;
@@ -73,7 +71,6 @@ function HeaderButton({
       aria-disabled={enabled ? 'false' : 'true'}
       aria-label={label || undefined}
       className="x-nt-bookmarks-pager-btn"
-      data-browser-only={browserOnly}
       data-tooltip={label || undefined}
       onBlur={hide}
       onClick={() => {
@@ -139,9 +136,7 @@ export function BookmarkHeader({
         >
           <RemixIcon name="ri-arrow-right-s-line" size={16} />
         </HeaderButton>
-        {/* Firefox gives extensions no way to open its bookmarks Library. */}
         <HeaderButton
-          browserOnly="chromium"
           label={model ? model.managerLabel : ''}
           model={model}
           onActivate={() => model?.onOpenManager()}

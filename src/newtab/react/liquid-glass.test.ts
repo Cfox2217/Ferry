@@ -11,18 +11,16 @@ import { getSurfaceDisplacementScale } from '../../domain/liquid-glass-lens';
 import { required } from '../../../tests/fakes/dom';
 import { createSvgElement } from '../../shared/ui/svg-tree';
 
-function fakeWindow(supportsUrl: boolean, userAgent: string) {
+function fakeWindow(supportsUrl: boolean) {
   return {
-    CSS: { supports: () => supportsUrl },
-    navigator: { userAgent }
+    CSS: { supports: () => supportsUrl }
   };
 }
 
 describe('New Tab bookmarks bar liquid glass', () => {
   it('runs only where backdrop-filter draws SVG filters', () => {
-    expect(isLiquidGlassSupported(fakeWindow(true, 'Mozilla/5.0 Chrome/140.0'))).toBe(true);
-    expect(isLiquidGlassSupported(fakeWindow(true, 'Mozilla/5.0 Firefox/140.0'))).toBe(false);
-    expect(isLiquidGlassSupported(fakeWindow(false, 'Mozilla/5.0 Chrome/140.0'))).toBe(false);
+    expect(isLiquidGlassSupported(fakeWindow(true))).toBe(true);
+    expect(isLiquidGlassSupported(fakeWindow(false))).toBe(false);
   });
 
   it('splits the bend into color channels on plates, red bending furthest', () => {

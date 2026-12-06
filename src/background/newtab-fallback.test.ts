@@ -5,22 +5,20 @@ import {
   isLocalFileLikeTargetUrl,
   openBrowserNewtabFallback,
   openNewtabFallback,
-  openNewtabFallbackForUrl,
-  swapNewtabForFocus
+  openNewtabFallbackForUrl
 } from './newtab-fallback';
 
 const LUMNO_NEWTAB = 'chrome-extension://abc/src/newtab/lumno-newtab.html';
-const NEWTAB = 'chrome-extension://abc/newtab.html';
 
-function tab(fields: Pick<chrome.tabs.Tab, 'id'> & Partial<Pick<chrome.tabs.Tab, 'index' | 'windowId' | 'openerTabId' | 'url'>>): chrome.tabs.Tab {
+function tab(fields: Partial<chrome.tabs.Tab> & Pick<chrome.tabs.Tab, 'id'>): chrome.tabs.Tab {
   return {
     index: 0, windowId: 1, pinned: false, highlighted: false, active: false, incognito: false, selected: false,
     discarded: false, autoDiscardable: true, frozen: false, groupId: -1, lastAccessed: 0, ...fields
   };
 }
 
-// The worker's browser as the fallback reaches it: new tabs, groups, file
-// access (off), closing tabs and Firefox's recently closed list.
+// The worker's browser as the fallback reaches it: new tabs, groups and file
+// access (off).
 function stubBrowser() {
   const created: chrome.tabs.CreateProperties[] = [];
   const browser = {
@@ -29,20 +27,11 @@ function stubBrowser() {
     tabs: {
       create: vi.fn((properties: chrome.tabs.CreateProperties, callback?: (created: chrome.tabs.Tab) => void) => {
         created.push({ ...properties });
-        callback?.(tab({ id: 99 + created.length, windowId: typeof properties.windowId === 'number' ? properties.windowId : 1, url: properties.url || '' }));
+        callback?.(tab({ id: 99 + created.length, url: properties.url || '' }));
       }),
-      group: vi.fn((options: { groupId?: number }, callback?: (groupId: number) => void) => callback?.(options.groupId || 7)),
-      remove: vi.fn((_tabId: number, callback: () => void) => callback())
+      group: vi.fn((options: { groupId?: number }, callback?: (groupId: number) => void) => callback?.(options.groupId || 7))
     },
-    tabGroups: { TAB_GROUP_ID_NONE: -1 },
-    sessions: {
-      getRecentlyClosed: (_filter: unknown, callback: (sessions: unknown[]) => void) => callback([
-        { lastModified: Date.now(), tab: { url: 'https://example.com/', sessionId: 'other', windowId: 3 } },
-        { lastModified: Date.now(), tab: { url: NEWTAB, sessionId: 'swapped', windowId: 3 } },
-        { lastModified: 1, tab: { url: NEWTAB, sessionId: 'user-closed', windowId: 3 } }
-      ]),
-      forgetClosedTab: vi.fn((_windowId: number, _sessionId: string) => Promise.resolve())
-    }
+    tabGroups: { TAB_GROUP_ID_NONE: -1 }
   };
   vi.stubGlobal('chrome', browser);
   return { browser, created };
@@ -80,11 +69,8 @@ describe('New Tab fallback', () => {
     it('lets the browser pick its New Tab when following it, except to show the file-access notice', () => {
       openNewtabFallbackForUrl('file:///Users/example/document.pdf', { followBrowserNewtab: true });
       openNewtabFallbackForUrl('https://example.com/', { followBrowserNewtab: true });
-      // Firefox reports file access as unknown, so its PDF viewer follows the browser too.
-      Reflect.deleteProperty(browser.extension, 'isAllowedFileSchemeAccess');
-      openNewtabFallbackForUrl('https://example.com/docs/report.pdf', { followBrowserNewtab: true });
 
-      expect(created.map((properties) => properties.url)).toEqual([`${LUMNO_NEWTAB}?focus=1&notice=file-access&searchFallback=1`, undefined, undefined]);
+      expect(created.map((properties) => properties.url)).toEqual([`${LUMNO_NEWTAB}?focus=1&notice=file-access&searchFallback=1`, undefined]);
     });
 
     it('opens a plain tab without joining the source tab’s group', () => {
@@ -93,31 +79,6 @@ describe('New Tab fallback', () => {
 
       expect(created.every((properties) => properties.windowId === undefined && properties.index === undefined)).toBe(true);
       expect(browser.tabs.group.mock.calls).toHaveLength(0);
-    });
-  });
-
-  describe('swapping a New Tab for its focus route', () => {
-    it('opens the focused New Tab in place of the sender, closes the sender and forgets it', () => {
-      const { browser, created } = stubBrowser();
-      const done = vi.fn();
-      const source = Object.assign(tab({ id: 30, index: 4, windowId: 3, openerTabId: 12 }), { cookieStoreId: 'firefox-default' });
-
-      swapNewtabForFocus(source, NEWTAB, done);
-      expect(created).toEqual([{ url: `${NEWTAB}#focus`, index: 4, windowId: 3, active: true, openerTabId: 12 }]);
-      expect(browser.tabs.remove.mock.calls.map((call) => call[0])).toEqual([30]);
-      // Firefox rejects a callback argument for sessions.forgetClosedTab.
-      expect(browser.sessions.forgetClosedTab.mock.calls).toEqual([[3, 'swapped']]);
-      expect(done.mock.calls).toEqual([[{ ok: true, removed: true }]]);
-    });
-
-    it('refuses a sender that is not Lumno’s New Tab, and a container tab', () => {
-      const { created } = stubBrowser();
-      const done = vi.fn();
-
-      swapNewtabForFocus(tab({ id: 31, windowId: 3 }), 'https://example.com/newtab.html', done);
-      swapNewtabForFocus(Object.assign(tab({ id: 32, windowId: 3 }), { cookieStoreId: 'firefox-container-2' }), NEWTAB, done);
-      expect(created).toEqual([]);
-      expect(done.mock.calls).toEqual([[{ ok: false, reason: 'invalid-sender' }], [{ ok: false, reason: 'container-tab' }]]);
     });
   });
 });

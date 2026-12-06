@@ -21,10 +21,8 @@ describe('URL guards', () => {
     expect(isBrowserExtensionProtocol('https:')).toBe(false);
   });
 
-  it('restricts the Firefox add-ons site only in Firefox', () => {
+  it('leaves the add-ons site of another browser alone', () => {
     expect(isRestrictedUrl('https://addons.mozilla.org/firefox/')).toBe(false);
-    vi.stubGlobal('chrome', { runtime: { getURL: () => 'moz-extension://uuid/' } });
-    expect(isRestrictedUrl('https://addons.mozilla.org/firefox/')).toBe(true);
   });
 
   it('tells the browser New Tab pages from other browser pages', () => {
@@ -82,7 +80,6 @@ describe('URL guards', () => {
     'vbscript:msgbox',
     'view-source:data:text/html,x',
     'chrome-extension://another-id/options.html',
-    'moz-extension://another-uuid/page.html',
     'not a url',
     ''
   ])('does not let a web page context open %j', (url) => {

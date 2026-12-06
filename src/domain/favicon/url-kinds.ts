@@ -96,10 +96,7 @@ function isBrowserInternalPageUrl(url: unknown): boolean {
 }
 
 function isBrowserExtensionProtocol(protocol: unknown): boolean {
-  const normalized = String(protocol || '').toLowerCase();
-  return normalized === 'chrome-extension:' ||
-    normalized === 'moz-extension:' ||
-    normalized === 'ms-browser-extension:';
+  return String(protocol || '').toLowerCase() === 'chrome-extension:';
 }
 
 export {

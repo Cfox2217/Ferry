@@ -1,10 +1,8 @@
 // What every New Tab feature leans on: the search box's mounted parts, the
 // theme mode drawn, the favicon data and caches, the drags and the undo
 // lock, the URL and favicon policy, site names, the select menus, tooltips
-// and toasts, and Firefox's browser icon index.
+// and toasts.
 import { getToastElement } from '../../dom/app-root';
-import * as LumnoBrowserProfile from '../../../platform/browser-profile';
-import * as LumnoBrowserIcons from '../../../platform/browser-icons';
 import * as SITE_DISPLAY_NAME from '../../../domain/site-display-name';
 import * as NEWTAB_CLIPBOARD_ACTIONS from '../../clipboard-actions';
 import * as LumnoNewtabDismissStack from '../../dismiss-stack';
@@ -17,7 +15,6 @@ import { getNewtabViewportTopPaddingPx } from '../../dom/top-inset';
 import { createSiteDisplayNameOptions } from '../../newtab-config';
 import { createToastController } from '../../../shared/react/toast';
 import { createSelectMenuController } from '../../react/select-menu';
-import * as FaviconBrowserIconIndex from '../../../domain/favicon/browser-icon-index';
 import { getPagePortals } from '../../app/portals';
 import { SearchBoxParts } from '../../search/search-box-parts';
 import { AppliedThemeMode } from '../../theme/applied-theme-mode';
@@ -42,21 +39,13 @@ function createServicesPart(ctx: PageContext) {
   const historyLock = new MoveHistoryLock();
 
 
-  // Firefox: index the browser's own cached icons, which stand in for the
-  // missing _favicon endpoint (see createBrowserIconIndex).
-  const firefoxBrowserIcons = LumnoBrowserProfile.isFirefoxExtensionRuntime()
-    ? FaviconBrowserIconIndex.createBrowserIconIndex()
-    : null;
-  if (firefoxBrowserIcons) {
-    void LumnoBrowserIcons.loadBrowserIcons(firefoxBrowserIcons, chrome).catch(() => {});
-  }
   followNewtabVisualViewportInsets();
 
   // Escape closes only the top open layer (menus, popovers, panels, drags).
   // The folder color dialog handles its own Escape.
   const dismissStack = LumnoNewtabDismissStack.getDismissStack();
 
-  // Firefox's website appearance setting, and the search mode typed in the search box.
+  // The search mode typed in the search box.
   const {
     getPageFaviconUrlResolver,
     logFaviconDecision,
@@ -77,8 +66,7 @@ function createServicesPart(ctx: PageContext) {
     limitSuggestionsForDisplay,
   } = NEWTAB_URL_POLICY.createUrlPolicy({
     settings,
-    t,
-    getBrowserIconUrl: firefoxBrowserIcons ? firefoxBrowserIcons.get : undefined
+    t
   });
 
   // The persisted favicon, icon data and site theme caches.
@@ -179,7 +167,6 @@ function createServicesPart(ctx: PageContext) {
     dragSessions,
     faviconCacheRuntime,
     faviconParts,
-    firefoxBrowserIcons,
     getBrowserPageFaviconUrl,
     getChromeFaviconUrl,
     getExtensionFaviconUrl,

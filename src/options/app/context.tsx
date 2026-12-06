@@ -26,8 +26,6 @@ interface OptionsPage {
   // Where menus that flip upward must stop: below the pinned tabs row.
   getViewportTopInset(): number;
   isMacPlatform: boolean;
-  // The browser family the page runs in (data-browser-family).
-  browserFamily: string;
 }
 
 const OptionsPageContext = createContext<OptionsPage | null>(null);

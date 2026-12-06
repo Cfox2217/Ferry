@@ -16,9 +16,6 @@ interface FaviconUrlOptions {
   getRuntimeUrl?: RuntimeUrlGetter | null;
   // Pixel size requested from the source.
   size?: number;
-  // Keep the _favicon URL where it does not load (Firefox), as the marker
-  // the background resolves from the browser's own icons.
-  browserCacheRequest?: boolean;
   // The Gstatic host to ask.
   host?: string;
 }
@@ -146,7 +143,7 @@ interface FaviconSourcePolicy {
 }
 
 interface FaviconSourceUrls {
-  getExtensionFaviconUrl(pageUrl: unknown, options?: { browserCacheRequest?: boolean } | null): string;
+  getExtensionFaviconUrl(pageUrl: unknown): string;
   getBrowserPageFaviconUrl(pageUrl: unknown): string;
   getGstaticFaviconUrl(pageUrl: unknown): string;
   getChromeFaviconUrl(pageUrl: unknown): string;
@@ -217,15 +214,7 @@ interface FaviconPlanState {
 
 type FaviconProxyCheckKind = 'extension' | 'gstatic' | '';
 
-interface BrowserIconIndex {
-  // Records a data: icon the browser reported for a page.
-  add(pageUrl: unknown, iconUrl: unknown): void;
-  // The page's icon, else the latest one for its host, else ''.
-  get(pageUrl: unknown): string;
-}
-
 export type {
-  BrowserIconIndex,
   EnhancedFetchPolicyOptions,
   ExtensionRuntimeInfo,
   FaviconChromeApi,

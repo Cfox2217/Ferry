@@ -25,10 +25,8 @@ function getExtensionFaviconUrl(pageUrl: string, options?: FaviconUrlOptions | n
   const size = getFaviconResolverSize(options);
   try {
     const faviconUrl = new URL(getRuntimeUrl('/_favicon/'));
-    // Only Chromium serves _favicon. Elsewhere (Firefox) the URL would never
-    // load, so it is kept solely as the browser-cache request marker that the
-    // background resolves from the browser's own icons.
-    if (faviconUrl.protocol !== 'chrome-extension:' && !(options && options.browserCacheRequest === true)) {
+    // Only a chrome-extension URL serves _favicon.
+    if (faviconUrl.protocol !== 'chrome-extension:') {
       return '';
     }
     faviconUrl.searchParams.set('pageUrl', pageUrl);
@@ -146,8 +144,7 @@ function getOwnExtensionRuntimeInfo(
   const runtime = options && options.chromeApi && options.chromeApi.runtime
     ? options.chromeApi.runtime
     : null;
-  // The id is the extension URL host. Chrome uses runtime.id as that host;
-  // Firefox uses a per-install UUID, so the runtime URL is authoritative.
+  // The id is the extension URL host; the runtime URL is authoritative.
   const info = {
     id: '',
     protocol: 'chrome-extension:'

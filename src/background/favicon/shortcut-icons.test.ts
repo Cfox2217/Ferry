@@ -4,7 +4,7 @@ import { getCachedIconSource, isCachedIconForPage, normalizePageUrl } from '../.
 import { isFaviconIsUrl, isFaviconProxyUrl } from '../../domain/favicon/url-kinds';
 import { faviconEnhancedFetchEnabled } from '../../domain/settings';
 import { createBrowserFake } from '../../../tests/fakes/browser';
-import { createFaviconNetwork, dataUrl, png, type FaviconNetworkOptions } from '../../../tests/fakes/favicon-network';
+import { createFaviconNetwork, png, type FaviconNetworkOptions } from '../../../tests/fakes/favicon-network';
 import { required } from '../../../tests/fakes/dom';
 
 // How the worker acquires a shortcut's icon: from the browser cache or an
@@ -14,33 +14,19 @@ const PAGE = 'https://developer.chrome.com/docs/extensions/?view=read#intro';
 const NORMALIZED_PAGE = normalizePageUrl(PAGE);
 const isBrowserUrl = (url: string) => url.startsWith('chrome-extension://lumno/_favicon/');
 
-interface FirefoxIcons {
-  tabs?: Array<{ url: string; favIconUrl: string }>;
-  topSites?: Array<{ url: string; favicon: string }>;
-  images: Record<string, Uint8Array>;
-}
-
 interface WorkerOptions extends FaviconNetworkOptions {
   enhanced?: boolean;
-  firefox?: FirefoxIcons;
 }
 
-// A freshly started worker. `enhanced: false` turns enhanced fetching off,
-// and `firefox` runs it as Firefox with the icons Firefox reports.
+// A freshly started worker. `enhanced: false` turns enhanced fetching off.
 async function startWorker(options: WorkerOptions = {}) {
-  const firefox = options.firefox;
-  const network = createFaviconNetwork(firefox ? { images: firefox.images } : options);
+  const network = createFaviconNetwork(options);
   const browser = createBrowserFake({
     sync: {
       [faviconEnhancedFetchEnabled.key]: options.enhanced !== false
     }
   });
-  vi.stubGlobal('chrome', firefox ? {
-    ...browser,
-    runtime: { ...browser.runtime, getURL: (path: string) => `moz-extension://lumno/${path.replace(/^\//, '')}` },
-    tabs: { ...browser.tabs, query: async () => firefox.tabs || [] },
-    topSites: { get: async () => firefox.topSites || [] }
-  } : browser);
+  vi.stubGlobal('chrome', browser);
   vi.stubGlobal('fetch', vi.fn(network.fetch));
   vi.resetModules();
   const service = await import('./shortcut-icons');
@@ -198,41 +184,6 @@ describe('shortcut icons of pages on one host', () => {
     results.forEach((result) => {
       expect(new URL(result.sourceUrl).searchParams.get('url')).toBe('https://chrome.google.com/');
     });
-  });
-});
-
-// Firefox has no _favicon endpoint: its cache source reads the data: icons
-// Firefox reports for open tabs and top sites, and never contacts the site.
-describe('shortcut icons from Firefox\'s icon cache', () => {
-  const page = 'https://example.com/';
-
-  it('prefers an open tab\'s current icon over top sites on the same site', async () => {
-    const tabIcon = dataUrl(png(32, 5));
-    const worker = await startWorker({ firefox: {
-      tabs: [{ url: 'https://www.example.com/docs', favIconUrl: tabIcon }],
-      topSites: [{ url: 'https://example.com/blog', favicon: 'data:image/png;base64,AAAA' }],
-      images: { [tabIcon]: png(32, 5) }
-    } });
-    const result = required(await worker.icon(page, false, 'cache'));
-    expect(worker.calls().map((call) => call.url)).toEqual([tabIcon]);
-    expect(getCachedIconSource(result)).toBe('cache');
-    expect(isCachedIconForPage(result, page)).toBe(true);
-  });
-
-  it('reads a top site\'s icon', async () => {
-    const topSiteIcon = dataUrl(png(32, 6));
-    const worker = await startWorker({ firefox: { topSites: [{ url: page, favicon: topSiteIcon }], images: { [topSiteIcon]: png(32, 6) } } });
-    expect(await worker.icon(page, false, 'cache')).toBeTruthy();
-    expect(worker.calls().map((call) => call.url)).toEqual([topSiteIcon]);
-  });
-
-  it('makes no request to the site when only a remote icon URL is known', async () => {
-    const worker = await startWorker({ firefox: {
-      tabs: [{ url: page, favIconUrl: 'https://example.com/favicon.ico' }],
-      images: { 'https://example.com/favicon.ico': png(32, 7) }
-    } });
-    expect(await worker.icon(page, false, 'cache')).toBeNull();
-    expect(worker.calls()).toEqual([]);
   });
 });
 

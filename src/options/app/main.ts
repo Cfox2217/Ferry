@@ -70,8 +70,7 @@ function createPage(portals: PortalHost, host: HTMLElement) {
     hideTooltip: feedback.hideTooltip,
     bindTooltips: feedback.bindTooltips,
     getViewportTopInset: () => getTabsRowInset(host),
-    isMacPlatform: LumnoShortcutDisplay.getNavigatorPlatform(navigator) === 'mac',
-    browserFamily: document.documentElement.getAttribute('data-browser-family') || ''
+    isMacPlatform: LumnoShortcutDisplay.getNavigatorPlatform(navigator) === 'mac'
   };
   return { page, navigation, panelMotion };
 }

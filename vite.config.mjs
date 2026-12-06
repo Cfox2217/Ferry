@@ -12,7 +12,7 @@ import { extensionOutputPath } from './scripts/build/extension-output.js';
 
 const { BUILD_DIRECTORY, ENTRIES } = entries;
 const repoRoot = import.meta.dirname;
-const TARGETS = ['chrome110', 'firefox140'];
+const TARGETS = ['chrome110'];
 
 // React's runtime gets a chunk of its own; Rolldown splits the rest by the
 // set of pages that import each module, so a page loads only what it runs.

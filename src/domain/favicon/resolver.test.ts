@@ -285,7 +285,7 @@ describe('favicon resolver checks and plans', () => {
     expect(resolver.getPageFaviconRenderCandidates('chrome-extension://abc/options.html', '')).toEqual({ primaryUrl: lumnoIcon, browserUrl: '' });
     expect(resolver.getPageFaviconRenderCandidates('chrome-extension://other/popup.html', 'data:image/png;base64,QQ=='))
       .toEqual({ primaryUrl: '', browserUrl: '' });
-    expect(resolver.getPageFaviconCandidateUrl('moz-extension://other/popup.html')).toBe('');
+    expect(resolver.getPageFaviconCandidateUrl('chrome-extension://other/popup.html')).toBe('');
     expect(resolver.getSafeFaviconCandidateUrl('data:image/png;base64,QQ==', 'chrome-extension://other/popup.html')).toBe('');
     expect(resolver.getPageFaviconCandidateUrl('chrome-extension://abc/_favicon/?pageUrl=x')).not.toBe(lumnoIcon);
     expect(createFaviconUrlResolver({}).getPageFaviconCandidateUrl('chrome-extension://abc/newtab.html')).toBe('');

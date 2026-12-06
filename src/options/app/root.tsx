@@ -5,7 +5,6 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useStore } from '../../shared/react/use-store';
 import { followStickyTabs } from '../dom/sticky-tabs';
-import { markBrowserUnsupportedSettings } from '../dom/unsupported-settings';
 import { BookmarkSyncTab } from '../features/bookmark-sync/bookmark-sync-tab';
 import { AppearanceTab } from '../features/appearance/appearance-tab';
 import { GeneralTab } from '../features/general/general-tab';
@@ -42,7 +41,7 @@ function VersionBadge() {
 }
 
 function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 'page'>) {
-  const { pageTheme, portals } = useOptionsPage();
+  const { pageTheme } = useOptionsPage();
   const getMessage = useMessages();
   const { activeTab } = useStore(navigation.store);
   const { resolved } = useStore(pageTheme.store);
@@ -52,16 +51,13 @@ function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 
     const tabsRow = tabsRowRef.current;
     return tabsRow ? followStickyTabs(tabsRow, window) : undefined;
   }, []);
-  // Once the first draw is on the page: the panel's motion, and the reason
-  // tooltips of rows this browser cannot honor. Both keep their identity.
+  // Once the first draw is on the page, the panel's motion. It keeps its
+  // identity.
   useLayoutEffect(() => {
     if (panelRef.current) {
       panelMotion.attach(panelRef.current, host, document, window);
     }
   }, [panelMotion, host]);
-  useLayoutEffect(() => {
-    markBrowserUnsupportedSettings(getMessage, portals);
-  }, [getMessage, portals]);
   useEffect(() => {
     document.title = getMessage('options_page_title', 'Lumno 设置');
   }, [getMessage]);

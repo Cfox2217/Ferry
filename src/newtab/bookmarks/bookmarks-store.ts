@@ -48,8 +48,8 @@ const BOOKMARKS_BAR_TITLES = new Set([
   '書籤欄'
 ]);
 // Chrome's local bookmarks bar is id 1 (an account bar shares its folderType,
-// so match by id only); Firefox's toolbar has a fixed GUID.
-const BOOKMARKS_BAR_IDS = new Set(['1', 'toolbar_____']);
+// so match by id only).
+const BOOKMARKS_BAR_IDS = new Set(['1']);
 
 function defaultNormalizeHost(hostname: string): string {
   return String(hostname || '').trim().toLowerCase().replace(/^www\./i, '');

@@ -38,9 +38,6 @@ class QuickNavigation {
         return;
       }
       if (rule.type === 'browserPage' && rule.path) {
-        if (!BROWSER_PROFILE.canOpenBrowserPages(scheme)) {
-          return;
-        }
         const url = `${scheme}${rule.path}`;
         rows.push(this.row('browserPage', url, browserProfile.name
           ? this.options.locale.formatMessage('open_browser_url', '打开 {browser}：{url}', { browser: browserProfile.name, url })

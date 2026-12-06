@@ -126,9 +126,7 @@ const BROWSER_NEWTAB_URLS = [
   'edge://newtab',
   'brave://newtab',
   'vivaldi://newtab',
-  'opera://startpage',
-  'about:newtab',
-  'about:home'
+  'opera://startpage'
 ];
 
 function isDefaultBrowserNewtabUrl(url: string): boolean {

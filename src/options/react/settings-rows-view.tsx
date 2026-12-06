@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { SettingDivider, SettingSwitch, SettingTitle, type SettingRowUnsupported } from './setting-rows';
+import { SettingDivider, SettingSwitch, SettingTitle } from './setting-rows';
 import { SegmentedControl, type SegmentedControlRenderModel } from './segmented-control';
 import { SettingSelect, type SelectControlRenderModel } from './select-control';
 import { RangeSliderControl, type RangeSliderControlRenderModel } from './range-slider-control';
@@ -32,8 +32,6 @@ export interface SettingsLinkModel {
   href: string;
   label: string;
   bound: boolean;
-  // The browser family it is shown on, as data-browser-only names it.
-  browserOnly?: string;
 }
 
 export type SettingsRowModel =
@@ -48,7 +46,6 @@ export type SettingsRowModel =
     disabled?: boolean;
     // Out of the layout while the setting does not apply.
     hidden?: boolean;
-    unsupported?: SettingRowUnsupported | null;
     toggle: ToggleControlRenderModel;
     link?: SettingsLinkModel | null;
   })
@@ -134,18 +131,6 @@ function getDisabledProps(disabled: boolean | undefined) {
   return { 'data-disabled': state, 'aria-disabled': disabled };
 }
 
-export function getUnsupportedProps(unsupported: SettingRowUnsupported | null | undefined) {
-  if (!unsupported) {
-    return {};
-  }
-  return {
-    'data-browser-unsupported': unsupported.browser,
-    'data-unsupported-reason-key': unsupported.reasonKey,
-    'data-unsupported': unsupported.active ? 'true' : undefined,
-    'aria-disabled': unsupported.active ? true : undefined
-  };
-}
-
 function RowTitle({ title, description, action }: { title: SettingsTitleModel; description?: string; action?: ReactNode }) {
   return (
     <div>
@@ -169,7 +154,6 @@ function RowLink({ model }: { model: SettingsLinkModel }) {
     <a
       className="_x_extension_shortcut_submit_2024_unique_ _x_extension_shortcut_ghost_2026_unique_"
       data-bound={model.bound ? 'true' : 'false'}
-      data-browser-only={model.browserOnly}
       href={model.href}
       id={model.id}
       rel="noopener noreferrer"
@@ -305,7 +289,6 @@ function SettingsRow({ row, handlers }: { row: SettingsRowModel; handlers: Setti
           hidden={row.hidden}
           id={row.rowId}
           {...getDisabledProps(row.disabled)}
-          {...getUnsupportedProps(row.unsupported)}
         >
           <RowTitle description={row.description} title={row.title} />
           {row.link ? (

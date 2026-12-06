@@ -110,16 +110,6 @@ function createInputFocus(deps: InputFocusDeps) {
   function reopenOnFocusRoute(): void {
     // The reloaded page brings back the query and its results.
     focusResume.prepareFocusReload();
-    if (window.location.protocol === 'moz-extension:') {
-      try {
-        LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'swapNewtabForFocus' }, () => {
-          void chrome.runtime.lastError;
-        });
-      } catch {
-        // Leave the page as it is when the background is unavailable.
-      }
-      return;
-    }
     const url = new URL(window.location.href);
     url.searchParams.set('focus', '1');
     window.location.replace(url.href);
@@ -166,22 +156,16 @@ function createInputFocus(deps: InputFocusDeps) {
   }
 
   function scheduleAutoFocusRecovery(): void {
-    const hasExplicitFocusHint = window.location.search.includes('focus=1') ||
-      window.location.hash.includes('focus');
+    const hasExplicitFocusHint = window.location.search.includes('focus=1');
     let forceInitialFocusPending = hasExplicitFocusHint;
 
     const clearExplicitFocusQuery = () => {
       try {
         const url = new URL(window.location.href);
-        const hasFocusQuery = url.searchParams.get('focus') === '1';
-        const hasFocusHash = url.hash === '#focus';
-        if (!hasFocusQuery && !hasFocusHash) {
+        if (url.searchParams.get('focus') !== '1') {
           return;
         }
         url.searchParams.delete('focus');
-        if (hasFocusHash) {
-          url.hash = '';
-        }
         window.history.replaceState(window.history.state, '', url.toString());
       } catch {
         // Keep focus recovery independent from address cleanup failures.

@@ -1,9 +1,6 @@
 // High-resolution shortcut icons: picking a source, fetching it and caching
 // the result.
-import * as BROWSER_PROFILE from '../../platform/browser-profile';
-import * as LumnoBrowserIcons from '../../platform/browser-icons';
 import * as BoundedCache from '../../domain/bounded-cache';
-import * as FaviconBrowserIconIndex from '../../domain/favicon/browser-icon-index';
 import * as FaviconCanonical from '../../domain/favicon/canonical';
 import type { ShortcutFetchCandidate } from '../../domain/favicon/types';
 
@@ -121,53 +118,6 @@ function fetchShortcutFaviconResource(
     });
 }
 
-// Firefox has no _favicon endpoint. Its own icon cache is reachable through
-// open tabs and top sites; like Chrome's cache it never contacts the site.
-async function getFirefoxBrowserFaviconUrl(pageUrl: string): Promise<string> {
-  const browserIcons = FaviconBrowserIconIndex.createBrowserIconIndex();
-  await LumnoBrowserIcons.loadBrowserIcons(browserIcons, chrome);
-  return browserIcons.get(pageUrl);
-}
-
-async function fetchFirefoxBrowserCacheFavicon(
-  candidate: ShortcutResourceCandidate,
-  pageUrl: string,
-  signal: AbortSignal | undefined
-): Promise<ShortcutIconResult | null> {
-  const iconUrl = await getFirefoxBrowserFaviconUrl(pageUrl);
-  if (!iconUrl || (signal && signal.aborted)) {
-    return null;
-  }
-  try {
-    // A data: URL from Firefox's icon cache; decoding it is local.
-    const response = await fetch(iconUrl, { signal });
-    if (!response || !response.ok) {
-      return null;
-    }
-    const blob = await response.blob();
-    if (!blob || blob.size <= 0 || blob.size > SHORTCUT_FAVICON_RESOURCE_MAX_BYTES) {
-      return null;
-    }
-    const buffer = await blob.arrayBuffer();
-    const inspection = IconResources.inspectIconResource(buffer, blob.type, iconUrl, candidate, { minDimension: 16 });
-    if (inspection.usable !== true) {
-      return null;
-    }
-    // Keep the browser-cache request URL as the source so the snapshot reads
-    // as a cache icon for this page, exactly like a Chrome snapshot.
-    return {
-      data: `data:${inspection.mimeType || blob.type || 'image/png'};base64,${arrayBufferToBase64(buffer)}`,
-      sourceUrl: candidate.url,
-      width: Number(inspection.width || 0),
-      height: Number(inspection.height || 0),
-      vector: inspection.vector === true,
-      pageUrl
-    };
-  } catch (_error) {
-    return null;
-  }
-}
-
 // The browser's generic globe for a page it has no icon for. Chrome's
 // cached artwork is saved once rather than kept as a live cache URL, and the
 // globe must not become a permanent shortcut snapshot.
@@ -205,20 +155,9 @@ async function resolveShortcutFaviconData(
 ): Promise<ShortcutIconResult | null> {
   const resolver = getBackgroundFaviconUrlResolver();
   const candidates: ShortcutFetchCandidate[] = resolver ? resolver.getShortcutFaviconFetchCandidates(pageUrl, iconSource) : [];
-  const firefoxRuntime = BROWSER_PROFILE.isFirefoxExtensionRuntime();
   for (const candidate of candidates) {
     if (signal && signal.aborted) {
       break;
-    }
-    if (firefoxRuntime && candidate.kind === 'browser-cache') {
-      const firefoxResult = await fetchFirefoxBrowserCacheFavicon({
-        ...candidate,
-        refresh: refresh === true
-      }, pageUrl, signal);
-      if (firefoxResult) {
-        return firefoxResult;
-      }
-      continue;
     }
     const result = await fetchShortcutFaviconResource({
       ...candidate,
@@ -308,10 +247,8 @@ export {
   BACKGROUND_SHORTCUT_FAVICON_CACHE_MAX_ENTRIES,
   SHORTCUT_FAVICON_FETCH_TIMEOUT_MS,
   SHORTCUT_FAVICON_RESOURCE_MAX_BYTES,
-  fetchFirefoxBrowserCacheFavicon,
   fetchShortcutFaviconData,
   fetchShortcutFaviconResource,
-  getFirefoxBrowserFaviconUrl,
   getShortcutFaviconPreferredTheme,
   resolveShortcutFaviconData,
   shortcutFaviconDataCache,

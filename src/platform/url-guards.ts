@@ -1,12 +1,8 @@
 // Which URLs the extension may act on: pages scripts can run in, pages the
 // overlay can open on, and links a web page may ask to open.
-import * as LumnoBrowserProfile from './browser-profile';
 
 function isBrowserExtensionProtocol(protocol: unknown): boolean {
-  const normalized = String(protocol || '').toLowerCase();
-  return normalized === 'chrome-extension:' ||
-    normalized === 'moz-extension:' ||
-    normalized === 'ms-browser-extension:';
+  return String(protocol || '').toLowerCase() === 'chrome-extension:';
 }
 
 function isBrowserInternalUrl(url: unknown): boolean {
@@ -26,14 +22,7 @@ function isBrowserNewtabUrl(url: unknown): boolean {
     lower === 'edge://newtab' ||
     lower === 'brave://newtab' ||
     lower === 'vivaldi://newtab' ||
-    lower === 'opera://startpage' ||
-    lower === 'about:newtab' ||
-    lower === 'about:home';
-}
-
-// Firefox forbids content scripts on its add-ons site; Chromium does not.
-function isFirefoxRuntime(): boolean {
-  return Boolean(LumnoBrowserProfile.isFirefoxExtensionRuntime());
+    lower === 'opera://startpage';
 }
 
 function isExtensionStoreUrl(url: unknown): boolean {
@@ -47,8 +36,7 @@ function isExtensionStoreUrl(url: unknown): boolean {
     return (host === 'chrome.google.com' && path.startsWith('/webstore')) ||
       host === 'chromewebstore.google.com' ||
       (host === 'microsoftedge.microsoft.com' && path.startsWith('/addons')) ||
-      host === 'addons.opera.com' ||
-      (host === 'addons.mozilla.org' && isFirefoxRuntime());
+      host === 'addons.opera.com';
   } catch (_error) {
     return false;
   }

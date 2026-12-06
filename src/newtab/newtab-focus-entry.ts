@@ -2,15 +2,14 @@
 // keyboard focus from the address bar, when input auto-focus is on.
 import * as LumnoSettings from '../domain/settings';
 import * as LumnoNewtabFocusResume from './focus-resume';
-import * as LumnoMessaging from '../platform/messaging';
 import { newtabInputAutoFocusEnabled } from '../domain/settings/newtab-page';
 import * as ProviderStorage from '../platform/provider-storage';
 import * as SettingsStorage from '../platform/settings-storage';
 
 (function() {
   const locationUrl = new URL(window.location.href);
-  // Firefox marks its swapped-in tab with #focus (see swapNewtabForFocus).
-  if (locationUrl.searchParams.get('focus') === '1' || locationUrl.hash === '#focus') {
+  // The focus route reloads the page with ?focus=1.
+  if (locationUrl.searchParams.get('focus') === '1') {
     const documentElement = document.documentElement;
     if (documentElement) {
       documentElement.setAttribute('data-nt-focus-route', 'true');
@@ -41,38 +40,9 @@ import * as SettingsStorage from '../platform/settings-storage';
     }
   }
 
-  // Firefox keeps URL-bar focus through same-tab navigation on the New Tab
-  // page, so the background swaps in a fresh #focus tab instead. Wait until
-  // shown: Firefox preloads this page hidden before it becomes a tab.
-  function swapTabWhenVisible(): void {
-    const requestSwap = () => {
-      if (document.visibilityState !== 'visible') {
-        return;
-      }
-      document.removeEventListener('visibilitychange', requestSwap);
-      if (!chromeApi) {
-        revealPage();
-        return;
-      }
-      try {
-        LumnoMessaging.sendBackgroundMessage(chromeApi.runtime, { action: 'swapNewtabForFocus' }, (response) => {
-          if (chromeApi.runtime.lastError || !response || !response.ok || !response.removed) {
-            revealPage();
-          }
-        });
-      } catch {
-        revealPage();
-      }
-    };
-    document.addEventListener('visibilitychange', requestSwap);
-    requestSwap();
-  }
-
+  // Reloads the page on the focus route, which the browser treats as the
+  // same tab and which hands the search box keyboard focus.
   function redirectToFocusRoute(): void {
-    if (locationUrl.protocol === 'moz-extension:') {
-      swapTabWhenVisible();
-      return;
-    }
     locationUrl.searchParams.set('focus', '1');
     window.location.replace(locationUrl.href);
   }

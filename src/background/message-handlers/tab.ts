@@ -1,5 +1,4 @@
 // Tab actions from the overlay.
-import { swapNewtabForFocus } from '../newtab-fallback';
 import { markPendingSearchTab } from '../search/pending-search';
 import { getResolvedTabUrl, isLumnoSearchFallbackUrl } from '../browser-urls-service';
 import { nextTabOverlayFetchSeq } from '../overlay-open-service';
@@ -8,18 +7,12 @@ import { clearOverlayLoadingRecord } from '../overlay-loading-records';
 import { recoverOverlayAfterTopFrameDocumentStart, updateOverlayLoadingSessionFromMessage } from '../overlay-loading-service';
 
 type TabAction =
-  | 'swapNewtabForFocus' | 'switchToTab' | 'notifyOverlayClosed'
+  | 'switchToTab' | 'notifyOverlayClosed'
   | 'notifyTopFrameDocumentStarted' | 'updateOverlayLoadingSession' | 'getTabsForOverlay' | 'trackSearchTab'
   | 'closeOtherTabsForOverlay';
 
 // Tabs, overlay lifecycle and tab visibility.
 const TAB_MESSAGE_HANDLERS: HandlersFor<TabAction> = Object.freeze({
-  swapNewtabForFocus(request, sender, sendResponse) {
-    swapNewtabForFocus(sender && sender.tab ? sender.tab : null, sender && sender.url, (result) => {
-      sendResponse(result);
-    });
-    return true;
-  },
   switchToTab(request, sender, sendResponse) {
     const tabId = request.tabId;
     if (typeof tabId !== 'number') {

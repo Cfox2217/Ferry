@@ -35,8 +35,7 @@ const optionsThemePreload = defineSetting({
 });
 
 // The search state a New Tab hands to the tab it reopens as, so focus and
-// the typed query survive. Firefox keeps it in localStorage: its new tab
-// page starts a new session.
+// the typed query survive the focus reload.
 const newtabFocusResume = defineSetting({
   key: 'lumno:newtab-focus-resume',
   area: 'tab',

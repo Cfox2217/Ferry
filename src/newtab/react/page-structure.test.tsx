@@ -56,7 +56,6 @@ describe('New Tab React page structure', () => {
     expect(buttons.map((button) => button.dataset.tooltip)).toEqual(['Previous page', 'Next page', 'Open bookmark manager']);
     expect(buttons.every((button) => !button.hasAttribute('title') && !button.disabled)).toBe(true);
     expect(buttons.map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', 'false', 'false']);
-    expect(buttons[2].dataset.browserOnly).toBe('chromium');
     expect(page.bookmark.pager.lastElementChild).toBe(buttons[2]);
 
     act(() => buttons[0].click());

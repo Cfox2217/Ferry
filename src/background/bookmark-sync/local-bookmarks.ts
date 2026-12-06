@@ -1,6 +1,6 @@
-// Reads and changes this browser's bookmarks for the sync. Chrome and
-// Firefox both expose chrome.bookmarks; ids are strings and only meaningful
-// on this device, which is why the mappings translate them to XBEL ids.
+// Reads and changes this browser's bookmarks for the sync. chrome.bookmarks
+// ids are strings and only meaningful on this device, which is why the
+// mappings translate them to XBEL ids.
 import type { BookmarkSyncFolderOption, BookmarkSyncItem, BookmarkSyncMappings } from '../../domain/bookmark-sync/types';
 import type { BookmarkSyncLocalPlan, LocalCreateAction, LocalUpdateAction } from '../../domain/bookmark-sync/engine';
 import { rebindLocal } from '../../domain/bookmark-sync/mappings';
@@ -98,10 +98,6 @@ function rootKind(node: BookmarkNode): string {
     case '1': return 'bookmarks-bar';
     case '2': return 'other';
     case '3': return 'mobile';
-    case 'toolbar_____': return 'bookmarks-bar';
-    case 'unfiled_____': return 'other';
-    case 'mobile______': return 'mobile';
-    case 'menu________': return 'menu';
     default: return 'folder';
   }
 }

@@ -173,8 +173,8 @@ describe('favicon data answers', () => {
     expect(img.getAttribute('src')).toBe(realUrl);
   });
 
-  // A failed live candidate (e.g. _favicon in Firefox) can stay the rendered
-  // src after an interrupted reveal.
+  // A failed live candidate can stay the rendered src after an interrupted
+  // reveal.
   it('swaps the remembered working icon back in and ends the blurred priming state', () => {
     const core = createFaviconViewCore({ chromeApi: null });
     const img = loadedImage();
@@ -182,7 +182,7 @@ describe('favicon data answers', () => {
     img.setAttribute('data-favicon-current-src', working);
     img.setAttribute('data-favicon-has-appeared', 'true');
     img.setAttribute('data-favicon-load-state', 'priming');
-    img.src = 'moz-extension://abc/_favicon/?pageUrl=https%3A%2F%2Fexample.com%2F';
+    img.src = 'chrome-extension://abc/_favicon/?pageUrl=https%3A%2F%2Fexample.com%2F';
 
     expect(core.restoreWorkingFaviconOrFallback(img, working)).toBe(true);
     expect(img.getAttribute('src')).toBe(working);

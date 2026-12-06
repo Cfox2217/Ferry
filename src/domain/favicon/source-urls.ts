@@ -11,7 +11,7 @@ function createFaviconSourceUrls(
 ): Readonly<FaviconSourceUrls> {
   const { getRuntimeUrl, size } = deps;
 
-  function getResolverExtensionFaviconUrl(pageUrl: unknown, options?: { browserCacheRequest?: boolean } | null): string {
+  function getResolverExtensionFaviconUrl(pageUrl: unknown): string {
     const page = getCanonicalFaviconPage(pageUrl);
     if (!page || !/^https?:\/\//i.test(page)) {
       return '';
@@ -24,8 +24,7 @@ function createFaviconSourceUrls(
     }
     return getExtensionFaviconUrl(page, {
       getRuntimeUrl,
-      size,
-      browserCacheRequest: Boolean(options && options.browserCacheRequest === true)
+      size
     });
   }
 

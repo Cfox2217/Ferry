@@ -16,15 +16,12 @@ import * as FaviconResolver from '../domain/favicon/resolver';
 interface UrlPolicyDeps {
   settings: Pick<SettingsStore, 'get'>;
   t: Translate;
-  // The browser's own icon for a page, where _favicon is missing (Firefox).
-  getBrowserIconUrl?: (pageUrl: string) => string;
 }
 
 function createUrlPolicy(deps: UrlPolicyDeps) {
   const {
     settings,
-    t,
-    getBrowserIconUrl
+    t
   } = deps;
 
 
@@ -140,9 +137,7 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
 
   function getExtensionFaviconUrl(pageUrl: string): string {
     const resolver = getPageFaviconUrlResolver();
-    const extensionUrl = resolver ? resolver.getExtensionFaviconUrl(pageUrl) : '';
-    // Without _favicon (Firefox), the browser's own icons stand in for it.
-    return extensionUrl || (typeof getBrowserIconUrl === 'function' ? getBrowserIconUrl(pageUrl) : '');
+    return resolver ? resolver.getExtensionFaviconUrl(pageUrl) : '';
   }
 
   function getGstaticFaviconUrl(pageUrl: string): string {

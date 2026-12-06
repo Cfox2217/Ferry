@@ -175,7 +175,7 @@ function createShortcutFaviconCandidates(
       {
         kind: 'browser-cache',
         url: getSafeFaviconCandidateUrl(
-          sources.getExtensionFaviconUrl(page, { browserCacheRequest: true }),
+          sources.getExtensionFaviconUrl(page),
           page,
           'shortcut-browser-snapshot'
         ),

@@ -33,8 +33,8 @@ export function canFetchPageForFavicon(url: unknown): boolean {
   return LumnoUrlGuards.canFetchPageForFavicon(url);
 }
 
-// Firefox hosts extension pages on a per-install UUID, not runtime.id. Compare
-// protocol and host: URL.origin is "null" for these schemes outside browsers.
+// Extension pages live on the extension's own host. Compare protocol and
+// host: URL.origin is "null" for extension schemes outside browsers.
 function getExtensionUrlKey(url: unknown): string {
   try {
     const parsed = new URL(String(url));
@@ -130,9 +130,7 @@ export function isBrowserNewtabUrl(url: unknown): boolean {
     lower === 'chrome://new-tab-page/' ||
     lower === 'edge://newtab/' ||
     lower === 'brave://newtab/' ||
-    lower === 'opera://startpage/' ||
-    lower === 'about:newtab' ||
-    lower === 'about:home';
+    lower === 'opera://startpage/';
 }
 
 export function isOwnExtensionUrl(url: unknown): boolean {

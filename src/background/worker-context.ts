@@ -19,8 +19,7 @@ import type { StorageAreaFacade } from '../platform/settings-storage';
 // the worker loads it on first use instead of on every wake (see getPinyinPro
 // in search/text-matching.ts). A service worker may only importScripts() a
 // file after installation if it imported that file while installing, hence
-// background.ts's install hook. Firefox's build lists every *_SCRIPT_PATH
-// here in background.scripts.
+// background.ts's install hook.
 const PINYIN_DATA_SCRIPT_PATH = 'build/pinyin-data.js';
 
 const SHOW_SEARCH_COMMAND_NAME = 'show-search';
@@ -101,8 +100,7 @@ function warnBackgroundFailure(context: string): (error: unknown) => void {
   };
 }
 
-// The worker's importScripts (Firefox's build replaces it with a no-op);
-// null where the global scope has none.
+// The worker's importScripts; null where the global scope has none.
 function getImportScripts(): ((...urls: string[]) => void) | null {
   const importScriptsFn: unknown = Reflect.get(globalThis, 'importScripts');
   if (typeof importScriptsFn !== 'function') {
