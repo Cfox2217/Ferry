@@ -680,6 +680,9 @@
   "settings_newtab_shortcut_add_title": {
     "message": "Show “+”"
   },
+  "settings_newtab_shortcut_folder_title": {
+    "message": "Shortcuts folder"
+  },
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "macOS Dock-style magnification"
   },
@@ -1327,6 +1330,12 @@
   },
   "bookmarks_context_menu_label": {
     "message": "Bookmark actions"
+  },
+  "bookmarks_set_as_shortcut_folder": {
+    "message": "Use as shortcuts folder"
+  },
+  "bookmarks_current_shortcut_folder": {
+    "message": "Current shortcuts folder"
   },
   "bookmarks_delete_undone": {
     "message": "Deletion undone · {shortcut} to delete again"

@@ -11,6 +11,7 @@ import type { BookmarkStorePart } from '../stores/bookmark-store';
 import type { ShortcutStorePart } from '../stores/shortcut-store';
 import type { TransfersPart } from '../stores/transfers';
 import type { NavigationPart } from '../shell/navigation';
+import { shortcutFolderId } from '../../../domain/settings/newtab-shortcuts';
 
 interface BookmarkMenusPartDeps {
   shell: ServicesPart;
@@ -108,6 +109,10 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
     addSiteToShortcuts,
     hasShortcutForBookmarkFolder,
     addBookmarkFolderToShortcuts,
+    getShortcutRowFolderId: () => String(settings.get(shortcutFolderId) || ''),
+    setShortcutRowFolder: (bookmarkId) => {
+      void settings.set(shortcutFolderId, bookmarkId).catch(() => {});
+    },
     hideCursorTooltip
   });
 

@@ -111,7 +111,8 @@ describe('a bookmark menu row\'s context menu', () => {
     const newtab = await openDocs();
     await openFolderMenu(newtab);
     const options = await contextMenu(newtab, rootRow('Folder B'));
-    expect(options.map(([value]) => value)).toEqual(['add-shortcut', 'folder-color', 'edit', 'remove']);
+    expect(options.map(([value]) => value)).toEqual(['set-shortcut-folder', 'add-shortcut', 'folder-color', 'edit', 'remove']);
+    expect(options[0]).toEqual(['set-shortcut-folder', false, 'Use as shortcuts folder']);
     expect(rootRow('Folder B').getAttribute('data-bookmark-context-menu-open')).toBe('true');
     expect(document.querySelector('.x-nt-bookmark-cascade-level[data-open="true"]')).not.toBeNull();
     await escape(newtab);
@@ -138,8 +139,8 @@ describe('a bookmark card\'s context menu', () => {
     expect((await contextMenu(newtab, newtab.card('6'))).find(([value]) => value === 'add-shortcut')).toEqual(['add-shortcut', true, 'Already in shortcuts']);
     await escape(newtab);
     const folder = await contextMenu(newtab, newtab.card('8'));
-    expect(folder.map(([value]) => value)).toEqual(['add-shortcut', 'folder-color', 'edit', 'remove']);
-    expect(folder[0][2]).toBe('Add to shortcuts');
+    expect(folder.map(([value]) => value)).toEqual(['set-shortcut-folder', 'add-shortcut', 'folder-color', 'edit', 'remove']);
+    expect(folder[1][2]).toBe('Add to shortcuts');
     await escape(newtab);
     expect((await contextMenu(newtab, newtab.card('9'))).find(([value]) => value === 'add-shortcut')).toEqual(['add-shortcut', true, 'Already in shortcuts']);
 
@@ -148,5 +149,27 @@ describe('a bookmark card\'s context menu', () => {
     await choose(newtab, 'add-shortcut');
     expect(newtab.shortcuts()).toContain('Example');
     expect(newtab.bar()).toEqual(['Example', 'Already', 'Folder', 'Added']);
+  });
+
+  it('shows a folder\'s children in the shortcut row from its card menu', async () => {
+    const newtab = await openDragPage({
+      bookmarks: [
+        { id: '7', title: 'Site', url: 'https://example.com/' },
+        { id: '8', title: 'Folder', children: [
+          { id: '9', title: 'Child A', url: 'https://a.example/' },
+          { id: '10', title: 'Child B', url: 'https://b.example/' }
+        ] }
+      ]
+    });
+    expect(newtab.shortcuts()).toEqual(['Site', 'Folder']);
+
+    const options = await contextMenu(newtab, newtab.card('8'));
+    expect(options[0]).toEqual(['set-shortcut-folder', false, 'Use as shortcuts folder']);
+    await choose(newtab, 'set-shortcut-folder');
+    await newtab.advance(400);
+    expect(newtab.shortcuts()).toEqual(['Child A', 'Child B']);
+
+    const current = await contextMenu(newtab, newtab.card('8'));
+    expect(current[0]).toEqual(['set-shortcut-folder', true, 'Current shortcuts folder']);
   });
 });

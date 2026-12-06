@@ -4,7 +4,7 @@ import { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { createViewStore } from '../../shared/react/view-store';
 import { createOptionsTestSettings } from '../../../tests/fakes/options-settings';
 import { createSelectMenuController } from '../react/select-menu';
-import { createBookmarkContextMenu } from './bookmark-context-menu';
+import { createBookmarkContextMenu, type BookmarkContextTarget } from './bookmark-context-menu';
 import { createBookmarksRuntime } from './bookmarks-runtime';
 
 // A context menu opened from a folder menu row closes once the pointer moves
@@ -15,6 +15,10 @@ function setUp() {
   const settings = createOptionsTestSettings({ sync: {}, local: {} });
   const controller = createSelectMenuController();
   const contextMenuBookmark = createViewStore<{ id: string | null }>({ id: null });
+  let shortcutRowFolderId = '1';
+  const setShortcutRowFolder = vi.fn((bookmarkId: string) => {
+    shortcutRowFolderId = bookmarkId;
+  });
   const menu = createBookmarkContextMenu({
     bookmarksRuntime: createBookmarksRuntime({ chromeApi: null }),
     t: (_key, fallback) => fallback,
@@ -26,6 +30,8 @@ function setUp() {
     addSiteToShortcuts() {},
     hasShortcutForBookmarkFolder: () => false,
     addBookmarkFolderToShortcuts: () => Promise.resolve(false),
+    getShortcutRowFolderId: () => shortcutRowFolderId,
+    setShortcutRowFolder,
     hideCursorTooltip() {},
     bookmarkContextMenuSelectController: controller,
     bookmarkParts: { cascade: null, contextMenuBookmark },
@@ -33,7 +39,27 @@ function setUp() {
     locale: new SurfaceLocale(settings.store, async () => ({})),
     otherContextMenus: []
   });
-  return { contextMenuBookmark, controller, menu };
+  return {
+    contextMenuBookmark,
+    controller,
+    menu,
+    setShortcutRowFolder,
+    setShortcutRowFolderId: (id: string) => { shortcutRowFolderId = id; }
+  };
+}
+
+function folderTarget(overrides: Partial<BookmarkContextTarget> = {}): BookmarkContextTarget {
+  return {
+    bookmarkId: 'folder',
+    title: 'Folder',
+    url: '',
+    parentId: '1',
+    index: 0,
+    isFolder: true,
+    sourceKind: 'card',
+    element: document.createElement('button'),
+    ...overrides
+  };
 }
 
 function openAt(menu: ReturnType<typeof setUp>['menu'], sourceKind: 'cascade' | 'card', x: number, y: number): void {
@@ -62,6 +88,45 @@ function isOpen(): boolean {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('New Tab bookmark context menu: the shortcut folder', () => {
+  it('offers to show a folder in the shortcut row, first among its options', () => {
+    const { menu } = setUp();
+    const [first, second] = menu.getBookmarkContextMenuOptions(folderTarget());
+
+    expect(first).toMatchObject({
+      action: 'set-shortcut-folder',
+      value: 'set-shortcut-folder',
+      label: '设为快捷方式文件夹',
+      disabled: false
+    });
+    expect(second.value).toBe('add-shortcut');
+    expect(menu.getBookmarkContextMenuOptions(folderTarget({ sourceKind: 'cascade' }))[0].value)
+      .toBe('set-shortcut-folder');
+  });
+
+  it('marks the folder the row already shows, disabled', () => {
+    const { menu, setShortcutRowFolderId } = setUp();
+    setShortcutRowFolderId('folder');
+
+    expect(menu.getBookmarkContextMenuOptions(folderTarget())[0]).toMatchObject({
+      label: '当前快捷方式文件夹',
+      disabled: true
+    });
+  });
+
+  it('offers a plain bookmark no shortcut folder', () => {
+    const { menu } = setUp();
+    const values = menu.getBookmarkContextMenuOptions(folderTarget({
+      bookmarkId: 'site',
+      title: 'Site',
+      url: 'https://example.com/',
+      isFolder: false
+    })).map((option) => option.value);
+
+    expect(values).toEqual(['open-in-new-tab', 'add-shortcut', 'edit', 'remove']);
+  });
 });
 
 describe('New Tab bookmark context menu: pointer leaving', () => {

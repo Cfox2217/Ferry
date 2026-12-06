@@ -680,6 +680,9 @@
   "settings_newtab_shortcut_add_title": {
     "message": "展示「+」"
   },
+  "settings_newtab_shortcut_folder_title": {
+    "message": "快捷方式文件夹"
+  },
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "仿 macOS Dock 程序坞缩放效果"
   },
@@ -1327,6 +1330,12 @@
   },
   "bookmarks_context_menu_label": {
     "message": "书签操作"
+  },
+  "bookmarks_set_as_shortcut_folder": {
+    "message": "设为快捷方式文件夹"
+  },
+  "bookmarks_current_shortcut_folder": {
+    "message": "当前快捷方式文件夹"
   },
   "bookmarks_delete_undone": {
     "message": "已撤回删除 · {shortcut} 重新删除"

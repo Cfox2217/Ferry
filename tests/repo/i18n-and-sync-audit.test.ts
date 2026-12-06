@@ -36,6 +36,9 @@ const BROWSER_SYNC_COPY: Record<string, { description: string; hint: string; una
 // Labels the React views draw from their locale messages.
 const LABEL_KEYS = [
   'settings_overlay_open_tabs_default_visible_title',
+  'bookmarks_set_as_shortcut_folder',
+  'bookmarks_current_shortcut_folder',
+  'settings_newtab_shortcut_folder_title',
   'settings_newtab_shortcut_add_title',
   'newtab_shortcuts_hide_add',
   'newtab_shortcuts_add_hidden',

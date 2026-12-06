@@ -48,6 +48,9 @@ interface BookmarkContextMenuDeps {
   addSiteToShortcuts(site: ShortcutSite): unknown;
   hasShortcutForBookmarkFolder(bookmarkId: string): boolean;
   addBookmarkFolderToShortcuts(bookmarkId: string): Promise<boolean>;
+  // The folder the shortcut row shows, and how to make a folder that one.
+  getShortcutRowFolderId(): string;
+  setShortcutRowFolder(bookmarkId: string): void;
   hideCursorTooltip(): void;
   bookmarkContextMenuSelectController: SelectMenuController;
   bookmarkParts: Pick<BookmarkSectionParts, 'cascade' | 'contextMenuBookmark'>;
@@ -71,6 +74,8 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
     addSiteToShortcuts,
     hasShortcutForBookmarkFolder,
     addBookmarkFolderToShortcuts,
+    getShortcutRowFolderId,
+    setShortcutRowFolder,
     hideCursorTooltip,
     locale,
     otherContextMenus
@@ -85,6 +90,7 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
 
   const BOOKMARK_CONTEXT_MENU_REMOVE_VALUE = 'remove';
   const BOOKMARK_CONTEXT_MENU_ADD_SHORTCUT_VALUE = 'add-shortcut';
+  const BOOKMARK_CONTEXT_MENU_SET_SHORTCUT_FOLDER_VALUE = 'set-shortcut-folder';
   const BOOKMARK_CONTEXT_MENU_MIN_WIDTH_PX = 124;
   const BOOKMARK_CONTEXT_MENU_MAX_WIDTH_PX = 240;
   const BOOKMARK_CONTEXT_MENU_PORTAL_Z_INDEX = 10060;
@@ -101,6 +107,17 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
   function getBookmarkContextMenuOptions(target?: BookmarkContextTarget | null): SelectMenuOption[] {
     const options: SelectMenuOption[] = [];
     if (target && target.isFolder) {
+      // Shows the folder's children in the shortcut row; the folder's own
+      // shortcut, added below, stays a separate thing.
+      const isShortcutRowFolder = target.bookmarkId === getShortcutRowFolderId();
+      options.push({
+        action: BOOKMARK_CONTEXT_MENU_SET_SHORTCUT_FOLDER_VALUE,
+        value: BOOKMARK_CONTEXT_MENU_SET_SHORTCUT_FOLDER_VALUE,
+        label: isShortcutRowFolder
+          ? t('bookmarks_current_shortcut_folder', '当前快捷方式文件夹')
+          : t('bookmarks_set_as_shortcut_folder', '设为快捷方式文件夹'),
+        disabled: isShortcutRowFolder
+      });
       // Adds the folder as a folder shortcut; the folder itself stays.
       const isShortcut = hasShortcutForBookmarkFolder(target.bookmarkId);
       options.push({
@@ -226,6 +243,10 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
     const target = bookmarkContextMenuTarget;
     closeBookmarkContextMenu();
     if (!target || !action) {
+      return;
+    }
+    if (action === BOOKMARK_CONTEXT_MENU_SET_SHORTCUT_FOLDER_VALUE && target.isFolder) {
+      setShortcutRowFolder(target.bookmarkId);
       return;
     }
     if (action === FOLDER_COLOR_CONTEXT_MENU_VALUE && target.isFolder) {
