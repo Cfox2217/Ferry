@@ -20,7 +20,6 @@ const STYLESHEETS = [
   'src/newtab/bookmarks/folder-color-picker.css',
   'src/newtab/remote-content.css',
   'src/options/options.css',
-  'src/onboarding/onboarding.css',
   'src/overlay/suggestions-view.css',
   'src/shared/search/search-input.css',
   'src/shared/ui/menu-surface.css',
@@ -138,11 +137,10 @@ describe('scrollbar styles', () => {
     );
   });
 
-  // The viewport on Settings and New Tab, the shell on onboarding.
+  // The viewport on Settings and New Tab.
   it.each([
     ['src/options/options.css', `${OVERLAY_SCOPE}::-webkit-scrollbar-thumb`],
     ['src/newtab/newtab.css', `${OVERLAY_SCOPE}::-webkit-scrollbar-thumb`],
-    ['src/onboarding/onboarding.css', `${OVERLAY_SCOPE} .onboarding-shell::-webkit-scrollbar-thumb`]
   ])('draws the thin page scrollbar in %s', (file, selector) => {
     expect(ALL_RULES.some((rule) => rule.file === file && splitSelectors(rule.selector).includes(selector))).toBe(true);
   });
@@ -179,7 +177,6 @@ describe('scrollbar styles', () => {
   it.each([
     ['newtab.html', 'newtab-preload'],
     ['src/options/options.html', 'options-preload'],
-    ['src/onboarding/onboarding.html', 'onboarding-preload']
   ])('loads the scrollbar mode marker in the <head> of %s', (file, bundle) => {
     const head = new DOMParser().parseFromString(readRepoText(file), 'text/html').head;
 

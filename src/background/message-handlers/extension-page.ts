@@ -1,6 +1,6 @@
 // Opening the extension's own pages, bookmark folders and new tabs.
 import * as BOOKMARK_TAB_GROUPS from '../bookmark-tab-groups';
-import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage, openOnboardingPage, openReleasePage, openSiteSearchOptionsPage } from '../extension-pages';
+import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage, openReleasePage, openSiteSearchOptionsPage } from '../extension-pages';
 import { isProgressTrackingEnabled, progressTracker } from '../worker-controllers';
 import { createTabWithSourceGroup } from '../browser-urls-service';
 import { openSearchResultTab } from '../split-view-tabs';
@@ -8,7 +8,7 @@ import type { HandlersFor } from '../message-router';
 import { getErrorMessage, readDisposition, readString } from './readers';
 
 type ExtensionPageAction =
-  | 'probeProgressSeries' | 'openOptionsPage' | 'openOnboardingPage' | 'openReleasePage'
+  | 'probeProgressSeries' | 'openOptionsPage' | 'openReleasePage'
   | 'openExtensionShortcutsPage' | 'openSiteSearchOptionsPage' | 'openBookmarkManager'
   | 'openBookmarkFolderInNewTabGroup' | 'createTab' | 'openNewTab' | 'openExtensionDetailsPage';
 
@@ -27,12 +27,6 @@ const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object
   },
   openOptionsPage(request, sender, sendResponse) {
     openExtensionOptionsPage({ disposition: readDisposition(request.disposition), hash: readString(request.hash) }, (ok) => {
-      sendResponse({ ok: ok !== false });
-    });
-    return true;
-  },
-  openOnboardingPage(request, sender, sendResponse) {
-    openOnboardingPage({ reason: 'manual', disposition: readDisposition(request.disposition) }, (ok) => {
       sendResponse({ ok: ok !== false });
     });
     return true;

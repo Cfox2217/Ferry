@@ -39,7 +39,7 @@ describe('performance and style stability', () => {
     });
   });
 
-  it.each(['newtab.html', 'src/options/options.html', 'src/onboarding/onboarding.html'])('defines a theme color and sized images in %s', (page) => {
+  it.each(['newtab.html', 'src/options/options.html'])('defines a theme color and sized images in %s', (page) => {
     const doc = new DOMParser().parseFromString(readRepoText(page), 'text/html');
 
     expect(doc.querySelector('meta[name="theme-color"]')).not.toBeNull();

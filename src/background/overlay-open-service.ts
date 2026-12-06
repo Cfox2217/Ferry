@@ -27,9 +27,7 @@ import {
   isSearchCommandSource,
   recoverOverlayTargetFromCommandNewtab,
   requestFocusVisibleNewtabInput,
-  shouldIgnoreDuplicateHotkey,
-  shouldTriggerOnboardingOverlayFromCommand,
-  triggerOnboardingOverlayFromCommand
+  shouldIgnoreDuplicateHotkey
 } from './command-context';
 import type { OverlayOpenContext } from '../domain/messages';
 import type { OpenOverlayOptions, TargetTab, TrackedLoadingRecord } from './overlay-types';
@@ -211,17 +209,12 @@ function finishOpenAttempt(attempt: OverlayOpenAttempt, ok: boolean): void {
 }
 
 // The overlay cannot open on this page: focus New Tab's own search box,
-// start onboarding, retarget a command from New Tab, or fall back.
+// retarget a command from New Tab, or fall back.
 function openOnRestrictedPage(attempt: OverlayOpenAttempt, activeTab: TargetTab & { id: number }, activeUrl: string): void {
   const { source, tabs } = attempt;
   finishOpenAttempt(attempt, false);
   if (isSearchCommandSource(source) && (isLumnoNewtabUrl(activeUrl) || isBrowserNewtabUrl(activeUrl))) {
     requestFocusVisibleNewtabInput(source, activeTab.id);
-    return;
-  }
-  if (shouldTriggerOnboardingOverlayFromCommand(source, activeUrl)) {
-    triggerOnboardingOverlayFromCommand(activeTab, source);
-    logHotkeyDebug('suppressed', { reason: 'restricted_onboarding_command', source: source || '' });
     return;
   }
   if (recoverOverlayTargetFromCommandNewtab(activeTab, tabs, source, openOverlayOnTab)) {

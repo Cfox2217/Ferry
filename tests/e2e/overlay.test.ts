@@ -5,7 +5,6 @@ import {
   OVERLAY_INPUT,
   defineFlows,
   delay,
-  dispatchCommand,
   focusTab,
   getText,
   openOverlay,
@@ -177,17 +176,4 @@ describe('search overlay', () => {
     expect(await tabCount()).toBe(before + 2);
   });
 
-  // The onboarding page's demo overlay is the overlay the worker injects
-  // into web pages: the search shortcut on the onboarding page imports it
-  // there and opens it.
-  flow('opens as the onboarding demo from the search shortcut', async ({ browser }) => {
-    const onboarding = await browser.openPage(browser.extensionUrl('src/onboarding/onboarding.html'));
-    await focusTab(browser, onboarding);
-    await onboarding.waitFor(`Boolean(document.getElementById('onboarding-root'))`, { message: 'onboarding did not render' });
-    await dispatchCommand(browser, 'show-search');
-    await onboarding.waitFor(`Boolean(document.getElementById('${OVERLAY_HOST_ID}'))`, {
-      timeout: 5000,
-      message: 'the search shortcut did not open the demo overlay'
-    });
-  });
 });

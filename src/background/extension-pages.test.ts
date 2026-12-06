@@ -11,7 +11,6 @@ async function loadPages(version = '0.9.9') {
   return {
     fake,
     pages,
-    openOnboarding: openWith(pages.openOnboardingPage),
     openOptions: openWith(pages.openExtensionOptionsPage),
     openShortcuts: openWith(pages.openExtensionShortcutsPage),
     // Resolves once the page opened and its marker was saved.
@@ -24,42 +23,10 @@ async function loadPages(version = '0.9.9') {
   };
 }
 
-function withoutQuery(url: URL): string {
-  return `${url.protocol}//${url.host}${url.pathname}`;
-}
 
 describe('extension pages', () => {
-  it('builds the onboarding address with its entry, reason and version', async () => {
-    const { pages } = await loadPages();
-    const url = new URL(pages.buildOnboardingUrl({ reason: 'manual' }));
 
-    expect(withoutQuery(url)).toBe('chrome-extension://lumno-test/src/onboarding/onboarding.html');
-    expect(url.searchParams.get('entry')).toBe('ext');
-    expect(url.searchParams.get('reason')).toBe('manual');
-    expect(url.searchParams.get('version')).toBe('v0.9.9');
-  });
 
-  it('opens onboarding once on the 0.9.11 update and not on install or later updates', async () => {
-    const { pages } = await loadPages();
-
-    expect(pages.shouldOpenOnboardingForUpdate({ reason: 'update', previousVersion: '0.9.10' }, '0.9.11')).toBe(true);
-    expect(pages.shouldOpenOnboardingForUpdate({ reason: 'install' }, '0.9.11')).toBe(false);
-    expect(pages.shouldOpenOnboardingForUpdate({ reason: 'update', previousVersion: '0.9.11' }, '0.9.12')).toBe(false);
-  });
-
-  it('opens onboarding in a tab, in the background when asked', async () => {
-    const page = await loadPages();
-
-    expect(await page.openOnboarding({ reason: 'manual' })).toBe(true);
-    const url = new URL(String(page.created()[0].url));
-    expect(withoutQuery(url)).toBe('chrome-extension://lumno-test/src/onboarding/onboarding.html');
-    expect(url.searchParams.get('entry')).toBe('ext');
-    expect(url.searchParams.get('reason')).toBe('manual');
-    expect(url.searchParams.get('version')).toBe('v0.9.9');
-
-    expect(await page.openOnboarding({ reason: 'manual', disposition: 'backgroundTab' })).toBe(true);
-    expect(page.created()[1].active).toBe(false);
-  });
 
   it('opens the site searches at the shortcuts section of Settings', async () => {
     const page = await loadPages();

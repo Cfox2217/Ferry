@@ -1,5 +1,5 @@
-// Opening the extension's own pages (settings, onboarding, the release
-// notes, the browser's shortcut and bookmark managers).
+// Opening the extension's own pages (settings, the release notes, the
+// browser's shortcut and bookmark managers).
 import * as LumnoExtensionRoutes from '../domain/extension-routes';
 import type { OpenDisposition } from '../domain/messages';
 import { workerSettings } from './worker-context';
@@ -35,9 +35,6 @@ function readOpenArguments(
   return { openOptions: options || {}, done: typeof callback === 'function' ? callback : () => {} };
 }
 
-const ONBOARDING_WEB_URL = 'https://lumno.kubai.design/onboarding/';
-const ONBOARDING_ROUTE_PATH = 'src/onboarding/onboarding.html';
-const ONBOARDING_UPDATE_MIGRATION_VERSION = 'v0.9.11';
 const RELEASE_URL = 'https://lumno.kubai.design/release/';
 
 function getChromeApi(): typeof chrome | null {
@@ -94,47 +91,6 @@ function openSiteSearchOptionsPage(options?: PageOpenOptions | OpenCallback | nu
   openExtensionOptionsPage({ ...openOptions, hash: 'shortcuts' }, done);
 }
 
-function buildExtensionPageUrl(path: string): string {
-  return LumnoExtensionRoutes.buildExtensionUrl(getChromeApi(), path);
-}
-
-function buildOnboardingUrl(options?: PageOpenOptions | null): string {
-  const params = new URLSearchParams();
-  params.set('entry', 'ext');
-  const reason = options && typeof options.reason === 'string'
-    ? String(options.reason).trim().toLowerCase()
-    : '';
-  if (reason) {
-    params.set('reason', reason);
-  }
-  const version = getExtensionVersionTag();
-  if (version) {
-    params.set('version', version);
-  }
-  const url = new URL(
-    buildExtensionPageUrl(ONBOARDING_ROUTE_PATH),
-    'chrome-extension://lumno/'
-  );
-  params.forEach((value, key) => {
-    url.searchParams.set(key, value);
-  });
-  return url.toString();
-}
-
-function openOnboardingPage(options?: PageOpenOptions | OpenCallback | null, callback?: OpenCallback | null): void {
-  const chromeApi = getChromeApi();
-  const { openOptions, done } = readOpenArguments(options, callback);
-  if (!chromeApi || !chromeApi.tabs) {
-    done(false);
-    return;
-  }
-  chromeApi.tabs.create({
-    url: buildOnboardingUrl(openOptions),
-    active: openOptions.disposition !== 'backgroundTab'
-  }, () => {
-    done(!(chromeApi.runtime && chromeApi.runtime.lastError));
-  });
-}
 
 function normalizeExtensionVersionTag(value: unknown): string {
   const version = String(value || '').trim();
@@ -142,25 +98,6 @@ function normalizeExtensionVersionTag(value: unknown): string {
     return '';
   }
   return /^v/i.test(version) ? `v${version.slice(1)}` : `v${version}`;
-}
-
-// The update that introduced onboarding shows it once.
-function shouldOpenOnboardingForUpdate(
-  details: { reason?: string; previousVersion?: string } | null | undefined,
-  currentVersion?: string
-): boolean {
-  const reason = details && typeof details.reason === 'string'
-    ? String(details.reason).trim().toLowerCase()
-    : '';
-  if (reason !== 'update') {
-    return false;
-  }
-  const version = normalizeExtensionVersionTag(currentVersion || getExtensionVersionTag());
-  if (version !== ONBOARDING_UPDATE_MIGRATION_VERSION) {
-    return false;
-  }
-  const previousVersion = normalizeExtensionVersionTag(details && details.previousVersion);
-  return previousVersion !== ONBOARDING_UPDATE_MIGRATION_VERSION;
 }
 
 function getExtensionVersionTag(): string {
@@ -345,11 +282,6 @@ function openExtensionShortcutsPage(options?: PageOpenOptions | OpenCallback | n
 
 export {
   buildReleaseUrl,
-  buildOnboardingUrl,
-  shouldOpenOnboardingForUpdate,
-  ONBOARDING_WEB_URL,
-  ONBOARDING_UPDATE_MIGRATION_VERSION,
-  ONBOARDING_ROUTE_PATH,
   getBookmarkManagerUrls,
   getExtensionDetailsUrl,
   getExtensionVersionTag,
@@ -357,7 +289,6 @@ export {
   openExtensionOptionsPage,
   openExtensionShortcutsPage,
   openSiteSearchOptionsPage,
-  openOnboardingPage,
   openReleasePage
 };
 export type { OpenCallback, PageOpenOptions, ReleasePageOpen };

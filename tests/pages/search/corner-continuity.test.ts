@@ -121,18 +121,4 @@ describe('Search corner continuity', () => {
       .toEqual([['.x-lumno-search-input-mode__menu-item', '.x-lumno-search-input-mode__menu-footer-key'], CONTINUOUS, 'important']);
   });
 
-  it('mirrors the real surfaces in the onboarding previews', () => {
-    const css = parsePageCss('src/onboarding/onboarding.html');
-    expect(ruleValue(css, '.newtab-preview-viewport', '--x-nt-search-shell-radius')).toBe('26px');
-    expect(ruleValue(css, '.newtab-preview-viewport', '--x-nt-search-content-radius')).toMatch(/^calc\(/);
-    expect(ruleValue(css, '.newtab-preview-viewport', '--x-nt-search-result-radius')).toMatch(/^calc\(/);
-    const shapes = cornerShapes(css);
-    [
-      '.lumno-overlay-panel',
-      '.site-search-demo-card',
-      '.newtab-preview-viewport #_x_extension_newtab_root_2024_unique_',
-      '.site-search-demo-result',
-      '.newtab-preview-viewport #_x_extension_newtab_suggestions_surface_2026_unique_'
-    ].forEach((selector) => expect([selector, shapes.get(selector)]).toEqual([selector, CONTINUOUS]));
-  });
 });

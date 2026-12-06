@@ -1,7 +1,7 @@
 // Writes the strings a locale is missing as translation chunks:
 //   node scripts/i18n/export-chunks.js <work-dir> [locale ...]
-// Each <work-dir>/<locale>/in-NN.json maps an id ("m:<message key>" or
-// "o:<onboarding path>") to { en, zh } (zh is the Simplified Chinese the
+// Each <work-dir>/<locale>/in-NN.json maps an id ("m:<message key>")
+// to { en, zh } (zh is the Simplified Chinese the
 // copy was written in, when there is one). A translator writes the same ids
 // to out-NN.json, mapped to the translated string, and import-chunks.js
 // merges them back. With no locales given, every AI-translated locale is
@@ -27,9 +27,6 @@ async function main() {
   }
   const sourceMessages = files.readMessages(files.SOURCE_LOCALE);
   const referenceMessages = files.readMessages(files.REFERENCE_LOCALE);
-  const onboardingSource = await files.readOnboardingSource();
-  const onboardingReference = await files.readOnboardingSource(files.REFERENCE_LOCALE);
-
   locales.forEach((locale) => {
     const messages = files.readMessages(locale) || {};
     const entries = [];
@@ -39,15 +36,6 @@ async function main() {
         entries.push([`m:${key}`, { en: sourceMessages[key].message, ...(zh ? { zh } : {}) }]);
       }
     });
-    if (uiLocales.machineTranslated.includes(locale)) {
-      const onboarding = files.readOnboarding(locale) || {};
-      Object.keys(onboardingSource).forEach((key) => {
-        if (!String(onboarding[key] || '').trim()) {
-          const zh = onboardingReference[key];
-          entries.push([`o:${key}`, { en: onboardingSource[key], ...(zh ? { zh } : {}) }]);
-        }
-      });
-    }
     const localeDir = path.join(workDir, locale);
     fs.mkdirSync(localeDir, { recursive: true });
     for (let start = 0; start < entries.length; start += CHUNK_SIZE) {

@@ -95,15 +95,4 @@ describe('top safe areas', () => {
     });
   });
 
-  it('keeps the onboarding copy and actions in safe padding in every responsive tier', () => {
-    const copyPanels = parsePageCss('src/onboarding/onboarding.html').entries
-      .filter((entry) => entry.selectors.includes('.copy-panel') && entry.style.getPropertyValue('padding'));
-
-    expect(copyPanels.length).toBeGreaterThan(0);
-    copyPanels.forEach((entry) => {
-      const padding = flat(entry.style.getPropertyValue('padding'));
-      expect(padding).toContain('max(var(--onboarding-copy-padding-y), calc(env(safe-area-inset-top) + 12px))');
-      expect(padding).toContain('max(var(--onboarding-copy-padding-y), calc(env(safe-area-inset-bottom) + 12px))');
-    });
-  });
 });

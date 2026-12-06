@@ -2,7 +2,7 @@ import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { newtabWidthMode } from '../../../src/domain/settings/newtab-page';
 import { motionEffectsEnabled } from '../../../src/domain/settings/appearance';
-import { parsePageCss, readPageSource } from '../../fakes/css';
+import { readPageSource } from '../../fakes/css';
 import { getElementById } from '../../fakes/dom';
 import { openDragPage } from './drag-page';
 
@@ -91,8 +91,4 @@ describe('the New Tab layout as shipped', () => {
     expect(page.getElementById(SEARCH_ROOT_ID)?.classList.contains('x-lumno-search-entry')).toBe(true);
   });
 
-  it('falls back to six bookmark columns before the script runs, as onboarding previews', () => {
-    expect(parsePageCss('newtab.html').entries.some((entry) => /var\(--x-nt-bookmark-columns,\s*6\)/.test(entry.style.cssText))).toBe(true);
-    expect(parsePageCss('src/onboarding/onboarding.html').entries.some((entry) => entry.style.getPropertyValue('--x-nt-bookmark-columns') === '6')).toBe(true);
-  });
 });

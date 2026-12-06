@@ -126,11 +126,9 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'linkPreviewPrepare', 'linkPreviewOpen', 'linkPreviewCancel', 'linkPreviewClose', 'linkPreviewOpenInTab',
   'linkPreviewFrameBind', 'linkPreviewFrameNavigating', 'linkPreviewFrameCommitted', 'linkPreviewFrameRefused',
   'getLocaleMessages', 'getFileSchemeAccessStatus',
-  'openOptionsPage', 'openOnboardingPage', 'openExtensionShortcutsPage', 'openSiteSearchOptionsPage',
+  'openOptionsPage', 'openExtensionShortcutsPage', 'openSiteSearchOptionsPage',
   'openReleasePage', 'openBookmarkManager', 'openBookmarkFolderInNewTabGroup', 'createTab', 'openNewTab',
   'openExtensionDetailsPage', 'checkGraphicsRendering', 'openGraphicsSettings', 'probeProgressSeries',
-  'popupOpenDocumentPipPicker', 'popupShowSearch', 'popupAddPageShortcut', 'popupShowPageToast',
-  'popupGetRecentPin', 'popupToggleRecentPin',
   'resolveFaviconCandidates', 'getFaviconData', 'getShortcutFaviconData', 'resolveSiteThemeColor'
 ];
 
@@ -174,8 +172,7 @@ describe("the worker's message routes", () => {
 
   it.each([
     'bookmarkSync', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',
-    'swapNewtabForFocus', 'trackSearchTab', 'getFileSchemeAccessStatus', 'popupOpenDocumentPipPicker', 'popupShowSearch',
-    'popupAddPageShortcut', 'popupShowPageToast', 'popupGetRecentPin', 'popupToggleRecentPin'
+    'swapNewtabForFocus', 'trackSearchTab', 'getFileSchemeAccessStatus'
   ])('refuses %s from a web page', async (action) => {
     const fake = await bootRoutes();
 
@@ -212,11 +209,4 @@ describe("the worker's message routes", () => {
     expect(await fake.sendMessage({ action: 'openBookmarkManager' })).not.toEqual({ ok: false, reason: 'sender-not-allowed' });
   });
 
-  it('does nothing for a popup tab closed since it showed', async () => {
-    const fake = await bootRoutes();
-
-    expect(await fake.sendMessage({ action: 'popupShowSearch', tabId: 404 })).toEqual({ ok: false });
-    expect(await fake.sendMessage({ action: 'popupShowSearch', tabId: 5 })).toEqual({ ok: true });
-    expect(await fake.sendMessage({ action: 'popupOpenDocumentPipPicker', tabId: 404 })).toEqual({ ok: false });
-  });
 });

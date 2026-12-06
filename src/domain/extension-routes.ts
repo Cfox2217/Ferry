@@ -4,7 +4,6 @@ const ROUTE_PATHS = Object.freeze({
   newtab: 'newtab.html',
   legacyNewtab: 'src/newtab/newtab.html',
   lumnoNewtab: 'src/newtab/lumno-newtab.html',
-  onboarding: 'src/onboarding/onboarding.html',
   options: 'src/options/options.html',
   optionsAppearance: 'src/options/options.html#appearance'
 });
@@ -16,7 +15,7 @@ interface RuntimeUrlApi {
 
 type RouteParams = Record<string, string | number | boolean | null | undefined>;
 
-type ExtensionPageKind = 'newtab' | 'options' | 'onboarding' | 'other';
+type ExtensionPageKind = 'newtab' | 'options' | 'other';
 
 function hasRuntimeGetUrl(chromeApi: RuntimeUrlApi | null | undefined): chromeApi is { runtime: { getURL: (path: string) => string } } {
   return Boolean(
@@ -110,19 +109,12 @@ function isOptionsUrl(url: unknown): boolean {
   return pathMatchesRoute(getPathname(url), ROUTE_PATHS.options);
 }
 
-function isOnboardingUrl(url: unknown): boolean {
-  return pathMatchesRoute(getPathname(url), ROUTE_PATHS.onboarding);
-}
-
 function classifyExtensionUrl(url: unknown): ExtensionPageKind {
   if (isNewtabUrl(url)) {
     return 'newtab';
   }
   if (isOptionsUrl(url)) {
     return 'options';
-  }
-  if (isOnboardingUrl(url)) {
-    return 'onboarding';
   }
   return 'other';
 }
@@ -136,7 +128,6 @@ export {
   buildOptionsUrl,
   isNewtabUrl,
   isOptionsUrl,
-  isOnboardingUrl,
   classifyExtensionUrl
 };
 export type { ExtensionPageKind, RouteParams, RuntimeUrlApi };

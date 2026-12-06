@@ -1,8 +1,7 @@
 // Merges translated chunks back into the locale files:
 //   node scripts/i18n/import-chunks.js <work-dir> [locale ...]
 // Reads every <work-dir>/<locale>/out-NN.json written for export-chunks.js
-// and writes _locales/<locale>/messages.json and, for AI-translated locales,
-// src/onboarding/locales/<locale>.json, both in the English key order.
+// and writes _locales/<locale>/messages.json in the English key order.
 // Run scripts/check/check-locales.js afterwards.
 const fs = require('fs');
 const path = require('path');
@@ -19,7 +18,6 @@ async function main() {
     ? requested
     : fs.readdirSync(workDir).filter((name) => uiLocales.ids.includes(name));
   const sourceMessages = files.readMessages(files.SOURCE_LOCALE);
-  const onboardingSource = await files.readOnboardingSource();
   let failed = false;
 
   locales.forEach((locale) => {
@@ -49,23 +47,7 @@ async function main() {
     });
     files.writeMessages(locale, nextMessages);
 
-    let onboardingCount = 0;
-    if (uiLocales.machineTranslated.includes(locale)) {
-      const onboarding = files.readOnboarding(locale) || {};
-      const nextOnboarding = {};
-      Object.keys(onboardingSource).forEach((key) => {
-        const text = translated[`o:${key}`];
-        if (typeof text === 'string' && text.trim()) {
-          nextOnboarding[key] = text;
-        } else if (onboarding[key]) {
-          nextOnboarding[key] = onboarding[key];
-        }
-      });
-      files.writeOnboarding(locale, nextOnboarding);
-      onboardingCount = Object.keys(nextOnboarding).length;
-    }
     console.log(`${locale}: ${Object.keys(nextMessages).length}/${Object.keys(sourceMessages).length} messages, ` +
-      `${onboardingCount}/${Object.keys(onboardingSource).length} onboarding strings ` +
       `(${chunkNames.length} chunk file(s))`);
   });
   if (failed) {

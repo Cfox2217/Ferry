@@ -106,19 +106,6 @@ interface SiteThemeColor {
   confidence?: ThemeColorConfidence;
 }
 
-// The page the toolbar popup acts on, named by its tab.
-interface PopupTabRequest {
-  tabId?: number;
-}
-
-interface RecentPinStatus {
-  available: boolean;
-  pinned: boolean;
-  full: boolean;
-}
-
-type RecentPinToggleStatus = 'invalid' | 'pinned' | 'unpinned' | 'limit' | 'failed';
-
 interface PageShortcutResult {
   status: 'added' | 'exists' | 'limit' | 'invalid' | 'failed';
   // The toast text shown in the page.
@@ -280,7 +267,6 @@ interface BackgroundMessages {
   };
   probeProgressSeries: { request: { url: string }; reply: OkReply & { series: boolean } };
   openOptionsPage: { request: { disposition?: OpenDisposition; hash?: string }; reply: OkReply };
-  openOnboardingPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openReleasePage: { request: { disposition?: OpenDisposition; reason?: string }; reply: OkReply };
   openExtensionShortcutsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openSiteSearchOptionsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
@@ -308,13 +294,6 @@ interface BackgroundMessages {
     reply: ShortcutFaviconData;
   };
   resolveSiteThemeColor: { request: { url: string; host?: string; preferredTheme?: string }; reply: SiteThemeColor };
-  popupOpenDocumentPipPicker: { request: PopupTabRequest; reply: OkReply };
-  popupShowSearch: { request: PopupTabRequest; reply: OkReply };
-  popupShowPageToast: { request: PopupTabRequest & { message: string }; reply: OkReply };
-  popupAddPageShortcut: { request: PopupTabRequest; reply: PageShortcutResult };
-  popupGetRecentPin: { request: PopupTabRequest; reply: RecentPinStatus };
-  // tracking: the pinned page's progress is followed too.
-  popupToggleRecentPin: { request: PopupTabRequest; reply: { status: RecentPinToggleStatus; tracking?: boolean } };
   pipRequestOwnership: { request: { kind: string }; reply: PipOwnershipReply };
   pipReleaseOwnership: { request: { token: string }; reply: PipReleaseReply };
   openDocumentPipPicker: { request: NoFields; reply: OkReply & { enabled?: boolean } };
@@ -512,9 +491,6 @@ export type {
   PipOwner,
   PipOwnershipReply,
   PipReleaseReply,
-  PopupTabRequest,
-  RecentPinStatus,
-  RecentPinToggleStatus,
   SearchContext,
   ShortcutFaviconData,
   ShortcutRule,

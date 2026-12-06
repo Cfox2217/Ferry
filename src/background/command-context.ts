@@ -1,15 +1,12 @@
 // What a keyboard command acts on: the tab (recovering from a New Tab the
-// shortcut itself opened), the page a hotkey came from, duplicate presses,
-// and onboarding's demo command.
-import * as COMMAND_TARGET_POLICY from './command-target-policy';
+// shortcut itself opened), the page a hotkey came from, and duplicate
+// presses.
 import { logHotkeyDebug } from './worker-context';
 import {
   canOpenOverlayOnUrl,
   getResolvedTabUrl,
   isBrowserNewtabUrl,
-  isLumnoNewtabUrl,
-  isLumnoOnboardingUrl,
-  isOwnExtensionUrl
+  isLumnoNewtabUrl
 } from './browser-urls-service';
 import * as LumnoMessaging from '../platform/messaging';
 import type { OverlayOpener, TargetTab } from './overlay-types';
@@ -23,49 +20,6 @@ interface PageHotkeyContext {
 
 function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
-}
-
-function shouldTriggerOnboardingOverlayFromCommand(source: string, url: string): boolean {
-  return COMMAND_TARGET_POLICY.shouldTriggerOnboardingOverlayFromCommand(source, url, {
-    isOwnExtensionUrl,
-    isOnboardingUrl: isLumnoOnboardingUrl
-  });
-}
-
-function triggerOnboardingOverlayFromCommand(activeTab: TargetTab | null | undefined, source: string): void {
-  if (!activeTab || typeof activeTab.id !== 'number') {
-    return;
-  }
-  const tabId = activeTab.id;
-  const action = COMMAND_TARGET_POLICY.ONBOARDING_SEARCH_OVERLAY_COMMAND_ACTION;
-  if (!chrome || !chrome.runtime || typeof chrome.runtime.sendMessage !== 'function') {
-    logHotkeyDebug('onboarding-command-forward-missed', {
-      tabId,
-      source: source || '',
-      reason: 'runtime-send-message-unavailable'
-    });
-    return;
-  }
-  LumnoMessaging.sendPageMessage(chrome.runtime, {
-    action,
-    tabId,
-    source: source || ''
-  }, (response) => {
-    const lastError = chrome.runtime && chrome.runtime.lastError;
-    if (lastError) {
-      logHotkeyDebug('onboarding-command-forward-failed', {
-        tabId,
-        source: source || '',
-        error: lastError.message || 'unknown'
-      });
-      return;
-    }
-    logHotkeyDebug('onboarding-command-forwarded', {
-      tabId,
-      source: source || '',
-      handled: Boolean(response && response.ok)
-    });
-  });
 }
 
 function shouldRecoverFromCommandNewtab(activeTab: TargetTab | null | undefined, source: string): boolean {
@@ -264,8 +218,6 @@ export {
   requestFocusVisibleNewtabInput,
   shouldIgnoreDuplicateHotkey,
   shouldRecoverFromCommandNewtab,
-  shouldTriggerOnboardingOverlayFromCommand,
-  triggerOnboardingOverlayFromCommand
 };
 export type {
   PageHotkeyContext

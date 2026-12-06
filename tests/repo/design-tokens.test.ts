@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { parseCss, readLightTokens, readStylesheetSource } from '../fakes/css';
 import { readRepoText, repoPath } from './repository';
 
-const PAGES = ['newtab.html', 'src/options/options.html', 'src/onboarding/onboarding.html'];
+const PAGES = ['newtab.html', 'src/options/options.html'];
 
 const TOKEN_STYLESHEETS = [
   ...readdirSync(repoPath('src/shared')).filter((file) => file.endsWith('.css')).map((file) => `src/shared/${file}`),
   'src/options/options.css', 'src/options/bookmark-sync-options.css', 'src/newtab/newtab.css',
   'src/newtab/shortcuts/shortcut-dialog.css', 'src/newtab/bookmarks/folder-color-picker.css',
-  'src/newtab/remote-content.css', 'src/onboarding/onboarding.css', 'src/overlay/suggestions-view.css'
+  'src/newtab/remote-content.css', 'src/overlay/suggestions-view.css'
 ];
 
 // Stylesheets injected into web pages, which have no tokens there.

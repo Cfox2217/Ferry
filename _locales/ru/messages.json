@@ -3867,10 +3867,10 @@
     "message": "Откреплено из недавних"
   },
   "settings_tab_bookmark_sync": {
-    "message": "Bookmarks"
+    "message": "Sync"
   },
   "bookmark_sync_title": {
-    "message": "Bookmark sync"
+    "message": "Sync"
   },
   "bookmark_sync_desc": {
     "message": "Mirror a bookmark folder to your own WebDAV server. Bookmarks only: Lumno settings stay on this device."

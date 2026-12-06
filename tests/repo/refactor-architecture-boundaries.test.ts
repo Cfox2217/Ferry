@@ -24,7 +24,4 @@ describe('single owners', () => {
     expect(filesDefining('src', RUNTIME_FILES, definition)).toEqual([owner]);
   });
 
-  it('draws onboarding icons with the shared RemixIcon component', () => {
-    expect(filesDefining('src/onboarding/react', /\.tsx$/, /function Icon\(/)).toEqual([]);
-  });
 });

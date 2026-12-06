@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getElement } from '../../fakes/dom';
-import { parseStylesheet, readRepoFile } from '../../fakes/css';
+import { parseStylesheet } from '../../fakes/css';
 import { SURFACES, openSearchSurface, suggestionOf, type SurfaceMessage, type SurfaceName } from './surfaces';
 
 // Holding the primary modifier (⌘ on macOS, Ctrl elsewhere) over results
@@ -86,10 +86,4 @@ describe('Number shortcut styles', () => {
     expect(declares((selector) => selector.endsWith('[data-number-shortcuts-scroll-locked="true"]'), 'overflow-y', 'hidden')).toBe(true);
   });
 
-  it('styles the number badges of the onboarding previews', () => {
-    const onboarding = new DOMParser().parseFromString(readRepoFile('src/onboarding/onboarding.html'), 'text/html');
-    expect(onboarding.querySelector('link[rel="stylesheet"][href="../overlay/suggestions-view.css"]')).not.toBeNull();
-    expect(parseStylesheet('src/onboarding/styles/newtab-preview.css').selectors()
-      .some((selector) => selector.includes('.x-nt-suggestion-number-shortcut'))).toBe(true);
-  });
 });

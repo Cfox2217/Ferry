@@ -6,7 +6,6 @@ import * as LumnoUrlGuards from '../platform/url-guards';
 import '../domain/shortcut-key-matcher';
 import '../shared/favicon/favicon-theme';
 import '../domain/extension-routes';
-import './command-target-policy';
 import * as LumnoSettings from '../domain/settings';
 import * as LumnoSettingsMigration from '../platform/settings-migration';
 import * as LumnoBookmarkFolderBindings from '../platform/bookmark-folder-bindings';
@@ -34,7 +33,6 @@ import '../shared/search/site-search-store';
 import '../domain/community-links';
 import '../domain/search/aggregate-search-store';
 import './ai-provider-submit';
-import * as BACKGROUND_PAGES from './extension-pages';
 import './tab-groups';
 import './search-result-tabs';
 import './bookmark-tab-groups';
@@ -51,7 +49,6 @@ import './pip-ownership';
 import '../shared/pip-main-world';
 import '../domain/progress-match';
 import '../domain/progress-history';
-import './popup-recent-pin';
 import { pageShortcutMenuController, startProgressTracking } from './worker-controllers';
 import './overlay-loading-lifecycle';
 import * as DEV_EXTENSION_STARTUP from './dev-extension-startup';
@@ -118,7 +115,6 @@ import { GRAPHICS_MESSAGE_HANDLERS } from './message-handlers/graphics';
 import { refreshGraphicsProbe } from './graphics-probe';
 import { FAVICON_MESSAGE_HANDLERS } from './message-handlers/favicon';
 import { LOCALE_AND_PERMISSION_MESSAGE_HANDLERS } from './message-handlers/locale';
-import { POPUP_MESSAGE_HANDLERS } from './message-handlers/toolbar-popup';
 import { SHORTCUT_MESSAGE_HANDLERS } from './message-handlers/shortcut';
 import { TAB_MESSAGE_HANDLERS } from './message-handlers/tab';
 import * as SettingsStorage from '../platform/settings-storage';
@@ -134,8 +130,6 @@ if (importScriptsForInstall && typeof globalThis.addEventListener === 'function'
     importScriptsForInstall(chrome.runtime.getURL(PINYIN_DATA_SCRIPT_PATH));
   });
 }
-const openOnboardingPage = BACKGROUND_PAGES.openOnboardingPage;
-const shouldOpenOnboardingForUpdate = BACKGROUND_PAGES.shouldOpenOnboardingForUpdate;
 
 startProgressTracking();
 function migrateStorageIfNeeded(keys: string[]): void {
@@ -157,6 +151,13 @@ function publishExtensionUpdateNotice(details: chrome.runtime.InstalledDetails):
     previousVersion: details.previousVersion || '',
     reason: 'update'
   }).catch(warnBackgroundFailure('Failed to publish the extension update notice.'));
+}
+
+// The toolbar button opens the New Tab; there is no popup to maintain.
+if (chrome.action && chrome.action.onClicked) {
+  chrome.action.onClicked.addListener(() => {
+    chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
+  });
 }
 
 chrome.commands.onCommand.addListener(function(command) {
@@ -244,16 +245,12 @@ chrome.runtime.onInstalled.addListener((details) => {
   }
   const reason = String(details.reason || '');
   if (reason === 'install') {
-    openOnboardingPage({ reason: 'install' });
     schedulePersistPinnedTabSnapshot();
     return;
   }
   if (reason === 'update') {
     const isSameVersionReload = DEV_EXTENSION_STARTUP.isSameVersionReload(details, chrome.runtime.getManifest().version);
     if (!isSameVersionReload) {
-      if (shouldOpenOnboardingForUpdate(details)) {
-        openOnboardingPage({ reason: 'update' });
-      }
       publishExtensionUpdateNotice(details);
     }
   }
@@ -371,7 +368,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   LOCALE_AND_PERMISSION_MESSAGE_HANDLERS,
   EXTENSION_PAGE_MESSAGE_HANDLERS,
   GRAPHICS_MESSAGE_HANDLERS,
-  POPUP_MESSAGE_HANDLERS,
   FAVICON_MESSAGE_HANDLERS
 );
 

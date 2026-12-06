@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROUTE_PATHS, buildExtensionUrl, buildLumnoNewtabUrl, buildNewtabUrl, buildOptionsUrl, classifyExtensionUrl } from './extension-routes';
+import { buildLumnoNewtabUrl, buildNewtabUrl, buildOptionsUrl, classifyExtensionUrl } from './extension-routes';
 
 const chromeApi = {
   runtime: {
@@ -17,9 +17,8 @@ describe('extension routes', () => {
     expect(buildLumnoNewtabUrl(chromeApi, { focus: true })).toBe('chrome-extension://abc/src/newtab/lumno-newtab.html?focus=1');
   });
 
-  it('builds the options and onboarding URLs', () => {
+  it('builds the options URL', () => {
     expect(buildOptionsUrl(chromeApi, 'appearance')).toBe('chrome-extension://abc/src/options/options.html#appearance');
-    expect(buildExtensionUrl(chromeApi, ROUTE_PATHS.onboarding)).toBe('chrome-extension://abc/src/onboarding/onboarding.html');
   });
 
   it('classifies the current, previous and standalone New Tab URLs as New Tab', () => {
@@ -28,9 +27,8 @@ describe('extension routes', () => {
     expect(classifyExtensionUrl('chrome-extension://abc/src/newtab/lumno-newtab.html?focus=1')).toBe('newtab');
   });
 
-  it('classifies the options, onboarding and other extension URLs', () => {
+  it('classifies the options and other extension URLs', () => {
     expect(classifyExtensionUrl('chrome-extension://abc/src/options/options.html#appearance')).toBe('options');
-    expect(classifyExtensionUrl('chrome-extension://abc/src/onboarding/onboarding.html?entry=ext')).toBe('onboarding');
     expect(classifyExtensionUrl('chrome-extension://abc/src/other/page.html')).toBe('other');
   });
 });

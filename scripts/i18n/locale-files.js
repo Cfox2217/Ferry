@@ -1,5 +1,4 @@
-// Reading and writing the UI copy files: _locales/<locale>/messages.json
-// and the translated onboarding copy in src/onboarding/locales/<locale>.json.
+// Reading and writing the UI copy files: _locales/<locale>/messages.json.
 const fs = require('fs');
 const path = require('path');
 const { importSource } = require('../node/source-module');
@@ -13,10 +12,6 @@ const INVISIBLE_CHARACTERS_RE = /[\u00A0\u00AD\u200B-\u200F\u2028\u2029\u202F\u2
 
 function messagesPath(locale) {
   return path.join(REPO_ROOT, '_locales', locale, 'messages.json');
-}
-
-function onboardingPath(locale) {
-  return path.join(REPO_ROOT, 'src', 'onboarding', 'locales', `${locale}.json`);
 }
 
 function readJson(file, fallback) {
@@ -43,14 +38,6 @@ function writeMessages(locale, messages) {
   writeJson(messagesPath(locale), messages);
 }
 
-function readOnboarding(locale) {
-  return readJson(onboardingPath(locale), null);
-}
-
-function writeOnboarding(locale, translations) {
-  writeJson(onboardingPath(locale), translations);
-}
-
 // The UI languages Lumno ships (ids are _locales folders), and those whose
 // copy no native speaker has reviewed yet.
 async function readUiLocales() {
@@ -59,13 +46,6 @@ async function readUiLocales() {
     ids: UI_LOCALES.map((entry) => entry.id),
     machineTranslated: UI_LOCALES.filter((entry) => entry.machineTranslated).map((entry) => entry.id)
   };
-}
-
-// The English onboarding strings every translated onboarding file follows,
-// or the same strings in another locale written in onboarding-content.ts.
-async function readOnboardingSource(locale = SOURCE_LOCALE) {
-  const content = await importSource('src/onboarding/onboarding-content.ts');
-  return content.getOnboardingTranslationSource(locale);
 }
 
 // The {name} tokens a string fills in at runtime.
@@ -82,13 +62,9 @@ module.exports = {
   SOURCE_LOCALE,
   REFERENCE_LOCALE,
   messagesPath,
-  onboardingPath,
   readMessages,
   writeMessages,
-  readOnboarding,
-  writeOnboarding,
   readUiLocales,
-  readOnboardingSource,
   getTemplateTokens,
   countLineBreaks
 };

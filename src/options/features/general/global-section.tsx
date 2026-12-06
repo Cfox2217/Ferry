@@ -1,12 +1,10 @@
-// The top of the General tab: help and feedback with the onboarding guide,
-// the licenses link, the page's language with its translation help, and the
-// update notice. The community links show their bundled copy at once and
+// The top of the General tab: help and feedback, the licenses link, the
+// page's language with its translation help, and the update notice. The community links show their bundled copy at once and
 // the remote copy once it loads.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CommunityLinks } from '../../../domain/community-links';
 import { UI_LOCALES, isMachineTranslatedLocale, updateNoticeEnabled } from '../../../domain/settings';
 import * as COMMUNITY_LINKS from '../../../platform/community-links';
-import * as LumnoMessaging from '../../../platform/messaging';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
 import { useMessages, useOptionsPage } from '../../app/context';
@@ -55,13 +53,6 @@ export function GeneralGlobalSection() {
   }), [t, pageLocale]);
 
   const handlers = useMemo<GeneralGlobalSectionHandlers>(() => ({
-    onOpenOnboarding() {
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOnboardingPage' }, (response) => {
-        if (chrome.runtime.lastError || !response || response.ok === false) {
-          showToast(t('toast_error', '操作失败，请重试。'), true);
-        }
-      });
-    },
     onLanguage(next) {
       locale.choose(next || 'system');
     },
@@ -91,7 +82,6 @@ export function GeneralGlobalSection() {
           label: t('settings_feedback_support_licenses_action', '开源许可'),
           href: links.licenses || DEFAULT_LICENSES_URL
         },
-        onboardingLabel: t('settings_onboarding_tutorial_action', '新手引导'),
         language: {
           title: t('settings_language_title', '语言'),
           machineNote: t('settings_language_machine_note', '此语言由 AI 翻译，如有不准确之处，欢迎反馈。'),

@@ -17,7 +17,7 @@ describe('motion effects setting', () => {
     expect(builtModules('newtab-preload.js')).toContain('src/shared/motion-preload.ts');
   });
 
-  it.each(['src/options/options.html', 'src/onboarding/onboarding.html'])('leaves %s without the New Tab entry-motion preference', (page) => {
+  it.each(['src/options/options.html'])('leaves %s without the New Tab entry-motion preference', (page) => {
     expect(pageModules(page)).not.toContain('src/shared/motion-preload.ts');
   });
 

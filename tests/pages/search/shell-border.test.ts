@@ -57,10 +57,6 @@ describe('Search shell border', () => {
       .some((entry) => /var\(\s*--x-extension-select-menu-border\s*,/.test(entry.style.getPropertyValue('border')))).toBe(true);
   });
 
-  it('borders the onboarding overlay preview with the shared light border', () => {
-    const preview = parseStylesheet('src/onboarding/styles/newtab-preview-sections.css');
-    expect(declarations(preview, '--x-ov-border').some((declaration) => declaration.value.startsWith(`var(${LIGHT}`))).toBe(true);
-  });
 
   it.each([[false, LIGHT], [true, DARK]])('borders the overlay shell with the shared token (dark system: %s)', async (darkSystem, name) => {
     const surface = await openSearchSurface('overlay', { darkSystem });

@@ -11,8 +11,6 @@ import { BUILD_DIR, readRepoJson, readRepoText, recordField, requireRoute } from
 const PAGES = [
   { page: 'newtab.html', entry: 'newtab', preloads: ['newtab-preload', 'cjk-font-faces', 'wallpaper-effect-preload'] },
   { page: 'src/options/options.html', entry: 'options', preloads: ['options-preload', 'cjk-font-faces'] },
-  { page: 'src/onboarding/onboarding.html', entry: 'onboarding', preloads: ['onboarding-preload', 'cjk-font-faces'] },
-  { page: 'src/popup/popup.html', entry: 'popup', preloads: ['cjk-font-faces', 'popup-preload'] }
 ];
 
 function parseHtml(html: string): Document {
@@ -54,7 +52,6 @@ describe('page scripts', () => {
   it('carries the in-page tab switcher view only on the pages that host it', () => {
     expect(readRoute('newtab')).toContain('overlay-tab-switcher');
     expect(readRoute('options')).toContain('overlay-tab-switcher');
-    expect(readRoute('popup')).not.toContain('overlay-tab-switcher');
   });
 
   // The built scripts are production builds and safe under the extension CSP.

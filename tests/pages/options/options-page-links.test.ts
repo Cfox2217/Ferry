@@ -45,14 +45,6 @@ describe('Options page links', () => {
     ]);
   });
 
-  it('opens the onboarding guide from its tile', async () => {
-    const browser = createBrowserFake();
-    await bootOptionsPage(browser);
-    await act(async () => {
-      getElementById('_x_extension_open_onboarding_page_2026_unique_').click();
-    });
-    expect(messagesWith(browser, 'openOnboardingPage')).toEqual([{ action: 'openOnboardingPage' }]);
-  });
 
   it('writes the tab switcher shortcut the way the platform does', async () => {
     await bootOptionsPage(createBrowserFake(), { platform: 'MacIntel' });

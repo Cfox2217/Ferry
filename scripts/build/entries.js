@@ -40,13 +40,7 @@ const ENTRIES = [
   { name: 'options-preload', kind: 'preload', source: 'src/options/options-preload-entry.ts' },
   { name: 'options', kind: 'page', source: 'src/options/options-entry.ts' },
 
-  // Onboarding: its demo overlay is the injected overlay, loaded by the page.
-  { name: 'onboarding-preload', kind: 'preload', source: 'src/shared/scrollbar-mode.ts' },
-  { name: 'onboarding', kind: 'page', source: 'src/onboarding/onboarding-entry.ts' },
 
-  // Toolbar popup
-  { name: 'popup-preload', kind: 'preload', source: 'src/popup/popup-theme-preload.ts' },
-  { name: 'popup', kind: 'page', source: 'src/popup/app/main.ts' },
 
   // Shared by the pages
   { name: 'cjk-font-faces', kind: 'classic', source: 'src/shared/cjk-font-faces.ts' },

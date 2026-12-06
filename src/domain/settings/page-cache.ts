@@ -1,7 +1,7 @@
 // Copies pages keep in their own localStorage or sessionStorage, read
 // before extension storage answers or kept for one tab.
 import { defineSetting } from './define';
-import { custom, opaque } from './schema';
+import { opaque } from './schema';
 
 // The keys the New Tab read at its last start, so the next one can start
 // the same read before its scripts finish loading.
@@ -26,19 +26,12 @@ const newtabLocaleCache = defineSetting({
   schema: opaque()
 });
 
-// The Options and popup theme from their last load, applied before their
-// scripts load.
+// The Options page theme from its last load, applied before its scripts
+// load.
 const optionsThemePreload = defineSetting({
   key: '_x_extension_options_theme_preload_2026_unique_',
   area: 'page',
   schema: opaque()
-});
-
-// Whether the popup's settings were expanded.
-const popupSettingsExpanded = defineSetting({
-  key: 'lumno-popup-settings-expanded',
-  area: 'page',
-  schema: custom((value) => value === true || value === 'true')
 });
 
 // The search state a New Tab hands to the tab it reopens as, so focus and
@@ -64,6 +57,5 @@ export {
   newtabLocaleCache,
   newtabStartupStorageKeys,
   optionsThemePreload,
-  popupSettingsExpanded,
   youtubePipRecoveryReloadAt
 };

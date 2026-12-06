@@ -32,10 +32,7 @@ const BUILD_DIRECTORY = 'dist/chrome/build';
 const ROUTES: Record<string, string[]> = {
   'the New Tab page': ['newtab-preload.js', 'cjk-font-faces.js', 'wallpaper-effect-preload.js', 'newtab.js'],
   'the Options page': ['options-preload.js', 'cjk-font-faces.js', 'options.js'],
-  'the onboarding page': ['onboarding-preload.js', 'cjk-font-faces.js', 'onboarding.js'],
-  // The toolbar popup opens on every click.
-  'the toolbar popup': ['cjk-font-faces.js', 'popup-preload.js', 'popup.js'],
-  // Injected into web pages; the onboarding page loads the overlay for its demo too.
+  // Injected into web pages.
   'the injected overlay': ['injected/icon-font-preload.js', 'injected/overlay.js'],
   'the injected tab switcher': ['injected/icon-font-preload.js', 'injected/tab-switcher.js'],
   'the service worker': ['background.js']
@@ -53,8 +50,6 @@ const KINDS: ReadonlyArray<keyof Size> = ['uncompressed', 'gzip'];
 const CEILINGS: Record<string, Size> = {
   'the New Tab page': { uncompressed: 1875, gzip: 565 },
   'the Options page': { uncompressed: 810, gzip: 240 },
-  'the onboarding page': { uncompressed: 415, gzip: 125 },
-  'the toolbar popup': { uncompressed: 320, gzip: 100 },
   'the injected overlay': { uncompressed: 875, gzip: 260 },
   'the injected tab switcher': { uncompressed: 265, gzip: 85 },
   'the service worker': { uncompressed: 570, gzip: 180 }

@@ -11,7 +11,6 @@ import { readRepoText } from './repository';
 
 const newtab = parsePageCss('newtab.html');
 const options = parsePageCss('src/options/options.html');
-const onboarding = parsePageCss('src/onboarding/onboarding.html');
 const tooltip = parseCss(readStylesheetSource('src/shared/ui/tooltip.css'));
 const cursorTooltip = parseCss(readStylesheetSource('src/shared/ui/cursor-tooltip.css'));
 const featureHints = parseCss(readStylesheetSource('src/shared/ui/feature-hints.css'));
@@ -204,7 +203,6 @@ describe('interaction cursors', () => {
     it('point at every enabled control, React islands on New Tab included', () => {
       expectDeclared(newtab, on(NEWTAB_SCOPE, ENABLED_CONTROLS), 'cursor', 'pointer');
       expectDeclared(options, ENABLED_CONTROLS, 'cursor', 'pointer');
-      expectDeclared(onboarding, ENABLED_CONTROLS, 'cursor', 'pointer');
       expectDeclared(overlayShell, on(PANEL, ENABLED_CONTROLS), 'cursor', 'pointer');
     });
 
@@ -216,14 +214,12 @@ describe('interaction cursors', () => {
     it('let control contents inherit the control cursor', () => {
       expectCursorInheritance(newtab, on(NEWTAB_SCOPE, CONTROL_CONTENTS));
       expectCursorInheritance(options, CONTROL_CONTENTS);
-      expectCursorInheritance(onboarding, CONTROL_CONTENTS);
       expectCursorInheritance(overlayShell, [...on(PANEL, CONTROL_CONTENTS), `${PANEL} .x-ov-suggestion-item *`]);
     });
 
     it('keep decorative icons outside hit testing', () => {
       expectDeclared(newtab, on(NEWTAB_SCOPE, CONTROL_ICONS), 'pointer-events', 'none');
       expectDeclared(options, CONTROL_ICONS, 'pointer-events', 'none');
-      expectDeclared(onboarding, CONTROL_ICONS, 'pointer-events', 'none');
       expectDeclared(overlayShell, [...on(PANEL, CONTROL_ICONS), `${PANEL} .x-ov-suggestion-item .ri-icon`], 'pointer-events', 'none');
     });
 

@@ -40,17 +40,6 @@ describe('Result action styles', () => {
       .toEqual(['transparent', '0', '0', 'flex-end', 'right']);
   });
 
-  it('lays out the onboarding previews the same way', () => {
-    const css = parsePageCss('src/onboarding/onboarding.html');
-    expect(rule(css, '.newtab-preview-viewport .x-nt-suggestion-right').get('gap')).toBe('0');
-    const visible = rule(css, '.newtab-preview-viewport .x-nt-suggestion-utility-slot[data-visible="true"]');
-    expect([visible.get('width'), visible.get('margin-left')]).toEqual(['22px', '3px']);
-    expect(rule(css, '.newtab-preview-viewport .x-nt-suggestion-utility-slot[data-visible="true"][data-leading="true"]').get('margin-left')).toBe('10px');
-    ['.newtab-preview-viewport .x-nt-suggestion-action-tag', '.site-search-demo-result .x-ov-action-tag'].forEach((selector) => {
-      const tag = rule(css, selector);
-      expect(['border', 'height', 'padding', 'border-radius'].map((name) => tag.get(name))).toEqual(['0', 'auto', '4px 8px', '8px']);
-    });
-  });
 });
 
 const LOCAL = [

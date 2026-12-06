@@ -77,19 +77,6 @@ describe('Options General global section', () => {
       .toBe('https://github.com/kubai087/lumno-extension/blob/main/THIRD_PARTY_NOTICES.md');
   });
 
-  it('puts the onboarding guide beside the Help Center card and opens it', () => {
-    const { host, sendMessage } = setUp();
-    const guide = getTag(host, '#_x_extension_open_onboarding_page_2026_unique_', 'button');
-    expect(guide.parentElement?.lastElementChild).toBe(guide);
-    expect(guide.closest('nav._x_extension_feedback_support_links_2026_unique_')).not.toBeNull();
-    // A tile like the feedback channels, with its own icon and no external-link mark.
-    expect(guide.classList.contains('_x_extension_feedback_support_link_2026_unique_')).toBe(true);
-    expect(guide.textContent).toBe('新手引导');
-    expect(guide.querySelector('i.ri-compass-3-line')).not.toBeNull();
-    expect(guide.querySelector('.ri-external-link-line')).toBeNull();
-    act(() => guide.click());
-    expect(sendMessage.mock.calls.map(([message]) => message)).toEqual([{ action: 'openOnboardingPage' }]);
-  });
 
   it('keeps the update notice on by default and saves a change', async () => {
     const { host, writes, settings } = setUp();

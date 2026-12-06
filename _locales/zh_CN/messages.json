@@ -3867,10 +3867,10 @@
     "message": "已取消置顶"
   },
   "settings_tab_bookmark_sync": {
-    "message": "书签同步"
+    "message": "同步"
   },
   "bookmark_sync_title": {
-    "message": "书签同步"
+    "message": "同步"
   },
   "bookmark_sync_desc": {
     "message": "把选中的书签文件夹同步到你自己的 WebDAV 服务器。只同步书签；设置只保存在本机。"

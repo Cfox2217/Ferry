@@ -330,11 +330,6 @@ export function maybeAutoSelectRestrictedBrowserSetting(tab: UrlTabLike | null |
   }
 }
 
-export function isLumnoOnboardingUrl(url: unknown): boolean {
-  return EXTENSION_ROUTES.isOnboardingUrl(url) &&
-    isOwnExtensionUrl(url);
-}
-
 export function getOwnExtensionFaviconUrl(): string {
   if (!chrome || !chrome.runtime || typeof chrome.runtime.getURL !== 'function') {
     return '';

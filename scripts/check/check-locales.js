@@ -86,13 +86,6 @@ async function main() {
     .forEach((name) => report(name, 'has a _locales folder but is not in UI_LOCALES (src/domain/settings/locale.ts)'));
 
   const sourceMessages = flattenMessages(files.readMessages(files.SOURCE_LOCALE));
-  const onboardingSource = await files.readOnboardingSource();
-  const onboardingDir = path.dirname(files.onboardingPath(files.SOURCE_LOCALE));
-  const onboardingFiles = fs.existsSync(onboardingDir)
-    ? fs.readdirSync(onboardingDir).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))
-    : [];
-  onboardingFiles.filter((name) => !onlyLocales.length && !uiLocales.machineTranslated.includes(name))
-    .forEach((name) => report(name, 'has an onboarding locale file but its onboarding copy is written in onboarding-content.ts'));
 
   onlyLocales.filter((locale) => !uiLocales.ids.includes(locale))
     .forEach((locale) => report(locale, 'is not in UI_LOCALES (src/domain/settings/locale.ts)'));
@@ -115,14 +108,6 @@ async function main() {
         report(locale, `${key} is ${length} characters; the store allows ${limit}`);
       }
     });
-    if (uiLocales.machineTranslated.includes(locale)) {
-      const onboarding = files.readOnboarding(locale);
-      if (!onboarding) {
-        report(locale, `has no ${path.relative(files.REPO_ROOT, files.onboardingPath(locale))}`);
-        return;
-      }
-      compareCopy(locale, 'onboarding', onboardingSource, onboarding);
-    }
   });
 
   if (pending.length > 0) {
