@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectElement, getElement, getTags } from '../../../../tests/fakes/dom';
 import { cleanUpOptionsViews, renderOptionsView } from '../../../../tests/fakes/options-page';
-import { LabsTab } from '../labs/labs-tab';
 import { GeneralTab } from './general-tab';
 
 const UPDATE_NOTICE = '_x_extension_update_notice_toggle_2026_unique_';
@@ -48,9 +47,4 @@ describe('Options General tab', () => {
     expect(isBefore(sources, limit) && isBefore(limit, openTabs)).toBe(true);
   });
 
-  it('leaves picture-in-picture and the tab switcher out of Labs', () => {
-    const { host } = renderOptionsView(<LabsTab />);
-    expect(host.querySelector(`#${AUTO_PIP}`)).toBeNull();
-    expect(host.querySelector(`#${TAB_SWITCHER}`)).toBeNull();
-  });
 });

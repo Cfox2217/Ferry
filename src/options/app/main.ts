@@ -14,7 +14,6 @@ import { APPEARANCE_TAB_SETTINGS } from '../features/appearance/appearance-tab';
 import { PageTheme } from '../features/appearance/page-theme';
 import { BLACKLIST_TAB_SETTINGS } from '../features/blacklist/blacklist-tab';
 import { GENERAL_TAB_SETTINGS } from '../features/general/general-tab';
-import { LABS_TAB_SETTINGS } from '../features/labs/labs-tab';
 import { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { loadExtensionLocaleMessages } from '../../shared/i18n/locale-messages';
 import { OptionsNavigation } from '../features/navigation/navigation';
@@ -129,7 +128,6 @@ function start(host: HTMLElement): void {
     ...APPEARANCE_TAB_SETTINGS,
     ...SEARCH_SOURCES_TAB_SETTINGS,
     ...BLACKLIST_TAB_SETTINGS,
-    ...LABS_TAB_SETTINGS,
     SETTINGS.searchSourceOrder,
     SETTINGS.language,
     SETTINGS.themeMode
