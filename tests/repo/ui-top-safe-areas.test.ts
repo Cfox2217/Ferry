@@ -67,14 +67,6 @@ describe('top safe areas', () => {
     it('keeps toasts below the top safe area', () => {
       expect(rule(options, '._x_extension_toast_2024_unique_').get('--x-lumno-toast-top')).toBe('max(24px, calc(env(safe-area-inset-top) + 12px))');
     });
-
-    it('scrolls dialogs inside safe-area-aware masks', () => {
-      const mask = rule(options, '._x_extension_confirm_mask_2024_unique_');
-
-      expect(anyDeclaration(mask, /env\(safe-area-inset-top\)/)).toBe(true);
-      expect([mask.get('overflow'), mask.get('overscroll-behavior')]).toEqual(['auto', 'contain']);
-      expect(rule(options, '._x_extension_confirm_dialog_2024_unique_').get('max-height')).toMatch(/^calc\(100dvh/);
-    });
   });
 
 });

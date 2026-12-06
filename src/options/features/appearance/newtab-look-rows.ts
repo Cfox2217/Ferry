@@ -271,7 +271,6 @@ function getNewtabLookRows(t: GetMessage, values: NewtabLookValues): SettingsRow
       title: { text: topContentTitle },
       groupId: '_x_extension_newtab_top_content_tabs_wrap_2026_unique_',
       ariaLabel: topContentTitle,
-      groupClassName: '_x_extension_top_content_tabs_2026_unique_',
       segmented: { activeValue: values.topContent, dataAttribute: 'data-newtab-top-content', items: getTopContentItems(t) }
     },
     {

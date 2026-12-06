@@ -241,9 +241,8 @@ describe('the shortcut editor beside the other floating surfaces', () => {
     });
   });
 
-  it('shares continuous corners with New Tab\'s floating panels and Settings\' dialog', () => {
+  it('draws continuous corners on its floating panels', () => {
     ['.x-nt-wallpaper-panel', '.x-nt-bookmark-cascade-level']
       .forEach((selector) => expect(hasContinuousCorners(newtab, selector), selector).toBe(true));
-    expect(hasContinuousCorners(options, '._x_extension_confirm_dialog_2024_unique_')).toBe(true);
   });
 });

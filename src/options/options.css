@@ -233,7 +233,9 @@ body[data-theme="light"] {
   --settings-content-gap: 16px;
   --settings-row-gap: 8px;
   --settings-row-block-space: 12px;
-  --settings-section-header-height: 30px;
+  /* A select, a segmented control or a slider with its padding: the least
+     any row is tall, so a switch alone does not draw its row tighter. */
+  --settings-row-min-height: calc(32px + var(--settings-row-block-space) * 2);
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
   border-radius: var(--settings-panel-radius);
@@ -543,6 +545,8 @@ body[data-theme="dark"] ._x_extension_tabs_indicator_2024_unique_ {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
+  box-sizing: border-box;
+  min-height: var(--settings-row-min-height, 56px);
   padding: var(--settings-row-block-space) var(--settings-content-edge-space);
   border-radius: var(--lumno-radius-2xl);
   border: none;
@@ -574,7 +578,6 @@ body[data-theme="dark"] ._x_extension_tabs_indicator_2024_unique_ {
 ._x_extension_setting_title_with_icon_2024_unique_ > button[hidden] {
   display: none;
 }
-/* Group headers whose explanation lives in an info tooltip next to the title. */
 ._x_extension_setting_desc_2024_unique_ {
   font-size: var(--settings-option-desc-font-size);
   line-height: 1.5;
@@ -623,73 +626,6 @@ body[data-theme="dark"] ._x_extension_tabs_indicator_2024_unique_ {
   line-height: 24px;
   margin: 0;
   color: var(--panel-text);
-}
-._x_extension_section_header_2026_unique_ {
-  min-height: var(--settings-section-header-height);
-}
-/* The Help Center card, then the tiles, as one block of cards at the top of the tab,
-   as far from the panel's top edge as from its sides. */
-/* The Help Center spans every column but the last, which the onboarding guide takes. */
-/* A step up from the tiles: taller, with its icon on a white square. */
-/* A card's own label, beside its icon, takes the free space and gives way first. */
-/* A card's trailing mark, e.g. the WeChat group's QR code. */
-/* The title's link covers the whole card; the ask hint sits above it to stay hoverable. */
-/* The tiles sit as one row of equal cards, however many the locale shows. */
-/* The leading icon sits on a white square, a smaller take on the cards above. */
-/* A quiet text button, like the licenses link: no surface until hover. */
-._x_extension_shortcut_submit_2024_unique_._x_extension_feedback_support_action_2026_unique_ {
-  --settings-button-min-height: 28px;
-  --settings-button-padding: 0 10px;
-  --settings-button-gap: 5px;
-  --settings-button-border-color: transparent;
-  --settings-button-bg: transparent;
-  --settings-button-color: rgba(107, 114, 128, 0.86);
-  --settings-button-shadow: none;
-  --settings-button-hover-bg: rgba(15, 23, 42, 0.045);
-  --settings-button-hover-color: var(--panel-text);
-  --settings-button-hover-shadow: none;
-  --settings-button-font-size: 12px;
-  flex-shrink: 0;
-  align-self: center;
-  line-height: 1;
-  white-space: nowrap;
-  text-decoration: none;
-}
-/* The WeChat group QR opens in place, under its button. */
-/* Beside the Help Center the card takes the last column, so its QR opens toward the left. */
-/* "Improve translation" beside the language picker: report a string or download the sheet. */
-#_x_extension_translation_help_2026_unique_ {
-  margin-left: auto;
-  display: flex;
-  flex-shrink: 0;
-}
-#_x_extension_translation_help_2026_unique_:empty {
-  display: none;
-}
-/* Words in the Help Center description: hover or focus plays a small demo of lm → Tab → question → pages.
-   Unbroken, so the popover can hang from where the words start. */
-._x_extension_help_ask_demo_field_2026_unique_ > .ri-icon {
-  flex: 0 0 auto;
-  color: var(--panel-subtext);
-}
-/* Like a real input, a long question keeps its end (and the caret) in view. */
-/* Floats at the right end so it never takes room from the typed text. */
-/* Bars the size of the rows they stand in for; they shimmer while the question is typed. */
-@keyframes x-help-ask-skeleton {
-  50% { opacity: 0.45; }
-}
-@keyframes x-help-ask-caret {
-  50% { opacity: 0; }
-}
-@keyframes x-help-ask-chip-in {
-  from { opacity: 0; transform: scale(0.85); }
-}
-/* Reduced motion: the demo's caret, chips and skeleton hold still instead of looping. */
-/* The licenses link takes the free space, so it sits alone at the right. */
-._x_extension_section_header_2026_unique_ > ._x_extension_licenses_link_2026_unique_ {
-  /* An <a>, so it would miss the 400 weight Options gives every button. */
-  --settings-button-font-weight: 400;
-  margin-left: auto;
 }
 /* Tone-only variables stay single-class so the compact size modifier can
    override them. */
@@ -806,16 +742,11 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   white-space: nowrap;
   opacity: 0.84;
 }
-._x_extension_shortcut_restricted_subrow_2026_unique_ > ._x_extension_inline_tabs_2024_unique_ {
-  margin-left: auto;
-  flex-shrink: 0;
-}
+/* A row that folds with the switch above it sits on the same left edge as
+   every other row: the folding shows what belongs together, not an indent. */
 ._x_extension_setting_subrow_2026_unique_ {
   width: 100%;
   box-sizing: border-box;
-}
-._x_extension_setting_subrow_2026_unique_ > div:first-child {
-  margin-left: 28px;
 }
 ._x_extension_setting_subrow_2026_unique_[data-disabled="true"] {
   opacity: 0.5;
@@ -856,27 +787,14 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
     transition: none;
   }
 }
-._x_extension_setting_row_2024_unique_[data-unsupported="true"] > * {
-  opacity: 0.5;
-}
 ._x_extension_setting_group_row_2026_unique_ {
   min-height: calc(var(--switch-height, 24px) + var(--settings-row-block-space) * 2);
   box-sizing: border-box;
-}
-._x_extension_selection_provider_row_2026_unique_ ._x_extension_custom_select_2024_unique_ {
-  min-width: 172px;
-}
-._x_extension_selection_provider_row_2026_unique_ ._x_extension_select_trigger_2024_unique_ {
-  min-width: 172px;
 }
 ._x_extension_setting_row_compact_2024_unique_ {
   align-items: center;
 }
 ._x_extension_setting_row_compact_2024_unique_ ._x_extension_setting_title_with_icon_2024_unique_ {
-  align-items: center;
-}
-._x_extension_setting_row_compact_2024_unique_ ._x_extension_setting_left_2024_unique_ {
-  display: flex;
   align-items: center;
 }
 /* A row's trailing controls when a link sits before its switch. */
@@ -898,13 +816,10 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
 }
 #_x_extension_bookmark_rows_control_2026_unique_,
 #_x_extension_bookmark_columns_control_2026_unique_,
-#_x_extension_newtab_time_font_weight_control_2026_unique_,
 #_x_extension_newtab_time_font_size_control_2026_unique_,
-#_x_extension_newtab_time_opacity_control_2026_unique_,
 #_x_extension_newtab_shortcut_columns_control_2026_unique_,
 #_x_extension_newtab_shortcut_size_control_2026_unique_,
-#_x_extension_newtab_shortcut_gap_control_2026_unique_,
-#_x_extension_search_result_display_limit_control_2026_unique_ {
+#_x_extension_newtab_shortcut_gap_control_2026_unique_ {
   width: 210px;
   min-width: 170px;
 }
@@ -942,7 +857,6 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   --settings-button-font-size: 13px;
   --settings-button-min-height: 32px;
 }
-/* Switch geometry and colors live in ../shared/switch.css. */
 ._x_extension_shortcut_input_2024_unique_._x_extension_range_slider_value_input_2026_unique_ {
   appearance: textfield;
   font-variant-numeric: tabular-nums;
@@ -954,14 +868,7 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   appearance: none;
   -webkit-appearance: none;
 }
-/* A switch inside a list group lines up with the group's title and cards. */
-._x_extension_shortcut_group_2024_unique_ > ._x_extension_setting_row_2024_unique_ {
-  padding-inline: 0;
-}
-._x_extension_shortcut_group_title_2024_unique_._x_extension_section_title_2024_unique_ {
-  font-size: var(--lumno-font-size-xl);
-  font-weight: 550;
-}
+
 ._x_extension_shortcut_group_action_2024_unique_ {
   all: unset;
   cursor: pointer;
@@ -1041,28 +948,6 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
     background: var(--lumno-color-hover);
   }
 }
-@keyframes _x_extension_duplicate_flash_2024_unique_ {
-  0% {
-    border-color: var(--tab-border);
-    box-shadow: none;
-  }
-  55% {
-    border-color: var(--duplicate-flash);
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
-  }
-  100% {
-    border-color: var(--tab-border);
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-  }
-}
-/*
- * Collapsed, the editor also gives back its padding, divider and the item's 12px row gap,
- * so a closed card keeps equal top and bottom padding.
- * Every accordion here animates its real height on the shared accordion timing, so a
- * card moves the same way however tall its editor is. Once a close has finished, the
- * contents drop out of style, layout and paint, so closed editors cost nothing.
- */
-/* Clear actions sit at the right edge of their header, so the bubble grows leftward. */
 ._x_extension_popconfirm_text_2024_unique_ {
   font-size: var(--lumno-font-size-sm);
   color: var(--panel-text);
@@ -1075,83 +960,9 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   justify-content: flex-end;
   gap: 8px;
 }
-/* The export bubble holds a sentence and the two things a file may carry. */
-/* The form follows its fields' height, which runs on the accordion timing. */
 /* Toast look comes from ../shared/toast.css; Options only clears the notch. */
 ._x_extension_toast_2024_unique_ {
   --x-lumno-toast-top: max(24px, calc(env(safe-area-inset-top) + 12px));
-}
-._x_extension_confirm_mask_2024_unique_ {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--lumno-z-modal);
-  opacity: 0;
-  padding:
-    max(16px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
-  box-sizing: border-box;
-  overflow: auto;
-  overscroll-behavior: contain;
-  transition: opacity var(--lumno-duration-xs) ease;
-}
-._x_extension_confirm_mask_2024_unique_[data-show="true"] {
-  display: flex;
-  opacity: 1;
-}
-._x_extension_confirm_mask_2024_unique_:not([data-show="true"]) ._x_extension_confirm_dialog_2024_unique_ {
-  opacity: 0;
-  transform: translateY(10px) scale(0.985);
-}
-._x_extension_confirm_mask_2024_unique_[data-show="true"] ._x_extension_confirm_dialog_2024_unique_ {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-._x_extension_confirm_dialog_2024_unique_ {
-  min-width: 280px;
-  max-width: 360px;
-  background: #ffffff;
-  color: #0f172a;
-  border-radius: var(--lumno-radius-dialog);
-  padding: 16px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  overflow: hidden auto;
-  transform: translate(0, 0) scale(1);
-  opacity: 1;
-  transition: transform 420ms var(--lumno-ease-emphasized), opacity 360ms ease;
-}
-#_x_extension_settings_panel_2024_unique_[data-theme="dark"] + ._x_extension_confirm_mask_2024_unique_ ._x_extension_confirm_dialog_2024_unique_,
-body[data-theme="dark"] ._x_extension_confirm_dialog_2024_unique_ {
-  background: #0b1120;
-  color: #e5e7eb;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-}
-._x_extension_confirm_message_2024_unique_ {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: inherit;
-}
-._x_extension_confirm_actions_2024_unique_ {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-._x_extension_confirm_actions_2024_unique_ ._x_extension_shortcut_edit_2024_unique_ {
-  font-size: var(--lumno-font-size-sm);
-  padding: 6px 12px;
-}
-._x_extension_confirm_actions_2024_unique_ ._x_extension_shortcut_submit_2024_unique_ {
-  --settings-button-font-size: 12px;
-  --settings-button-padding: 6px 12px;
 }
 ._x_extension_shortcut_input_2024_unique_ {
   box-sizing: border-box;
@@ -1233,23 +1044,6 @@ body[data-theme="dark"] ._x_extension_confirm_dialog_2024_unique_ {
   position: relative;
   transform: scale(1);
 }
-._x_extension_shortcut_save_2024_unique_._x_extension_shortcut_save_pulse_2024_unique_ {
-  animation: _x_extension_save_pulse_2024_unique_ 320ms ease;
-}
-@keyframes _x_extension_save_pulse_2024_unique_ {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.05);
-  }
-  65% {
-    transform: scale(0.96);
-  }
-  100% {
-    transform: scale(1.02);
-  }
-}
 ._x_extension_shortcut_submit_2024_unique_:focus-visible {
   outline: 2px solid var(--lumno-color-focus-ring);
   outline-offset: 2px;
@@ -1277,9 +1071,6 @@ body[data-theme="dark"] ._x_extension_confirm_dialog_2024_unique_ {
   transform: translateY(1px) scale(0.98);
   filter: brightness(0.95);
 }
-._x_extension_sync_icon_faded_2024_unique_ .ri-icon {
-  opacity: 0.5;
-}
 body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   --settings-button-bg: color-mix(in srgb, var(--control-bg) 90%, #475569 10%);
   --settings-button-color: var(--panel-text);
@@ -1305,10 +1096,7 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   --settings-button-hover-shadow: var(--lumno-shadow-primary-pressed);
   --settings-button-before-shadow: var(--lumno-shadow-primary-sheen-pressed);
 }
-/* Size modifier: matches the 32px inputs, selects and tabs. Combine with any tone (primary / secondary / ghost). */
-._x_extension_shortcut_compact_2026_unique_ .ri-icon {
-  --ri-size: 14px;
-}
+
 /* Remix glyphs keep 1-3px of side bearing inside their box, so an edge icon
    reads as extra padding; pull it toward the edge to balance the text side. */
 ._x_extension_shortcut_submit_2024_unique_ > .ri-icon:first-child {
@@ -1316,13 +1104,6 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
 }
 ._x_extension_shortcut_submit_2024_unique_ > * + .ri-icon:last-child {
   margin-inline-end: -2px;
-}
-._x_extension_shortcut_form_trigger_2024_unique_ ._x_extension_shortcut_submit_2024_unique_ {
-  align-self: center;
-  --settings-button-bg: transparent;
-  --settings-button-color: var(--panel-text);
-  --settings-button-shadow: none;
-  --settings-button-hover-bg: var(--tab-bg);
 }
 ._x_extension_theme_picker_2024_unique_ {
   display: flex;
@@ -1382,17 +1163,17 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
 #_x_extension_settings_panel_2024_unique_[data-theme="dark"] ._x_extension_theme_option_2024_unique_:not([data-active="true"]) {
   color: #a3a3a3;
 }
+/* A segmented control: every segment as wide as the longest label, so the
+   divisions of the control fall at even measures whatever the language. */
 ._x_extension_inline_tabs_2024_unique_ {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 0;
   padding: 1px;
 }
-._x_extension_top_content_tabs_2026_unique_ {
-  flex: 0 0 auto;
-  gap: 0;
-}
-._x_extension_top_content_tabs_2026_unique_ ._x_extension_theme_option_2024_unique_ {
-  padding-left: 9px;
-  padding-right: 9px;
+._x_extension_inline_tabs_2024_unique_ ._x_extension_theme_option_2024_unique_ {
+  justify-content: center;
   white-space: nowrap;
 }
 ._x_extension_theme_gallery_2026_unique_ {
@@ -1528,32 +1309,23 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   ._x_extension_shortcuts_actions_2024_unique_ {
     justify-content: flex-start;
   }
-  ._x_extension_setting_subrow_2026_unique_ > div:first-child {
-    margin-left: 12px;
-  }
 }
 @media (max-width: 480px) {
   #_x_extension_bookmark_rows_setting_row_2026_unique_,
   #_x_extension_bookmark_columns_setting_row_2026_unique_,
-  #_x_extension_newtab_time_font_weight_row_2026_unique_,
   #_x_extension_newtab_time_font_size_row_2026_unique_,
-  #_x_extension_newtab_time_opacity_row_2026_unique_,
   #_x_extension_newtab_shortcut_columns_setting_row_2026_unique_,
   #_x_extension_newtab_shortcut_size_setting_row_2026_unique_,
-  #_x_extension_newtab_shortcut_gap_setting_row_2026_unique_,
-  #_x_extension_search_result_display_limit_setting_row_2026_unique_ {
+  #_x_extension_newtab_shortcut_gap_setting_row_2026_unique_ {
     align-items: flex-start;
     flex-direction: column;
   }
   #_x_extension_bookmark_rows_control_2026_unique_,
   #_x_extension_bookmark_columns_control_2026_unique_,
-  #_x_extension_newtab_time_font_weight_control_2026_unique_,
   #_x_extension_newtab_time_font_size_control_2026_unique_,
-  #_x_extension_newtab_time_opacity_control_2026_unique_,
   #_x_extension_newtab_shortcut_columns_control_2026_unique_,
   #_x_extension_newtab_shortcut_size_control_2026_unique_,
-  #_x_extension_newtab_shortcut_gap_control_2026_unique_,
-  #_x_extension_search_result_display_limit_control_2026_unique_ {
+  #_x_extension_newtab_shortcut_gap_control_2026_unique_ {
     min-width: 0;
     width: 100%;
   }
@@ -1614,22 +1386,9 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
     margin-left: 0;
     justify-content: flex-start;
   }
-  ._x_extension_setting_subrow_2026_unique_ > :is(
-    ._x_extension_select_wrap_2024_unique_,
-    ._x_extension_inline_tabs_2024_unique_
-  ),
-  ._x_extension_shortcut_restricted_subrow_2026_unique_ > ._x_extension_inline_tabs_2024_unique_ {
-    margin-left: 12px;
-  }
-  ._x_extension_selection_provider_row_2026_unique_ :is(
-    ._x_extension_custom_select_2024_unique_,
-    ._x_extension_select_trigger_2024_unique_
-  ) {
-    min-width: 0;
-  }
+  /* A full-width segmented control keeps its segments even; long labels may
+     overflow their segment instead of widening the control past the panel. */
   ._x_extension_setting_row_2024_unique_ > ._x_extension_inline_tabs_2024_unique_ ._x_extension_theme_option_2024_unique_ {
-    flex: 1 1 auto;
-    justify-content: center;
     min-width: 0;
     text-align: center;
   }
@@ -1711,21 +1470,13 @@ button[aria-busy="true"]:disabled,
 .ri-size-20 { --ri-size: 20px; }
 .ri-size-24 { --ri-size: 24px; }
 .ri-size-28 { --ri-size: 28px; }
-/* The shortcut sync summary wraps under the title instead of pushing the
-   buttons onto two rows. */
-._x_extension_browser_sync_row_2026_unique_ > ._x_extension_sync_actions_2024_unique_ {
-  flex-shrink: 0;
-}
+
 ._x_extension_setting_divider_2024_unique_ {
   height: 0.5px;
   width: calc(100% - 2 * var(--settings-content-edge-space));
   margin: 0 var(--settings-content-edge-space);
   background: var(--setting-divider);
   border-radius: var(--lumno-radius-pill);
-}
-._x_extension_shortcuts_section_2024_unique_ > ._x_extension_setting_divider_wrap_2024_unique_ > ._x_extension_setting_divider_2024_unique_ {
-  width: 100%;
-  margin: 0;
 }
 /* Rows sit 8px apart, so the divider wrap carries the extra air between sections. */
 ._x_extension_setting_divider_wrap_2024_unique_ {
@@ -1742,11 +1493,7 @@ button[aria-busy="true"]:disabled,
   font-weight: 400;
 }
 
-/* Search sources order: rows and chips drag (LumnoSortableDrag); rows also
-   get move buttons that show while the row is hovered or focused, in space
-   the row already reserves, so nothing shifts. */
-/* While the pointer rests where a press would drag (not on a control), a
-   handle fades in at the left and the text slides over to make room. */
+/* A dragged order chip lifts off the row. */
 ._x_extension_order_chip_2026_unique_[data-sort-dragging="true"] {
   cursor: grabbing;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
@@ -1804,9 +1551,7 @@ button[aria-busy="true"]:disabled,
 }
 
 /* Keep this last: `all: unset` in component resets also clears corner-shape. */
-@supports (corner-shape: superellipse(1.25)) {
-  ._x_extension_confirm_dialog_2024_unique_,
-.settings-bg-light,
+@supports (corner-shape: superellipse(1.25)) {.settings-bg-light,
 #_x_extension_settings_panel_2024_unique_,
 #_x_extension_settings_panel_2024_unique_::before,
 ._x_extension_settings_tabs_frame_2026_unique_,

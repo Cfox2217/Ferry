@@ -11,7 +11,7 @@ import { RemixIcon } from '../../shared/react/remix-icon';
 export interface SettingsRowLook {
   // Rows are compact unless set to false.
   compact?: boolean;
-  // Indented under the row above it.
+  // Folds with the switch above it, on the same left edge as every other row.
   subrow?: boolean;
   // A label row that heads the sub-rows after it.
   group?: boolean;
@@ -68,7 +68,6 @@ export type SettingsRowModel =
     // The option group's own id and accessible name.
     groupId: string;
     ariaLabel: string;
-    groupClassName?: string;
     segmented: SegmentedControlRenderModel;
   })
   | (SettingsRowLook & {
@@ -320,8 +319,7 @@ function SettingsRow({ row, handlers }: { row: SettingsRowModel; handlers: Setti
           <RowTitle description={row.description} title={row.title} />
           <div
             aria-label={row.ariaLabel}
-            className={['_x_extension_theme_picker_2024_unique_ _x_extension_inline_tabs_2024_unique_', row.groupClassName]
-              .filter(Boolean).join(' ')}
+            className="_x_extension_theme_picker_2024_unique_ _x_extension_inline_tabs_2024_unique_"
             id={row.groupId}
             role="radiogroup"
           >
