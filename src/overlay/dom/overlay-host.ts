@@ -40,7 +40,7 @@ function createOverlayHost(
     border: 0 !important;
     box-sizing: border-box !important;
     color: initial !important;
-    font-family: 'Lumno Open Sans', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', sans-serif !important;
     font-size: 16px !important;
     font-style: normal !important;
     font-variant: normal !important;

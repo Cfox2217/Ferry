@@ -1,6 +1,5 @@
 // The options a select menu offers, and how the menu reads them: filtering,
-// keyboard steps over enabled options, and the lengths and font previews
-// its styles take.
+// keyboard steps over enabled options, and the lengths its styles take.
 import type { RemixIconName } from '../../ui/remix-icon';
 
 interface SelectMenuOption {
@@ -12,8 +11,6 @@ interface SelectMenuOption {
   checked?: boolean;
   disabled?: boolean;
   dividerBefore?: boolean;
-  /** Renders the label in this family, so a font picker previews each face. */
-  fontFamily?: string;
   groupTitle?: string;
   iconName?: RemixIconName;
   /** Image icon (for example a site tile); takes precedence over `iconName`. */
@@ -37,12 +34,6 @@ function filterOptions(
     option.label.toLowerCase().includes(needle) ||
     option.value.toLowerCase().includes(needle)
   );
-}
-
-// Quoted so families such as "3270 Nerd Font" parse; a face the device lacks
-// falls back to the menu's own stack rather than the browser default.
-function getFontPreviewFamily(family: string): string {
-  return `"${family.replace(/["\\]/g, '\\$&')}", var(--lumno-font-sans, sans-serif)`;
 }
 
 // Options that pick the menu's value, not actions or checkboxes.
@@ -83,4 +74,4 @@ function toCssLength(value: number | string | undefined, fallback: string): stri
 }
 
 export type { SelectMenuOption };
-export { filterOptions, findNextEnabledOptionIndex, getFontPreviewFamily, isValueOption, toCssLength };
+export { filterOptions, findNextEnabledOptionIndex, isValueOption, toCssLength };

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { SETTINGS_SCHEMA_VERSION } from '../domain/settings/migrations';
-import { overlayFontFamily } from '../domain/settings/overlay-panel';
 import { LANGUAGE_MESSAGES_KEY } from '../domain/settings/removed';
 import { settingsSchemaVersion } from '../domain/settings/sync-state';
 import type { StorageItems, StorageKeys } from '../domain/storage-port';
@@ -11,6 +10,7 @@ import {
   BOOKMARK_TOPBAR_SYNC,
   LANGUAGE_MESSAGES_CACHE,
   LEGACY_ICON_CACHES,
+  OVERLAY_FONT_LOCAL,
   OVERLAY_FONT_SYNC,
   SHARED_SYNC_PREFERENCES
 } from '../../tests/fakes/older-device-settings';
@@ -65,15 +65,15 @@ function createChrome(options: { sync?: StorageItems; local?: StorageItems; fail
 }
 
 describe('running the settings migrations', () => {
-  it('cleans an old device, keeps its own font choice, and writes nothing on the next start', async () => {
+  it('cleans an old device, drops the removed font choice, and writes nothing on the next start', async () => {
     const { chrome, sync, local } = createChrome({
       sync: { ...SHARED_SYNC_PREFERENCES, ...AI_SEARCH_SYNC, ...BOOKMARK_TOPBAR_SYNC, ...OVERLAY_FONT_SYNC },
-      local: { [LANGUAGE_MESSAGES_KEY]: LANGUAGE_MESSAGES_CACHE, ...AI_SEARCH_LOCAL, ...LEGACY_ICON_CACHES, [overlayFontFamily.key]: 'PingFang SC' }
+      local: { [LANGUAGE_MESSAGES_KEY]: LANGUAGE_MESSAGES_CACHE, ...AI_SEARCH_LOCAL, ...LEGACY_ICON_CACHES, ...OVERLAY_FONT_LOCAL }
     });
 
     expect(await runSettingsMigrations(chrome)).toBe(SETTINGS_SCHEMA_VERSION);
     expect(sync.values).toEqual(SHARED_SYNC_PREFERENCES);
-    expect(local.values).toEqual({ [overlayFontFamily.key]: 'PingFang SC', [VERSION_KEY]: SETTINGS_SCHEMA_VERSION });
+    expect(local.values).toEqual({ [VERSION_KEY]: SETTINGS_SCHEMA_VERSION });
 
     sync.writes.length = 0;
     local.writes.length = 0;

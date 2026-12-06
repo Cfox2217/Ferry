@@ -5,17 +5,11 @@
 // outside a module: which classic content scripts already run (a script can
 // be injected into a page that already loaded it from the manifest) and
 // whether the search overlay is open (which the worker reads without loading
-// the overlay), and the keys typed while it opens. It lives on the isolated world's global object, which the
-// page never sees; this module is the only code that touches it. A reloaded
-// or updated extension runs in a new isolated world, so each extension
-// context starts with an empty registry and fresh module instances.
-
-const REGISTRY_KEY = '__lumnoContent';
-
-function isRegistry(value: unknown): value is LumnoContentRegistry {
-  return Boolean(value) && typeof value === 'object' && value !== null &&
-    'claimed' in value && Boolean(value.claimed) && typeof value.claimed === 'object';
-}
+// the overlay), and the keys typed while it opens. It lives on the isolated
+// world's global object, which the page never sees; this module is the only
+// code that touches it. A reloaded or updated extension runs in a new
+// isolated world, so each extension context starts with an empty registry and
+// fresh module instances.
 
 function getRegistry(): LumnoContentRegistry {
   const existing = globalThis.__lumnoContent;
@@ -24,21 +18,6 @@ function getRegistry(): LumnoContentRegistry {
   }
   const created: LumnoContentRegistry = { claimed: {} };
   globalThis.__lumnoContent = created;
-  return created;
-}
-
-// The registry of a given window: the isolated world's own global in the
-// extension, another window in tests.
-function getRegistryOf(scope: object): LumnoContentRegistry {
-  if (scope === globalThis) {
-    return getRegistry();
-  }
-  const existing: unknown = Reflect.get(scope, REGISTRY_KEY);
-  if (isRegistry(existing)) {
-    return existing;
-  }
-  const created: LumnoContentRegistry = { claimed: {} };
-  Reflect.set(scope, REGISTRY_KEY, created);
   return created;
 }
 
@@ -51,16 +30,6 @@ function claimContentScript(name: string): boolean {
   }
   registry.claimed[name] = true;
   return true;
-}
-
-// The overlay's font faces the shortcut observer registered at document
-// start, for the overlay to keep when it first opens; read as untrusted.
-function setEarlyOverlayFontFaces(scope: object, faces: unknown): void {
-  getRegistryOf(scope).earlyOverlayFontFaces = faces;
-}
-
-function readEarlyOverlayFontFaces(scope: object): unknown {
-  return getRegistryOf(scope).earlyOverlayFontFaces;
 }
 
 // The keys held while the overlay was opening: the shortcut observer
@@ -89,8 +58,6 @@ function isOverlayOpenState(): boolean {
 export {
   claimContentScript,
   isOverlayOpenState,
-  readEarlyOverlayFontFaces,
-  setEarlyOverlayFontFaces,
   setOverlayOpenState,
   setOverlayTypeAhead,
   takeOverlayTypeAhead

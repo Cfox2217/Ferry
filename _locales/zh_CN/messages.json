@@ -617,45 +617,6 @@
   "overlay_size_large": {
     "message": "大"
   },
-  "settings_overlay_font_title": {
-    "message": "本地字体"
-  },
-  "settings_overlay_font_desc": {
-    "message": "读取这台电脑已安装的字体，只对这台设备生效，不会同步"
-  },
-  "settings_overlay_font_missing": {
-    "message": "这台设备没有安装「{font}」，浮层正在使用默认字体"
-  },
-  "settings_overlay_font_missing_reset": {
-    "message": "恢复默认"
-  },
-  "settings_overlay_font_fallback_missing": {
-    "message": "这台设备没有安装「{font}」，回退字体暂不生效"
-  },
-  "settings_overlay_font_fallback_missing_reset": {
-    "message": "清除"
-  },
-  "settings_overlay_font_default": {
-    "message": "默认"
-  },
-  "settings_overlay_font_search_placeholder": {
-    "message": "搜索字体"
-  },
-  "settings_overlay_font_no_results": {
-    "message": "没有匹配的字体"
-  },
-  "settings_overlay_font_fallback_title": {
-    "message": "本地回退字体"
-  },
-  "settings_overlay_font_fallback_desc": {
-    "message": "主字体缺少字形时使用，例如英文字体下的中文"
-  },
-  "settings_overlay_font_fallback_none": {
-    "message": "无"
-  },
-  "settings_overlay_font_unsupported_tooltip": {
-    "message": "Firefox 不允许扩展读取本地字体，浮层将使用默认字体"
-  },
   "recent_mode_latest": {
     "message": "最近访问"
   },
@@ -694,6 +655,9 @@
   },
   "newtab_time_font_title": {
     "message": "时间字体"
+  },
+  "newtab_time_font_system": {
+    "message": "系统"
   },
   "newtab_time_font_size_title": {
     "message": "时间字号"
@@ -2969,27 +2933,6 @@
   "newtab_wallpaper_context_menu_label": {
     "message": "壁纸操作"
   },
-  "newtab_quote_font": {
-    "message": "字体"
-  },
-  "newtab_quote_font_label": {
-    "message": "名句字体"
-  },
-  "newtab_quote_font_wenkai": {
-    "message": "霞鹜文楷"
-  },
-  "newtab_quote_font_xiaowei": {
-    "message": "站酷小薇"
-  },
-  "newtab_quote_font_sans": {
-    "message": "系统黑体"
-  },
-  "newtab_quote_font_size": {
-    "message": "字号"
-  },
-  "newtab_quote_font_size_label": {
-    "message": "名句字号（px）"
-  },
   "newtab_quote_provider": {
     "message": "由一言提供服务"
   },
@@ -3220,9 +3163,6 @@
   },
   "newtab_quote_shuffle_button": {
     "message": "换一句"
-  },
-  "newtab_quote_font_size_reset": {
-    "message": "恢复默认字号"
   },
   "popup_actions_label": {
     "message": "页面操作"

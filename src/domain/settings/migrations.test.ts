@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOKMARK_TOPBAR_SURFACE_KEYS } from './bookmarks';
 import { SETTINGS_MIGRATIONS, SETTINGS_SCHEMA_VERSION, applySettingsPatch, getSettingsMigrationReads, planSettingsMigrations } from './migrations';
 import type { SettingsMigration, SettingsSnapshot } from './migrations';
-import { OVERLAY_FONT_KEYS } from './overlay-panel';
+import { REMOVED_OVERLAY_FONT_KEYS } from './removed';
 import { BROWSER_SYNC_KEYS } from './registry';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
 import { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_APPEARANCE_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_NEWTAB_CLOCK_LOOK_KEYS, REMOVED_NEWTAB_FAVICON_KEYS, REMOVED_NEWTAB_LAYOUT_KEYS, REMOVED_OVERLAY_TUNING_KEYS, REMOVED_RELEASE_PAGE_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS } from './removed';
@@ -20,6 +20,7 @@ const V11_KEYS = [
   ...REMOVED_NEWTAB_FAVICON_KEYS,
   ...REMOVED_RELEASE_PAGE_KEYS
 ];
+const V12_KEYS = [...REMOVED_OVERLAY_FONT_KEYS];
 
 describe('settings migrations', () => {
   it('numbers the migrations 1, 2, 3... so every device runs each once, and says why each exists', () => {
@@ -47,7 +48,7 @@ describe('settings migrations', () => {
     expect(plan.patch.sync.set).toEqual({});
     expect(plan.patch.local.set).toEqual({});
     expect(new Set(plan.patch.sync.remove)).toEqual(new Set([
-      LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_SYNC_KEYS, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...OVERLAY_FONT_KEYS, NEWTAB_GLASS_THEME_KEY,
+      LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_SYNC_KEYS, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...REMOVED_OVERLAY_FONT_KEYS, NEWTAB_GLASS_THEME_KEY,
       ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_BLACKLIST_KEYS, ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
       ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS
     ]));
@@ -55,7 +56,7 @@ describe('settings migrations', () => {
       LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_LOCAL_KEYS, ...LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY,
       ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS,
       ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS, ...REMOVED_SHORTCUT_ICON_KEYS,
-      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS
+      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS
     ]));
     Object.keys(SHARED_SYNC_PREFERENCES).forEach((key) => {
       expect(plan.patch.sync.remove).not.toContain(key);
@@ -68,9 +69,9 @@ describe('settings migrations', () => {
     expect(partial.patch.local.remove.slice().sort())
       .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS,
         ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS, ...REMOVED_SHORTCUT_ICON_KEYS,
-        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS].sort());
+        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS].sort());
     expect(partial.patch.sync.remove.slice().sort())
-      .toEqual([NEWTAB_GLASS_THEME_KEY, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...OVERLAY_FONT_KEYS, ...REMOVED_SITE_SEARCH_KEYS,
+      .toEqual([NEWTAB_GLASS_THEME_KEY, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...REMOVED_OVERLAY_FONT_KEYS, ...REMOVED_SITE_SEARCH_KEYS,
         ...REMOVED_BLACKLIST_KEYS, ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
         ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS].sort());
     expect(planSettingsMigrations(SETTINGS_SCHEMA_VERSION, EMPTY).patch).toEqual({ sync: { set: {}, remove: [] }, local: { set: {}, remove: [] } });
@@ -102,7 +103,7 @@ describe('settings migrations', () => {
     expect(plan.patch.local.remove.slice().sort())
       .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS,
         ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS, ...REMOVED_SHORTCUT_ICON_KEYS,
-        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS].sort());
+        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS].sort());
     expect(plan.patch.sync.remove.slice().sort()).toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_BLACKLIST_KEYS,
       ...REMOVED_SHORTCUT_STORE_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS].sort());
     expect(getSettingsMigrationReads(SETTINGS_MIGRATIONS.filter((migration) => migration.version === 6)).local)

@@ -38,13 +38,6 @@ function ensureStyles(styleRoot: Document | ShadowRoot | null | undefined) {
   ensureLink(
     root,
     isolated
-      ? '_x_extension_open_sans_shadow_css_2026_unique_'
-      : '_x_extension_open_sans_css_2024_unique_',
-    'assets/fonts/open-sans/open-sans.css'
-  );
-  ensureLink(
-    root,
-    isolated
       ? '_x_extension_remixicon_shadow_css_2026_unique_'
       : '_x_extension_remixicon_css_2024_unique_',
     'assets/remixicon/fonts/remixicon.css'

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BOOKMARK_TOPBAR_SURFACE_KEYS, BROWSER_SYNC_KEYS, OVERLAY_FONT_KEYS } from '../../src/domain/settings';
+import { BOOKMARK_TOPBAR_SURFACE_KEYS, BROWSER_SYNC_KEYS } from '../../src/domain/settings';
 import { planSettingsMigrations } from '../../src/domain/settings/migrations';
 import {
   LANGUAGE_MESSAGES_KEY,
@@ -14,6 +14,7 @@ import {
   REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
   REMOVED_NEWTAB_FAVICON_KEYS,
   REMOVED_NEWTAB_LAYOUT_KEYS,
+  REMOVED_OVERLAY_FONT_KEYS,
   REMOVED_OVERLAY_TUNING_KEYS,
   REMOVED_RELEASE_PAGE_KEYS,
   REMOVED_SEARCH_HOTKEY_DEVICE_KEYS,
@@ -62,7 +63,7 @@ describe('stored data safety', () => {
       LANGUAGE_MESSAGES_KEY,
       ...REMOVED_AI_SYNC_KEYS,
       ...BOOKMARK_TOPBAR_SURFACE_KEYS,
-      ...OVERLAY_FONT_KEYS,
+      ...REMOVED_OVERLAY_FONT_KEYS,
       NEWTAB_GLASS_THEME_KEY,
       ...REMOVED_SITE_SEARCH_KEYS,
       ...REMOVED_BLACKLIST_KEYS,
@@ -91,6 +92,7 @@ describe('stored data safety', () => {
       ...REMOVED_NEWTAB_LAYOUT_KEYS,
       ...REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
       ...REMOVED_OVERLAY_TUNING_KEYS,
+      ...REMOVED_OVERLAY_FONT_KEYS,
       ...REMOVED_NEWTAB_FAVICON_KEYS,
       ...REMOVED_RELEASE_PAGE_KEYS
     ].sort());
@@ -102,7 +104,7 @@ describe('stored data safety', () => {
   it('removes no key the current version syncs', () => {
     const removed = [
       ...BOOKMARK_TOPBAR_SURFACE_KEYS,
-      ...OVERLAY_FONT_KEYS,
+      ...REMOVED_OVERLAY_FONT_KEYS,
       ...LEGACY_SITE_SEARCH_ICON_KEYS,
       ...REMOVED_AI_SYNC_KEYS,
       ...REMOVED_AI_LOCAL_KEYS,

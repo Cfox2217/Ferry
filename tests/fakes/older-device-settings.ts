@@ -5,8 +5,7 @@ import type { StorageItems } from '../../src/domain/storage-port';
 import { bookmarkViewMode } from '../../src/domain/settings/bookmarks';
 import { themeMode } from '../../src/domain/settings/appearance';
 import { language } from '../../src/domain/settings/locale';
-import { overlayFontFallback, overlayFontFamily, overlayFontLabels } from '../../src/domain/settings/overlay-panel';
-import { LEGACY_SITE_SEARCH_ICON_KEYS } from '../../src/domain/settings/removed';
+import { LEGACY_SITE_SEARCH_ICON_KEYS, REMOVED_OVERLAY_FONT_KEYS } from '../../src/domain/settings/removed';
 
 export const SHARED_SYNC_PREFERENCES: StorageItems = Object.freeze({
   [themeMode.key]: 'dark',
@@ -38,11 +37,16 @@ export const BOOKMARK_TOPBAR_SYNC: StorageItems = Object.freeze({
   _x_extension_bookmark_topbar_surface_color_dark_2026_unique_: '#1f2329'
 });
 
-// Development builds before the fonts became device-only.
+// The overlay's local font choice, which development builds synced before
+// the fonts became device-only.
 export const OVERLAY_FONT_SYNC: StorageItems = Object.freeze({
-  [overlayFontFamily.key]: 'PingFang SC',
-  [overlayFontFallback.key]: '',
-  [overlayFontLabels.key]: { 'PingFang SC': '苹方-简' }
+  [REMOVED_OVERLAY_FONT_KEYS[0]]: 'PingFang SC',
+  [REMOVED_OVERLAY_FONT_KEYS[1]]: '',
+  [REMOVED_OVERLAY_FONT_KEYS[2]]: { 'PingFang SC': '苹方-简' }
+});
+export const OVERLAY_FONT_LOCAL: StorageItems = Object.freeze({
+  [REMOVED_OVERLAY_FONT_KEYS[0]]: 'PingFang SC',
+  [REMOVED_OVERLAY_FONT_KEYS[2]]: { 'PingFang SC': '苹方-简' }
 });
 
 export const LEGACY_ICON_CACHES: StorageItems = Object.freeze(Object.fromEntries(

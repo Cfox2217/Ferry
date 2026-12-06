@@ -1,8 +1,6 @@
 import type { OverlayThemeMode } from './overlay-theme-mode';
 import { themeMode } from '../../domain/settings/appearance';
 import {
-  overlayFontFallback,
-  overlayFontFamily,
   overlayOpenTabsDefaultVisible,
   overlaySizeMode,
   overlayTabPriority
@@ -25,7 +23,6 @@ interface SettingsSyncDeps<Row> {
   searchQuery: SearchQuery;
   updateSearchSuggestions(rows: Row[], query: string, options?: { forceFullRerender?: boolean }): void;
   overlayThemeChoice: Pick<OverlayThemeMode, 'apply'>;
-  applyOverlayFontFamily(): void;
   searchEngine: DefaultSearchEngine;
   requestTabsAndRender(query?: string): void;
   clearDefaultOpenTabsSuggestions(): void;
@@ -37,8 +34,7 @@ interface SettingsSyncDeps<Row> {
 
 // What the panel does when an overlay setting changes while it is open;
 // the panel's modules read the settings themselves. The returned promise
-// settles once the theme, the size and the fonts the session read are
-// applied.
+// settles once the theme and the size the session read are applied.
 function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   const {
     elements,
@@ -52,8 +48,7 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     searchEngine,
     refreshOverlayFaviconsForPolicyChange,
     requestTabsAndRender,
-    clearDefaultOpenTabsSuggestions,
-    applyOverlayFontFamily
+    clearDefaultOpenTabsSuggestions
   } = deps;
 
   const loaded = settings.loaded;
@@ -90,13 +85,10 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   });
 
   settings.follow(overlaySizeMode, applyOverlaySize);
-  // The fonts are this device's own choice (installed faces).
-  settings.follow([overlayFontFamily, overlayFontFallback], applyOverlayFontFamily);
 
   return loaded.then(() => {
     overlayThemeChoice.apply(settings.get(themeMode));
     applyOverlaySize();
-    applyOverlayFontFamily();
   });
 }
 

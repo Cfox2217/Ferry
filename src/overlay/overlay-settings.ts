@@ -5,8 +5,6 @@ import type { Setting } from '../domain/settings/define';
 import { themeMode } from '../domain/settings/appearance';
 import { language } from '../domain/settings/locale';
 import {
-  overlayFontFallback,
-  overlayFontFamily,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
   overlaySizeMode,
@@ -24,8 +22,6 @@ import type { SettingsListener } from '../platform/setting-values';
 const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   themeMode,
   language,
-  overlayFontFamily,
-  overlayFontFallback,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
   overlaySizeMode,

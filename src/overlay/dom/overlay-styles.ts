@@ -180,11 +180,10 @@ function appendOverlayStyleNodes(
   overlayThemeStyle.textContent = `
     /*
       tokens.css never reaches a web page, so the panel defines the shared
-      text stack itself (the same value as tokens.css). Focus search sets it
-      inline on the panel to put a chosen font in front.
+      text stack itself (the same system stack as tokens.css).
     */
     :where(#_x_extension_overlay_2024_unique_) {
-      --lumno-font-sans: 'Lumno Open Sans', 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --lumno-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', sans-serif;
     }
     /*
       First-frame safety net for the dynamically loaded component stylesheets.

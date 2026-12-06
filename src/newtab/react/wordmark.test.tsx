@@ -124,9 +124,9 @@ describe('New Tab top-content React island', () => {
     expect(clock?.getAttribute('datetime')).toMatch(/^\d{2}:\d{2}$/);
     expect(clock?.dataset.showSeconds).toBe('false');
     expect(clock?.style.display).toBe('inline-flex');
-    expect(clock?.style.fontFamily).toContain('Open Sans');
+    expect(clock?.style.fontFamily).toContain('var(--lumno-font-sans');
     expect(clock?.style.fontWeight).toBe('320');
-    expect(clock?.style.letterSpacing).toBe('-0.055em');
+    expect(clock?.style.letterSpacing).toBe('');
     expect(clock?.querySelectorAll('number-flow-react')).toHaveLength(2);
     expect(clock?.querySelector('br')).toBeNull();
     expect(controller.getButton()).toBeNull();
@@ -139,14 +139,14 @@ describe('New Tab top-content React island', () => {
     const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
 
     expect(clock?.style.fontWeight).toBe('650');
-    expect(clock?.style.letterSpacing).toBe('-0.043em');
+    expect(clock?.style.letterSpacing).toBe('');
   });
 
   it('draws the clock in the chosen face with its own tracking and colon placement', () => {
     const { host } = createController(true, 'time', false, 480, {
       colonGap: -0.08,
       colonShift: 0,
-      family: '"Lumno Clock Bitcount", "Open Sans", monospace',
+      family: '"Lumno Clock Bitcount", -apple-system, BlinkMacSystemFont, sans-serif, monospace',
       id: 'bitcount',
       stretch: '',
       tracking: 0
@@ -162,38 +162,23 @@ describe('New Tab top-content React island', () => {
     expect(clock?.style.getPropertyValue('--x-nt-clock-colon-shift')).toBe('0em');
   });
 
-  it("keeps Open Sans's weight-based tracking when the face has none of its own", () => {
-    const { host } = createController(true, 'time', false, 650, {
-      colonGap: 0.055,
-      colonShift: -0.035,
-      family: '"Open Sans", sans-serif',
-      id: 'open-sans',
-      stretch: '86%',
-      tracking: null
+  it('draws the system face with neutral tracking and its own colon placement', () => {
+    const { host } = createController(true, 'time', false, 400, {
+      colonGap: 0.02,
+      colonShift: -0.02,
+      family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', sans-serif",
+      id: 'system',
+      stretch: '',
+      tracking: 0
     });
     const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
 
-    expect(clock?.style.fontStretch).toBe('86%');
-    expect(clock?.style.letterSpacing).toBe('-0.043em');
-  });
-
-  it('widens clock letter spacing in restrained 100-weight steps', () => {
-    const cases: Array<[number, string]> = [
-      [399, '-0.055em'],
-      [400, '-0.051em'],
-      [500, '-0.047em'],
-      [699, '-0.043em'],
-      [700, '-0.039em'],
-      [800, '-0.035em']
-    ];
-
-    cases.forEach(([fontWeight, expectedLetterSpacing]) => {
-      const { host } = createController(true, 'time', false, fontWeight);
-      const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
-
-      expect(clock?.style.fontWeight).toBe(String(fontWeight));
-      expect(clock?.style.letterSpacing).toBe(expectedLetterSpacing);
-    });
+    expect(clock?.dataset.timeFont).toBe('system');
+    expect(clock?.style.fontFamily).toContain('-apple-system');
+    expect(clock?.style.fontStretch).toBe('normal');
+    expect(clock?.style.letterSpacing).toBe('0em');
+    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-gap')).toBe('0.02em');
+    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-shift')).toBe('-0.02em');
   });
 
   it('draws a 12-hour clock with AM/PM after the digits in every language', () => {

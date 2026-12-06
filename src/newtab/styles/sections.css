@@ -476,8 +476,6 @@ img[data-favicon-load-state="loaded"] {
   font-size: var(--x-nt-dock-bookmark-title-size, 14px);
   font-weight: 500;
   color: var(--x-nt-bookmark-title, #111827);
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;

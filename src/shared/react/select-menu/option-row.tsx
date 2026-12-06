@@ -1,7 +1,7 @@
 // One row of an open select menu, with the divider or group title above it.
 import { Fragment } from 'react';
 import { RemixIcon } from '../remix-icon';
-import { getFontPreviewFamily, isValueOption } from './menu-options';
+import { isValueOption } from './menu-options';
 import type { SelectMenuOption } from './menu-options';
 
 interface SelectOptionRowProps {
@@ -96,10 +96,7 @@ function SelectOptionRow({ option, index, active, selectedValue, usesMenuSemanti
           <span aria-hidden="true" className="_x_extension_select_option_checkbox_2026_unique_" />
         ) : null}
         <OptionIcon option={option} />
-        <span
-          className="_x_extension_select_option_label_2026_unique_"
-          style={option.fontFamily ? { fontFamily: getFontPreviewFamily(option.fontFamily) } : undefined}
-        >
+        <span className="_x_extension_select_option_label_2026_unique_">
           {option.label}
         </span>
         {option.badge ? (

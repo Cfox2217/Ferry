@@ -4,8 +4,8 @@ import { getElement, required } from '../../fakes/dom';
 import { readRepoFile } from '../../fakes/css';
 
 // The overlay draws inside a closed shadow root. Only @font-face rules reach
-// the host document (Chrome ignores them inside shadow roots), under
-// Lumno-only family names, so they cannot restyle or re-font the page.
+// the host document (Chrome ignores them inside shadow roots), under a
+// Lumno-only family name, so they cannot restyle or re-font the page.
 
 const OVERLAY_HOST_ID = '_x_extension_overlay_host_2026_unique_';
 
@@ -19,7 +19,7 @@ function isFontFaceRule(rule: CSSRule): rule is CSSFontFaceRule {
 }
 
 describe('Overlay styles in the host page', () => {
-  it('adds one style of Lumno-only font faces to the page and leaves page icons alone', async () => {
+  it('adds one Lumno-only icon face to the page and leaves page icons alone', async () => {
     const hostIcon = document.body.appendChild(document.createElement('i'));
     hostIcon.className = 'ri-home-line';
     const plainIcon = document.body.appendChild(document.createElement('i'));
@@ -33,13 +33,13 @@ describe('Overlay styles in the host page', () => {
     const fontFaces = added[0];
     const sheet = fontFaces instanceof HTMLStyleElement ? fontFaces.sheet : null;
     const rules = Array.from(required(sheet, 'the font-face sheet').cssRules);
-    expect(rules.length).toBeGreaterThanOrEqual(1);
+    expect(rules).toHaveLength(1);
     rules.forEach((rule) => expect(rule.cssText.startsWith('@font-face')).toBe(true));
     const families = rules.filter(isFontFaceRule).map((rule) => rule.style.getPropertyValue('font-family').replace(/["']/g, ''));
-    // Not the page-visible "Open Sans" or "remixicon" names.
-    expect([...new Set(families)].sort()).toEqual(['Lumno Open Sans', 'lumno-remixicon']);
+    // Not the page-visible "remixicon" name.
+    expect([...new Set(families)].sort()).toEqual(['lumno-remixicon']);
     expect(fontFaces.textContent).toMatch(/remixicon\.woff2/);
-    expect(fontFaces.textContent).toMatch(/OpenSans-VariableFont/);
+    expect(fontFaces.textContent).not.toMatch(/OpenSans/);
     expect(getComputedStyle(hostIcon).fontFamily).toBe(getComputedStyle(plainIcon).fontFamily);
 
     page.toggle();

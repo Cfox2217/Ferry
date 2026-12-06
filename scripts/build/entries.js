@@ -42,9 +42,6 @@ const ENTRIES = [
 
 
 
-  // Shared by the pages
-  { name: 'cjk-font-faces', kind: 'classic', source: 'src/shared/cjk-font-faces.ts' },
-
   // Injected into web pages by the worker, which imports them in the page
   // (src/platform/injection.ts, src/domain/injected-commands.ts)
   { name: 'icon-font-preload', kind: 'injected', source: 'src/shared/icon-font-preload.ts' },

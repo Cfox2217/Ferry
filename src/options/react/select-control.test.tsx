@@ -90,20 +90,20 @@ describe('Options select control React island', () => {
       .toBe('简体中文');
   });
 
-  it('filters a searchable menu and previews each option in its own family', () => {
+  it('filters a searchable menu', () => {
     const controller = mountSelect({
       onSelect: vi.fn(),
       searchable: true
     });
     act(() => controller.render({
-      emptyLabel: 'No matching fonts',
+      emptyLabel: 'No matching items',
       id: 'overlay-font',
       items: [
         { label: 'Default', labelKey: '', value: '' },
-        { fontFamily: 'Zapfino', label: 'Zapfino', labelKey: '', value: 'Zapfino' },
-        { fontFamily: 'PingFang SC', label: 'PingFang SC', labelKey: '', value: 'PingFang SC' }
+        { label: 'Zapfino', labelKey: '', value: 'Zapfino' },
+        { label: 'PingFang SC', labelKey: '', value: 'PingFang SC' }
       ],
-      searchPlaceholder: 'Search fonts',
+      searchPlaceholder: 'Search items',
       value: ''
     }));
     const host = controller.host;
@@ -112,7 +112,7 @@ describe('Options select control React island', () => {
       queryHtmlTag(host, 'button', 'button')?.click();
     });
     const search = queryHtmlTag(host, 'input[type="text"]', 'input');
-    expect(search?.placeholder).toBe('Search fonts');
+    expect(search?.placeholder).toBe('Search items');
     // Styled as the settings page's own text field.
     expect(search?.classList.contains('_x_extension_shortcut_input_2024_unique_')).toBe(true);
     expect(host.querySelectorAll('[role="option"]')).toHaveLength(3);
@@ -141,16 +141,12 @@ describe('Options select control React island', () => {
     expect(visible).toHaveLength(1);
     expect(visible[0]?.querySelector('._x_extension_select_option_label_2026_unique_')?.textContent)
       .toBe('PingFang SC');
-    // The name is drawn in its own face, quoted so any family name parses.
-    expect(
-      (visible[0] ? queryHtmlElement(visible[0], '._x_extension_select_option_label_2026_unique_') : null)?.style.fontFamily
-    ).toContain('"PingFang SC"');
     expect(search?.getAttribute('aria-activedescendant')).toBe(visible[0]?.id);
 
     typeFilter('zzz');
     expect(host.querySelectorAll('[role="option"]')).toHaveLength(0);
     expect(host.querySelector('._x_extension_select_empty_2026_unique_')?.textContent)
-      .toBe('No matching fonts');
+      .toBe('No matching items');
   });
 
   it('chooses a filtered option from the keyboard', () => {

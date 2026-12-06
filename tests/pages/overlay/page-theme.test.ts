@@ -10,7 +10,6 @@ import { parseCss, readStylesheet } from '../../fakes/css';
 
 const THEME_KEY = '_x_extension_theme_mode_2024_unique_';
 const FONT_FACES_ID = '_x_extension_overlay_font_faces_2026_unique_';
-const CJK_FACES_ID = '_x_extension_overlay_cjk_font_faces_2026_unique_';
 const LIGHT_PAGE = '<!doctype html><html><head><meta name="color-scheme" content="light"></head><body>Page</body></html>';
 // Password managers, grammar checkers and writing suggestions skip the input.
 const INPUT_ISOLATION: Record<string, string> = {
@@ -69,10 +68,10 @@ describe('Overlay page theme', () => {
   });
 
   // Hit-testing the page forces a style and layout pass once it has pending
-  // changes, and each font face added to the page restyles all of it.
-  it('samples the page once per open, before adding its fonts or host, and again only when the page theme changes', async () => {
+  // changes, and a font face added to the page restyles all of it.
+  it('samples the page once per open, before adding its icon face or host, and again only when the page theme changes', async () => {
     const samples: Array<{ hostMounted: boolean; fontFaces: boolean }> = [];
-    const atMount: Array<{ fontFaces: boolean; cjkFaces: boolean }> = [];
+    const atMount: Array<{ fontFaces: boolean }> = [];
     Object.defineProperty(document, 'elementFromPoint', {
       configurable: true,
       value: () => {
@@ -81,7 +80,7 @@ describe('Overlay page theme', () => {
       }
     });
     watchHostMount(() => {
-      atMount.push({ fontFaces: Boolean(document.getElementById(FONT_FACES_ID)), cjkFaces: Boolean(document.getElementById(CJK_FACES_ID)) });
+      atMount.push({ fontFaces: Boolean(document.getElementById(FONT_FACES_ID)) });
     });
     const page = await bootOverlayPage({ settings: { _x_extension_language_2024_unique_: 'system' } });
     page.browser.i18n.getUILanguage = () => 'zh-CN';
@@ -89,15 +88,15 @@ describe('Overlay page theme', () => {
     const perOpen = samples.length;
     expect(perOpen).toBeGreaterThan(0);
     expect(samples.every((sample) => !sample.hostMounted && !sample.fontFaces)).toBe(true);
-    expect(atMount).toEqual([{ fontFaces: true, cjkFaces: true }]);
-    const cjkCss = getElementById(CJK_FACES_ID).textContent;
-    expect(cjkCss).toMatch(/PingFangSC-Medium/);
+    expect(atMount).toEqual([{ fontFaces: true }]);
+    const iconCss = getElementById(FONT_FACES_ID).textContent;
+    expect(iconCss).toMatch(/remixicon\.woff2/);
 
     document.documentElement.setAttribute('data-theme', 'dark');
     await waitFor(() => samples.length === perOpen * 2, 'a page theme change did not sample the page again');
     await settle(60);
     expect(samples).toHaveLength(perOpen * 2);
-    expect(getElementById(CJK_FACES_ID).textContent).toBe(cjkCss);
+    expect(getElementById(FONT_FACES_ID).textContent).toBe(iconCss);
   });
 
   it('takes a light page\'s theme while the theme follows the system', async () => {

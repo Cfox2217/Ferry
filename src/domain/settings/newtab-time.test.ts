@@ -17,11 +17,13 @@ describe('New Tab clock settings', () => {
     expect(BROWSER_SYNC_KEYS).toEqual(expect.arrayContaining([newtabTimeFont.key, newtabTimeSecondsVisible.key]));
   });
 
-  it('reads a known face, and Open Sans otherwise', () => {
-    expect(newtabTimeFont.parse(undefined)).toBe('open-sans');
-    expect(newtabTimeFont.parse('comic-sans')).toBe('open-sans');
+  it('reads a known face, and the system face otherwise', () => {
+    expect(newtabTimeFont.parse(undefined)).toBe('system');
+    expect(newtabTimeFont.parse('comic-sans')).toBe('system');
+    // The bundled default's legacy id reads as the system face.
+    expect(newtabTimeFont.parse('open-sans')).toBe('system');
     expect(newtabTimeFont.parse('bitcount')).toBe('bitcount');
-    expect(NEWTAB_TIME_FONTS.map((font) => font.id)).toEqual(['open-sans', 'geist', 'jetbrains-mono', 'bricolage-grotesque', 'unbounded', 'bitcount']);
+    expect(NEWTAB_TIME_FONTS.map((font) => font.id)).toEqual(['system', 'geist', 'jetbrains-mono', 'bricolage-grotesque', 'unbounded', 'bitcount']);
   });
 
   it.each(NEWTAB_TIME_FONTS)('opens $id at a weight it can draw', (font) => {
@@ -31,18 +33,17 @@ describe('New Tab clock settings', () => {
     expect(weight).toBeLessThanOrEqual(font.maxWeight);
   });
 
-  it('falls back to Open Sans at its default weight', () => {
-    expect(getNewtabTimeFontWeight('unknown')).toBe(320);
+  it('falls back to the system face at its default weight', () => {
+    expect(getNewtabTimeFontWeight('unknown')).toBe(400);
   });
 
-  it('loosens the tracking from a face’s lightest weight to its heaviest', () => {
-    expect(getNewtabTimeFontTracking('open-sans', 500)).toBeNull();
+  it('interpolates each face’s tracking from its lightest weight to its heaviest', () => {
+    expect(getNewtabTimeFontTracking('system', 500)).toBe(0);
     NEWTAB_TIME_FONTS.forEach((font) => {
-      if (!Array.isArray(font.tracking)) return;
       const light = getNewtabTimeFontTracking(font.id, font.minWeight);
       const heavy = getNewtabTimeFontTracking(font.id, font.maxWeight);
       expect([light, heavy]).toEqual(font.tracking);
-      expect(Number(light)).toBeLessThan(Number(heavy));
+      expect(Number(light)).toBeLessThanOrEqual(Number(heavy));
     });
     expect(getNewtabTimeFontTracking('bitcount', 800)).toBe(0);
   });

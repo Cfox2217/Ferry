@@ -46,8 +46,6 @@
         "assets/remixicon/fonts/remixicon.css",
         "assets/remixicon/fonts/remixicon.woff2",
         "assets/remixicon/icons/*.svg",
-        "assets/fonts/open-sans/open-sans.css",
-        "assets/fonts/open-sans/OpenSans-VariableFont-wdth-wght.woff2",
         "_locales/en/messages.json",
         "_locales/zh_CN/messages.json",
         "src/shared/search/search-input.css",

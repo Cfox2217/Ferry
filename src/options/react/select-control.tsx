@@ -3,8 +3,6 @@ import { SelectMenu } from '../../shared/react/select-menu';
 
 export interface SelectControlItemModel {
   badge?: string;
-  /** Renders the label in this family (the font picker previews faces). */
-  fontFamily?: string;
   iconUrl?: string;
   label: string;
   labelKey: string;
@@ -27,7 +25,7 @@ export interface SelectControlOptions {
   /** Viewport space covered by sticky page chrome, so the menu never opens beneath it. */
   getViewportTopInset?(): number;
   onSelect(value: string): void;
-  /** Adds a filter field for long lists such as installed fonts. */
+  /** Adds a filter field for long lists such as languages and search engines. */
   searchable?: boolean;
 }
 
@@ -70,7 +68,6 @@ function SelectControl({
         },
         options: model.items.map((item) => ({
           badge: item.badge || undefined,
-          fontFamily: item.fontFamily || undefined,
           iconUrl: item.iconUrl || undefined,
           label: item.label,
           value: item.value

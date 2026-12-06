@@ -137,7 +137,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     detectPageTheme,
     invalidatePageTheme,
     syncOverlayPageThemeObservation,
-    applyOverlayFontFamily,
     applyOverlayThemeVariables,
     isOverlayDarkMode,
     getThemeForMode,
@@ -149,7 +148,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     elements,
     defaultTheme,
     overlayMediaQuery,
-    settings,
     parseCssColor
   });
 
@@ -205,7 +203,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     claimPage,
     panelLook,
     applyMarkVariables,
-    applyOverlayFontFamily,
     applyOverlayThemeVariables,
     applyThemeVariables,
     attachKeyRouter,

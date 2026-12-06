@@ -152,8 +152,6 @@
   font-size: var(--lumno-font-size-lg);
   font-weight: 600;
   line-height: 1.25;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
   padding: 0 2px;
 }
 .x-nt-wallpaper-panel-header {
@@ -305,8 +303,6 @@
   font-size: var(--lumno-font-size-md);
   font-weight: 400;
   line-height: 1.25;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
 }
 .x-nt-wallpaper-tab-group {
   min-width: 0;
@@ -366,8 +362,6 @@
   font-size: var(--lumno-font-size-sm);
   line-height: 1;
   font-weight: 400;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -445,8 +439,6 @@
   font-size: var(--lumno-font-size-md);
   font-weight: 400;
   line-height: 1.25;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
 }
 .x-nt-wallpaper-body[data-active-tab="built-in"] .x-nt-wallpaper-grid--local,
 .x-nt-wallpaper-body[data-active-tab="local"] .x-nt-wallpaper-grid--built-in {
@@ -518,8 +510,6 @@
   font-size: var(--lumno-font-size-md);
   font-weight: 400;
   line-height: 1.25;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
 }
 .x-nt-shortcuts-accordion {
   min-width: 0;
@@ -717,8 +707,6 @@ body[data-glass-style] .x-nt-row-select[data-glass-ink-theme="dark"] {
   font-size: var(--lumno-font-size-sm);
   line-height: 1.25;
   font-weight: 400;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
 }
 .x-nt-effect-options {
   min-width: 0;
@@ -764,8 +752,6 @@ body[data-glass-style] .x-nt-row-select[data-glass-ink-theme="dark"] {
   font-size: var(--lumno-font-size-sm);
   line-height: 1;
   font-weight: 400;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -885,8 +871,6 @@ body[data-glass-style] .x-nt-row-select[data-glass-ink-theme="dark"] {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
 }
 .x-nt-appearance-check .ri-icon {
   font-size: var(--lumno-font-size-xs);

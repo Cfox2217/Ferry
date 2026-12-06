@@ -23,7 +23,6 @@
 #_x_extension_newtab_wordmark_2026_unique_ > .x-nt-time-mark {
   color: var(--x-nt-wordmark-solid-fill, rgb(31 41 55));
   cursor: default;
-  font-family: "Open Sans", sans-serif;
   pointer-events: none;
 }
 .x-nt-time-seconds-value {

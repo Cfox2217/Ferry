@@ -59,8 +59,6 @@
   -webkit-backdrop-filter:
     blur(var(--x-nt-bookmarks-topbar-blur))
     saturate(var(--x-nt-bookmarks-topbar-saturate));
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
 }
 /* Floating: a roomier rounded panel inset from the top edge. 6px around the 28px items keeps the
    hover chips concentric with its 14px corners; the outline is an outer ring, not a border. */
@@ -576,8 +574,7 @@ body[data-wallpaper-active="true"][data-bookmark-view-mode="top"] .x-nt-bookmark
   height: 100vh;
   overflow: visible;
   pointer-events: none;
-  font-family: "Open Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   line-height: 1;
   color: var(--x-nt-cascade-ink);
 }

@@ -9,15 +9,16 @@ type NewtabTopContentMode = 'brand' | 'time' | 'off';
 interface NewtabTimeFont {
   id: string;
   label: string;
+  // The locale key of a localized label, or '' for a face's proper name.
+  labelKey: string;
   family: string;
   // CSS font-stretch, or '' for the face's own.
   stretch: string;
   minWeight: number;
   maxWeight: number;
   defaultWeight: number;
-  // Letter spacing in em at minWeight and maxWeight; null for Open Sans's
-  // stepped weight-based tracking.
-  tracking: readonly [number, number] | null;
+  // Letter spacing in em at minWeight and maxWeight.
+  tracking: readonly [number, number];
   // Space around the colon and its vertical shift, in em.
   colonGap: number;
   colonShift: number;
@@ -31,32 +32,38 @@ const NEWTAB_TOP_CONTENT_OFF: NewtabTopContentMode = 'off';
 const NEWTAB_TIME_FONT_SIZE_MIN = 32;
 const NEWTAB_TIME_FONT_SIZE_MAX = 96;
 const NEWTAB_TIME_FONT_SIZE_DEFAULT = 54;
-const NEWTAB_TIME_FONT_DEFAULT = 'open-sans';
+const NEWTAB_TIME_FONT_DEFAULT = 'system';
+// The extension's one system stack, the same value as --lumno-font-sans in
+// tokens.css.
+const SYSTEM_FONT_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, " +
+  "'Helvetica Neue', Arial, 'PingFang SC', sans-serif";
 // Each face draws at its own default weight. The "Lumno Clock" faces are
 // digit-only subsets declared in assets/fonts/clock/clock-fonts.css
 // (scripts/build/subset-clock-fonts.py), so their weight ranges must match
 // the ones built there. tracking is the letter spacing in em at the face's
 // lightest and heaviest weight: light strokes leave room to set digits
-// tighter, heavy ones need air. null keeps Open Sans's stepped weight-based
-// tracking.
-const OPEN_SANS_TIME_FONT: NewtabTimeFont = Object.freeze({
+// tighter, heavy ones need air. The system face sets the same tracking at
+// every weight.
+const SYSTEM_TIME_FONT: NewtabTimeFont = Object.freeze({
   id: NEWTAB_TIME_FONT_DEFAULT,
-  label: 'Open Sans',
-  family: '"Open Sans", sans-serif',
-  stretch: '86%',
-  minWeight: 300,
-  maxWeight: 800,
-  defaultWeight: 320,
-  tracking: null,
-  colonGap: 0.055,
-  colonShift: -0.035
+  label: 'System',
+  labelKey: 'newtab_time_font_system',
+  family: SYSTEM_FONT_STACK,
+  stretch: '',
+  minWeight: 100,
+  maxWeight: 900,
+  defaultWeight: 400,
+  tracking: [0, 0] as const,
+  colonGap: 0.02,
+  colonShift: -0.02
 });
 const NEWTAB_TIME_FONTS: readonly NewtabTimeFont[] = Object.freeze([
-  OPEN_SANS_TIME_FONT,
+  SYSTEM_TIME_FONT,
   Object.freeze<NewtabTimeFont>({
     id: 'geist',
     label: 'Geist',
-    family: '"Lumno Clock Geist", "Open Sans", sans-serif',
+    labelKey: '',
+    family: `"Lumno Clock Geist", ${SYSTEM_FONT_STACK}`,
     stretch: '',
     minWeight: 300,
     maxWeight: 800,
@@ -68,7 +75,8 @@ const NEWTAB_TIME_FONTS: readonly NewtabTimeFont[] = Object.freeze([
   Object.freeze<NewtabTimeFont>({
     id: 'jetbrains-mono',
     label: 'JetBrains Mono',
-    family: '"Lumno Clock JetBrains Mono", "Open Sans", monospace',
+    labelKey: '',
+    family: `"Lumno Clock JetBrains Mono", ${SYSTEM_FONT_STACK}, monospace`,
     stretch: '',
     minWeight: 300,
     maxWeight: 800,
@@ -80,7 +88,8 @@ const NEWTAB_TIME_FONTS: readonly NewtabTimeFont[] = Object.freeze([
   Object.freeze<NewtabTimeFont>({
     id: 'bricolage-grotesque',
     label: 'Bricolage Grotesque',
-    family: '"Lumno Clock Bricolage Grotesque", "Open Sans", sans-serif',
+    labelKey: '',
+    family: `"Lumno Clock Bricolage Grotesque", ${SYSTEM_FONT_STACK}`,
     stretch: '',
     minWeight: 300,
     maxWeight: 800,
@@ -92,7 +101,8 @@ const NEWTAB_TIME_FONTS: readonly NewtabTimeFont[] = Object.freeze([
   Object.freeze<NewtabTimeFont>({
     id: 'unbounded',
     label: 'Unbounded',
-    family: '"Lumno Clock Unbounded", "Open Sans", sans-serif',
+    labelKey: '',
+    family: `"Lumno Clock Unbounded", ${SYSTEM_FONT_STACK}`,
     stretch: '',
     minWeight: 300,
     maxWeight: 800,
@@ -105,7 +115,8 @@ const NEWTAB_TIME_FONTS: readonly NewtabTimeFont[] = Object.freeze([
   Object.freeze<NewtabTimeFont>({
     id: 'bitcount',
     label: 'Bitcount',
-    family: '"Lumno Clock Bitcount", "Open Sans", monospace',
+    labelKey: '',
+    family: `"Lumno Clock Bitcount", ${SYSTEM_FONT_STACK}, monospace`,
     stretch: '',
     minWeight: 300,
     maxWeight: 550,
@@ -146,7 +157,12 @@ const newtabTimeFontSize = defineSetting({
 });
 
 function getNewtabTimeFont(value: unknown): NewtabTimeFont {
-  return NEWTAB_TIME_FONTS.find((font) => font.id === value) || OPEN_SANS_TIME_FONT;
+  // The legacy default ("open-sans") reads as the system face, so a font
+  // stored before the bundled faces went away needs no migration.
+  if (value === 'open-sans') {
+    return SYSTEM_TIME_FONT;
+  }
+  return NEWTAB_TIME_FONTS.find((font) => font.id === value) || SYSTEM_TIME_FONT;
 }
 
 const newtabTimeFont = defineSetting({
@@ -178,13 +194,9 @@ function getNewtabTimeFontWeight(fontId: unknown): number {
   return Math.min(font.maxWeight, Math.max(font.minWeight, font.defaultWeight));
 }
 
-// Letter spacing in em for a face at a weight, or null for Open Sans's own
-// stepped tracking.
-function getNewtabTimeFontTracking(fontId: unknown, weight: unknown): number | null {
+// Letter spacing in em for a face at a weight.
+function getNewtabTimeFontTracking(fontId: unknown, weight: unknown): number {
   const font = getNewtabTimeFont(fontId);
-  if (!font.tracking) {
-    return null;
-  }
   const number = Number(weight);
   const resolvedWeight = Number.isFinite(number)
     ? Math.min(font.maxWeight, Math.max(font.minWeight, number))

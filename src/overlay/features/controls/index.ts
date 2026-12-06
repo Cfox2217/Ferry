@@ -1,10 +1,9 @@
 // The panel's controls: the keys, the input's events, the language, the
-// theme the panel is drawn in, the font faces and the viewport size sync.
+// theme the panel is drawn in, the icon face and the viewport size sync.
 import * as PANEL_PANEL_KEYS from '../../panel/panel-keys';
 import * as PANEL_PANEL_LANGUAGE from '../../panel/panel-language';
 import * as PANEL_SEARCH_INPUT_EVENTS from '../../panel/search-input-events';
 import type { ThemeMode } from '../../../domain/settings/appearance';
-import { getSystemLocale } from '../../../shared/i18n/surface-locale';
 import { installOverlayFontFaces } from '../../dom/font-faces';
 import type { OverlayContext } from '../../app/context';
 import type { CoreFeature } from '../core';
@@ -136,7 +135,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
 
   const {
     getDefaultPlaceholderText,
-    applyOverlayCjkFontFace,
     applyLanguageStrings
   } = PANEL_PANEL_LANGUAGE.createPanelLanguage({
     elements,
@@ -194,16 +192,9 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
 
   faviconRuntime.onFaviconData(preloadThemeFromFavicon);
 
-  // Adds the overlay's font faces to the page once.
+  // Adds the overlay's icon face to the page once.
   function ensureOverlayFontFaces() {
-    if (!installOverlayFontFaces(document, window)) {
-      return;
-    }
-    // Every face added to a page that has already laid out restyles and
-    // relays out the whole page, so the CJK face joins in the same task,
-    // guessed from the browser language. The language setting changes it
-    // later only when it calls for another script.
-    applyOverlayCjkFontFace(getSystemLocale());
+    installOverlayFontFaces(document);
   }
 
   function startOverlayViewportSizeSync(overlayElement: HTMLElement): void {
@@ -212,7 +203,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
 
   return {
     applyLanguageStrings,
-    applyOverlayCjkFontFace,
     ensureOverlayFontFaces,
     getDefaultPlaceholderText,
     getSuggestionNavigationKey,

@@ -58,14 +58,11 @@ records where each site-search icon came from.
 
 ## Fonts
 
-All fonts are licensed under the SIL Open Font License 1.1. The clock faces and
-the two quote fonts ship as subsets.
+All fonts are licensed under the SIL Open Font License 1.1. The clock faces
+ship as subsets.
 
 | Font | Files | License text |
 | --- | --- | --- |
-| [Open Sans](https://github.com/googlefonts/opensans) | `assets/fonts/open-sans/` | [`OFL.txt`](assets/fonts/open-sans/OFL.txt) |
-| [LXGW WenKai](https://github.com/lxgw/LxgwWenKai) | `assets/fonts/lxgw-wenkai/` | [`OFL.txt`](assets/fonts/lxgw-wenkai/OFL.txt) |
-| [ZCOOL XiaoWei](https://github.com/googlefonts/zcool-xiaowei) | `assets/fonts/zcool-xiaowei/` | [`OFL.txt`](assets/fonts/zcool-xiaowei/OFL.txt) |
 | [Geist](https://github.com/vercel/geist-font) | `assets/fonts/clock/geist.woff2` | [`OFL-geist.txt`](assets/fonts/clock/OFL-geist.txt) |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | `assets/fonts/clock/jetbrains-mono.woff2` | [`OFL-jetbrains-mono.txt`](assets/fonts/clock/OFL-jetbrains-mono.txt) |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | `assets/fonts/clock/bricolage-grotesque.woff2` | [`OFL-bricolage-grotesque.txt`](assets/fonts/clock/OFL-bricolage-grotesque.txt) |

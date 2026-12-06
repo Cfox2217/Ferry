@@ -336,7 +336,10 @@ function createPanelState(deps: PanelStateDeps) {
         title: timeFontTitle,
         ariaLabel: timeFontTitle,
         value: timeFont.id,
-        options: SETTINGS.NEWTAB_TIME_FONTS.map((font) => ({ value: font.id, label: font.label }))
+        options: SETTINGS.NEWTAB_TIME_FONTS.map((font) => ({
+          value: font.id,
+          label: font.labelKey ? t(font.labelKey, font.label) : font.label
+        }))
       },
       timeSize: {
         visible: timeVisible,

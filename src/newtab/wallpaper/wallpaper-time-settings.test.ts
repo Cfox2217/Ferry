@@ -34,9 +34,9 @@ describe('the content above the search bar', () => {
     expect(search().topContent.tabs.active).toBe('brand');
     expect(search().timeFont.visible).toBe(false);
     expect(search().seconds.visible).toBe(false);
-    expect(search().timeFont.value).toBe('open-sans');
+    expect(search().timeFont.value).toBe('system');
     expect(search().timeFont.options.map((option) => option.label))
-      .toEqual(['Open Sans', 'Geist', 'JetBrains Mono', 'Bricolage Grotesque', 'Unbounded', 'Bitcount']);
+      .toEqual(['System', 'Geist', 'JetBrains Mono', 'Bricolage Grotesque', 'Unbounded', 'Bitcount']);
   });
 
   it('shows the time\'s font and seconds once the time is chosen', async () => {
@@ -47,13 +47,13 @@ describe('the content above the search bar', () => {
     expect(search().seconds.visible).toBe(true);
   });
 
-  it('follows a face another device picks, and falls back to Open Sans for an unknown one', async () => {
+  it('follows a face another device picks, and falls back to the system face for an unknown one', async () => {
     const { runtime, settings, search } = await setup();
     panelActions(runtime).selectTopContent('time');
     await settings.set(newtabTimeFont, 'geist');
     expect(search().timeFont.value).toBe('geist');
     await settings.set(newtabTimeFont, 'papyrus');
-    expect(settings.get(newtabTimeFont)).toBe('open-sans');
+    expect(settings.get(newtabTimeFont)).toBe('system');
   });
 
   it('saves the seconds switch', async () => {

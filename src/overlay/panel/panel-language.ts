@@ -1,8 +1,5 @@
-// Puts the panel's language on what it shows: the CJK face for the
-// locale, and the copy of the input, the notices and the results.
-import * as LumnoCjkFontFaces from '../../shared/cjk-font-faces';
-import * as OVERLAY_FONT_FACES from '../../shared/overlay-font-faces';
-import { localeToHtmlLang } from '../../domain/settings/locale';
+// Puts the panel's language on what it shows: the copy of the input, the
+// notices and the results.
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
@@ -43,18 +40,6 @@ function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
     return defaultPlaceholderText;
   }
 
-  function applyOverlayCjkFontFace(locale: string): void {
-    const lang = localeToHtmlLang(locale);
-    if (OVERLAY_FONT_FACES.keepEarlyCjkFontFace(window, lang)) {
-      return;
-    }
-    LumnoCjkFontFaces.install(document, {
-      family: OVERLAY_FONT_FACES.OVERLAY_TEXT_FAMILY,
-      lang,
-      styleId: '_x_extension_overlay_cjk_font_faces_2026_unique_'
-    });
-  }
-
   // Puts the current language's copy on everything the panel shows.
   function applyLanguageStrings(options?: { refreshResults?: boolean }): void {
     const refreshResults = !options || options.refreshResults !== false;
@@ -84,7 +69,6 @@ function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
 
   return {
     getDefaultPlaceholderText,
-    applyOverlayCjkFontFace,
     applyLanguageStrings
   };
 }

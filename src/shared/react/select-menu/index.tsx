@@ -41,8 +41,8 @@ export interface SelectMenuConfig {
   onValueChange?(value: string): boolean | void;
   options?: SelectMenuOption[];
   /**
-   * Long option lists (installed fonts) get a filter field at the top of the
-   * menu. Keyboard navigation then applies to the filtered options.
+   * Long option lists get a filter field at the top of the menu. Keyboard
+   * navigation then applies to the filtered options.
    */
   searchable?: boolean;
   /** The page's own text field class, so the filter looks like its other inputs. */

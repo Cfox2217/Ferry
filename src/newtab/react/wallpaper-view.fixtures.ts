@@ -114,11 +114,11 @@ export function createDefaultPanelState(): WallpaperPanelState {
       timeFont: {
         ariaLabel: 'Time font',
         options: [
-          { value: 'open-sans', label: 'Open Sans' },
+          { value: 'system', label: 'System' },
           { value: 'bitcount', label: 'Bitcount' }
         ],
         title: 'Time font',
-        value: 'open-sans',
+        value: 'system',
         visible: false
       },
       timeSize: {

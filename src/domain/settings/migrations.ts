@@ -9,7 +9,6 @@
 import type { StorageItems } from '../storage-port';
 import { BOOKMARK_TOPBAR_SURFACE_SETTINGS } from './bookmarks';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
-import { OVERLAY_FONT_SETTINGS } from './overlay-panel';
 import {
   LANGUAGE_MESSAGES_KEY,
   LEGACY_SITE_SEARCH_ICON_KEYS,
@@ -22,6 +21,7 @@ import {
   REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
   REMOVED_NEWTAB_FAVICON_KEYS,
   REMOVED_NEWTAB_LAYOUT_KEYS,
+  REMOVED_OVERLAY_FONT_KEYS,
   REMOVED_OVERLAY_TUNING_KEYS,
   REMOVED_RELEASE_PAGE_KEYS,
   REMOVED_SEARCH_HOTKEY_DEVICE_KEYS,
@@ -135,7 +135,7 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
     summary: 'Take the overlay fonts out of browser sync, where development builds kept them: ' +
       'they name this computer\'s installed faces.',
     reads: NO_READS,
-    migrate: () => removeKeys({ sync: OVERLAY_FONT_SETTINGS.map((setting) => setting.key) })
+    migrate: () => removeKeys({ sync: REMOVED_OVERLAY_FONT_KEYS })
   },
   {
     version: 6,
@@ -199,6 +199,12 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
       ];
       return removeKeys({ sync: removed, local: removed });
     }
+  },
+  {
+    version: 12,
+    summary: 'Drop the overlay local font choice, which the system font replaced.',
+    reads: NO_READS,
+    migrate: () => removeKeys({ local: REMOVED_OVERLAY_FONT_KEYS })
   }
 ]);
 

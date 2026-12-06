@@ -617,45 +617,6 @@
   "overlay_size_large": {
     "message": "Large"
   },
-  "settings_overlay_font_title": {
-    "message": "Local font"
-  },
-  "settings_overlay_font_desc": {
-    "message": "Reads the fonts installed on this computer. Applies to this device only and is not synced."
-  },
-  "settings_overlay_font_missing": {
-    "message": "“{font}” is not installed on this device, so the overlay uses the default font"
-  },
-  "settings_overlay_font_missing_reset": {
-    "message": "Use default"
-  },
-  "settings_overlay_font_fallback_missing": {
-    "message": "“{font}” is not installed on this device, so the fallback is skipped"
-  },
-  "settings_overlay_font_fallback_missing_reset": {
-    "message": "Clear"
-  },
-  "settings_overlay_font_default": {
-    "message": "Default"
-  },
-  "settings_overlay_font_search_placeholder": {
-    "message": "Search fonts"
-  },
-  "settings_overlay_font_no_results": {
-    "message": "No matching fonts"
-  },
-  "settings_overlay_font_fallback_title": {
-    "message": "Local fallback font"
-  },
-  "settings_overlay_font_fallback_desc": {
-    "message": "Used for characters the first font lacks, such as Chinese under an English face"
-  },
-  "settings_overlay_font_fallback_none": {
-    "message": "None"
-  },
-  "settings_overlay_font_unsupported_tooltip": {
-    "message": "Firefox does not let extensions list installed fonts, so the overlay uses its default font here"
-  },
   "recent_mode_latest": {
     "message": "Show Recent"
   },
@@ -694,6 +655,9 @@
   },
   "newtab_time_font_title": {
     "message": "Time font"
+  },
+  "newtab_time_font_system": {
+    "message": "System"
   },
   "newtab_time_font_size_title": {
     "message": "Time size"
@@ -2969,27 +2933,6 @@
   "newtab_wallpaper_context_menu_label": {
     "message": "Wallpaper actions"
   },
-  "newtab_quote_font": {
-    "message": "Font"
-  },
-  "newtab_quote_font_label": {
-    "message": "Quote font"
-  },
-  "newtab_quote_font_wenkai": {
-    "message": "LXGW WenKai"
-  },
-  "newtab_quote_font_xiaowei": {
-    "message": "ZCOOL XiaoWei"
-  },
-  "newtab_quote_font_sans": {
-    "message": "System sans-serif"
-  },
-  "newtab_quote_font_size": {
-    "message": "Font size"
-  },
-  "newtab_quote_font_size_label": {
-    "message": "Quote font size (px)"
-  },
   "newtab_quote_provider": {
     "message": "Powered by Hitokoto"
   },
@@ -3220,9 +3163,6 @@
   },
   "newtab_quote_shuffle_button": {
     "message": "Shuffle"
-  },
-  "newtab_quote_font_size_reset": {
-    "message": "Reset quote font size"
   },
   "popup_actions_label": {
     "message": "Page actions"

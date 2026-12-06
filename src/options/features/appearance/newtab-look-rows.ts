@@ -150,8 +150,13 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
       title: { id: '_x_extension_newtab_time_font_select_2026_unique__title', text: fontTitle },
       select: {
         id: '_x_extension_newtab_time_font_select_2026_unique_',
-        // Face names are proper names, so the list comes straight from settings.
-        items: NEWTAB_TIME_FONTS.map((font) => ({ value: font.id, label: font.label, labelKey: '' })),
+        // Proper face names come straight from settings; the system face's
+        // label is localized.
+        items: NEWTAB_TIME_FONTS.map((font) => ({
+          value: font.id,
+          label: font.labelKey ? t(font.labelKey, font.label) : font.label,
+          labelKey: font.labelKey
+        })),
         labelledBy: '_x_extension_newtab_time_font_select_2026_unique__title',
         value: values.timeFont
       }

@@ -53,7 +53,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     suggestionModifiers
   } = deps.core;
   const {
-    applyOverlayFontFamily,
     attachKeyRouter,
     closeOverlayWithMotion,
     createOverlayWheelIsolationHandler,
@@ -78,7 +77,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   } = deps.suggestions;
   const {
     applyLanguageStrings,
-    applyOverlayCjkFontFace,
     getDefaultPlaceholderText,
     getSuggestionNavigationKey,
     handleOverlayKeydown,
@@ -98,9 +96,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
 
   // The first messages are in before the panel's copy is drawn; later
   // changes redraw it.
-  const initialLanguageReady = locale.ready.then(() => {
-    applyOverlayCjkFontFace(locale.store.getSnapshot().locale);
-  }).catch(() => {});
+  const initialLanguageReady = locale.ready.catch(() => {});
 
   function getCloseOtherTabsConfirmCopy() {
     return {
@@ -294,10 +290,9 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     }
     let shownMessages = locale.store.getSnapshot().messages;
     locale.store.subscribe(() => {
-      const { messages, locale: shownLocale } = locale.store.getSnapshot();
+      const { messages } = locale.store.getSnapshot();
       if (messages !== shownMessages) {
         shownMessages = messages;
-        applyOverlayCjkFontFace(shownLocale);
         applyLanguageStrings();
       }
     });
@@ -375,8 +370,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     searchEngine,
     refreshOverlayFaviconsForPolicyChange,
     requestTabsAndRender,
-    clearDefaultOpenTabsSuggestions,
-    applyOverlayFontFamily
+    clearDefaultOpenTabsSuggestions
   });
 
   elements.mountModeController(SEARCH_INPUT_MODE.createInputModeController(inputParts, {

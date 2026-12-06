@@ -31,8 +31,7 @@ body {
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
-  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   color: var(--x-nt-text);
   position: relative;
   isolation: isolate;

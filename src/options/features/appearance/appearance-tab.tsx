@@ -24,9 +24,6 @@ import {
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
 import {
-  overlayFontFallback,
-  overlayFontFamily,
-  overlayFontLabels,
   overlaySizeMode
 } from '../../../domain/settings/overlay-panel';
 import { SettingRows } from '../../react/setting-rows';
@@ -38,9 +35,6 @@ import { AppearanceOverlaySection } from './overlay-section';
 // Every setting the tab shows, read with the page's other startup reads.
 export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
   overlaySizeMode,
-  overlayFontFamily,
-  overlayFontFallback,
-  overlayFontLabels,
   newtabGlassStyle,
   newtabGlassAdaptive,
   newtabLiquidGlassTintLight,

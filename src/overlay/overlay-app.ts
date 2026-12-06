@@ -1,8 +1,7 @@
 // The search overlay the worker injects into a web page (and the onboarding
 // page loads for its demo), an ES module the browser loads once per page: the
-// CJK font faces its text falls back to, then the search panel, which imports
-// its views. The worker calls run() with each toggle (src/platform/injection.ts).
-import '../shared/cjk-font-faces';
+// search panel, which imports its views. The worker calls run() with each
+// toggle (src/platform/injection.ts).
 import { toggleSearchOverlay } from './app/main';
 import { isOverlayOpenState, setOverlayOpenState } from '../platform/content-registry';
 import { readOverlayCommand } from '../domain/injected-commands';

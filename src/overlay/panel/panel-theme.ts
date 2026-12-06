@@ -1,6 +1,6 @@
 // The panel's own theme: light or dark from the setting or the page,
-// watching the page for theme changes, the font family, and the CSS
-// variables the panel draws with.
+// watching the page for theme changes, and the CSS variables the panel draws
+// with.
 import { createViewStore } from '../../shared/react/view-store';
 import { createEventBus } from '../../shared/state/events';
 import { getHoverColors as getModeHoverColors, getThemeForMode as getThemeVariantForMode } from '../../shared/favicon/favicon-theme';
@@ -8,9 +8,6 @@ import type { HoverColors, ThemeLike, ThemeVariant } from '../../shared/favicon/
 import * as LumnoOverlayPageTheme from '../dom/page-theme';
 import type { PageTheme } from '../dom/page-theme';
 import type { OverlayPanelModel } from '../react/shell';
-import { OVERLAY_FONT_FAMILY_CSS_VAR, overlayFontFallback, overlayFontFamily } from '../../domain/settings/overlay-panel';
-import type { OverlaySettings } from '../overlay-settings';
-import * as SETTINGS from '../../domain/settings';
 import type { OverlayPanelElements } from './panel-elements';
 import type { createSessionCleanupRegistry } from '../dom/lifecycle';
 import type { OverlayThemeMode } from './overlay-theme-mode';
@@ -20,7 +17,6 @@ type PageThemeObserver = ReturnType<typeof LumnoOverlayPageTheme.createPageTheme
 interface PanelThemeDeps {
   // Reads a CSS color as an [r, g, b] triple.
   parseCssColor(color: string): number[] | null;
-  settings: Pick<OverlaySettings, 'get'>;
   overlayMediaQuery: MediaQueryList;
   defaultTheme: ThemeVariant;
   elements: Pick<OverlayPanelElements, 'overlay'>;
@@ -61,7 +57,6 @@ function createPanelTheme(deps: PanelThemeDeps) {
     elements,
     defaultTheme,
     overlayMediaQuery,
-    settings,
     parseCssColor,
   } = deps;
   const events = createEventBus<{ pageThemeChanged: null }>();
@@ -214,21 +209,8 @@ function createPanelTheme(deps: PanelThemeDeps) {
   // The look the panel draws with, once it mounts.
   const panelLook = createViewStore<OverlayPanelModel>({ theme: '', vars: {} });
 
-  // The chosen families reach every text rule through the shared
-  // --lumno-font-sans token, set on the panel. Without one the panel falls
-  // back to the bundled stack its shadow-root stylesheet defines.
   function renderOverlayPanel(): void {
-    const fontFamily = SETTINGS.getOverlayFontFamilyCssValue(settings.get(overlayFontFamily), settings.get(overlayFontFallback));
-    panelLook.setState({
-      theme: panelTheme.theme,
-      vars: fontFamily
-        ? { ...panelTheme.vars, [OVERLAY_FONT_FAMILY_CSS_VAR]: fontFamily }
-        : panelTheme.vars
-    });
-  }
-
-  function applyOverlayFontFamily(): void {
-    renderOverlayPanel();
+    panelLook.setState(panelTheme);
   }
 
   function applyOverlayThemeVariables(mode: string): void {
@@ -314,7 +296,6 @@ function createPanelTheme(deps: PanelThemeDeps) {
     detectPageTheme,
     invalidatePageTheme,
     syncOverlayPageThemeObservation,
-    applyOverlayFontFamily,
     applyOverlayThemeVariables,
     isOverlayDarkMode,
     getThemeForMode,

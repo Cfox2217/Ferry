@@ -235,8 +235,8 @@ body[data-glass-style] ._x_extension_select_wrap_2024_unique_[data-open="true"][
   background-color: rgba(203, 213, 225, 0.7);
 }
 
-/* Searchable menus (installed fonts) run to hundreds of rows: a fixed width
-   instead of the widest name, the filter field fixed above a listbox that
+/* Searchable menus run to many rows: a fixed width instead of the widest name,
+   the filter field fixed above a listbox that
    scrolls on its own (so the scrollbar runs beside the rows only), and rows
    off screen left unrendered until scrolled to, so their faces load only
    when shown. */

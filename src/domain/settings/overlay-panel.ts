@@ -1,7 +1,7 @@
-// The search overlay: its size, fonts, open tabs, and what the search
-// shortcut does where the extension cannot run.
+// The search overlay: its size, open tabs, and what the search shortcut
+// does where the extension cannot run.
 import { defineSetting } from './define';
-import { custom, flag, isRecord } from './schema';
+import { custom, flag } from './schema';
 
 type OverlaySizeMode = 'compact' | 'standard' | 'large';
 
@@ -20,15 +20,6 @@ const OVERLAY_SIZE_PRESETS: Readonly<Record<OverlaySizeMode, Readonly<OverlaySiz
   standard: Object.freeze({ width: 760, maxHeightVh: 75, uiScale: 1 }),
   large: Object.freeze({ width: 840, maxHeightVh: 80, uiScale: 1.06 })
 });
-// The shared text stack token (tokens.css). The overlay's closed shadow root
-// defines it on the panel and re-points it at the chosen families, so every
-// text rule follows without a rule the search-panel script would inject.
-const OVERLAY_FONT_FAMILY_CSS_VAR = '--lumno-font-sans';
-// The bundled stack the overlay draws with when no family is chosen. The
-// same value as --lumno-font-sans in tokens.css and on the overlay panel
-// (src/overlay/react/shell.tsx); chosen families go in front of it.
-const OVERLAY_FONT_DEFAULT_STACK = "'Lumno Open Sans', 'Open Sans', -apple-system, " +
-  "BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 const overlaySizeMode = defineSetting({
   key: '_x_extension_overlay_size_mode_2026_unique_',
@@ -62,100 +53,13 @@ const overlayTabPriority = defineSetting({
   schema: custom((value) => value !== 'newtabFirst' && value !== false)
 });
 
-// A family name arrives from storage or from the picker, so anything that
-// is not a plausible CSS family name is dropped.
-// Quotes and backslashes would end the quoted family early; control
-// characters and braces would break out of the declaration.
-function normalizeOverlayFontFamily(value: unknown): string {
-  if (typeof value !== 'string') {
-    return '';
-  }
-  const family = value.trim();
-  if (!family || family.length > 120 || /["\\{}\u0000-\u001f\u007f]/.test(family)) {
-    return '';
-  }
-  return family;
-}
-
-// Only plausible names survive. Given the chosen families, the map keeps
-// just theirs; read without them, it keeps at most the two a writer stored.
-function normalizeOverlayFontLabels(value: unknown, families?: readonly unknown[] | null): Record<string, string> {
-  const labels: Record<string, string> = {};
-  if (!isRecord(value) || Array.isArray(value)) {
-    return labels;
-  }
-  for (const family of Array.isArray(families) ? families : Object.keys(value).slice(0, 2)) {
-    const key = normalizeOverlayFontFamily(family);
-    const stored = key && Object.prototype.hasOwnProperty.call(value, key) ? value[key] : undefined;
-    const label = typeof stored === 'string' ? stored.trim() : '';
-    if (label && label.length <= 120 && !/[\u0000-\u001f\u007f]/.test(label)) {
-      labels[key] = label;
-    }
-  }
-  return labels;
-}
-
-// What the overlay writes into OVERLAY_FONT_FAMILY_CSS_VAR: the chosen
-// families in order, then the bundled stack so missing faces and glyphs
-// still resolve. An empty value clears the property, which restores the CSS
-// fallbacks exactly.
-function getOverlayFontFamilyCssValue(value: unknown, fallbackValue: unknown): string {
-  const families = [normalizeOverlayFontFamily(value), normalizeOverlayFontFamily(fallbackValue)]
-    .filter(Boolean);
-  if (families.length === 0) {
-    return '';
-  }
-  return `${families.map((family) => `"${family}"`).join(', ')}, ${OVERLAY_FONT_DEFAULT_STACK}`;
-}
-
-// The fonts are this computer's installed faces, so the choice stays on the
-// device: never browser sync, WebDAV or an export. Another device has its
-// own fonts and its own choice.
-// An installed family name, or '' for the bundled Lumno stack. A missing
-// face falls back to the bundled stack.
-const overlayFontFamily = defineSetting({
-  key: '_x_extension_overlay_font_family_2026_unique_',
-  area: 'device',
-  schema: custom(normalizeOverlayFontFamily)
-});
-
-// Second family in the stack, used for glyphs the first one lacks (an
-// English face leaves the Chinese text to this one).
-const overlayFontFallback = defineSetting({
-  key: '_x_extension_overlay_font_fallback_2026_unique_',
-  area: 'device',
-  schema: custom(normalizeOverlayFontFamily)
-});
-
-// Display names of the two chosen families ({ family: name }), so a face
-// uninstalled later is still named by its localized name ("PingFang SC" is
-// only the family name).
-const overlayFontLabels = defineSetting({
-  key: '_x_extension_overlay_font_labels_2026_unique_',
-  area: 'device',
-  schema: custom((value) => normalizeOverlayFontLabels(value))
-});
-
-const OVERLAY_FONT_SETTINGS = Object.freeze([overlayFontFamily, overlayFontFallback, overlayFontLabels]);
-const OVERLAY_FONT_KEYS: readonly string[] = Object.freeze(OVERLAY_FONT_SETTINGS.map((setting) => setting.key));
-
 function getOverlaySizePreset(mode: unknown): Readonly<OverlaySizePreset> {
   return OVERLAY_SIZE_PRESETS[overlaySizeMode.parse(mode)];
 }
 
 export {
-  OVERLAY_FONT_DEFAULT_STACK,
-  OVERLAY_FONT_FAMILY_CSS_VAR,
-  OVERLAY_FONT_KEYS,
-  OVERLAY_FONT_SETTINGS,
   OVERLAY_SIZE_PRESETS,
-  getOverlayFontFamilyCssValue,
   getOverlaySizePreset,
-  normalizeOverlayFontFamily,
-  normalizeOverlayFontLabels,
-  overlayFontFallback,
-  overlayFontFamily,
-  overlayFontLabels,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
   overlaySizeMode,

@@ -15,7 +15,7 @@ export interface TopContentClockFont {
   family: string;
   id: string;
   stretch: string;
-  tracking: number | null;
+  tracking: number;
 }
 
 // How the brand mark sits on the page: the image for the theme, or on a
@@ -100,9 +100,9 @@ const clockStyle: CSSProperties = {
   alignItems: 'center',
   color: 'var(--x-nt-wordmark-solid-fill, rgb(31 41 55))',
   display: 'inline-flex',
-  fontFamily: '"Open Sans", sans-serif',
+  fontFamily: 'var(--lumno-font-sans, sans-serif)',
   fontSize: 'clamp(42px, 4.2vw, 54px)',
-  fontStretch: '86%',
+  fontStretch: 'normal',
   fontVariantNumeric: 'tabular-nums',
   justifyContent: 'center',
   lineHeight: 0.86,
@@ -130,12 +130,12 @@ const clockDigitsStyle = {
   '--number-flow-mask-width': '0.24em'
 };
 
-// Each face sets these on the clock; the defaults are Open Sans's.
+// Each face sets these on the clock; the defaults are the system face's.
 const colonStyle: CSSProperties = {
   display: 'inline-block',
-  margin: '0 var(--x-nt-clock-colon-gap, 0.055em)',
+  margin: '0 var(--x-nt-clock-colon-gap, 0.02em)',
   opacity: 0.72,
-  transform: 'translateY(var(--x-nt-clock-colon-shift, -0.035em))'
+  transform: 'translateY(var(--x-nt-clock-colon-shift, -0.02em))'
 };
 
 const twoDigitFormat = Object.freeze({
@@ -163,28 +163,6 @@ const dayPeriodStyle: CSSProperties = {
 
 const hourDigits = Object.freeze({ 1: Object.freeze({ max: 2 }) });
 const minuteDigits = Object.freeze({ 1: Object.freeze({ max: 5 }) });
-const CLOCK_LETTER_SPACING_BASE_EM = -0.055;
-const CLOCK_LETTER_SPACING_STEP_EM = 0.004;
-const CLOCK_LETTER_SPACING_MIN_WEIGHT = 300;
-const CLOCK_LETTER_SPACING_WEIGHT_STEP = 100;
-const CLOCK_LETTER_SPACING_MAX_STEPS = 5;
-
-function getClockLetterSpacing(fontWeight: number) {
-  const spacingSteps = Math.min(
-    CLOCK_LETTER_SPACING_MAX_STEPS,
-    Math.max(
-      0,
-      Math.floor(
-        (fontWeight - CLOCK_LETTER_SPACING_MIN_WEIGHT) /
-          CLOCK_LETTER_SPACING_WEIGHT_STEP
-      )
-    )
-  );
-  return `${(
-    CLOCK_LETTER_SPACING_BASE_EM +
-    spacingSteps * CLOCK_LETTER_SPACING_STEP_EM
-  ).toFixed(3)}em`;
-}
 
 function getCurrentTime() {
   const now = new Date();
@@ -387,14 +365,11 @@ function ClockMark({
     ? ({
         fontFamily: font.family,
         fontStretch: font.stretch || 'normal',
-        letterSpacing:
-          typeof font.tracking === 'number'
-            ? `${font.tracking}em`
-            : getClockLetterSpacing(fontWeight),
+        letterSpacing: `${font.tracking}em`,
         '--x-nt-clock-colon-gap': `${font.colonGap}em`,
         '--x-nt-clock-colon-shift': `${font.colonShift}em`
       })
-    : { letterSpacing: getClockLetterSpacing(fontWeight) };
+    : {};
   const [time, setTime] = useState(getCurrentTime);
   const dateTime = getClockDateTime(time, showSeconds);
   const secondsText = String(time.seconds).padStart(2, '0');

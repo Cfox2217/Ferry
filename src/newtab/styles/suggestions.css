@@ -129,7 +129,7 @@
   all: unset;
   color: var(--x-nt-text, #111827);
   font-size: var(--lumno-font-size-lg);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
@@ -170,7 +170,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--x-nt-text, #111827);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   font-size: var(--lumno-font-size-lg);
   font-weight: 500;
   line-height: 18px;
@@ -211,13 +211,12 @@
   padding: 0 1px;
   border-radius: 2px;
   line-height: inherit;
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 .x-nt-suggestion-reason {
   all: unset;
   color: var(--x-nt-subtext, #6B7280);
   font-size: var(--lumno-font-size-xs);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -233,14 +232,14 @@
   padding: 6px 16px 4px;
   color: var(--x-nt-subtext, #6B7280);
   font-size: var(--lumno-font-size-xs);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   line-height: 1.4;
 }
 .x-nt-suggestion-bookmark-path {
   all: unset;
   color: var(--x-nt-link, rgb(var(--lumno-color-accent-rgb)));
   font-size: var(--lumno-font-size-sm);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
@@ -264,7 +263,7 @@
   all: unset;
   color: var(--x-nt-link, rgb(var(--lumno-color-accent-rgb)));
   font-size: var(--lumno-font-size-sm);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   text-decoration: none;
   display: inline-block;
   /* Takes the room the title and tags leave, and gives up its own first when the row is tight. */
@@ -409,7 +408,7 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   padding: 4px 8px;
   border-radius: var(--lumno-radius-md);
   font-size: var(--lumno-font-size-xs);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   line-height: 1;
   text-decoration: none;
   list-style: none;
@@ -450,7 +449,7 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   background: var(--x-nt-suggestion-action-button-bg, transparent);
   color: var(--x-nt-suggestion-action-button-text, var(--x-nt-subtext, #9CA3AF));
   font-size: var(--lumno-font-size-sm);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   cursor: pointer;
   transition: background-color var(--lumno-duration-lg) ease, border-color var(--lumno-duration-lg) ease, color var(--lumno-duration-lg) ease, transform var(--lumno-duration-sm) ease;
   box-sizing: border-box;
@@ -509,7 +508,7 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   background: var(--x-nt-suggestion-tag-bg, var(--x-nt-tag-bg, #F3F4F6));
   color: var(--x-nt-suggestion-tag-text, var(--x-nt-tag-text, #667085));
   font-size: var(--lumno-font-size-2xs);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   padding: 4px 6px;
   border-radius: var(--lumno-radius-md);
   box-sizing: border-box;
@@ -620,7 +619,7 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   border: none;
   border-radius: var(--lumno-radius-sm);
   font-size: var(--lumno-font-size-sm);
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--lumno-font-sans);
   cursor: pointer;
   transition: background-color var(--lumno-duration-lg) ease, color var(--lumno-duration-lg) ease;
   height: var(--x-nt-suggestion-action-height, 26px);

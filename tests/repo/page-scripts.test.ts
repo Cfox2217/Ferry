@@ -9,8 +9,8 @@ import { BUILD_DIR, readRepoJson, readRepoText, recordField, requireRoute } from
 // carry. Run npm run build first.
 
 const PAGES = [
-  { page: 'newtab.html', entry: 'newtab', preloads: ['newtab-preload', 'cjk-font-faces', 'wallpaper-effect-preload'] },
-  { page: 'src/options/options.html', entry: 'options', preloads: ['options-preload', 'cjk-font-faces'] },
+  { page: 'newtab.html', entry: 'newtab', preloads: ['newtab-preload', 'wallpaper-effect-preload'] },
+  { page: 'src/options/options.html', entry: 'options', preloads: ['options-preload'] },
 ];
 
 function parseHtml(html: string): Document {
