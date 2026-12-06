@@ -1,12 +1,9 @@
 import { createCanvas } from '../../shared/dom/canvas';
-import * as BundledIcons from '../../domain/favicon/shortcut-favicon/bundled-icons';
-import type { SiteSearchProvider } from '../../domain/search/types';
 import type { ThemeLike, ThemeVariant } from '../../shared/favicon/favicon-theme';
 import * as BoundedCache from '../../domain/bounded-cache';
 import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
 import type { ThemeRgb } from '../../domain/favicon/types';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
-import * as SearchSiteSearchProviders from '../../domain/search/utils/site-search-providers';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
 
 interface SuggestionThemesDeps {
@@ -22,7 +19,6 @@ interface SuggestionThemesDeps {
   buildTheme(rgb: unknown): ThemeVariant;
   defaultAccentColor: ThemeRgb;
   shouldBlockOverlayFaviconForHost(hostname: string): boolean;
-  getProviderIcon(provider: Partial<SiteSearchProvider>): string;
   getThemeForMode<T extends ThemeLike>(theme: T): T | ThemeVariant;
   defaultTheme: ThemeVariant;
 }
@@ -32,7 +28,6 @@ interface ThemedSuggestion {
   type?: string;
   url?: string;
   favicon?: string;
-  provider?: Partial<SiteSearchProvider> | null;
 }
 
 // Accent colors for suggestions: brand accents, favicon sources and
@@ -50,7 +45,6 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
     defaultAccentColor,
     shouldBlockOverlayFaviconForHost,
     faviconDataCache,
-    getProviderIcon,
     getThemeForMode
   } = deps;
 
@@ -314,54 +308,12 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
     });
   }
 
-  function getProviderThemeHost(provider: Partial<SiteSearchProvider> | null | undefined): string {
-    return SearchDirectNavigation.normalizeHostIdentity(SearchSiteSearchProviders.getSiteSearchProviderHost(provider));
-  }
-
-  function buildAndCacheBrandThemeForHost(hostKey: string, iconUrl: string): ThemeVariant | null {
-    const normalizedHost = SearchDirectNavigation.normalizeHostIdentity(hostKey);
-    if (!normalizedHost) {
-      return null;
-    }
-    const brandAccent = getBrandAccentForHost(normalizedHost);
-    if (!brandAccent) {
-      return null;
-    }
-    const brandTheme = buildTheme(brandAccent);
-    brandTheme._xIsBrand = true;
-    cacheOverlayThemeHost(normalizedHost, brandTheme);
-    if (iconUrl) {
-      cacheOverlayThemeColor(iconUrl, brandTheme);
-    }
-    return brandTheme;
-  }
-
-  function getThemeForProvider(provider: Partial<SiteSearchProvider>): Promise<ThemeVariant> {
-    const hostKey = getProviderThemeHost(provider);
-    const providerPageUrl = BundledIcons.getSiteSearchProviderPageUrl(provider);
-    const resolver = getOverlayFaviconUrlResolver();
-    const iconUrl = resolver ? resolver.resolveFaviconSource(getProviderIcon(provider), providerPageUrl) : '';
-    const cachedHostTheme = hostKey ? themeHostCache.get(hostKey) : undefined;
-    if (cachedHostTheme) {
-      return Promise.resolve(cachedHostTheme);
-    }
-    const cachedIconTheme = iconUrl ? themeColorCache.get(iconUrl) : undefined;
-    if (cachedIconTheme) {
-      return Promise.resolve(cachedIconTheme);
-    }
-    const brandTheme = buildAndCacheBrandThemeForHost(hostKey, iconUrl);
-    if (brandTheme) {
-      return Promise.resolve(brandTheme);
-    }
-    return getThemeFromUrl(iconUrl, hostKey);
-  }
-
   // Search actions and commands keep the neutral theme.
   function shouldUseBrandTheme(suggestion: ThemedSuggestion | null): suggestion is ThemedSuggestion {
     if (!suggestion) {
       return false;
     }
-    const neutralTypes = ['googleSuggest', 'newtab', 'modeSwitch', 'zenSwitch', 'presentationSwitch', 'webAppearanceSwitch', 'chatgpt', 'perplexity', 'commandNewTab', 'commandSettings', 'commandOpenTabs'];
+    const neutralTypes = ['googleSuggest', 'newtab', 'modeSwitch', 'zenSwitch', 'presentationSwitch', 'webAppearanceSwitch', 'commandNewTab', 'commandSettings', 'commandOpenTabs'];
     if (neutralTypes.includes(suggestion.type || '')) {
       return false;
     }
@@ -371,9 +323,6 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
   function getThemeForSuggestion(suggestion: ThemedSuggestion | null): Promise<ThemeVariant> {
     if (!shouldUseBrandTheme(suggestion)) {
       return Promise.resolve(defaultTheme);
-    }
-    if (suggestion && suggestion.provider) {
-      return getThemeForProvider(suggestion.provider);
     }
     if (suggestion && suggestion.url) {
       const brandAccent = getBrandAccentForUrl(suggestion.url);
@@ -396,26 +345,6 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
   function getImmediateThemeForSuggestion(suggestion: ThemedSuggestion | null): ThemeVariant | null {
     if (!shouldUseBrandTheme(suggestion)) {
       return defaultTheme;
-    }
-    if (suggestion && suggestion.provider) {
-      const hostKey = getProviderThemeHost(suggestion.provider);
-      const iconUrl = getProviderIcon(suggestion.provider);
-      const cachedHostTheme = hostKey ? themeHostCache.get(hostKey) : undefined;
-      if (cachedHostTheme) {
-        return cachedHostTheme;
-      }
-      const cachedIconTheme = iconUrl ? themeColorCache.get(iconUrl) : undefined;
-      if (cachedIconTheme) {
-        return cachedIconTheme;
-      }
-      const brandTheme = buildAndCacheBrandThemeForHost(hostKey, iconUrl);
-      if (brandTheme) {
-        return brandTheme;
-      }
-      const fallbackTheme = buildFallbackThemeForHost(hostKey);
-      if (fallbackTheme) {
-        return fallbackTheme;
-      }
     }
     if (suggestion && suggestion.url) {
       const hostKey = getHostFromUrl(suggestion.url);
@@ -504,12 +433,6 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
   }
 
   function getThemeSourceForSuggestion(suggestion: ThemedSuggestion): string {
-    if (suggestion && suggestion.provider) {
-      const resolver = getOverlayFaviconUrlResolver();
-      return resolver ? resolver.resolveFaviconSource(
-        getProviderIcon(suggestion.provider), BundledIcons.getSiteSearchProviderPageUrl(suggestion.provider)
-      ) : '';
-    }
     const resolver = getOverlayFaviconUrlResolver();
     return resolver
       ? resolver.resolveFaviconSource(suggestion.favicon, suggestion.url)
@@ -518,8 +441,6 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
 
   return {
     getBrandAccentForUrl,
-    getProviderThemeHost,
-    getThemeForProvider,
     getThemeForSuggestion,
     getImmediateThemeForSuggestion,
     applyThemeVariables,

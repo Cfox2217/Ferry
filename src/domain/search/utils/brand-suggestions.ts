@@ -1,27 +1,23 @@
 // Suggestions the ranking adds or reshapes: open tabs, brand direct
-// navigation, host diversity, and limiting and filtering by source type.
+// navigation, host diversity, and display limits.
 import type {
   SearchQueryContext,
   SearchRankingOptions,
   SearchSuggestion,
-  SiteSearchProvider,
   SuggestionLike
 } from '../types';
 import { getSearchDirectNavigationTitle, getSearchDirectNavigationUrl, getSearchSuggestionFamilyKey } from './direct-navigation';
 import { getSearchSuggestionClusterInfo } from './query-intent';
 import { calculateSearchRelevanceScore, createSearchSuggestion } from './relevance-score';
 import type { ScoredItem } from './relevance-score';
-import { buildSearchDedupEntryKey, buildSearchDedupUrlKey } from './result-dedup';
-import { DEFAULT_SITE_SEARCH_PROVIDERS, SEARCH_POLICY } from './search-policy';
-import { findSiteSearchProviderByKey } from './site-search-matching';
-import { findSiteSearchProvider } from './site-search-providers';
+import { buildSearchDedupEntryKey } from './result-dedup';
+import { SEARCH_POLICY } from './search-policy';
 import { groupSearchSuggestionsByKind } from './engine-suggestions';
 import { getSearchBrandHostMatchScore, getSearchNavigationRepresentativeSignal, hasSearchHomeTitle } from './navigation-signals';
 import { getSearchTitleUnitMatch } from './text-matching';
 import { hasSearchLiteral, normalizeSearchText } from './text-normalize';
 
 interface BrandDirectOptions extends SearchRankingOptions {
-  siteSearchProviders?: readonly SiteSearchProvider[];
   buildReasons?: (item: ScoredItem, sourceType: string, context: SearchQueryContext) => string[];
   buildFavicon?: (url: string) => string;
 }
@@ -61,12 +57,10 @@ function keepOpenTabWithinLimit<T extends SuggestionLike>(list: readonly T[], li
   return shown;
 }
 
-type DirectSourceType = 'topSite' | 'bookmark' | 'history';
-
 // A synthetic "go to the site" row; the scored item must still match the query.
 function createBrandDirectRow(
   directItem: ScoredItem,
-  sourceType: DirectSourceType,
+  sourceType: string,
   context: SearchQueryContext,
   settings: BrandDirectOptions,
   flags: { isBrandRepresentative?: true }
@@ -82,40 +76,9 @@ function createBrandDirectRow(
   return createSearchSuggestion(directItem, sourceType, baseScore + 36, {
     favicon: typeof settings.buildFavicon === 'function' ? settings.buildFavicon(directItem.url || '') : '',
     reasons: reasons.slice(0, 3),
-    isTopSite: true,
     isSyntheticDirect: true,
     ...flags
   });
-}
-
-function isUrlListed(candidates: ReadonlyArray<SlateRow | null | undefined> | null | undefined, url: string): boolean {
-  const urlKey = buildSearchDedupUrlKey(url);
-  return (Array.isArray(candidates) ? candidates : []).some((suggestion) => (
-    suggestion && suggestion.url && buildSearchDedupUrlKey(suggestion.url) === urlKey
-  ));
-}
-
-// A site search provider named by the query that has its own home page.
-function buildConfiguredSearchBrandDirectSuggestion(
-  candidates: ReadonlyArray<SlateRow | null | undefined> | null | undefined,
-  context: SearchQueryContext,
-  options?: BrandDirectOptions | null
-): SearchSuggestion | null {
-  const settings: BrandDirectOptions = options && typeof options === 'object' ? options : {};
-  const providers: readonly SiteSearchProvider[] = Array.isArray(settings.siteSearchProviders)
-    ? settings.siteSearchProviders
-    : DEFAULT_SITE_SEARCH_PROVIDERS;
-  const provider = findSiteSearchProvider(context.lookupQuery || context.queryLower, providers) ||
-    findSiteSearchProviderByKey(context.lookupQuery || context.queryLower, providers);
-  const directUrl = String(provider && provider.directNavigationUrl || '').trim();
-  if (!provider || !directUrl || isUrlListed(candidates, directUrl)) {
-    return null;
-  }
-  const directItem: ScoredItem = {
-    title: String(provider.directNavigationTitle || context.lookupQuery || provider.name || '').trim(),
-    url: directUrl
-  };
-  return createBrandDirectRow(directItem, 'topSite', context, settings, { isBrandRepresentative: true });
 }
 
 function groupCandidatesByHost(candidates: ReadonlyArray<SlateRow | null | undefined> | null | undefined): Map<string, SlateRow[]> {
@@ -179,13 +142,6 @@ function pickBrandHostGroup(hostGroups: Map<string, SlateRow[]>, context: Search
   return bestGroup;
 }
 
-function directSourceType(source: SlateRow): DirectSourceType {
-  if (source.type === 'bookmark') {
-    return 'bookmark';
-  }
-  return source.type === 'topSite' || source.isTopSite ? 'topSite' : 'history';
-}
-
 // The part of a page's title that names its site, for the row that goes to
 // the site's root: "TypeScript" from "TypeScript: Handbook - Generics",
 // 小红书 from "小红书 - 你的生活兴趣社区". The whole title when no one part
@@ -213,10 +169,6 @@ function buildSearchBrandDirectSuggestion(
   if (context.intentType !== 'brand' || context.hasInformationalIntent) {
     return null;
   }
-  const configuredDirectSuggestion = buildConfiguredSearchBrandDirectSuggestion(candidates, context, settings);
-  if (configuredDirectSuggestion) {
-    return configuredDirectSuggestion;
-  }
   const bestGroup = pickBrandHostGroup(groupCandidatesByHost(candidates), context);
   if (!bestGroup || bestGroup.hasRepresentative || !bestGroup.sourceSuggestion) {
     return null;
@@ -229,7 +181,7 @@ function buildSearchBrandDirectSuggestion(
     visitCount: Number(source.visitCount) || 0,
     typedCount: Number(source.typedCount) || 0
   };
-  return createBrandDirectRow(directItem, directSourceType(source), context, settings, {});
+  return createBrandDirectRow(directItem, String(source.type || 'bookmark'), context, settings, {});
 }
 
 // Keeps a few rows per host, cluster and (for brand queries) site family,
@@ -287,31 +239,6 @@ function takeDiverse<T extends SlateRow>(selection: DiverseSelection<T>, suggest
   return true;
 }
 
-// One top site per host that stands for the site (its root, a section or a
-// landing page) is guaranteed a slot.
-function takeTopSiteRepresentatives<T extends SlateRow>(selection: DiverseSelection<T>, candidates: readonly T[], familyLimit: number): void {
-  const hostHasTopSiteRepresentative = new Set<string>();
-  candidates.forEach((suggestion) => {
-    if (!suggestion || !(suggestion.type === 'topSite' || suggestion.isTopSite)) {
-      return;
-    }
-    const info = getSearchSuggestionClusterInfo(suggestion.url);
-    const hostKey = info.host || '__nohost__';
-    const isRepresentativeCategory = info.category === 'site-root' || info.category === 'repo-root' ||
-      info.category === 'section' || info.category === 'landing';
-    if (hostHasTopSiteRepresentative.has(hostKey) || !isRepresentativeCategory) {
-      return;
-    }
-    if (takeDiverse(selection, suggestion, {
-      host: SEARCH_POLICY.topSiteRepresentativeHostLimit,
-      cluster: SEARCH_POLICY.topSiteRepresentativeClusterLimit,
-      family: familyLimit
-    })) {
-      hostHasTopSiteRepresentative.add(hostKey);
-    }
-  });
-}
-
 // The first open tabs keep their place whatever the limits.
 function takeProtectedOpenTabs<T extends SlateRow>(selection: DiverseSelection<T>, candidates: readonly T[]): void {
   let protectedOpenTabCount = 0;
@@ -341,7 +268,6 @@ function applySearchSuggestionHostDiversity<T extends SlateRow>(
     clusterCounts: new Map(),
     familyCounts: new Map()
   };
-  takeTopSiteRepresentatives(selection, candidates, useBrandFamilyLimit ? SEARCH_POLICY.brandPrimaryFamilyLimit : Infinity);
   takeProtectedOpenTabs(selection, candidates);
   candidates.forEach((suggestion) => {
     takeDiverse(selection, suggestion, {
@@ -392,57 +318,10 @@ function limitSearchSuggestionsForDisplay<T extends SuggestionLike>(list: readon
   return keepOpenTabWithinLimit(suggestions, limit);
 }
 
-function normalizeSearchSuggestionSourceFilterType(value: unknown): '' | 'topSite' | 'bookmark' | 'history' {
-  if (value === 'topSite' || value === 'topSites' || value === 'frequent' || value === 'common') {
-    return 'topSite';
-  }
-  if (value === 'bookmark' || value === 'bookmarks') {
-    return 'bookmark';
-  }
-  if (value === 'history') {
-    return 'history';
-  }
-  return '';
-}
-
-function getSearchSuggestionFilterType(suggestion: SuggestionLike | null | undefined): '' | 'topSite' | 'bookmark' | 'history' {
-  if (!suggestion) {
-    return '';
-  }
-  if (suggestion.type === 'topSite' || suggestion.isTopSite) {
-    return 'topSite';
-  }
-  if (suggestion.type === 'bookmark') {
-    return 'bookmark';
-  }
-  if (suggestion.type === 'history') {
-    return 'history';
-  }
-  return '';
-}
-
-// Rows of the chosen local sources (none when the list is empty); rows of no
-// local source always stay.
-function filterSearchSuggestionsBySourceTypes<T extends SuggestionLike>(
-  list: readonly T[] | null | undefined,
-  sourceTypes: unknown
-): T[] {
-  const suggestions: readonly T[] = Array.isArray(list) ? list : [];
-  if (!Array.isArray(sourceTypes)) {
-    return suggestions.slice();
-  }
-  const selected = new Set(sourceTypes.map(normalizeSearchSuggestionSourceFilterType).filter(Boolean));
-  return suggestions.filter((suggestion) => {
-    const filterType = getSearchSuggestionFilterType(suggestion);
-    return !filterType || selected.has(filterType);
-  });
-}
-
 export {
   applySearchSuggestionHostDiversity,
   buildSearchBrandDirectSuggestion,
   composeSearchSuggestionSlate,
-  filterSearchSuggestionsBySourceTypes,
   isSearchOpenTabSuggestion,
   keepOpenTabWithinLimit,
   limitSearchSuggestionsForDisplay

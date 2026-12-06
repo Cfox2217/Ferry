@@ -4,12 +4,7 @@
 // (search/search-input-mode.ts) hands them models; the tag's motion and its
 // place in the input stay with the controller, which animates and measures
 // the elements drawn here.
-import {
-  useLayoutEffect,
-  useRef,
-  useSyncExternalStore,
-  type CSSProperties
-} from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 import { getModeLineIconPaths } from '../../search/input-mode/line-icons';
 import { createViewStore } from '../view-store';
 import type { Store } from '../../state/store';
@@ -29,9 +24,7 @@ export type { ModeTagModel, TabHintModel };
 export interface ModeTagHandlers {
   onClick(event: MouseEvent): void;
   onKeyDown(event: KeyboardEvent): void;
-  onIconError(): void;
   // Swaps the image to the site icon's saved copy once there is one.
-  attachIconData(image: HTMLImageElement, iconUrl: string, iconHost: string): void;
 }
 
 export interface ModeTagSnapshot {
@@ -183,26 +176,11 @@ function GhostIcon({ ghost }: { ghost: ModeTagGhost }) {
   );
 }
 
-// Swaps the image to the site icon's saved copy once there is one.
-function useAttachedIcon(iconUrl: string, iconHost: string, handlers: ModeTagHandlers | null) {
-  const imageRef = useRef<HTMLImageElement>(null);
-  const attach = useRef(handlers ? handlers.attachIconData : null);
-  attach.current = handlers ? handlers.attachIconData : null;
-  useLayoutEffect(() => {
-    const image = imageRef.current;
-    if (image && iconUrl && attach.current && !iconUrl.startsWith('data:')) {
-      attach.current(image, iconUrl, iconHost);
-    }
-  }, [iconUrl, iconHost]);
-  return imageRef;
-}
-
 // The tag's icon: the site's image, a line icon, or a glyph; all three stay
 // in the tag so the controller can measure and animate them.
-function TagIcon({ model, handlers }: { model: ModeTagModel; handlers: ModeTagHandlers | null }) {
+function TagIcon({ model }: { model: ModeTagModel }) {
   const { lineIcon, showImage, showGlyph } = getIconParts(model.icon, model.iconFailed);
   const iconUrl = showImage && model.icon ? model.icon.iconUrl : '';
-  const imageRef = useAttachedIcon(iconUrl, model.icon ? model.icon.iconHost : '', handlers);
   return (
     <>
       <span
@@ -214,8 +192,6 @@ function TagIcon({ model, handlers }: { model: ModeTagModel; handlers: ModeTagHa
           alt=""
           data-search-input-mode-prefix-icon=""
           decoding="async"
-          onError={() => handlers?.onIconError()}
-          ref={imageRef}
           referrerPolicy="no-referrer"
           src={iconUrl || undefined}
           style={{ ...IMAGE_STYLE, display: showImage ? 'block' : 'none' }}
@@ -309,7 +285,7 @@ export function ModeTag({ store, prefixId }: { store: ModeTagStore; prefixId: st
       style={getTagStyle(model)}
       type="button"
     >
-      <TagIcon handlers={handlers} model={model} />
+      <TagIcon model={model} />
       <span {...NO_TRANSLATE} data-search-input-mode-prefix-text="" style={TEXT_STYLE}>
         {model.text}
       </span>

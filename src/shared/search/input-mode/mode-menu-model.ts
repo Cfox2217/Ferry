@@ -6,12 +6,11 @@ import type { RemixIconName } from '../../ui/remix-icon';
 import type { ModeMenuRange } from './types';
 
 interface ModeMenuTileIcon {
-  // A built-in line icon's name; empty for a glyph or a site icon.
+  // A built-in line icon's name; empty for a glyph.
   lineIcon: string;
-  // The Remix icon class shown until the site icon loads, or if it fails.
+  // The Remix icon class of the glyph.
   glyphName: RemixIconName;
   iconUrl: string;
-  // The host whose saved icon may replace iconUrl.
   iconHost: string;
 }
 
@@ -90,8 +89,6 @@ interface ModeMenuHandlers {
   onPointerDown(event: PointerEvent): void;
   // Shows the full label beside the pointer when the tile cuts it short.
   bindLabelTooltip(button: HTMLButtonElement, label: HTMLElement): void;
-  // Swaps the image to the site icon's saved copy once there is one.
-  attachIconData(image: HTMLImageElement, iconUrl: string, iconHost: string): void;
 }
 
 const EMPTY_LABELS: ModeMenuLabels = Object.freeze({

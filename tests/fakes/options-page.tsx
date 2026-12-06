@@ -6,13 +6,10 @@ import { createRoot } from 'react-dom/client';
 import { vi } from 'vitest';
 import type { StorageItems } from '../../src/domain/storage-port';
 import { OptionsPageContext, type OptionsPage } from '../../src/options/app/context';
-import { AggregateSearches } from '../../src/options/features/aggregate-search/searches';
 import { PageTheme } from '../../src/options/features/appearance/page-theme';
 import { SurfaceLocale } from '../../src/shared/i18n/surface-locale';
 import { loadExtensionLocaleMessages } from '../../src/shared/i18n/locale-messages';
 import { BrowserCommands } from '../../src/options/features/shortcuts/browser-commands';
-import { SiteSearchProviders } from '../../src/options/features/site-search/providers';
-import { createSearchSourceOrderController } from '../../src/options/options-search-source-order';
 import { createOptionsTestSettings } from './options-settings';
 import { getTestPortals } from './portals';
 
@@ -51,7 +48,6 @@ function stubChrome() {
 function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
   const sendMessage = stubChrome();
   const settings = createOptionsTestSettings({ sync: options.sync, local: options.local });
-  const sourceOrder = createSearchSourceOrderController({ write: () => Promise.resolve() });
   const showToast = vi.fn<OptionsPage['showToast']>();
   const notifyNewtab = vi.fn<OptionsPage['notifyNewtab']>();
   const page: OptionsPage = {
@@ -59,9 +55,6 @@ function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
     settingsStore: settings.store,
     locale: new SurfaceLocale(settings.store, loadExtensionLocaleMessages),
     commands: new BrowserCommands(),
-    siteSearchProviders: new SiteSearchProviders(settings.store, () => {}),
-    aggregateSearches: new AggregateSearches(settings.store, { getActiveAreaName: () => 'sync' }, () => {}),
-    sourceOrder,
     pageTheme: new PageTheme(settings.store, {
       doc: document,
       win: window,
@@ -71,7 +64,6 @@ function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
     notifyNewtab,
     hideTooltip: vi.fn(),
     bindTooltips: vi.fn(),
-    onSearchSourcesDrawn: vi.fn(),
     getViewportTopInset: () => 0,
     isMacPlatform: false,
     browserFamily: 'chromium',
@@ -85,7 +77,6 @@ function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
   });
   mounted.push(() => {
     act(() => root.unmount());
-    sourceOrder.destroy();
   });
   return { host, page, settings, writes: settings.writes, localWrites: settings.localWrites, sendMessage, showToast, notifyNewtab };
 }

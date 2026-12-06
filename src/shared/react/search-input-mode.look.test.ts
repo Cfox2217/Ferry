@@ -121,29 +121,7 @@ describe('Search scope menu: glyphs, themes and the chip', () => {
     controller.destroy();
   });
 
-  it('keeps the built-in tag SVG when an earlier provider favicon fails late', () => {
-    const parts = createModeParts();
-    const controller = LumnoSearchInputMode.createInputModeController(parts, {});
-
-    controller.setPrefixText('YouTube', {}, {
-      iconName: 'ri-global-line',
-      iconUrl: 'https://www.youtube.com/favicon.ico',
-      modeId: 'provider:youtube'
-    });
-    controller.setPrefixText('Bookmarks', {}, {
-      menuIconName: 'bookmark',
-      modeId: 'local:bookmark'
-    });
-    parts.modePrefixIcon.dispatchEvent(new Event('error'));
-
-    const prefixGlyph = expectSvg(parts.modePrefix.querySelector('[data-search-input-mode-line-icon]'), 'prefix glyph');
-    expect(prefixGlyph?.dataset.iconName).toBe('bookmark');
-    expect(prefixGlyph?.style.display).toBe('inline-flex');
-    expect(parts.modePrefixGlyph.style.display).toBe('none');
-    expect(parts.modePrefixIcon.style.display).toBe('none');
-    controller.destroy();
-  });
-
+  
   it('enforces Overlay keyboard and pointer selection focus targets', async () => {
     const parts = createModeParts('overlay');
     const shadowHost = document.createElement('div');
@@ -156,7 +134,7 @@ describe('Search scope menu: glyphs, themes and the chip', () => {
       id: 'provider:ddg',
       kind: 'provider',
       label: 'DuckDuckGo',
-      provider: { key: 'ddg', name: 'DuckDuckGo' }
+
     };
     const onModeMenuSelect = vi.fn();
     const controller = LumnoSearchInputMode.createInputModeController(

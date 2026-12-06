@@ -15,24 +15,19 @@ import type {
   SuggestionsViewOptions,
   ThemeValue
 } from '../../shared/react/search/suggestion-list/types';
-import type { InputModeProvider } from '../../shared/search/input-mode/types';
 import type { OverlaySuggestion } from './types';
+import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
 import { createSuggestionsView } from '../../shared/react/search/suggestions';
 import { createStore } from '../../shared/state/store';
-import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
 import { overlayOpenTabsOrder } from '../../domain/settings/overlay-panel';
 import { searchResultDisplayLimit, tabRankScoreDebug } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
-import * as SearchSiteSearchProviders from '../../domain/search/utils/site-search-providers';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import { isAggregateSearchProvider } from '../../domain/search/aggregate-search-store';
-import { getSiteSearchDisplayName } from '../../shared/search-panel/labels';
-import type { SearchLocale } from '../../shared/search-panel/labels';
 import * as SUGGESTION_NAVIGATION from '../../shared/search/suggestion-navigation';
 import * as SUGGESTIONS_HEIGHT_LAYOUT from '../../shared/search/suggestions-height-layout';
 import type { ResultActivation } from '../../shared/search-panel/result-activation';
@@ -47,12 +42,12 @@ import { createEventBus } from '../../shared/state/events';
 // What the view takes for an option this module passes straight through.
 type ViewOption<K extends keyof SuggestionsViewOptions> = NonNullable<SuggestionsViewOptions[K]>;
 
+
 interface SuggestionsRenderDeps {
   suggestionModifiers: SuggestionModifiers;
   colorScheme: ColorScheme;
-  locale: SearchLocale;
   searchResults: SearchResults<OverlaySuggestion>;
-  searchMode: SearchMode<InputModeProvider>;
+  searchMode: SearchMode;
   searchQuery: SearchQuery;
   favicons: Pick<OverlayFaviconRuntime, 'attachResolvedFaviconWithFallbacks' | 'applyFaviconOpticalAlignment' | 'preloadIcon'>;
   // The rendered rows, filled by the view.
@@ -103,7 +98,6 @@ interface SuggestionsRenderDeps {
 interface SuggestionRowEvents {
   activate: { suggestion: Suggestion; query: string; event: MouseEvent; index: number; item: SuggestionElement };
   switchTab: { tab: OpenTabSuggestion; event: MouseEvent };
-  deleteHistory: { suggestion: Suggestion };
   copyUrl: { url: string };
 }
 
@@ -120,7 +114,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
     settings,
     suggestionModifiers,
     colorScheme,
-    locale,
     searchResults,
     searchMode,
     searchQuery,
@@ -336,7 +329,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
       onActivateSuggestion: (suggestion, query, event, index, item) => {
         rowEvents.emit('activate', { suggestion, query, event, index, item });
       },
-      onDeleteHistory: (suggestion) => rowEvents.emit('deleteHistory', { suggestion }),
       onCopyUrl: (url) => rowEvents.emit('copyUrl', { url }),
       showTopActionTooltip,
       hideTopActionTooltip,
@@ -353,10 +345,7 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
           )
         )
       ),
-      // Fixed in the overlay's shadow root, like the mode menu's tooltip, so it can sit beside the panel.
-      getHelpPassageHost: () => elements.overlayStyleRoot || document.body,
       getSearchActionLabel: () => t('action_search', '搜索'),
-      getSiteSearchDisplayName: (provider) => getSiteSearchDisplayName(locale, provider),
       getDefaultSearchEngineThemeUrl: () => searchEngine.themeUrl(),
       getBrandAccentForUrl,
       buildThemeFromAccent: buildTheme,
@@ -431,13 +420,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
     }
     if (searchMode.local && searchMode.local.sourceType) {
       return `local:${searchMode.local.sourceType}`;
-    }
-    const provider = searchMode.site;
-    if (provider) {
-      if (isAggregateSearchProvider(provider)) {
-        return `aggregate:${String(provider.aggregateId || '')}`;
-      }
-      return `provider:${SearchSiteSearchProviders.getSearchModeProviderId(provider)}`;
     }
     return 'default';
   }

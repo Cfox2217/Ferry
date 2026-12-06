@@ -61,7 +61,7 @@ class ModeMenuDrawing {
   }
 
   private buildTile(entry: ModeMenuEntry, normalizedQuery: string): ModeMenuTile {
-    const { search, icons, canReorder } = this.parts;
+    const { search, icons } = this.parts;
     const item = entry.item;
     const match = search.getModeMenuItemMatch(entry, normalizedQuery);
     return {
@@ -70,8 +70,7 @@ class ModeMenuDrawing {
       group: entry.group,
       groupKey: item.groupKey ? String(item.groupKey) : '',
       checked: entry.checked,
-      // Items of one order list drag among themselves inside their group.
-      sortList: canReorder && item.orderList && item.orderList !== 'pinned' ? String(item.orderList) : '',
+      sortList: '',
       hidden: !match.matched,
       ranges: match.ranges,
       icon: icons.tileIcon(item),

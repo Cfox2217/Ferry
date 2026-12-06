@@ -17,7 +17,6 @@ import {
   overlayWidth
 } from '../domain/settings/overlay-panel';
 import {
-  aggregateSearches,
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
@@ -25,11 +24,7 @@ import {
   numberShortcutInstantEnabled,
   searchBlacklist,
   searchResultDisplayLimit,
-  SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchResultPriority,
-  searchSourceOrder,
-  siteSearchCustom,
-  siteSearchDisabled,
   tabRankScoreDebug
 } from '../domain/settings/search';
 import { createSettingsStore, getContextSettingsStore } from '../platform/settings-store';
@@ -52,7 +47,6 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   overlaySizeMode,
   overlayTabPriority,
   overlayWidth,
-  aggregateSearches,
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
@@ -61,10 +55,6 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   searchBlacklist,
   searchResultDisplayLimit,
   searchResultPriority,
-  ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
-  searchSourceOrder,
-  siteSearchCustom,
-  siteSearchDisabled,
   tabRankScoreDebug
 ]);
 

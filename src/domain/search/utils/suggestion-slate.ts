@@ -2,7 +2,6 @@
 import type { SuggestionLike } from '../types';
 import { findSearchOpenTabMatchIndex } from './navigation-matching';
 import { SEARCH_POLICY } from './search-policy';
-import { findProviderForSiteSearchSuggestion } from './site-search-matching';
 import { isKeywordSearchSuggestion, isSearchActionSuggestion, isSearchEngineSuggestion } from './engine-suggestions';
 import type { AutocompleteCandidate, PrimaryHighlightReason, RankSlateOptions, RankedSlate } from './slate-types';
 import { compactSearchQuery } from './text-normalize';
@@ -36,6 +35,14 @@ function readSlateLimit(options: { limit?: number } | null | undefined): number 
   return Number.isInteger(rawLimit) && rawLimit >= 5 && rawLimit <= 12 ? rawLimit : fallbackLimit;
 }
 
+// A bookmark row whose title is the query itself, spaces and case aside:
+// what the person most likely meant to open.
+function isExactLocalTitleMatch(suggestion: SuggestionLike, compactQuery: string): boolean {
+  return Boolean(compactQuery) &&
+    suggestion.type === 'bookmark' &&
+    compactSearchQuery(suggestion.title) === compactQuery;
+}
+
 // Local rows fill the rest, with history and bookmarks each held to half
 // of it; the rows over that cap come back for whatever room is left.
 // `localSourceCounts` holds the local rows already picked, by source.
@@ -56,14 +63,6 @@ function pickLocalRows<T extends SuggestionLike>(picks: SlatePicks<T>, localSugg
   return deferred;
 }
 
-// A bookmark, history or top site row whose title is the query itself,
-// spaces and case aside: what the person most likely meant to open.
-function isExactLocalTitleMatch(suggestion: SuggestionLike, compactQuery: string): boolean {
-  return Boolean(compactQuery) &&
-    (suggestion.type === 'bookmark' || suggestion.type === 'history' || suggestion.type === 'topSite') &&
-    compactSearchQuery(suggestion.title) === compactQuery;
-}
-
 // Search first: the search row, then a local row titled exactly as typed,
 // then engine suggestions to about 60% of the slate and local rows the rest.
 function composeSearchFirstSuggestionSlate<T extends SuggestionLike>(
@@ -78,12 +77,13 @@ function composeSearchFirstSuggestionSlate<T extends SuggestionLike>(
   const localSuggestions = suggestions.filter((suggestion) => !isKeywordSearchSuggestion(suggestion));
   const compactQuery = compactSearchQuery(options && typeof options === 'object' ? options.query : '');
   const exactLocalMatch = localSuggestions.find((suggestion) => isExactLocalTitleMatch(suggestion, compactQuery));
+
   const picks: SlatePicks<T> = { selected: [], picked: new Set(), limit };
   const localSourceCounts = new Map<string, number>();
 
   pickSlateRow(picks, searchActions[0]);
   // It counts as a local row, so the search rows keep their share.
-  if (exactLocalMatch && pickSlateRow(picks, exactLocalMatch) && exactLocalMatch.type !== 'topSite') {
+  if (exactLocalMatch && pickSlateRow(picks, exactLocalMatch)) {
     localSourceCounts.set(String(exactLocalMatch.type), 1);
   }
   pickSlateRowsUntil(picks, engineSuggestions, searchSlotTarget + (exactLocalMatch ? 1 : 0));
@@ -146,12 +146,11 @@ function moveSuggestionToFront<T>(list: T[], index: number): void {
   }
 }
 
-// Orders a default-mode suggestion slate (no slash command, scope or
-// site-search tag active) and decides which row the input highlights first:
-// a strong navigation match, the autocomplete target, an inline site search,
-// a top site, the page the panel was opened from, or else the first row.
-// Shared by the Overlay and the New Tab search box, which supply their own
-// matchers.
+// Orders a default-mode suggestion slate (no slash command or scope tag
+// active) and decides which row the input highlights first: a strong
+// navigation match, the autocomplete target, the page the panel was opened
+// from, or else the first row. Shared by the Overlay and the New Tab search
+// box, which supply their own matchers.
 // Returns a new list; `suggestions` itself is not reordered.
 // The list being ranked and the row Enter will open.
 interface SlateRanking<T> {
@@ -165,18 +164,17 @@ function highlightFirst<T>(ranking: SlateRanking<T>, reason: PrimaryHighlightRea
   ranking.primaryHighlightReason = reason;
 }
 
-// A strong navigation match moves first and is the row Enter opens; a top
-// site match moves up behind it.
+// A strong navigation match moves first and is the row Enter opens.
 function promoteLocalMatches<T extends SuggestionLike>(
   ranking: SlateRanking<T>,
   config: RankSlateOptions<T>,
   trimmedRawQuery: string
-): { strongNavigationMatch: T | null; topSiteMatch: T | null } {
+): T | null {
   const strongNavigationMatch = config.matchers.promoteStrongNavigationMatch(ranking.list, trimmedRawQuery);
   if (strongNavigationMatch) {
     highlightFirst(ranking, 'navigation');
   }
-  return { strongNavigationMatch, topSiteMatch: config.matchers.promoteTopSiteMatch(ranking.list, trimmedRawQuery) };
+  return strongNavigationMatch;
 }
 
 // The row the browser would autocomplete moves first.
@@ -211,57 +209,37 @@ function promoteOpenTab<T extends SuggestionLike>(ranking: SlateRanking<T>, conf
 interface RankFlags {
   rawQuery: string;
   trimmedRawQuery: string;
-  siteSearchActive: boolean;
   preferAutocompleteFirst: boolean;
   onlyKeywordSuggestions: boolean;
-  // Local matches may move first: no site search, no inline row, and the
-  // browser's own suggestion goes first.
+  // Local matches may move first: the browser's own suggestion goes first.
   canPromoteLocalMatches: boolean;
 }
 
 function readRankFlags<T>(config: RankSlateOptions<T>): RankFlags {
   const rawQuery = String(config.rawQuery || '');
-  const siteSearchActive = Boolean(config.siteSearchActive);
   const preferAutocompleteFirst = config.preferAutocompleteFirst !== false;
   return {
     rawQuery,
     trimmedRawQuery: rawQuery.trim(),
-    siteSearchActive,
     preferAutocompleteFirst,
     onlyKeywordSuggestions: Boolean(config.onlyKeywordSuggestions),
-    canPromoteLocalMatches: !siteSearchActive && !config.inlineSuggestion && preferAutocompleteFirst
+    canPromoteLocalMatches: preferAutocompleteFirst
   };
 }
 
-// The local matches that move first, and the top site that matched.
-function rankLocalMatches<T extends SuggestionLike>(ranking: SlateRanking<T>, config: RankSlateOptions<T>, flags: RankFlags): T | null {
+// The local matches that move first.
+function rankLocalMatches<T extends SuggestionLike>(ranking: SlateRanking<T>, config: RankSlateOptions<T>, flags: RankFlags): void {
   if (!flags.canPromoteLocalMatches) {
-    return null;
+    return;
   }
-  const { strongNavigationMatch, topSiteMatch } = promoteLocalMatches(ranking, config, flags.trimmedRawQuery);
+  const strongNavigationMatch = promoteLocalMatches(ranking, config, flags.trimmedRawQuery);
   if (!strongNavigationMatch && !flags.onlyKeywordSuggestions) {
     promoteAutocomplete(ranking, config, flags.rawQuery);
   }
-  if (!strongNavigationMatch && topSiteMatch && !config.inlineSuggestion) {
-    highlightFirst(ranking, 'topSite');
-  }
-  return topSiteMatch;
-}
-
-// The inline completion goes first and is what Enter opens.
-function placeInlineSuggestion<T extends SuggestionLike>(ranking: SlateRanking<T>, config: RankSlateOptions<T>): void {
-  if (!config.inlineSuggestion) {
-    return;
-  }
-  ranking.list.unshift(config.inlineSuggestion);
-  if (typeof config.matchers.filterSuggestions === 'function') {
-    ranking.list = config.matchers.filterSuggestions(ranking.list);
-  }
-  highlightFirst(ranking, 'inline');
 }
 
 function finishRanking<T extends SuggestionLike>(ranking: SlateRanking<T>, config: RankSlateOptions<T>, flags: RankFlags): void {
-  if (flags.preferAutocompleteFirst && !flags.siteSearchActive && config.query && !flags.onlyKeywordSuggestions) {
+  if (flags.preferAutocompleteFirst && config.query && !flags.onlyKeywordSuggestions) {
     promoteOpenTab(ranking, config, flags.trimmedRawQuery);
   }
   if (flags.preferAutocompleteFirst) {
@@ -283,11 +261,7 @@ function rankSearchSuggestionSlate<T extends SuggestionLike>(
     primaryHighlightIndex: -1,
     primaryHighlightReason: 'none'
   };
-  const topSiteMatch = rankLocalMatches(ranking, config, flags);
-  const siteSearchTrigger = !flags.siteSearchActive && !config.inlineSuggestion
-    ? config.matchers.getSiteSearchTriggerCandidate(config.triggerInput, config.providers, topSiteMatch)
-    : null;
-  placeInlineSuggestion(ranking, config);
+  rankLocalMatches(ranking, config, flags);
   finishRanking(ranking, config, flags);
   const { list, primaryHighlightIndex, primaryHighlightReason } = ranking;
   const primarySuggestion = primaryHighlightIndex >= 0 ? (list[primaryHighlightIndex] || null) : null;
@@ -295,9 +269,7 @@ function rankSearchSuggestionSlate<T extends SuggestionLike>(
     suggestions: list,
     primaryHighlightIndex,
     primaryHighlightReason,
-    primarySuggestion,
-    mergedProvider: primaryHighlightIndex >= 0 ? findProviderForSiteSearchSuggestion(primarySuggestion, config.providers) : null,
-    siteSearchTrigger
+    primarySuggestion
   };
 }
 
@@ -311,11 +283,9 @@ export {
   pickSlateRow,
   pickSlateRowsUntil,
   pinExactSearchActionSecond,
-  placeInlineSuggestion,
   promoteAutocomplete,
   promoteLocalMatches,
   promoteOpenTab,
-  rankLocalMatches,
   rankSearchSuggestionSlate,
   readRankFlags,
   readSlateLimit

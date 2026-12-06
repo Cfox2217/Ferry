@@ -3,9 +3,7 @@
 import type { SearchPolicy, SearchQueryContext } from '../../domain/search/types';
 import {
   getCachedBookmarkItemsOrWarm,
-  getCachedFallbackHistoryItemsOrWarm,
-  getOpenTabSearchItems,
-  getTopSitesCached
+  getOpenTabSearchItems
 } from './local-sources';
 import { isRecord } from './types';
 import type { SearchSuggestionOptions, SuggestionRow } from './types';
@@ -32,9 +30,7 @@ async function getKeyboardLayoutSuggestions(
     return [];
   }
   const corpora: ReadonlyArray<ReadonlyArray<{ title?: string }>> = await Promise.all([
-    getCachedFallbackHistoryItemsOrWarm(searchPolicy),
     getCachedBookmarkItemsOrWarm(),
-    getTopSitesCached(),
     requestOptions.includeOpenTabs !== false ? getOpenTabSearchItems() : Promise.resolve([])
   ]);
   const readings = candidates.filter((reading) => corpora.some((items) => (

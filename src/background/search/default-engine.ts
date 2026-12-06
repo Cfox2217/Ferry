@@ -5,8 +5,8 @@ import { normalizeHost, workerSettings } from '../worker-context';
 import { isRecord } from './types';
 import type { DefaultSearchEngineState } from './types';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
-import { findSearchEngineByHostname, findSearchEngineById, isSearchEngineResultUrl, searchTemplateOn } from '../../domain/search/search-engines';
-import * as SearchSiteSearchProviders from '../../domain/search/utils/site-search-providers';
+import { findSearchEngineByHostname, findSearchEngineById, isRetiredSearchEngineState, isSearchEngineResultUrl, searchTemplateOn } from '../../domain/search/search-engines';
+
 
 let defaultSearchEngineState: DefaultSearchEngineState = {
   id: 'google',
@@ -46,7 +46,7 @@ function loadDefaultSearchEngineState(): Promise<DefaultSearchEngineState> {
     void workerSettings.ready.then(() => {
       const stored = workerSettings.get(defaultSearchEngine);
       if (isRecord(stored) && stored.id) {
-        if (SearchSiteSearchProviders.isRetiredSearchEngineState({
+        if (isRetiredSearchEngineState({
           id: typeof stored.id === 'string' ? stored.id : undefined,
           host: typeof stored.host === 'string' ? stored.host : undefined,
           searchTemplate: typeof stored.searchTemplate === 'string' ? stored.searchTemplate : undefined

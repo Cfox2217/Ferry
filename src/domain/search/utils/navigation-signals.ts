@@ -127,7 +127,7 @@ function getSearchNavigationRepresentativeSignal(item: IntentItem | null | undef
   }
   const info = getSearchSuggestionClusterInfo(item.url);
   const titleLower = normalizeSearchText(item.title);
-  const sourceSignal = item.type === 'topSite' || item.isTopSite || item.type === 'bookmark' ? 1 : 0;
+  const sourceSignal = item.type === 'bookmark' ? 1 : 0;
   const hasHomeTitle = hasSearchHomeTitle(titleLower);
   return getPageKindBonus(info, hasHomeTitle) - getPageKindPenalty(info, hasHomeTitle) +
     getTitleSignal(titleLower, context) +

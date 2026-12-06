@@ -77,21 +77,6 @@ interface ModeTagChange {
   waitForPendingText: boolean;
 }
 
-// The aggregate search scope across several sites.
-function isAggregateProvider(provider: InputModeProvider | null | undefined): boolean {
-  return Boolean(provider && (
-    provider._xIsAggregateSearch === true ||
-    String(provider.action || '') === 'aggregateSearch' ||
-    String(provider.category || '') === 'aggregateSearch'
-  ));
-}
-
-function getProviderModeId(provider: InputModeProvider | null | undefined, isAggregate: boolean): string {
-  if (isAggregate) {
-    return `aggregate:${String(provider && provider.aggregateId ? provider.aggregateId : '')}`;
-  }
-  return `provider:${provider && (provider.key || provider.name) ? (provider.key || provider.name) : ''}`;
-}
 
 class ModeTag {
   readonly layout: ModeTagLayout;
@@ -112,13 +97,7 @@ class ModeTag {
     this.events = events;
     this.drawing = new ModeTagDrawing(parts, {
       onClick: (event) => menu.toggleFromTag(event),
-      onKeyDown: (event) => menu.handleTagKeydown(event),
-      onIconError: () => this.face.handleIconError(),
-      attachIconData: (image, iconUrl, iconHost) => {
-        if (options.attachFaviconData) {
-          options.attachFaviconData(image, iconUrl, iconHost);
-        }
-      }
+      onKeyDown: (event) => menu.handleTagKeydown(event)
     });
     this.layout = new ModeTagLayout({
       tag: parts.modePrefix,
@@ -175,21 +154,6 @@ class ModeTag {
     this.showContent(change, previousWidth, visual.caretColor);
   }
 
-  setProvider(provider: InputModeProvider | null | undefined, theme?: InputModeTheme | null, tagOptions?: ModeTagOptions | null): void {
-    const { options } = this.env;
-    const isAi = options.isAiSiteSearchProvider(provider);
-    const isAggregate = isAggregateProvider(provider);
-    this.setText(options.getSiteSearchPrefixText(provider), theme, {
-      ...tagOptions,
-      iconUrl: isAggregate ? '' : options.getProviderIcon(provider),
-      iconHost: isAggregate ? '' : options.getProviderThemeHost(provider),
-      iconName: isAggregate ? 'ri-stack-line' : (isAi ? 'ri-search-ai-line' : 'ri-global-line'),
-      modeId: getProviderModeId(provider, isAggregate),
-      provider,
-      isAi: isAi && !isAggregate
-    });
-  }
-
   clear(): void {
     const { input } = this.env.parts;
     this.events.emit('modeChanged', { preserveDoubleTab: false });
@@ -224,7 +188,7 @@ class ModeTag {
     }
     const explicitLabel = provider && provider.tabHintLabel ? String(provider.tabHintLabel).trim() : '';
     const label = explicitLabel ||
-      options.formatMessage('site_search_tab_hint', '使用 {site} 搜索', { site: options.getSiteSearchDisplayName(provider) });
+      options.formatMessage('site_search_tab_hint', '使用 {site} 搜索', { site: provider && provider.name ? provider.name : '' });
     this.drawing.updateTabHint({ visible: true, label, title: provider ? label : '' });
     this.layout.updateRightPadding();
   }

@@ -3,13 +3,6 @@
 import type { RemixIconName } from '../../../ui/remix-icon';
 import type { IconSpec, NormalizedOptions, Suggestion } from './types';
 
-// The icon each feedback row draws, by the link it opens.
-const FEEDBACK_ICONS: Readonly<Record<string, RemixIconName>> = {
-  community: 'ri-wechat-line',
-  'github-issue': 'ri-github-line',
-  'contact-author': 'ri-twitter-x-line'
-};
-
 // The glyphs of commands and searches, drawn in the subtext color.
 const GLYPH_ICONS: Readonly<Record<string, RemixIconName>> = {
   newtab: 'ri-search-line',
@@ -19,9 +12,6 @@ const GLYPH_ICONS: Readonly<Record<string, RemixIconName>> = {
   commandDocumentPip: 'ri-scissors-cut-line',
   webAppearanceSwitch: 'ri-contrast-2-line'
 };
-
-// Rows whose favicon may be a remote image (a site search provider's).
-const REMOTE_ICON_TYPES = new Set(['siteSearch', 'inlineSiteSearch', 'siteSearchPrompt', 'helpArticle']);
 
 function getBrowserFallbackIcon(options: NormalizedOptions, url: string): RemixIconName | undefined {
   return options.isBrowserNewtabUrl(url) || options.isBrowserInternalUrl(url) ? 'ri-link' : undefined;
@@ -43,11 +33,8 @@ function readBrowserPageIcon(options: NormalizedOptions, url: string, host: stri
 }
 
 // A site's row: its favicon, unless its host may not load one.
-function readSiteIcon(options: NormalizedOptions, type: string, url: string, host: string, favicon: string): IconSpec {
+function readSiteIcon(options: NormalizedOptions, url: string, host: string, favicon: string): IconSpec {
   const blocked = Boolean(host && options.shouldBlockFaviconForHost(host));
-  if (favicon && REMOTE_ICON_TYPES.has(type)) {
-    return { kind: 'favicon', attach: true, url, host, favicon, allowRemoteImage: true, objectFitContain: true };
-  }
   if (favicon && !blocked) {
     return { kind: 'favicon', attach: true, url: url || favicon, host, favicon, objectFitContain: true };
   }
@@ -74,10 +61,7 @@ function getSuggestionIconSpec(options: NormalizedOptions, suggestion: Suggestio
   if ((type === 'modeSwitch' || type === 'zenSwitch' || type === 'presentationSwitch') && favicon) {
     return { kind: 'favicon', src: favicon, fallbackIconName: 'ri-link' };
   }
-  if (type === 'helpFeedback') {
-    return { kind: 'inline', iconName: FEEDBACK_ICONS[suggestion.feedbackKey || ''] || 'ri-feedback-line', tone: 'subtext' };
-  }
-  return readSiteIcon(options, type, url, host, favicon);
+  return readSiteIcon(options, url, host, favicon);
 }
 
 export { getBrowserFallbackIcon, getSuggestionIconSpec };

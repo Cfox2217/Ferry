@@ -7,18 +7,13 @@ import {
 import { language } from '../domain/settings/locale';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
 import {
-  SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
-  aggregateSearchAutoGroupEnabled,
-  aggregateSearches,
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
   faviconVisitDirty,
   searchBlacklist,
   searchFuzzyPinyinEnabled,
-  searchSelectionStats,
-  siteSearchCustom,
-  siteSearchDisabled
+  searchSelectionStats
 } from '../domain/settings/search';
 import { themeMode } from '../domain/settings/appearance';
 import {
@@ -36,12 +31,7 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   language,
   themeMode,
   defaultSearchEngine,
-  siteSearchCustom,
-  siteSearchDisabled,
-  aggregateSearches,
-  aggregateSearchAutoGroupEnabled,
   searchBlacklist,
-  ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   searchFuzzyPinyinEnabled,
   searchSelectionStats,
   faviconRequestBlacklist,

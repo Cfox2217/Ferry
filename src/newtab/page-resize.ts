@@ -1,13 +1,12 @@
 // Window resizes: re-measures the layout once per frame, and once more
 // after the resize settles, without animating the blocks.
 import type { SearchModeActions } from '../shared/search-panel/mode-actions';
-import type { SiteSearchProvider } from '../domain/search/types';
 import type { ViewportActivity } from './viewport-activity';
 import type { BookmarksShown } from './bookmarks/bookmarks-shown';
 
 
 interface PageResizeDeps {
-  modeActions: SearchModeActions<SiteSearchProvider>;
+  modeActions: SearchModeActions;
   getBookmarkLimit(): number;
   applyNewtabWidthMode(): void;
   applyNewtabShortcutColumns(): void;
@@ -48,7 +47,7 @@ function createPageResize(deps: PageResizeDeps): void {
     applyNewtabWidthMode();
     applyNewtabShortcutColumns();
     const bookmarkColumnsChanged = applyBookmarkGridColumns();
-    modeActions.updateSiteSearchPrefixLayout();
+    modeActions.updateScopePrefixLayout();
     if (bookmarkColumnsChanged && bookmarksShown.loadedOnce) {
       keepBookmarkPageAnchorAfterLimitChange(previousBookmarkLimit);
       renderCurrentBookmarkPage();

@@ -1,7 +1,6 @@
 // Matching titles to a query: the title matcher with its pinyin readings,
 // the query context, and where a result's title shows the query.
 import * as SETTINGS from '../../domain/settings';
-import { getShownSearchResultSourceTypes } from '../../domain/settings';
 import { loadWorkerLazyModule } from '../../platform/worker-lazy';
 import { readPinyinApi, readSearchTitleHanReadings, readSearchUsualHanReadings } from '../../domain/search/pinyin-api';
 import { PINYIN_DATA_SCRIPT_PATH, getImportScripts, workerSettings } from '../worker-context';
@@ -9,7 +8,6 @@ import type {
   SearchPolicy,
   SearchQueryContext,
   SearchRankingOptions,
-  SearchSourceType,
   SearchTextMatcher
 } from '../../domain/search/types';
 import type { PinyinApi } from '../../domain/search/pinyin-api';
@@ -29,10 +27,6 @@ const BACKGROUND_TITLE_PINYIN_CACHE_MAX_ENTRIES = 6144;
 let titleTextMatcher: SearchTextMatcher | null = null;
 
 // Fuzzy pinyin (模糊音) is off unless the reader turns it on in Options.
-
-function loadSearchResultSourceTypes(): Promise<SearchSourceType[]> {
-  return workerSettings.ready.then(() => getShownSearchResultSourceTypes(workerSettings));
-}
 
 function loadSearchFuzzyPinyinEnabled(): Promise<boolean> {
   return workerSettings.ready.then(() => workerSettings.get(SETTINGS.searchFuzzyPinyinEnabled));
@@ -180,6 +174,5 @@ export {
   buildBackgroundSearchQueryContext,
   getBackgroundSearchPolicy,
   getTitleTextMatcher,
-  loadSearchFuzzyPinyinEnabled,
-  loadSearchResultSourceTypes
+  loadSearchFuzzyPinyinEnabled
 };

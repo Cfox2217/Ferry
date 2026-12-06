@@ -252,10 +252,7 @@ function scoreRowSource(suggestion: SuggestionLike): number {
   if (suggestion.type === 'bookmark') {
     return 16;
   }
-  if (suggestion.type === 'history') {
-    return 10;
-  }
-  return suggestion.type === 'topSite' || suggestion.isTopSite ? 12 : 0;
+  return 0;
 }
 
 // A one-word query that names a page: the title, the page's depth, a home

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WorkerFakeOptions, WorkerTab } from '../../tests/fakes/worker';
-import { browserTab, EXTENSION_ORIGIN, installWorkerFake, jsonResponse, settleWorker } from '../../tests/fakes/worker';
+import { browserTab, EXTENSION_ORIGIN, installWorkerFake, settleWorker } from '../../tests/fakes/worker';
 import { createTabPages } from '../../tests/fakes/worker-pages';
 
 // The search shortcut on web pages, against pages that keep what was
@@ -145,35 +145,7 @@ describe('opening the overlay on a web page', () => {
     expect(settled.page().invocations[0].context.loadingSessionTracked).toBe(false);
   });
 
-  it('opens a cold worker without waiting for the provider list, and carries it once loaded', async () => {
-    let releaseProviders: () => void = () => {};
-    const providersHeld = new Promise<void>((resolve) => {
-      releaseProviders = resolve;
-    });
-    const session = await boot({ url: PAGE_URL, status: 'complete' }, {
-      fetch: async (url) => {
-        if (!url.endsWith('/assets/data/site-search.json')) throw new Error('offline');
-        await providersHeld;
-        return jsonResponse({ items: [{ key: 'yt', name: 'YouTube', template: 'https://youtube.test/?q={query}' }] });
-      }
-    });
-    session.press();
-    await vi.waitFor(() => expect(session.page().overlayOpen).toBe(true));
-    expect(session.page().invocations[0].context.siteSearchProviders).toEqual([]);
-
-    releaseProviders();
-    await settleWorker(50);
-    await settleWorker(300);
-    session.press();
-    await vi.waitFor(() => expect(session.page().overlayOpen).toBe(false));
-    await settleWorker(300);
-    session.press();
-    await vi.waitFor(() => expect(session.page().overlayOpen).toBe(true));
-    const last = session.page().invocations[session.page().invocations.length - 1];
-    const providers = last.context.siteSearchProviders;
-    expect(providers).toEqual([expect.objectContaining({ key: 'yt' })]);
-  });
-
+  
   it('does not offer temporary command-bar pages as open tabs', async () => {
     const temporaryUrl = `${EXTENSION_ORIGIN}/newtab.html?searchFallback=1`;
     const normalUrl = `${EXTENSION_ORIGIN}/newtab.html?focus=1`;

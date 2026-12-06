@@ -3,9 +3,9 @@
 // results.
 
 // Where a local result comes from.
-type SearchSourceType = 'history' | 'bookmark' | 'topSite';
+type SearchSourceType = 'bookmark';
 
-// A page from the browser: a history entry, bookmark, top site or open tab.
+// A page from the browser: a bookmark or an open tab.
 interface BrowserItem {
   id?: string | number;
   url: string;
@@ -14,7 +14,6 @@ interface BrowserItem {
   visitCount?: number;
   typedCount?: number;
   type?: string;
-  isTopSite?: boolean;
 }
 
 // What the ranking reads from any row of a slate: local results, search
@@ -26,7 +25,6 @@ interface SuggestionLike {
   url?: string;
   title?: string;
   score?: number;
-  isTopSite?: boolean;
   selectionBoost?: number;
   lastVisitTime?: number;
   visitCount?: number;
@@ -183,46 +181,17 @@ interface SearchTextMatcherOptions extends SearchTextIndexOptions {
   maxEntries?: number;
 }
 
-// A site search ("yt", "gh", an AI chat, a search engine, a custom one) as
-// settings store it and the surfaces use it.
+// A site a search prefix or tab hint names, as the surfaces hand it around.
+// Site search itself is gone; the shape stays for the local scope's tag and
+// hint, which read key and name.
 interface SiteSearchProvider {
   key: string;
   id?: string;
   aliases?: string[];
   name?: string;
-  // URL with {query} where the query goes; an AI provider may have none.
   template?: string;
-  // 'openAndSubmit' for providers whose page takes the query after loading.
-  action?: string;
-  submitStrategy?: string;
-  // 'searchEngine', 'aiSearch' or ''.
-  category?: string;
-  disabled?: boolean;
-  disabledReason?: string;
   icon?: string;
   iconUrl?: string;
-  // The built-in provider an edited one started from.
-  builtinKey?: string;
-  directNavigationUrl?: string;
-  directNavigationTitle?: string;
-  _xIsCustom?: boolean;
-  _xIsAggregateSearch?: boolean;
-  _xIsDetectedSearchEngine?: boolean;
-}
-
-// A provider after normalizeSiteSearchProvider.
-interface NormalizedSiteSearchProvider extends SiteSearchProvider {
-  id: string;
-  aliases: string[];
-  name: string;
-  template: string;
-  action: string;
-  submitStrategy: string;
-  category: string;
-  disabled: boolean;
-  disabledReason: string;
-  icon: string;
-  iconUrl: string;
 }
 
 // The browser's default search engine, as the background detects it.
@@ -247,19 +216,11 @@ interface LocalSearchScope {
 
 // The limits the ranking works within (SEARCH_POLICY in search-utils.ts).
 interface SearchPolicy {
-  lookupWindowDays: number;
-  fallbackHistoryWindowDays: number;
-  lookupMaxResults: number;
-  fallbackHistoryMaxResults: number;
-  hanTitleHistoryScanLimit: number;
   maxEngineSuggestions: number;
   maxEngineSuggestionsWithLocalResults: number;
   candidatePoolLimit: number;
   finalSuggestionLimit: number;
   displaySuggestionLimit: number;
-  fallbackTopSiteLimit: number;
-  topSiteRepresentativeHostLimit: number;
-  topSiteRepresentativeClusterLimit: number;
   primaryHostLimit: number;
   primaryClusterLimit: number;
   secondaryHostLimit: number;
@@ -329,7 +290,6 @@ export type {
   HanReadingsLookup,
   LocalSearchScope,
   LocalSearchScopeRule,
-  NormalizedSiteSearchProvider,
   SearchClusterCategory,
   SearchClusterInfo,
   SearchEngineState,

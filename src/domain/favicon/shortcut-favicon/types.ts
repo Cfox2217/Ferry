@@ -1,8 +1,13 @@
 // The shapes of shortcut and site-search icons.
-import type { SiteSearchProvider } from '../../search/types';
 
-// What the icon helpers read from a site search provider.
-type IconProvider = Partial<Pick<SiteSearchProvider, 'key' | 'builtinKey' | 'template' | 'icon' | 'iconUrl'>>;
+// What the icon helpers read from a provider a shortcut may be pinned to.
+type IconProvider = {
+  key?: string;
+  builtinKey?: string;
+  template?: string;
+  icon?: string;
+  iconUrl?: string;
+};
 
 // A saved icon for one page.
 interface CachedIcon {

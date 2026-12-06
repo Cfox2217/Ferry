@@ -2,13 +2,11 @@
 // and applies them to suggestion rows, shortcut tiles and bookmark cards.
 import type { ShortcutFavicons } from '../shortcuts/shortcut-favicons';
 import type { SiteThemeEntry } from '../../domain/favicon/favicon-cache';
-import type { SiteSearchProvider } from '../../domain/search/types';
 import { buildTheme, getHoverColors as getModeHoverColors, getThemeFingerprint, getThemeForMode as getThemeVariantForMode } from '../../shared/favicon/favicon-theme';
 import { getBrandAccentForHost } from '../../domain/favicon/brand-accents';
 import type * as Color from '../../domain/color';
 import type { HoverColors, ThemeLike, ThemeVariant } from '../../shared/favicon/favicon-theme';
 import * as LumnoMessaging from '../../platform/messaging';
-import type { SiteSearchProviders } from '../search/site-search-providers';
 import type { ThemeConfidence, ThemeSource, ThemeSubject } from './theme-types';
 import { siteThemeEvents, themeColorCache, themeHostCache } from '../../shared/favicon/theme-caches';
 import * as FaviconCanonical from '../../domain/favicon/canonical';
@@ -30,18 +28,15 @@ interface SiteThemeResolverDeps {
   parseCssColor: typeof Color.parseCssColor;
   defaultAccentColor: ThemeRgb;
   defaultTheme: ThemeVariant;
-  getProviderHost: SiteSearchProviders['getProviderHost'];
   getPersistedSiteThemeEntry(hostKey: string): SiteThemeEntry | null;
   getPageFaviconUrlResolver(): Pick<FaviconUrlResolver, 'getSafeFaviconCandidateUrl' | 'resolveFaviconSource'> | null;
   getBrandAccentForUrl(url: string): ThemeRgb | null;
   extractAverageColor(image: HTMLImageElement): ThemeRgb | null;
-  getProviderIcon: SiteSearchProviders['getProviderIcon'];
   // Whether the site's icon may have changed since its theme was stored.
   isHostFaviconVisitDirty(hostKey: string): boolean;
   stableHashCode(value: string): number;
   getShortcutFaviconCandidateUrl: ShortcutFavicons['getShortcutFaviconCandidateUrl'];
   getShortcutFaviconDataUrl: ShortcutFavicons['getShortcutFaviconDataUrl'];
-  getProviderFaviconPageUrl: SiteSearchProviders['getProviderFaviconPageUrl'];
   areFaviconRenderCachesReady(): boolean;
   faviconParts: Pick<FaviconParts, 'dataCache' | 'view'>;
   faviconCacheRuntime: Pick<PageFaviconCache['faviconCacheRuntime'], 'ensureCachesReady' | 'setPersistedThemeEntry'>;
@@ -89,17 +84,14 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
     parseCssColor,
     defaultAccentColor,
     defaultTheme,
-    getProviderHost,
     getPersistedSiteThemeEntry,
     getPageFaviconUrlResolver,
     getBrandAccentForUrl,
     extractAverageColor,
-    getProviderIcon,
     isHostFaviconVisitDirty,
     stableHashCode,
     getShortcutFaviconCandidateUrl,
     getShortcutFaviconDataUrl,
-    getProviderFaviconPageUrl,
     areFaviconRenderCachesReady,
     faviconParts,
     faviconCacheRuntime
@@ -114,11 +106,6 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
     const resolver = getPageFaviconUrlResolver();
     if (!resolver) {
       return '';
-    }
-    if (suggestion && suggestion.provider) {
-      return resolver.resolveFaviconSource(
-        getProviderIcon(suggestion.provider), getProviderFaviconPageUrl(suggestion.provider)
-      );
     }
     return resolver.resolveFaviconSource(suggestion && suggestion.favicon, suggestion && suggestion.url);
   }
@@ -294,16 +281,9 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
       source === 'favicon';
   }
 
-  function getProviderThemeHost(provider: Partial<SiteSearchProvider> | null | undefined): string {
-    return normalizeHost(getProviderHost(provider));
-  }
-
   function getThemeHostForSuggestion(suggestion: ThemeSubject | null | undefined): string {
     if (!suggestion) {
       return '';
-    }
-    if (suggestion.provider) {
-      return getProviderThemeHost(suggestion.provider);
     }
     if (suggestion.url) {
       return getHostFromUrl(suggestion.url);
@@ -670,38 +650,11 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
     });
   }
 
-  function getThemeForProvider(provider: Partial<SiteSearchProvider>): Promise<ThemeVariant> {
-    const hostKey = getProviderThemeHost(provider);
-    const providerPageUrl = getThemePageUrlForSuggestion({ provider }, hostKey);
-    const resolver = getPageFaviconUrlResolver();
-    const iconUrl = resolver ? resolver.resolveFaviconSource(getProviderIcon(provider), providerPageUrl) : '';
-    const cachedTheme = hostKey ? themeHostCache.get(hostKey) : undefined;
-    if (cachedTheme && !isLowConfidenceTheme(cachedTheme)) {
-      return Promise.resolve(cachedTheme);
-    }
-    const cachedIconTheme = iconUrl ? themeColorCache.get(iconUrl) : undefined;
-    if (cachedIconTheme && !isLowConfidenceTheme(cachedIconTheme)) {
-      return Promise.resolve(cachedIconTheme);
-    }
-    const brandTheme = buildAndCacheBrandThemeForHost(hostKey, iconUrl);
-    if (brandTheme) {
-      return Promise.resolve(brandTheme);
-    }
-    const persistedTheme = getPersistedThemeForHost(hostKey);
-    if (persistedTheme && !isHostFaviconVisitDirty(hostKey) && !isLowConfidenceTheme(persistedTheme)) {
-      return Promise.resolve(persistedTheme);
-    }
-    const pageUrl = providerPageUrl;
-    return requestSiteThemeColor(pageUrl, hostKey).then((siteTheme) => {
-      return resolveThemeWithFaviconFallback(hostKey, iconUrl, persistedTheme, siteTheme, pageUrl);
-    });
-  }
-
   function shouldUseBrandTheme(suggestion: ThemeSubject | null | undefined): suggestion is ThemeSubject {
     if (!suggestion) {
       return false;
     }
-    const neutralTypes = ['googleSuggest', 'newtab', 'modeSwitch', 'zenSwitch', 'presentationSwitch', 'webAppearanceSwitch', 'chatgpt', 'perplexity', 'commandNewTab', 'commandSettings', 'commandDocumentPip'];
+    const neutralTypes = ['googleSuggest', 'newtab', 'modeSwitch', 'zenSwitch', 'presentationSwitch', 'webAppearanceSwitch', 'commandNewTab', 'commandSettings', 'commandDocumentPip'];
     if (neutralTypes.includes(String(suggestion.type || ''))) {
       return false;
     }
@@ -761,9 +714,6 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
         false
       ).then(markCustomShortcutTheme);
     }
-    if (suggestion.provider) {
-      return getThemeForProvider(suggestion.provider);
-    }
     const hostKey = getThemeHostForSuggestion(suggestion);
     const iconUrl = getThemeSourceForSuggestion(suggestion);
     const brandTheme = buildAndCacheBrandThemeForHost(hostKey, iconUrl);
@@ -806,27 +756,6 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
       return customThemeCacheKey && themeColorCache.has(customThemeCacheKey)
         ? markCustomShortcutTheme(themeColorCache.get(customThemeCacheKey))
         : defaultTheme;
-    }
-    if (suggestion.provider) {
-      const hostKey = getProviderThemeHost(suggestion.provider);
-      const iconUrl = getProviderIcon(suggestion.provider);
-      const cachedTheme = hostKey ? themeHostCache.get(hostKey) : undefined;
-      if (cachedTheme && !isLowConfidenceTheme(cachedTheme)) {
-        return cachedTheme;
-      }
-      const cachedIconTheme = iconUrl ? themeColorCache.get(iconUrl) : undefined;
-      if (cachedIconTheme && !isLowConfidenceTheme(cachedIconTheme)) {
-        return cachedIconTheme;
-      }
-      const brandTheme = buildAndCacheBrandThemeForHost(hostKey, iconUrl);
-      if (brandTheme) {
-        return brandTheme;
-      }
-      const persistedTheme = getPersistedThemeForHost(hostKey);
-      if (persistedTheme && !isLowConfidenceTheme(persistedTheme)) {
-        return persistedTheme;
-      }
-      return defaultTheme;
     }
     if (suggestion.url) {
       const hostKey = getHostFromUrl(suggestion.url);
@@ -1069,10 +998,8 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
     buildThemeFromAccent,
     isLowConfidenceTheme,
     isPersistableTheme,
-    getProviderThemeHost,
     getThemeHostForSuggestion,
     setResolvedThemeForHost,
-    getThemeForProvider,
     getThemeForSuggestion,
     getTileThemeOnSiteChange,
     getImmediateThemeForSuggestion,

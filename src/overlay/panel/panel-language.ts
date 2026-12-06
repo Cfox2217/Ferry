@@ -8,37 +8,32 @@ import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
-import type { InputModeProvider, InputModeTheme } from '../../shared/search/input-mode/types';
+
 import type { OverlayPanelElements } from './panel-elements';
 
 // Row is a suggestion row; this module only passes it along.
 
 interface PanelLanguageDeps<Row> {
-  modeActions: SearchModeActions<InputModeProvider>;
+  modeActions: SearchModeActions;
   searchResults: Pick<SearchResults<Row>, 'lastResponse'>;
-  searchMode: Pick<SearchMode<InputModeProvider>, 'site' | 'local'>;
+  searchMode: Pick<SearchMode, 'local'>;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 't'>;
   updateModeBadge(rawValue: string): void;
-  getThemeForProvider(provider: InputModeProvider): Promise<InputModeTheme>;
   updateSearchSuggestions(rows: Row[], query: string): void;
   requestTabsAndRender(): void;
-  // Names the search input's buttons again.
-  defaultTheme: InputModeTheme;
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'modeBadge' | 'searchInput'>;
 }
 
 function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
   const {
     elements,
-    defaultTheme,
     modeActions,
     searchResults,
     searchMode,
     searchQuery,
     locale,
     updateModeBadge,
-    getThemeForProvider,
     updateSearchSuggestions,
     requestTabsAndRender
   } = deps;
@@ -71,25 +66,16 @@ function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
     }
     if (elements.searchInput) {
       defaultPlaceholderText = locale.t('overlay_search_placeholder', locale.t('search_placeholder', defaultPlaceholderText));
-      if (!searchMode.site && !searchMode.local) {
+      if (!searchMode.local) {
         elements.searchInput.placeholder = defaultPlaceholderText;
       }
     }
     if (elements.modeBadge) {
       updateModeBadge(elements.searchInput ? elements.searchInput.value : '');
     }
-    if (searchMode.site) {
-      const activeSiteSearchProvider = searchMode.site;
-      modeActions.setSiteSearchPrefix(activeSiteSearchProvider, defaultTheme);
-      void getThemeForProvider(activeSiteSearchProvider).then((theme) => {
-        if (searchMode.site === activeSiteSearchProvider) {
-          modeActions.setSiteSearchPrefix(activeSiteSearchProvider, theme);
-        }
-      });
-      modeActions.updateSiteSearchPrefixLayout();
-    } else if (searchMode.local) {
+    if (searchMode.local) {
       modeActions.setLocalSearchScopePrefix(searchMode.local);
-      modeActions.updateSiteSearchPrefixLayout();
+      modeActions.updateScopePrefixLayout();
     }
     if (!refreshResults) {
       return;

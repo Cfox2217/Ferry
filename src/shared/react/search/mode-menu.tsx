@@ -7,7 +7,6 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useState,
   useSyncExternalStore,
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -97,53 +96,28 @@ function LineIcon({ name, className, strokeWidth }: { name: string; className?: 
   );
 }
 
-function TileIcon({ icon, color, attachIconData }: {
+function TileIcon({ icon, color }: {
   icon: ModeMenuTileIcon;
   color: string;
-  attachIconData: ModeMenuHandlers['attachIconData'] | null;
 }) {
-  const [state, setState] = useState<'fallback' | 'resolved' | 'failed'>('fallback');
   const builtIn = Boolean(getModeLineIconPaths(icon.lineIcon));
-  const attach = useRef(attachIconData);
-  attach.current = attachIconData;
-  const imageRef = useRef<HTMLImageElement>(null);
-  useLayoutEffect(() => {
-    const image = imageRef.current;
-    if (image && attach.current && !icon.iconUrl.startsWith('data:')) {
-      attach.current(image, icon.iconUrl, icon.iconHost);
-    }
-  }, [icon.iconUrl, icon.iconHost]);
   return (
     <span
       aria-hidden="true"
       className="x-lumno-search-input-mode__menu-icon"
       data-icon-kind={builtIn ? 'builtin' : undefined}
-      data-icon-state={state === 'resolved' ? 'resolved' : 'fallback'}
       style={{ '--x-lumno-search-mode-icon-color': color }}
     >
       <span className="x-lumno-search-input-mode__menu-favicon-mask">
         {builtIn ? (
-          state === 'resolved' ? null : (
-            <LineIcon
-              className="x-lumno-search-input-mode__menu-line-icon"
-              name={icon.lineIcon}
-              strokeWidth="1.65"
-            />
-          )
-        ) : (
-          <RemixIcon hidden={state === 'resolved'} name={icon.glyphName} size={24} />
-        )}
-        {icon.iconUrl && state !== 'failed' ? (
-          <img
-            alt=""
-            decoding="async"
-            onError={() => setState('failed')}
-            onLoad={() => setState('resolved')}
-            ref={imageRef}
-            referrerPolicy="no-referrer"
-            src={icon.iconUrl}
+          <LineIcon
+            className="x-lumno-search-input-mode__menu-line-icon"
+            name={icon.lineIcon}
+            strokeWidth="1.65"
           />
-        ) : null}
+        ) : (
+          <RemixIcon name={icon.glyphName} size={24} />
+        )}
       </span>
     </span>
   );
@@ -227,10 +201,8 @@ function Tile({ tile, handlers, registerButton }: {
       type="button"
     >
       <TileIcon
-        attachIconData={handlers ? handlers.attachIconData : null}
         color={tile.colors.icon}
         icon={tile.icon}
-        key={tile.icon.iconUrl}
       />
       <span aria-hidden="true" className="x-lumno-search-input-mode__menu-label" ref={labelRef}>
         <TileLabel ranges={tile.ranges} text={tile.label} />

@@ -1,5 +1,4 @@
 // Types the New Tab theme modules share.
-import type { SiteSearchProvider } from '../../domain/search/types';
 
 // What a theme is resolved for: a suggestion row, a card or a tile.
 interface ThemeSubject {
@@ -7,7 +6,6 @@ interface ThemeSubject {
   url?: string;
   title?: string;
   favicon?: string;
-  provider?: Partial<SiteSearchProvider> | null;
   // A shortcut's uploaded icon, which its tint comes from.
   customIconDataUrl?: string;
 }

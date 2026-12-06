@@ -495,12 +495,6 @@ export function suggestionOf(row: Element): Values {
   return isRecord(suggestion) ? suggestion : {};
 }
 
-// The provider list the worker passes the overlay on open.
-export function bundledSiteSearchProviders(): unknown[] {
-  const data: unknown = JSON.parse(readFileSync(join(REPO_ROOT, 'assets/data/site-search.json'), 'utf8'));
-  return isRecord(data) && Array.isArray(data.items) ? data.items : [];
-}
-
 // A click as the pointer gives it.
 export function click(target: Element): void {
   act(() => {

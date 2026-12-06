@@ -182,7 +182,7 @@ function readOpenTabLimits(raw: SuggestionsViewOptions): OptionGroup<'openTabSug
 // the labels of search actions.
 function readTextOptions(raw: SuggestionsViewOptions): OptionGroup<'t' | 'formatMessage' | 'sanitizeDisplayText' |
   'formatTabRankDebugText' | 'isTabRankScoreDebugEnabled' | 'getHostFromUrl' | 'getUrlDisplay' | 'isSimpleModeEnabled' |
-  'getSearchActionLabel' | 'getSiteSearchDisplayName' | 'isAiSiteSearchProvider'> {
+  'getSearchActionLabel'> {
   return {
     t: raw.t || ((_key, fallback) => fallback || _key || ''),
     formatMessage: raw.formatMessage || fallbackFormatMessage,
@@ -192,10 +192,7 @@ function readTextOptions(raw: SuggestionsViewOptions): OptionGroup<'t' | 'format
     getHostFromUrl: raw.getHostFromUrl || (() => ''),
     getUrlDisplay: raw.getUrlDisplay || ((url) => String(url || '')),
     isSimpleModeEnabled: raw.isSimpleModeEnabled || (() => false),
-    getSearchActionLabel: raw.getSearchActionLabel || (() => 'Search'),
-    getSiteSearchDisplayName: raw.getSiteSearchDisplayName || ((provider) => String(provider.name || provider.key || '')),
-    isAiSiteSearchProvider: raw.isAiSiteSearchProvider ||
-      ((provider) => String(provider.action || '').trim() === 'openAndSubmit')
+    getSearchActionLabel: raw.getSearchActionLabel || (() => 'Search')
   };
 }
 
@@ -281,7 +278,7 @@ function createLocalSelection(): SuggestionSelection {
 
 // What the surface does when a row is chosen, selected or acted on.
 function readCallbacks(raw: SuggestionsViewOptions): OptionGroup<'setSuggestionsVisible' | 'selection' | 'modifiers' | 'colorScheme' |
-  'onSwitchToTab' | 'onActivateSuggestion' | 'onDeleteHistory' | 'onCopyUrl' | 'shouldSwitchMatchedTabSuggestion' |
+  'onSwitchToTab' | 'onActivateSuggestion' | 'onCopyUrl' | 'shouldSwitchMatchedTabSuggestion' |
   'showTopActionTooltip' | 'hideTopActionTooltip' | 'bindCursorTooltip'> {
   return {
     setSuggestionsVisible: raw.setSuggestionsVisible || noop,
@@ -290,7 +287,6 @@ function readCallbacks(raw: SuggestionsViewOptions): OptionGroup<'setSuggestions
     colorScheme: raw.colorScheme || createColorScheme(),
     onSwitchToTab: raw.onSwitchToTab || noop,
     onActivateSuggestion: raw.onActivateSuggestion || noop,
-    onDeleteHistory: raw.onDeleteHistory || noop,
     onCopyUrl: raw.onCopyUrl || noop,
     shouldSwitchMatchedTabSuggestion: raw.shouldSwitchMatchedTabSuggestion || (() => false),
     showTopActionTooltip: raw.showTopActionTooltip || noop,

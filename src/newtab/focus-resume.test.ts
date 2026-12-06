@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SiteSearchProvider } from '../domain/search/types';
 import { newtabFocusResume } from '../domain/settings/page-cache';
 import type { Suggestion } from '../shared/react/search/suggestion-list/types';
 import { SearchModeActions } from '../shared/search-panel/mode-actions';
@@ -19,7 +18,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 interface ResumeSetUp {
   rawQuery?: string;
-  site?: SiteSearchProvider;
+  localSourceType?: string;
   lastResponse?: Suggestion[];
   selectedIndex?: number;
 }
@@ -34,13 +33,12 @@ function createResume(setUp: ResumeSetUp = {}) {
   vi.spyOn(searchBox, 'focusInput').mockImplementation(() => calls.push(['focus']) > 0);
   const searchQuery = new SearchQuery();
   searchQuery.set(setUp.rawQuery || '');
-  const searchMode = new SearchMode<SiteSearchProvider>();
-  if (setUp.site) searchMode.enterSite(setUp.site);
+  const searchMode = new SearchMode();
+  if (setUp.localSourceType) searchMode.enterLocal({ sourceType: 'bookmark' });
   const searchResults = new SearchResults<Suggestion>();
   searchResults.setLastResponse(setUp.lastResponse || []);
   searchResults.select(setUp.selectedIndex === undefined ? -1 : setUp.selectedIndex);
-  const modeActions = new SearchModeActions<SiteSearchProvider>({
-    settings: { get: (setting) => setting.default },
+  const modeActions = new SearchModeActions({
     locale: { t: (_key, fallback) => fallback, formatMessage: (_key, fallback) => fallback },
     mode: searchMode,
     query: searchQuery,
@@ -49,16 +47,10 @@ function createResume(setUp: ResumeSetUp = {}) {
     surface: {
       getInput: () => input,
       getModeController: () => null,
-      defaultTheme: {},
-      getImmediateTheme: () => ({}),
-      getThemeForProvider: async () => null
+      defaultTheme: {}
     }
   });
   // Records the mode changes instead of drawing them.
-  vi.spyOn(modeActions, 'activateSiteSearch').mockImplementation((provider, options) => {
-    calls.push(['site', provider && provider.key, options && options.preserveResults]);
-    input.value = '';
-  });
   vi.spyOn(modeActions, 'activateLocalSearchScope').mockImplementation((scope) => {
     calls.push(['local', scope && scope.sourceType]);
     input.value = '';
@@ -68,10 +60,7 @@ function createResume(setUp: ResumeSetUp = {}) {
     calls.push(['query', rawQuery]);
     input.value = String(rawQuery);
   });
-  const providers: Record<string, SiteSearchProvider> = { 'provider:gh': { key: 'gh', name: 'GitHub' } };
   const resume = createFocusResume({
-    getSiteSearchSnapshotId: (provider) => `provider:${provider.key}`,
-    findSiteSearchBySnapshotId: (id) => providers[id] || null,
     modeActions,
     showSuggestionSnapshot: (suggestions, query, selectedIndex) => {
       calls.push(['results', suggestions.length, query, selectedIndex]);
@@ -89,7 +78,7 @@ function createResume(setUp: ResumeSetUp = {}) {
 
 function saveSnapshot(fields: Record<string, unknown>): void {
   window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-    savedAt: Date.now(), rawQuery: '', siteSearchId: '', localSourceType: '', suggestions: [], selectedIndex: -1, ...fields
+    savedAt: Date.now(), rawQuery: '', localSourceType: '', suggestions: [], selectedIndex: -1, ...fields
   }));
 }
 
@@ -110,7 +99,7 @@ describe('New Tab focus resume', () => {
   it('saves what the user typed, its mode and the results before the reload', () => {
     const { resume, input, searchResults } = createResume({
       rawQuery: 'git',
-      site: { key: 'gh' },
+      localSourceType: 'bookmark',
       lastResponse: [{ url: 'https://github.com' }],
       selectedIndex: 2
     });
@@ -121,7 +110,7 @@ describe('New Tab focus resume', () => {
     const saved: unknown = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) || 'null');
     expect(saved).toMatchObject({
       rawQuery: 'git',
-      siteSearchId: 'provider:gh',
+      localSourceType: 'bookmark',
       suggestions: searchResults.lastResponse,
       selectedIndex: 2
     });
@@ -137,7 +126,7 @@ describe('New Tab focus resume', () => {
   });
 
   it('restores the mode, then the query and results, and reveals once rendered and ready', async () => {
-    saveSnapshot({ rawQuery: 'react ', siteSearchId: 'provider:gh', suggestions: [{ url: 'a' }, { url: 'b' }], selectedIndex: 1 });
+    saveSnapshot({ rawQuery: 'react ', localSourceType: 'bookmark', suggestions: [{ url: 'a' }, { url: 'b' }], selectedIndex: 1 });
 
     expect(prepareResumeLoad()).toBe(true);
     expect(root.getAttribute('data-nt-focus-resume')).toBe('true');
@@ -148,10 +137,10 @@ describe('New Tab focus resume', () => {
     window.dispatchEvent(Object.assign(new Event('pagereveal'), { viewTransition: { skipTransition } }));
 
     const { resume, calls } = createResume();
-    const done = resume.resume(Promise.resolve());
+    const done = resume.resume();
     await wait(20);
     expect(calls.slice(0, 5)).toEqual([
-      ['site', 'gh', true],
+      ['local', 'bookmark'],
       ['query', 'react '],
       ['results', 2, 'react', 1],
       ['select'],
@@ -176,7 +165,7 @@ describe('New Tab focus resume', () => {
     prepareResumeLoad();
     const { resume, calls } = createResume();
 
-    await resume.resume(Promise.resolve());
+    await resume.resume();
     expect(calls.slice(0, 2)).toEqual([['local', 'bookmark'], ['query', 'docs']]);
   });
 
@@ -186,7 +175,7 @@ describe('New Tab focus resume', () => {
     prepareResumeLoad();
     const { resume } = createResume();
 
-    void resume.resume(Promise.resolve());
+    void resume.resume();
     await vi.advanceTimersByTimeAsync(1300);
     expect(root.getAttribute('data-nt-focus-route-pending')).toBeNull();
   });

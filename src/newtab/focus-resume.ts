@@ -19,7 +19,7 @@ animation-delay: 0s !important;
 }`;
 
 import { addTransitionStyle } from './dom/view-transition-style';
-import type { SearchSourceType, SiteSearchProvider } from '../domain/search/types';
+import type { SearchSourceType } from '../domain/search/types';
 import type { Suggestion } from '../shared/react/search/suggestion-list/types';
 import { publishBootValue, takeBootValue } from '../platform/boot-handoff';
 import { newtabFocusResume } from '../domain/settings/page-cache';
@@ -33,7 +33,6 @@ import type { SearchBoxParts } from './search/search-box-parts';
 interface SearchSnapshot {
   savedAt: number;
   rawQuery: string;
-  siteSearchId: string;
   localSourceType: SearchSourceType | '';
   suggestions: Suggestion[];
   selectedIndex: number;
@@ -46,12 +45,10 @@ interface HeldViewTransition {
 
 
 interface FocusResumeDeps {
-  modeActions: SearchModeActions<SiteSearchProvider>;
+  modeActions: SearchModeActions;
   searchResults: SearchResults<Suggestion>;
-  searchMode: SearchMode<SiteSearchProvider>;
+  searchMode: SearchMode;
   searchQuery: SearchQuery;
-  getSiteSearchSnapshotId(provider: SiteSearchProvider): string;
-  findSiteSearchBySnapshotId(id: string): SiteSearchProvider | null;
   showSuggestionSnapshot(suggestions: Suggestion[], query: string, selectedIndex: number): Promise<void>;
   searchBox: Pick<SearchBoxParts, 'focusInput' | 'inputParts'>;
 }
@@ -61,7 +58,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isSearchSourceType(value: unknown): value is SearchSourceType {
-  return value === 'history' || value === 'bookmark' || value === 'topSite';
+  return value === 'bookmark';
 }
 
 // A result row saved before the reload, read back as untrusted.
@@ -86,7 +83,6 @@ function readSearchSnapshot(value: unknown): SearchSnapshot | null {
   return {
     savedAt: Number(value.savedAt),
     rawQuery: typeof value.rawQuery === 'string' ? value.rawQuery : '',
-    siteSearchId: typeof value.siteSearchId === 'string' ? value.siteSearchId : '',
     localSourceType: isSearchSourceType(value.localSourceType) ? value.localSourceType : '',
     suggestions: suggestions.filter(isSavedSuggestion),
     selectedIndex: typeof selectedIndex === 'number' && Number.isInteger(selectedIndex) ? selectedIndex : -1
@@ -165,8 +161,6 @@ function createFocusResume(deps: FocusResumeDeps) {
     searchResults,
     searchMode,
     searchQuery,
-    getSiteSearchSnapshotId,
-    findSiteSearchBySnapshotId,
     showSuggestionSnapshot
   } = deps;
 
@@ -180,7 +174,6 @@ function createFocusResume(deps: FocusResumeDeps) {
     return {
       savedAt: Date.now(),
       rawQuery: typed && value.startsWith(typed) ? typed : value,
-      siteSearchId: searchMode.site ? getSiteSearchSnapshotId(searchMode.site) : '',
       localSourceType: searchMode.local ? searchMode.local.sourceType : '',
       suggestions: searchResults.lastResponse || [],
       selectedIndex: Number.isInteger(searchResults.selectedIndex) ? searchResults.selectedIndex : -1
@@ -204,11 +197,6 @@ function createFocusResume(deps: FocusResumeDeps) {
     // Each mode clears the input, so the mode goes first.
     if (snapshot.localSourceType) {
       modeActions.activateLocalSearchScope({ sourceType: snapshot.localSourceType }, { preserveResults: true });
-    } else if (snapshot.siteSearchId) {
-      const provider = findSiteSearchBySnapshotId(snapshot.siteSearchId);
-      if (provider) {
-        modeActions.activateSiteSearch(provider, { preserveResults: true, animatePrefix: false });
-      }
     }
     const rawQuery = String(snapshot.rawQuery || '');
     let rendered = Promise.resolve();
@@ -272,18 +260,14 @@ function createFocusResume(deps: FocusResumeDeps) {
     });
   }
 
-  // providersReady resolves once the site search providers can be looked up.
-  function resume(providersReady: PromiseLike<unknown> | null | undefined): Promise<boolean> {
+  function resume(): Promise<boolean> {
     const documentElement = document.documentElement;
     if (!documentElement || documentElement.getAttribute('data-nt-focus-resume') !== 'true') {
       return Promise.resolve(false);
     }
     const snapshot = readSnapshot(true);
     const holdTimer = globalThis.setTimeout(reveal, MAX_HOLD_MS);
-    // Restore after the providers load: their search modes are looked up
-    // by id, and the page re-requests results for the current query once
-    // aggregate searches arrive, which would replace the saved results.
-    const restored = Promise.resolve(providersReady).catch(() => {}).then(() => {
+    const restored = Promise.resolve().then(() => {
       return snapshot ? restoreSearch(snapshot) : null;
     }).catch((error) => {
       console.warn('[Lumno] Failed to restore the search after the focus reload.', error);

@@ -11,10 +11,10 @@ import * as NEWTAB_SEARCH_BOX_CONTROLS from '../../search/search-box-controls';
 import * as NEWTAB_SEARCH_BOX from '../../search/search-box';
 import { createSearchFocusPress } from '../../search/focus-press';
 import * as NEWTAB_SEARCH_INPUT_COMPOSITION from '../../search/search-input-composition';
+import * as NEWTAB_FOCUS_RESUME from '../../focus-resume';
 import * as NEWTAB_SEARCH_MODE_CONTROLLER from '../../search/search-mode-controller';
 import * as NEWTAB_SEARCH_NAVIGATION from '../../search/search-navigation';
 import * as NEWTAB_SEARCH_SETTINGS_SYNC from '../../search/search-settings-sync';
-import * as NEWTAB_SITE_SEARCH_RUNTIME from '../../search/site-search-runtime';
 import * as NEWTAB_SUGGESTIONS_CONTROLLER from '../../search/suggestions-controller';
 import { defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { getBrandAccentForUrl } from '../../../domain/favicon/brand-accents';
@@ -24,7 +24,6 @@ import type { SuggestionElement } from '../../../shared/react/search/suggestion-
 import { createSearchInput } from '../../../shared/react/search-input';
 import { createSettingPort } from '../../../platform/settings-store';
 import * as SearchSettings from '../../../domain/settings/search';
-import * as BundledIcons from '../../../domain/favicon/shortcut-favicon/bundled-icons';
 import { SearchTabKey } from '../../../shared/search-panel/tab-key';
 import { createSearchSubmit } from '../../search/search-submit';
 import type { PageContext } from '../../app/context';
@@ -72,7 +71,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     getChromeFaviconUrl,
     getPageFaviconCandidateUrl,
     getPageFaviconRenderCandidates,
-    getPageFaviconUrlResolver,
     getUrlDisplay,
     hideCursorTooltip,
     hideSearchInputCursorTooltip,
@@ -105,7 +103,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     buildThemeFromAccent,
     buildPageModeSuggestion,
     commandCatalog,
-    createAggregateSearchScopeProvider,
     defaultTheme,
     getCommandMatch,
     getCommandMatches,
@@ -114,18 +111,13 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     getImmediateThemeForSuggestion,
     getNeutralHoverActionColors,
     getNextThemeMode,
-    getProviderFaviconPageUrl,
-    getProviderIcon,
-    getProviderThemeHost,
     getThemeForMode,
-    getThemeForProvider,
     getThemeForSuggestion,
     getThemeHostForSuggestion,
     isModeCommand,
     isNewtabDarkMode,
     isSlashCommandInput,
     getPageModeCommand,
-    menuOrder,
     modeActions,
     modeMenu,
     openTabs,
@@ -136,9 +128,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     searchQuery,
     searchResults,
     shouldUseUrlFallbackThemeForSuggestion,
-    siteSearchCatalog,
-    siteSearchIconCache,
-    siteSearchRunner,
     suggestionInputPreview,
     suggestionModifiers,
     suggestionSource,
@@ -149,7 +138,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     applyFaviconOpticalAlignment,
     applyFaviconOpticalShift,
     applyThemeMode,
-    attachFaviconData,
     attachFaviconWithFallbacks,
     getScopedThemeMode,
     preloadIcon,
@@ -199,16 +187,11 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     instantActive: () => settings.get(numberShortcutInstantEnabled)
   };
 
-  const attachInputModeFaviconData =
-    BundledIcons.createSiteSearchProviderIconHydrator(attachFaviconData);
-
   const tabKey = new SearchTabKey({
     query: searchQuery,
     mode: searchMode,
-    results: searchResults,
     autocomplete: searchAutocomplete,
     matching: searchMatching,
-    catalog: siteSearchCatalog,
     actions: modeActions,
     modeMenu,
     preview: suggestionInputPreview,
@@ -237,7 +220,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   const {
     getAutoHighlightIndex,
     activateRenderedSuggestion,
-    deleteRenderedHistorySuggestion,
     scrollSelectedSuggestionIntoView,
     refreshTabsIfIdle,
     clearSearchSuggestions,
@@ -254,7 +236,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     openTabs,
     searchBox,
     suggestionSource,
-    siteSearchRunner,
     modeActions,
     searchMatching,
     locale,
@@ -263,6 +244,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     searchAutocomplete,
     searchQuery,
     settings,
+    searchEngine,
     getPageFaviconCandidateUrl,
     setVisibleThemeMode,
     webAppearance,
@@ -283,9 +265,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     buildCommandSuggestion,
     getDirectUrlSuggestion,
     quickNavigation,
-    siteSearchCatalog,
-    searchEngine,
-    getProviderIcon,
     formatMessage,
     getMatchedOpenTabIdForSuggestion,
     filterBlacklistedSuggestions,
@@ -293,14 +272,12 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     limitSuggestionsForDisplay,
     t,
     warmIconCache,
-    setSuggestionsVisible,
+    setSuggestionsVisible
   });
 
   const { submitSearchQuery } = createSearchSubmit({
     quickNavigation,
     shouldSwitchMatchedTabSuggestion,
-    siteSearchRunner,
-    modeActions,
     searchResults,
     searchMode,
     searchAutocomplete,
@@ -322,19 +299,15 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     appliedTheme
   });
 
-  const { focusResume } = NEWTAB_SITE_SEARCH_RUNTIME.createSiteSearchRuntime({
+  const focusResume = NEWTAB_FOCUS_RESUME.createFocusResume({
     searchBox,
     modeActions,
     searchResults,
     searchMode,
     searchQuery,
-    siteSearchCatalog,
-    createAggregateSearchScopeProvider,
-    showSuggestionSnapshot,
-    requestSuggestions,
-    settings,
-    defaultTheme
+    showSuggestionSnapshot
   });
+  void focusResume.resume();
 
   const focusPress = createSearchFocusPress({
     root,
@@ -433,7 +406,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     setSuggestionsVisible,
     resultActivation,
     activateRenderedSuggestion,
-    deleteRenderedHistorySuggestion,
     copySearchResultUrl,
     showTopActionTooltip,
     hideTopActionTooltip,
@@ -478,7 +450,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   } = NEWTAB_SEARCH_BOX_CONTROLS.createSearchBoxControls({
     getWallpaperControl: wallpaperRuntime.getControlElement,
     searchBox,
-    searchMode,
     settings,
     locale,
     rightIcon,
@@ -493,13 +464,9 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     suggestionsContainer,
     searchBox,
     modeMenu,
-    modeActions,
-    menuOrder,
-    locale,
     searchResults,
     searchMode,
     searchQuery,
-    requestSuggestions,
     settings,
     renderSuggestions,
     searchInput,
@@ -509,20 +476,13 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     parseCssColor,
     rgbToCss,
     isNewtabDarkMode,
-    getProviderIcon,
-    getPageFaviconUrlResolver,
-    getProviderFaviconPageUrl,
-    getProviderThemeHost,
-    getThemeForProvider,
-    attachInputModeFaviconData,
     formatMessage,
     bookmarkCursorTooltipController,
     showToast,
     t,
     hideToast,
     setSearchScopeIconEnabled,
-    syncSearchModeMenuResultOffset,
-    siteSearchIconCache
+    syncSearchModeMenuResultOffset
   });
 
   NEWTAB_SEARCH_INPUT_COMPOSITION.createSearchInputComposition({
@@ -543,17 +503,14 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   NEWTAB_SEARCH_SETTINGS_SYNC.createSearchSettingsSync({
     suggestionsContainer,
     searchBox,
-    modeActions,
     searchResults,
-    searchMode,
     searchQuery,
     settings,
     searchEngine,
     renderSuggestions,
     requestSuggestions,
     scheduleBookmarkReloadIfVisible,
-    refreshThemeAwareFavicons,
-    getImmediateThemeForSuggestion
+    refreshThemeAwareFavicons
   });
 
   return {

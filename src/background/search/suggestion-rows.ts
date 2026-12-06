@@ -19,9 +19,7 @@ const ROOT_FOLDER_TITLES: ReadonlySet<string> = new Set([
 
 const SOURCE_REASONS: Readonly<Record<string, string>> = Object.freeze({
   bookmark: '来源：书签',
-  topSite: '来源：常用站点',
-  openTab: '来源：打开的标签页',
-  history: '来源：浏览历史'
+  openTab: '来源：打开的标签页'
 });
 
 function describeRecentVisit(lastVisitTime: number | undefined): string {

@@ -1,9 +1,6 @@
-// Search: result order, sources, limits and tabs, site and aggregate
-// searches, the default engine, blocklists, and what search remembers.
-import type { SearchSourceType } from '../search/types';
+// Search: result order, sources, limits and tabs, the default engine,
+// blocklists, and what search remembers.
 import { defineSetting } from './define';
-import type { Setting } from './define';
-import { newtabPresentationMode } from './newtab-page';
 import { custom, flag, opaque } from './schema';
 
 // Whether search engine suggestions or matching pages come first.
@@ -12,23 +9,6 @@ type SearchResultPriority = 'search' | 'autocomplete';
 // Where a result opened in a new tab goes.
 type SearchResultTabPosition = 'afterCurrent' | 'beforeCurrent' | 'end';
 
-
-
-// A source type, also under the names older versions stored; '' when unknown.
-function normalizeSearchResultSourceType(value: unknown): SearchSourceType | '' {
-  const raw = String(value || '').trim();
-  if (raw === 'topSite' || raw === 'topSites' || raw === 'frequent' || raw === 'common') {
-    return 'topSite';
-  }
-  if (raw === 'bookmark' || raw === 'bookmarks') {
-    return 'bookmark';
-  }
-  if (raw === 'history') {
-    return 'history';
-  }
-  return '';
-}
-
 const searchResultPriority = defineSetting({
   key: '_x_extension_search_result_priority_2026_unique_',
   area: 'preferences',
@@ -36,24 +16,6 @@ const searchResultPriority = defineSetting({
   schema: custom((value): SearchResultPriority => (value === 'search' ? 'search' : 'autocomplete'))
 });
 
-// The browser content search lists; an empty list turns them all off. Older
-// versions stored a comma-separated string and other names for the types.
-const searchResultSourceTypes = defineSetting({
-  key: '_x_extension_search_result_source_types_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  // Search reads bookmarks; open tabs join them in the pipeline.
-  schema: custom((): SearchSourceType[] => ['bookmark'])
-});
-
-// What decides the browser content search shows.
-const SHOWN_SEARCH_RESULT_SOURCE_SETTINGS: readonly Setting<unknown>[] = Object.freeze([searchResultSourceTypes, newtabPresentationMode]);
-
-// The browser content search shows: none in presentation mode, else the
-// chosen types.
-function getShownSearchResultSourceTypes(_settings: { get<T>(setting: Setting<T>): T }): SearchSourceType[] {
-  return ['bookmark'];
-}
 
 const searchResultDisplayLimit = defineSetting({
   key: '_x_extension_search_result_display_limit_2026_unique_',
@@ -90,48 +52,6 @@ const macosCtrlSuggestionNavigationEnabled = defineSetting({
 // The default search engine's id; the engines belong to domain/search.
 const defaultSearchEngine = defineSetting({
   key: '_x_extension_default_search_engine_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-// Custom site searches and the built-in ones turned off; the formats belong
-// to shared/search/site-search-store.ts.
-const siteSearchCustom = defineSetting({
-  key: '_x_extension_site_search_custom_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const siteSearchDisabled = defineSetting({
-  key: '_x_extension_site_search_disabled_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-// The format belongs to domain/search/aggregate-search-store.ts.
-const aggregateSearches = defineSetting({
-  key: '_x_extension_aggregate_searches_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const aggregateSearchAutoGroupEnabled = defineSetting({
-  key: '_x_extension_aggregate_search_auto_group_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
-});
-
-// One flat record holds the reader's custom order for every Search sources
-// list plus the search scope group order. Only short keys are stored, so the
-// record stays well inside the 8 KB Chrome Sync item budget. The format
-// belongs to domain/search/search-source-order.ts.
-const searchSourceOrder = defineSetting({
-  key: '_x_extension_search_source_order_2026_unique_',
   area: 'preferences',
   sync: 'browser',
   schema: opaque()
@@ -174,13 +94,6 @@ const searchSelectionStats = defineSetting({
   schema: opaque()
 });
 
-// Site search icons by provider, in their canonical size.
-const siteSearchIconCache = defineSetting({
-  key: '_x_extension_site_search_icon_cache_canonical_2026_unique_',
-  area: 'cache',
-  schema: opaque()
-});
-
 // Site icons the worker resolved: their URLs, their image data, and the
 // theme colors read from them.
 const faviconUrlCache = defineSetting({
@@ -216,30 +129,20 @@ const tabRankScoreDebug = defineSetting({
 });
 
 export {
-  SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
-  aggregateSearchAutoGroupEnabled,
-  aggregateSearches,
   defaultSearchEngine,
   faviconDataCache,
   faviconEnhancedFetchEnabled,
   faviconRequestBlacklist,
   faviconUrlCache,
   faviconVisitDirty,
-  getShownSearchResultSourceTypes,
   macosCtrlSuggestionNavigationEnabled,
-  normalizeSearchResultSourceType,
   numberShortcutInstantEnabled,
   searchBlacklist,
   searchFuzzyPinyinEnabled,
   searchInputHistory,
   searchResultDisplayLimit,
   searchResultPriority,
-  searchResultSourceTypes,
   searchSelectionStats,
-  searchSourceOrder,
-  siteSearchCustom,
-  siteSearchDisabled,
-  siteSearchIconCache,
   siteThemeCache,
   tabRankScoreDebug
 };

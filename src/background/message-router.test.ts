@@ -114,11 +114,9 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'swapNewtabForFocus',
   'getShowSearchShortcut', 'triggerShowSearchFromPageHotkey', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
-  'recordSearchSuggestionSelection', 'deleteHistoryUrl',
-  'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
-  'runAggregateSearchQuery',
+  'recordSearchSuggestionSelection',
   'getLocaleMessages', 'getFileSchemeAccessStatus',
-  'openOptionsPage', 'openExtensionShortcutsPage', 'openSiteSearchOptionsPage',
+  'openOptionsPage', 'openExtensionShortcutsPage',
   'openReleasePage', 'openBookmarkManager', 'createTab', 'openNewTab',
   'openExtensionDetailsPage',
   'resolveFaviconCandidates', 'getFaviconData', 'getShortcutFaviconData', 'resolveSiteThemeColor'

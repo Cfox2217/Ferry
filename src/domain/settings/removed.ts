@@ -47,6 +47,24 @@ const REMOVED_ONLINE_WALLPAPER_KEYS: readonly string[] = Object.freeze([
   '_x_extension_newtab_curated_mix_excluded_2026_unique_'
 ]);
 
+// Site search, aggregate search and the search source order: the custom
+// and disabled site searches, the local source types (search reads
+// bookmarks only now), the aggregate search definitions and their
+// auto-group switch, the scope panel's order record, and the site search
+// icon cache.
+const REMOVED_SITE_SEARCH_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_site_search_custom_2024_unique_',
+  '_x_extension_site_search_disabled_2024_unique_',
+  '_x_extension_search_result_source_types_2026_unique_',
+  '_x_extension_aggregate_searches_2026_unique_',
+  '_x_extension_aggregate_search_auto_group_enabled_2026_unique_',
+  '_x_extension_search_source_order_2026_unique_'
+]);
+
+const REMOVED_SITE_SEARCH_CACHE_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_site_search_icon_cache_canonical_2026_unique_'
+]);
+
 // The Bing wallpapers' caches on this device, kept for the removed online
 // wallpapers: the catalog, the day's photo and the chosen photos' credits.
 const REMOVED_BING_CACHE_KEYS: readonly string[] = Object.freeze([
@@ -63,7 +81,9 @@ const REMOVED_KEYS: readonly string[] = Object.freeze([
   NEWTAB_GLASS_THEME_KEY,
   ...REMOVED_RECENT_SITES_KEYS,
   ...REMOVED_ONLINE_WALLPAPER_KEYS,
-  ...REMOVED_BING_CACHE_KEYS
+  ...REMOVED_BING_CACHE_KEYS,
+  ...REMOVED_SITE_SEARCH_KEYS,
+  ...REMOVED_SITE_SEARCH_CACHE_KEYS
 ]);
 
-export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS };
+export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };

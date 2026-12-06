@@ -29,7 +29,7 @@ import {
 import type { ModeMenuState } from './state';
 import { handleModeMenuKeydown, isPlainTabKey } from './keyboard';
 import type { TabKeyEvent } from './keyboard';
-import type { AttachFaviconData, FormatMessage, ModeMenuItem, ModeMenuSearchIndex } from '../types';
+import type { FormatMessage, ModeMenuItem, ModeMenuSearchIndex } from '../types';
 
 type ModeMenuItemList = ReadonlyArray<ModeMenuItem | null | undefined> | null | undefined;
 
@@ -78,7 +78,6 @@ interface ModeMenuEnv {
   win: ModeMenuSurfaceWindow & Partial<Pick<Window, 'matchMedia'>> & { navigator?: NavigatorLike };
   options: ModeMenuIconOptions & {
     formatMessage: FormatMessage;
-    attachFaviconData: AttachFaviconData | null;
     canMoveModeMenuGroups: boolean;
     canReorderModeMenu: boolean;
   };
@@ -165,7 +164,7 @@ class ModeMenu {
       modeMenuCursorTooltipController: env.tooltip,
       modeMenu: parts.menu
     });
-    this.icons = new ModeMenuIcons(options, () => this.drawing.draw());
+    this.icons = new ModeMenuIcons(options);
     this.drawing = new ModeMenuDrawing({
       store: parts.store,
       state: this.state,
@@ -181,11 +180,6 @@ class ModeMenu {
       onKeyDown: (event) => this.handleKeydown(event),
       onPointerDown: (event) => this.handlePointerDown(event),
       bindLabelTooltip: (button, label) => this.search.bindModeMenuLabelTooltip(button, label),
-      attachIconData: (image, iconUrl, iconHost) => {
-        if (options.attachFaviconData) {
-          options.attachFaviconData(image, iconUrl, iconHost);
-        }
-      }
     });
     this.surface = new ModeMenuSurface({ ...parts, win: env.win, doc: env.doc, onLayoutChange: config.onModeMenuLayoutChange }, this.state, this.drawing);
     this.focus = new ModeMenuFocus({ ...parts, doc: env.doc, win: env.win }, this.state, this.drawing);
@@ -231,7 +225,6 @@ class ModeMenu {
   // Draws the items again, keeping focus on the same mode where it can.
   refresh(preferredModeId?: string): boolean | Promise<boolean> {
     const getItems = this.env.config.getModeMenuItems;
-    this.icons.invalidate();
     if (this.state.destroyed || !this.state.open || typeof getItems !== 'function') {
       return false;
     }
@@ -489,8 +482,7 @@ class ModeMenu {
   // Takes the items to show; returns those that can be shown.
   private setItems(items: ModeMenuItemList): ModeMenuItem[] {
     this.state.entries = createModeMenuEntries(items, (item) => {
-      const provider = item.provider;
-      const key = JSON.stringify([item.label, item.searchTerms, provider?.key, provider?.name, provider?.aliases]);
+      const key = JSON.stringify([item.label, item.searchTerms]);
       let index = this.searchIndexes.get(key);
       if (!index) {
         index = this.search.buildModeMenuSearchIndex(item);
@@ -499,9 +491,7 @@ class ModeMenu {
       }
       return index;
     });
-    const shown = this.state.entries.map((entry) => entry.item);
-    this.icons.request(shown);
-    return shown;
+    return this.state.entries.map((entry) => entry.item);
   }
 
   private setBusy(busy: boolean): void {
@@ -568,7 +558,7 @@ class ModeMenu {
       item: entry ? entry.item : null,
       list,
       movedItems: result.moved.map((moved) => moved.item),
-      listItems: this.state.entries.filter((candidate) => candidate.item.orderList === list).map((candidate) => candidate.item)
+      listItems: result.entries.map((candidate) => candidate.item)
     });
   }
 

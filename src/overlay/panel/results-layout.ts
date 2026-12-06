@@ -11,7 +11,7 @@ import * as SUGGESTIONS_HEIGHT_LAYOUT from '../../shared/search/suggestions-heig
 import type { OverlayPanelElements } from './panel-elements';
 
 interface ResultsLayoutDeps {
-  searchMode: SearchMode<InputModeProvider>;
+  searchMode: SearchMode;
   normalizeSearchResultDisplayLimit(value: unknown): number;
   setInputScopedStyle(element: HTMLElement | null, property: string, value: string): void;
   settings: Pick<OverlaySettings, 'get' | 'isLoaded'>;
@@ -218,7 +218,7 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
   }
 
   function shouldShowOpenTabsForEmptyQuery(): boolean {
-    if (searchMode.site || searchMode.local) {
+    if (searchMode.local) {
       return false;
     }
     return searchMode.openTabs ||

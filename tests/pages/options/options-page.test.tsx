@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import optionsHtml from '../../../src/options/options.html?raw';
 import * as settingsModule from '../../../src/domain/settings';
 import { runPageBundle } from '../page-bundles';
-import siteSearchCatalog from '../../../assets/data/site-search.json';
 import enMessages from '../../../_locales/en/messages.json';
 import zhCnMessages from '../../../_locales/zh_CN/messages.json';
 import { expectTag, getTag } from '../../fakes/dom';
@@ -178,7 +177,7 @@ async function bootOptionsPage(
   }));
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const locale = /_locales\/([^/]+)\/messages\.json/.exec(String(url));
-    const body = locale ? LOCALE_MESSAGES[locale[1]] || enMessages : siteSearchCatalog;
+    const body = locale ? LOCALE_MESSAGES[locale[1]] || enMessages : {};
     return { ok: true, json: async () => body };
   }));
   vi.resetModules();

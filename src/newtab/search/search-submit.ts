@@ -1,8 +1,7 @@
 // What Enter in the search box does: runs the selected or highlighted row,
-// a slash command, a site search, a keyword or an address, or searches.
+// a slash command, a keyword or an address, or searches.
 import type { Disposition } from '../../domain/navigation-disposition';
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
-import type { SiteSearchProvider } from '../../domain/search/types';
 import * as LumnoMessaging from '../../platform/messaging';
 import type { Suggestion, SuggestionElement } from '../../shared/react/search/suggestion-list/types';
 import type { RenderSuggestions } from './search-types';
@@ -14,8 +13,6 @@ import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
-import type { SiteSearchRunner } from '../../shared/search-panel/site-search/runner';
 import type { ResultActivation } from '../../shared/search-panel/result-activation';
 import type { SearchBoxParts } from './search-box-parts';
 import type { AppliedThemeMode } from '../theme/applied-theme-mode';
@@ -24,10 +21,8 @@ import type { WebAppearance } from './web-appearance';
 import type { CommandMatch, SearchNavigation } from './search-navigation';
 
 interface SearchSubmitDeps extends Pick<SearchNavigation, 'quickNavigation' | 'shouldSwitchMatchedTabSuggestion'> {
-  siteSearchRunner: SiteSearchRunner;
-  modeActions: SearchModeActions<SiteSearchProvider>;
   searchResults: SearchResults<Suggestion>;
-  searchMode: SearchMode<SiteSearchProvider>;
+  searchMode: SearchMode;
   searchAutocomplete: SearchAutocomplete;
   suggestionInputPreview: Pick<SuggestionInputPreview, 'isActive'>;
   searchQuery: SearchQuery;
@@ -53,13 +48,10 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
   const {
     quickNavigation,
     shouldSwitchMatchedTabSuggestion,
-    siteSearchRunner,
-    modeActions,
     searchResults,
     searchMode,
     searchAutocomplete,
     suggestionInputPreview,
-    searchQuery,
     settings,
     resultActivation,
     suggestionItems,
@@ -78,8 +70,7 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
 
   // Enter in the search box: a typed command, the highlighted (or
   // automatically highlighted) suggestion, the active search scope, an
-  // inline or autocompleted site, a quick-navigation target, and last a
-  // web search.
+  // autocompleted address, a quick-navigation target, and last a web search.
   function submitSearchQuery(query: string, event: KeyboardEvent): void {
     const commandMatch = searchMode.local ? null : getCommandMatch(query);
     if (commandMatch && searchResults.selectedIndex === -1) {
@@ -133,18 +124,6 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
         LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
         return true;
       }
-      if (selectedSuggestion.type === 'siteSearchPrompt' && isSiteSearchProvider(selectedSuggestion.provider)) {
-        modeActions.activateSiteSearch(selectedSuggestion.provider);
-        searchBox.focusInput();
-        return true;
-      }
-      if (isSiteSearchProvider(selectedSuggestion.provider) && selectedSuggestion.searchQuery) {
-        return siteSearchRunner.run(
-          selectedSuggestion.provider,
-          selectedSuggestion.searchQuery,
-          resultActivation.getDisposition(event)
-        );
-      }
       if (shouldSwitchMatchedTabSuggestion(selectedSuggestion)) {
         resultActivation.openMatchedTab(selectedSuggestion, event, activeItem, query);
         return true;
@@ -185,35 +164,6 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
     if (searchMode.local) {
       return;
     }
-    if (searchMode.site) {
-      if (siteSearchRunner.run(
-        searchMode.site,
-        query,
-        resultActivation.getDisposition(event)
-      )) {
-        return;
-      }
-    }
-    const currentRawInput = (searchQuery.raw || inputValue || '').trim();
-    const inline = searchMode.inline;
-    if (inline && inline.isAuto && inline.rawInput === currentRawInput) {
-      if (inline.provider && inline.query) {
-        if (siteSearchRunner.run(
-          inline.provider,
-          inline.query,
-          resultActivation.getDisposition(event)
-        )) {
-          return;
-        }
-      } else if (inline.url) {
-        resultActivation.openUrl({
-          url: inline.url,
-          title: inline.url,
-          type: 'inlineSiteSearch'
-        }, query, event);
-        return;
-      }
-    }
     if (autocompleteTypedQuery !== null && searchAutocomplete.state && searchAutocomplete.state.url) {
       resultActivation.openUrl({
         url: searchAutocomplete.state.url,
@@ -236,11 +186,6 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
   }
 
   return { submitSearchQuery };
-}
-
-// Whether a row's provider names a site search; rows may leave out its key.
-function isSiteSearchProvider(provider: Partial<SiteSearchProvider> | null | undefined): provider is SiteSearchProvider {
-  return Boolean(provider) && typeof provider?.key === 'string';
 }
 
 export { createSearchSubmit };

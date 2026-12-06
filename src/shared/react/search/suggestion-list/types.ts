@@ -10,15 +10,11 @@ import type {
   SearchActionModel,
   SearchActionModelOptions
 } from '../../../../domain/search/suggestion-action-model';
-import type { SiteSearchProvider } from '../../../../domain/search/types';
 import type { ThemeVariant } from '../../../favicon/favicon-theme';
-import type { HelpContextBlock } from '../../../../domain/search/help-center/types';
 
 // A row's theme, as the surface builds it from favicon-theme; the list
 // reads what is there and falls back for the rest.
 export type ThemeValue = Partial<ThemeVariant> | null;
-// A provider as rows carry it; command rows may leave fields out.
-export type SuggestionProvider = Partial<SiteSearchProvider>;
 type Translate = (key: string, fallback: string) => string;
 export type SuggestionsSurface = 'newtab' | 'overlay';
 export type SuggestionUpdateKind =
@@ -34,10 +30,6 @@ export interface Suggestion extends DisplayedSuggestion {
     query: string;
     ranges: Array<[number, number]>;
   };
-  // A help center page's matched passage.
-  context?: HelpContextBlock[];
-  // Which link a feedback row opens.
-  feedbackKey?: string;
 }
 
 // An open tab as the list draws it, with its switch ranking when known.
@@ -151,7 +143,6 @@ export interface SuggestionsRenderPayload {
   primarySuggestion?: Suggestion | null;
   primaryHighlightReason?: string;
   onlyKeywordSuggestions?: boolean;
-  mergedProvider?: SuggestionProvider | null;
   emptyMessage?: string;
   // The empty-state illustration to show with emptyMessage.
   emptyArt?: 'noResults' | 'noCommands' | 'noTabs';
@@ -252,10 +243,6 @@ export interface SuggestionsViewOptions {
     index: number,
     item: SuggestionElement
   ) => void;
-  onDeleteHistory?: (
-    suggestion: Suggestion,
-    query: string
-  ) => void;
   onCopyUrl?: (url: string) => boolean | Promise<boolean> | void;
   shouldSwitchMatchedTabSuggestion?: (
     suggestion: Suggestion,
@@ -274,15 +261,7 @@ export interface SuggestionsViewOptions {
     ) => string,
     options: CursorTooltipOptions
   ) => unknown;
-  // Where a help center result's passage card goes; the document body when left out.
-  getHelpPassageHost?: () => Node | null;
   getSearchActionLabel?: () => string;
-  getSiteSearchDisplayName?: (
-    provider: SuggestionProvider
-  ) => string;
-  isAiSiteSearchProvider?: (
-    provider: SuggestionProvider
-  ) => boolean;
   getDefaultSearchEngineThemeUrl?: () => string;
   getBrandAccentForUrl?: (url: string) => unknown;
   buildThemeFromAccent?: (
@@ -399,9 +378,6 @@ export interface NormalizedOptions {
   onActivateSuggestion: NonNullable<
     SuggestionsViewOptions['onActivateSuggestion']
   >;
-  onDeleteHistory: NonNullable<
-    SuggestionsViewOptions['onDeleteHistory']
-  >;
   onCopyUrl: NonNullable<SuggestionsViewOptions['onCopyUrl']>;
   shouldSwitchMatchedTabSuggestion: NonNullable<
     SuggestionsViewOptions['shouldSwitchMatchedTabSuggestion']
@@ -415,12 +391,6 @@ export interface NormalizedOptions {
   bindCursorTooltip: SuggestionsViewOptions['bindCursorTooltip'];
   getSearchActionLabel: NonNullable<
     SuggestionsViewOptions['getSearchActionLabel']
-  >;
-  getSiteSearchDisplayName: NonNullable<
-    SuggestionsViewOptions['getSiteSearchDisplayName']
-  >;
-  isAiSiteSearchProvider: NonNullable<
-    SuggestionsViewOptions['isAiSiteSearchProvider']
   >;
   getDefaultSearchEngineThemeUrl: NonNullable<
     SuggestionsViewOptions['getDefaultSearchEngineThemeUrl']
@@ -502,7 +472,6 @@ export interface SearchSuggestionRowProps {
   index: number;
   isPrimary: boolean;
   primaryHighlightReason: string;
-  isMergedHighlight: boolean;
   onlyKeywordSuggestions: boolean;
   last: boolean;
   simpleMode: boolean;

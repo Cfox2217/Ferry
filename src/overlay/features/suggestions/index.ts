@@ -10,8 +10,6 @@ import * as PANEL_SUGGESTION_SOURCES from '../../panel/suggestion-sources';
 import * as PANEL_SUGGESTIONS_RENDER from '../../panel/suggestions-render';
 import { SearchModeMenu } from '../../../shared/search-panel/mode-menu';
 import { SearchModeActions } from '../../../shared/search-panel/mode-actions';
-import type { InputModeProvider } from '../../../shared/search/input-mode/types';
-import * as SearchSiteSearchMatching from '../../../domain/search/utils/site-search-matching';
 import type { OverlayContext } from '../../app/context';
 import type { CoreFeature } from '../core';
 import type { PanelFeature } from '../panel';
@@ -39,16 +37,12 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   } = deps.core;
   const {
     colorScheme,
-    menuOrder,
     searchAutocomplete,
     searchEngine,
     searchMatching,
     searchMode,
     searchQuery,
     searchResults,
-    siteSearchCatalog,
-    siteSearchIconCache,
-    siteSearchRunner,
     suggestionItems,
     suggestionModifiers,
     suggestionSource
@@ -68,10 +62,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     getNeutralHoverActionColors,
     getOverlayFaviconUrlResolver,
     getPageFaviconCandidateUrl,
-    getPageRenderableProviderIcon,
-    getProviderIcon,
     getThemeForMode,
-    getThemeForProvider,
     getThemeForSuggestion,
     isLoadingSessionTracked,
     isLocalNetworkHost,
@@ -90,8 +81,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     element.style.setProperty(property, value);
   };
 
-  const modeActions = new SearchModeActions<InputModeProvider>({
-    settings: settings.store,
+  const modeActions = new SearchModeActions({
     locale,
     mode: searchMode,
     query: searchQuery,
@@ -100,9 +90,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     surface: {
       getInput: () => elements.searchInput,
       getModeController: () => elements.inputModeController,
-      defaultTheme: defaultTheme,
-      getImmediateTheme: (provider) => getImmediateThemeForSuggestion({ provider }) || defaultTheme,
-      getThemeForProvider
+      defaultTheme: defaultTheme
     }
   });
   const {
@@ -127,7 +115,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     clearDefaultOpenTabsSuggestions,
     syncSuggestionLastState,
     scrollSelectedSuggestionIntoView,
-    getSearchPanelsLayoutTransitionMenu,
     commitSuggestionsNaturalHeightAfterRender,
     suggestionList,
     renderTabSuggestions,
@@ -146,7 +133,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     settings,
     suggestionModifiers,
     colorScheme,
-    locale,
     searchResults,
     searchMode,
     searchQuery,
@@ -218,7 +204,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     elements,
     prioritizeCurrentPageMatch: openOptions.prioritizeCurrentPageMatch,
     settings,
-    siteSearchRunner,
     searchMatching,
     searchResults,
     searchMode,
@@ -231,7 +216,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     getHostFromUrl,
     isLocalNetworkHost,
     locale,
-    getProviderIcon,
     t,
     isSlashCommandInput,
     isModeCommand,
@@ -240,14 +224,12 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     buildModeSuggestion,
     buildCommandSuggestion,
     isCurrentOverlayTabUrl,
-    siteSearchCatalog,
     getMatchedOpenTabIdForSuggestion,
     filterOverlayBlacklistedSuggestions,
     getUrlDisplay,
-    setSiteSearchTabHint,
-    clearSiteSearchTabHint,
+    setScopeTabHint: setSiteSearchTabHint,
+    clearScopeTabHint: clearSiteSearchTabHint,
     limitOverlaySuggestionsForDisplay,
-    getSearchPanelsLayoutTransitionMenu,
     pauseOverlayAntiTranslateObserverForMutationBurst,
     setOpenTabsResultsViewport,
     suggestionList,
@@ -277,7 +259,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   });
 
   const {
-    cancelPendingOpenTabsPrefixEntry,
     activateOpenTabsSearchMode,
     clearOpenTabsSearchMode
   } = PANEL_SEARCH_MODES.createSearchModes({
@@ -299,26 +280,13 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   });
 
   const modeMenu = new SearchModeMenu({
-    settings: settings.store,
     locale,
-    catalog: siteSearchCatalog,
-    engine: searchEngine,
-    iconCache: siteSearchIconCache,
-    order: menuOrder,
     mode: searchMode,
     actions: modeActions,
     surface: {
       getInput: () => elements.searchInput,
       getModeController: () => elements.inputModeController,
-      getPageProvider: (providers) => SearchSiteSearchMatching.findSiteSearchProviderForPageUrl(
-        openOptions.currentTabUrl,
-        providers
-      ),
-      beforeDoubleTab: () => {
-        cancelPendingOpenTabsPrefixEntry();
-      },
-      getProviderIcon: getPageRenderableProviderIcon,
-      // The open tabs lead the browser content and do not move.
+      // The open tabs lead the browser content.
       getOwnItem: (localGroup) => ({
         id: 'openTabs',
         kind: 'openTabs',
@@ -326,7 +294,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
         searchTerms: ['open tabs', 'tabs', 'browser'],
         group: localGroup,
         groupKey: 'local',
-        orderList: 'pinned',
         iconName: 'ri-window-line',
         menuIconName: 'browser',
         active: searchMode.openTabs

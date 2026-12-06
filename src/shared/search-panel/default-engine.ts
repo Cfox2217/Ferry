@@ -4,7 +4,7 @@
 // offers is ignored, keeping the previous one.
 import { readSearchEngineState } from '../../domain/search/search-engine-state-reader';
 import type { SearchEngineState } from '../../domain/search/types';
-import * as SearchSiteSearchProviders from '../../domain/search/utils/site-search-providers';
+import { isRetiredSearchEngineState } from '../../domain/search/search-engines';
 import { defaultSearchEngine } from '../../domain/settings/search';
 import type { SettingsStore } from '../../platform/settings-store';
 import { createStore } from '../state/store';
@@ -69,7 +69,7 @@ class DefaultSearchEngine {
 
   private read(): void {
     const stored = readSearchEngineState(this.settings.get(defaultSearchEngine));
-    if (stored && stored.id && !SearchSiteSearchProviders.isRetiredSearchEngineState(stored)) {
+    if (stored && stored.id && !isRetiredSearchEngineState(stored)) {
       this.store.setState({ engine: stored });
     }
   }

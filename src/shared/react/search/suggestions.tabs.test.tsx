@@ -1,5 +1,4 @@
 import { act } from 'react';
-import { queryHtmlElement } from '../../dom-lookup';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Suggestion, SuggestionElement } from './suggestions';
 import { expectTag, getElements, getTag, getTags, required } from '../../../../tests/fakes/dom';
@@ -8,7 +7,6 @@ import {
   destroyViews,
   render,
   rowPart,
-  rowParts,
   showTabs,
   showSuggestions,
   showNothing
@@ -250,51 +248,20 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps history deletion isolated from row activation', () => {
-    const onActivateSuggestion = vi.fn();
-    const onDeleteHistory = vi.fn();
-    const { view, items } = createView({
-      onActivateSuggestion,
-      onDeleteHistory
-    });
-    const suggestion: Suggestion = {
-      type: 'history',
-      title: 'Example',
-      url: 'https://example.com/'
-    };
-    render(view, [suggestion]);
-    const button =
-      expectTag(rowParts(items[0], 'suggestion-utility-button').at(-1), 'button');
-
-    act(() => {
-      button.dispatchEvent(new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true
-      }));
-    });
-
-    expect(onDeleteHistory).toHaveBeenCalledWith(
-      suggestion,
-      'exa'
-    );
-    expect(onActivateSuggestion).not.toHaveBeenCalled();
-  });
-
+  
   it('copies a result URL without activating or deleting the row', () => {
     const onActivateSuggestion = vi.fn();
-    const onDeleteHistory = vi.fn();
     const onCopyUrl = vi.fn();
     const showTopActionTooltip = vi.fn();
     const hideTopActionTooltip = vi.fn();
     const { view, items } = createView({
       onActivateSuggestion,
-      onDeleteHistory,
       onCopyUrl,
       showTopActionTooltip,
       hideTopActionTooltip
     });
     const suggestion: Suggestion = {
-      type: 'history',
+      type: 'bookmark',
       title: 'Example',
       url: 'https://example.com/path'
     };
@@ -302,12 +269,10 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
     const row = items[0];
     const utilityButtons = getTags(row, '.x-nt-suggestion-utility-button', 'button');
     const copyButton = utilityButtons[0];
-    const deleteButton = expectTag(rowParts(row, 'suggestion-utility-button').at(-1), 'button');
     const utilitySlots = Array.from(getElements(row, '.x-nt-suggestion-utility-slot'));
 
     expect(utilitySlots.map((slot) => slot.dataset.leading)).toEqual([
-      'true',
-      undefined
+      'true'
     ]);
 
     act(() => {
@@ -317,7 +282,7 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
     });
 
     expect(showTopActionTooltip).not.toHaveBeenCalled();
-    [copyButton, deleteButton].forEach((button) => {
+    [copyButton].forEach((button) => {
       expect(button.style.getPropertyValue(
         '--x-nt-suggestion-utility-bg'
       )).toBe('transparent');
@@ -334,7 +299,6 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
     });
 
     expect(copyButton.dataset.hover).toBe('true');
-    expect(deleteButton.dataset.hover).toBeUndefined();
     expect(showTopActionTooltip).toHaveBeenLastCalledWith(
       copyButton,
       '复制链接'
@@ -344,26 +308,7 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
       copyButton.dispatchEvent(new MouseEvent('mouseout', {
         bubbles: true
       }));
-      deleteButton.dispatchEvent(new MouseEvent('mouseover', {
-        bubbles: true
-      }));
     });
-
-    expect(copyButton.dataset.hover).toBeUndefined();
-    expect(deleteButton.dataset.hover).toBe('true');
-    expect(hideTopActionTooltip).toHaveBeenCalled();
-    expect(showTopActionTooltip).toHaveBeenLastCalledWith(
-      deleteButton,
-      '移除该历史'
-    );
-
-    act(() => {
-      deleteButton.dispatchEvent(new MouseEvent('mouseout', {
-        bubbles: true
-      }));
-    });
-
-    expect(deleteButton.dataset.hover).toBeUndefined();
 
     act(() => {
       row.dispatchEvent(new MouseEvent('mouseover', {
@@ -377,23 +322,9 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
 
     expect(onCopyUrl).toHaveBeenCalledWith('https://example.com/path');
     expect(onActivateSuggestion).not.toHaveBeenCalled();
-    expect(onDeleteHistory).not.toHaveBeenCalled();
-    expect(utilityButtons).toHaveLength(2);
-    expect(copyButton.className).toBe(deleteButton.className);
+    expect(utilityButtons).toHaveLength(1);
     expect(copyButton.dataset.visible).toBe('true');
-    expect(deleteButton.dataset.visible).toBe('true');
     expect(copyButton.getAttribute('aria-label')).toBe('复制链接');
-    [
-      '--x-nt-suggestion-utility-color',
-      '--x-nt-suggestion-utility-bg',
-      '--x-nt-suggestion-utility-border'
-    ].forEach((property) => {
-      expect(copyButton.style.getPropertyValue(property)).toBe(
-        deleteButton.style.getPropertyValue(property)
-      );
-    });
-    expect(copyButton.compareDocumentPosition(deleteButton))
-      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('renders copy only for result rows with a URL', () => {
@@ -464,7 +395,7 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
     });
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Overlay result',
       url: 'https://example.com/'
     }]);
@@ -584,7 +515,7 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
     });
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Example result',
       url: 'https://example.com/'
     }], {
@@ -594,7 +525,6 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
 
     const row = items[0];
     const visitButton = expectTag(rowPart(row, 'suggestion-visit-button'), 'button');
-    const historyTag = expectTag(queryHtmlElement(row, '[data-tag-type="history"]'), 'span');
 
     expect(row.style.getPropertyValue('--x-ext-mark-bg')).toBe(
       'var(--x-ov-neutral-mark-bg, #E5E7EB)'
@@ -616,15 +546,6 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
       .toBe('#bbf7d0');
     expect(row.style.getPropertyValue('--x-ext-mark-text'))
       .toBe('#14532d');
-    expect(historyTag.style.getPropertyValue(
-      '--x-ov-suggestion-source-tag-bg'
-    )).toBe('transparent');
-    expect(historyTag.style.getPropertyValue(
-      '--x-ov-suggestion-source-tag-text'
-    )).toBe('#166534');
-    expect(historyTag.style.getPropertyValue(
-      '--x-ov-suggestion-source-tag-border'
-    )).toBe('transparent');
     expect(visitButton.style.getPropertyValue(
       '--x-ov-suggestion-action-button-bg'
     )).toBe('transparent');
@@ -643,14 +564,5 @@ describe('Suggestion rows: open tabs, utility actions and the overlay', () => {
       .toBe('#86efac');
     expect(row.style.getPropertyValue('--x-ext-mark-text'))
       .toBe('#14532d');
-    expect(historyTag.style.getPropertyValue(
-      '--x-ov-suggestion-source-tag-bg'
-    )).toBe('transparent');
-    expect(historyTag.style.getPropertyValue(
-      '--x-ov-suggestion-source-tag-text'
-    )).toBe('#14532d');
-    expect(historyTag.style.getPropertyValue(
-      '--x-ov-suggestion-source-tag-border'
-    )).toBe('transparent');
   });
 });

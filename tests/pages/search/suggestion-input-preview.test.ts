@@ -6,8 +6,8 @@ import { SURFACES, openSearchSurface, type SearchSurface, type SurfaceMessage, t
 // unit-tested beside src/domain/search/suggestion-input-preview.ts.
 
 const LOCAL = [
-  { type: 'history', title: 'GitHub', url: 'https://github.com/' },
-  { type: 'history', title: 'git - Brave Search', url: 'https://search.brave.com/search?q=git' }
+  { type: 'bookmark', title: 'GitHub', url: 'https://github.com/' },
+  { type: 'bookmark', title: 'git - Brave Search', url: 'https://search.brave.com/search?q=git' }
 ];
 const ENGINE = ['github desktop', 'github copilot'].map((query) => ({
   type: 'googleSuggest',

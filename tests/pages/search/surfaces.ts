@@ -17,7 +17,7 @@ import { getElements } from '../../fakes/dom';
 import { fetchPackaged } from '../../fakes/packaged-fetch';
 import { dispatchTrusted, trustedKey } from '../../fakes/trusted-events';
 import { bootReadyNewtab, settle as settleNewtab, waitFor as waitForNewtab } from '../newtab/boot';
-import { bootOverlayPage, bundledSiteSearchProviders } from '../overlay/boot';
+import { bootOverlayPage } from '../overlay/boot';
 
 export type SurfaceName = 'overlay' | 'newtab';
 export const SURFACES: readonly SurfaceName[] = ['overlay', 'newtab'];
@@ -47,8 +47,7 @@ export interface SurfaceOptions {
   platform?: string;
   // Whether the overlay's page prefers a dark color scheme.
   darkSystem?: boolean;
-  // What the worker passes the overlay as it opens: the window's tabs and
-  // more; the bundled site searches unless given.
+  // What the worker passes the overlay as it opens: the window's tabs and more.
   openContext?: Values;
   // The browser has split views (Chrome 155 and later).
   splitView?: boolean;
@@ -112,7 +111,6 @@ async function openOverlay(options: SurfaceOptions): Promise<Backend> {
     stylesheetsLoad: 5
   });
   const root = await page.open({
-    siteSearchProviders: bundledSiteSearchProviders(),
     splitViewAvailable: options.splitView === true,
     ...(options.openContext || {})
   });

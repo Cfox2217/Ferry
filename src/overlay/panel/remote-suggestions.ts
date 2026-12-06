@@ -7,7 +7,7 @@ import { searchResultPriority } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
-import type { InputModeProvider } from '../../shared/search/input-mode/types';
+
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import type { OverlaySuggestion } from './types';
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
@@ -30,7 +30,7 @@ interface SuggestionUpdateOptions {
 interface RemoteSuggestionsDeps {
   suggestionSource: SuggestionSource;
   searchResults: SearchResults<OverlaySuggestion>;
-  searchMode: SearchMode<InputModeProvider>;
+  searchMode: SearchMode;
   searchQuery: SearchQuery;
   updateSearchSuggestions(rows: SuggestionLike[], query: string, options?: SuggestionUpdateOptions): void;
   isSlashCommandInput(input: string): boolean;
@@ -86,10 +86,6 @@ function createRemoteSuggestions(deps: RemoteSuggestionsDeps) {
     const requestQuery = String(query || '').trim();
     const requestLocalSearchScope = searchMode.local;
     if (!requestLocalSearchScope && isSlashCommandInput(requestQuery)) {
-      updateSearchSuggestions([], requestQuery);
-      return;
-    }
-    if (searchMode.site && requestQuery) {
       updateSearchSuggestions([], requestQuery);
       return;
     }

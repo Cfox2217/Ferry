@@ -4,8 +4,8 @@ import { createSuggestionInputPreview, getSuggestionEditText } from './suggestio
 // Moving onto a search engine suggestion with the arrow keys writes its query
 // into the input, as the address bar does (issue #124).
 
-const PAGE = { type: 'history', title: 'GitHub', url: 'https://github.com/' };
-const BRAVE = { type: 'history', title: 'git - Brave Search', url: 'https://search.brave.com/search?q=git' };
+const PAGE = { type: 'bookmark', title: 'GitHub', url: 'https://github.com/' };
+const BRAVE = { type: 'bookmark', title: 'git - Brave Search', url: 'https://search.brave.com/search?q=git' };
 const ENGINE = ['github desktop', 'github copilot'].map((query) => ({
   type: 'googleSuggest',
   title: query,

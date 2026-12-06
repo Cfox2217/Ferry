@@ -5,7 +5,7 @@ import { filterBlacklistedSuggestions, isSuggestionBlockedBySearchBlacklist, loa
 import { buildDefaultSearchUrl, defaultSearchEngineStateReady, getDefaultSearchEngineFaviconUrl } from './default-engine';
 import { fetchSearchEngineSuggestionsWithTimeout } from './engine-requests';
 import { takeRankedUniqueRows } from './suggestion-set';
-import { buildBackgroundSearchQueryContext, getBackgroundSearchPolicy, loadSearchResultSourceTypes } from './text-matching';
+import { buildBackgroundSearchQueryContext, getBackgroundSearchPolicy } from './text-matching';
 import { readSuggestionRow } from './types';
 import type { EngineSuggestionOptions, SuggestionRow } from './types';
 import * as SearchBrandSuggestions from '../../domain/search/utils/brand-suggestions';
@@ -78,10 +78,9 @@ async function getSearchEngineSuggestions(
     typeof settings.rawEngineSuggestionsPromise.then === 'function'
     ? settings.rawEngineSuggestionsPromise
     : fetchSearchEngineSuggestionsWithTimeout(String(query || ''), signal);
-  const [rawEngineSuggestions, blacklist, sourceTypes] = await Promise.all([
+  const [rawEngineSuggestions, blacklist] = await Promise.all([
     rawEngineSuggestionsPromise,
-    loadSearchBlacklistItems(),
-    loadSearchResultSourceTypes()
+    loadSearchBlacklistItems()
   ]);
   if (signal && signal.aborted) {
     return localRows;
@@ -91,7 +90,6 @@ async function getSearchEngineSuggestions(
     .filter((row) => !isSuggestionBlockedBySearchBlacklist(row, blacklist));
   let rows = takeRankedUniqueRows([...localRows, ...engineRows], policy.candidatePoolLimit || 20);
   rows = filterBlacklistedSuggestions(rows, blacklist);
-  rows = SearchBrandSuggestions.filterSearchSuggestionsBySourceTypes(rows, sourceTypes);
   return composeSlate(rows, context, policy, searchFirst);
 }
 

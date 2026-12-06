@@ -28,15 +28,6 @@ describe('extension pages', () => {
 
 
 
-  it('opens the site searches at the shortcuts section of Settings', async () => {
-    const page = await loadPages();
-
-    expect(await new Promise<boolean>((resolve) => page.pages.openSiteSearchOptionsPage(resolve))).toBe(true);
-    expect(page.created().map((properties) => properties.url)).toEqual([
-      'chrome-extension://lumno-test/src/options/options.html#shortcuts'
-    ]);
-  });
-
   it('opens Settings and the shortcut settings in a background tab when asked', async () => {
     const page = await loadPages();
 

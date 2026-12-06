@@ -64,8 +64,6 @@ interface EngineSuggestionOptions {
   searchFirst?: boolean;
 }
 
-type HistoryRemoval = { allHistory: boolean; urls?: string[] };
-
 // A page from one of the local sources, as ranking reads it.
 interface SourceItem {
   id?: string | number;
@@ -76,7 +74,6 @@ interface SourceItem {
   visitCount?: number;
   typedCount?: number;
   type?: string;
-  isTopSite?: boolean;
   _xMatchedTabId?: number;
 }
 
@@ -98,7 +95,6 @@ const SUGGESTION_FIELD_CHECKS: Readonly<Record<string, (value: unknown) => boole
   url: (value: unknown) => typeof value === 'string',
   title: (value: unknown) => typeof value === 'string',
   score: (value: unknown) => typeof value === 'number',
-  isTopSite: (value: unknown) => typeof value === 'boolean',
   selectionBoost: (value: unknown) => typeof value === 'number',
   lastVisitTime: (value: unknown) => typeof value === 'number',
   visitCount: (value: unknown) => typeof value === 'number',
@@ -127,7 +123,6 @@ export type {
   DefaultSearchEngineState,
   EngineSuggestionOptions,
   EngineSuggestionRequest,
-  HistoryRemoval,
   OpenTabItem,
   RowExtras,
   SearchSuggestionOptions,

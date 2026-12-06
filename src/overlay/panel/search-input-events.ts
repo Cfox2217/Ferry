@@ -4,9 +4,7 @@ import { findLiveSearchInput } from '../dom/search-input';
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
 import type { createImeKeyGuard } from '../../domain/search/ime-key-guard';
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
-import type { SiteSearchProvider } from '../../domain/search/types';
 import type { InputModeProvider } from '../../shared/search/input-mode/types';
-import type { SiteSearchCatalog } from '../../shared/search-panel/site-search/catalog';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
@@ -14,7 +12,6 @@ import type { SearchResults } from '../../shared/search-panel/search-results';
 import type { OverlaySuggestion } from './types';
 import { getLocalSearchScopeTabHintProvider } from '../../shared/search-panel/labels';
 import type { SearchLocale } from '../../shared/search-panel/labels';
-import { getInlineSiteSearchCandidate } from '../../domain/search/utils/site-search-matching';
 import type { SearchMatching } from '../../shared/search-panel/matching';
 import { getLoadedShortcutRules } from '../../shared/search-panel/shortcut-rules';
 import type { OverlayPanelElements } from './panel-elements';
@@ -23,14 +20,13 @@ interface SearchInputEventsDeps {
   searchMatching: SearchMatching;
   locale: SearchLocale;
   searchResults: SearchResults<OverlaySuggestion>;
-  searchMode: SearchMode<InputModeProvider>;
+  searchMode: SearchMode;
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
-  siteSearchCatalog: SiteSearchCatalog;
   applyNoTranslate(element: Element): unknown;
   clearSiteSearchTabHint(): void;
   isSlashCommandInput(input: string): boolean;
-  setSiteSearchTabHint(provider: SiteSearchProvider | InputModeProvider): void;
+  setSiteSearchTabHint(provider: InputModeProvider): void;
   // Stops the answers on their way.
   suggestionSource: Pick<SuggestionSource, 'cancel'>;
   notifyOverlayLoadingSession(input: HTMLInputElement | null): void;
@@ -66,7 +62,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
     searchMode,
     searchAutocomplete,
     searchQuery,
-    siteSearchCatalog,
     applyNoTranslate,
     clearSiteSearchTabHint,
     isSlashCommandInput,
@@ -120,7 +115,7 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
   }
 
   function clearPendingSearchTriggerHint(): void {
-    searchMode.setTriggers(null, null);
+    searchMode.setHints(null);
     clearSiteSearchTabHint();
   }
 
@@ -128,7 +123,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
   function syncSearchTriggerHintFromInput(rawValue: string): void {
     const triggerInput = String(rawValue || '').trim();
     if (!triggerInput ||
-        searchMode.site ||
         searchMode.local ||
         searchMode.openTabs ||
         isSlashCommandInput(triggerInput)) {
@@ -136,26 +130,12 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       return;
     }
 
-    const providers = siteSearchCatalog.triggerProviders;
-    if (getInlineSiteSearchCandidate(triggerInput, providers)) {
-      clearPendingSearchTriggerHint();
-      return;
-    }
-
-    // Resolve every exact configured key, name, alias, domain, or local-scope
-    // trigger synchronously so its matching Tab hint does not wait for the
-    // asynchronous suggestion request to finish.
-    const provider = searchMatching.getSiteSearchTriggerCandidate(triggerInput, providers, null);
-    if (provider) {
-      searchMode.setTriggers({ provider, rawInput: triggerInput }, null);
-      setSiteSearchTabHint(provider);
-      return;
-    }
-
+    // Resolve every exact configured trigger synchronously, so its matching
+    // Tab hint does not wait for the asynchronous suggestion request.
     const shortcutRules = getLoadedShortcutRules();
     const localScope = searchMatching.getLocalSearchScopeCandidate(triggerInput, shortcutRules);
     if (localScope) {
-      searchMode.setTriggers(null, { scope: localScope, rawInput: triggerInput });
+      searchMode.setHints({ scope: localScope, rawInput: triggerInput });
       setSiteSearchTabHint(getLocalSearchScopeTabHintProvider(locale, localScope));
       return;
     }
@@ -237,12 +217,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       }
       if (imeKeyGuard.isComposing()) {
         searchQuery.set(rawValue, query);
-        return;
-      }
-      if (!query && searchMode.site) {
-        searchQuery.clear();
-        searchAutocomplete.clear();
-        clearSearchSuggestions();
         return;
       }
       searchQuery.set(rawValue, query);

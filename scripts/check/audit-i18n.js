@@ -13,8 +13,6 @@ const HAN_RE = /\p{Script=Han}/u;
 const STRING_RE = /(['"`])((?:\\.|(?!\1|\\)[\s\S])*?)\1/g;
 
 const ALLOWLIST = [
-  'brand/provider names in assets/data/site-search.json and provider defaults',
-  'AI provider remote page selector probes in src/domain/ai-prompt-strategy.ts',
   'localized onboarding content model in src/onboarding/onboarding-content.ts',
   'localized update notice fallback model in src/shared/update-notice.ts',
   'localized selection prompt model and selection classifier terms in src/domain/selection-intent.ts and selection-text-features.ts',
@@ -22,7 +20,6 @@ const ALLOWLIST = [
   'debug-only score reason strings when the debug flag is disabled by default (src/background/search/suggestion-rows.ts)',
   'Chinese search-intent tokens in the scoring dictionaries of src/domain/search/utils/',
   'generated traditional-to-simplified character table in src/domain/search/han-variants.generated.ts',
-  'question filler words dropped from help center queries in src/domain/search/help-center/query.ts',
   'language names written in their own language in UI_LOCALES (src/domain/settings/locale.ts)'
 ];
 const I18N_CALL_RE = /(?:^|[^\w])(?:t|baseT|getMessage|formatMessage|updateSyncStatusText|attachPopconfirm|createPopconfirmWrap|createModeOption)\s*\(/;

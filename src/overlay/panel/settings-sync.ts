@@ -17,8 +17,6 @@ import {
   numberShortcutInstantEnabled,
   searchBlacklist,
   searchResultDisplayLimit,
-  SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
-  getShownSearchResultSourceTypes,
   searchResultPriority,
   tabRankScoreDebug
 } from '../../domain/settings/search';
@@ -27,8 +25,6 @@ import type { DefaultSearchEngine } from '../../shared/search-panel/default-engi
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
-import type { InputModeProvider, InputModeTheme } from '../../shared/search/input-mode/types';
 import * as SUGGESTION_NAVIGATION from '../../shared/search/suggestion-navigation';
 import type { OverlayPanelElements } from './panel-elements';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
@@ -36,12 +32,10 @@ import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 // Row is a suggestion row; this module only passes it along.
 
 interface SettingsSyncDeps<Row> {
-  modeActions: SearchModeActions<InputModeProvider>;
   searchResults: Pick<SearchResults<Row>, 'lastResponse'>;
-  searchMode: Pick<SearchMode<InputModeProvider>, 'site' | 'local' | 'openTabs'>;
+  searchMode: Pick<SearchMode, 'local' | 'openTabs'>;
   searchQuery: SearchQuery;
   updateSearchSuggestions(rows: Row[], query: string, options?: { forceFullRerender?: boolean }): void;
-  requestOverlaySearchSuggestions(query: string): void;
   overlayThemeChoice: Pick<OverlayThemeMode, 'apply'>;
   applyOverlayFontFamily(): void;
   searchEngine: DefaultSearchEngine;
@@ -51,7 +45,6 @@ interface SettingsSyncDeps<Row> {
   requestTabsAndRender(query?: string): void;
   clearDefaultOpenTabsSuggestions(): void;
   refreshOverlayFaviconsForPolicyChange(): void;
-  getImmediateThemeForSuggestion(suggestion: { provider: InputModeProvider }): InputModeTheme | null;
   settings: OverlaySettings;
   overlayViewportSizeSync: { apply(overlayElement: HTMLElement | null): void };
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'overlay' | 'suggestionsContainer'>;
@@ -68,19 +61,16 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     elements,
     overlayViewportSizeSync,
     settings,
-    modeActions,
     searchResults,
     searchMode,
     searchQuery,
     updateSearchSuggestions,
     overlayThemeChoice,
     searchEngine,
-    requestOverlaySearchSuggestions,
     shouldShowOpenTabsForEmptyQuery,
     renderTabSuggestions,
     filterTabsForOverlay,
     refreshOverlayFaviconsForPolicyChange,
-    getImmediateThemeForSuggestion,
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
     applyOverlayFontFamily
@@ -118,15 +108,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   searchEngine.store.subscribe(refreshOverlaySuggestionsFromLastResponse);
 
   settings.follow([searchResultPriority, searchBlacklist, overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
-  settings.follow(SHOWN_SEARCH_RESULT_SOURCE_SETTINGS, () => {
-    const scope = searchMode.local;
-    if (scope && !getShownSearchResultSourceTypes(settings).includes(scope.sourceType)) {
-      modeActions.clearLocalSearchScope();
-    }
-    if (searchQuery.text) {
-      requestOverlaySearchSuggestions(searchQuery.text);
-    }
-  });
   settings.follow(searchResultDisplayLimit, () => redrawRows());
   settings.follow(numberShortcutInstantEnabled, () => {
     SUGGESTION_NAVIGATION.cancelNumberShortcuts(elements.suggestionsContainer);
@@ -135,13 +116,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
 
   settings.follow([faviconEnhancedFetchEnabled, faviconRequestBlacklist], () => {
     refreshOverlayFaviconsForPolicyChange();
-    if (elements.inputModeController) {
-      const provider = searchMode.site;
-      if (provider) {
-        modeActions.setSiteSearchPrefix(provider, getImmediateThemeForSuggestion({ provider }), { animate: false });
-      }
-      elements.inputModeController.refreshModeMenu();
-    }
   });
 
   settings.follow(overlayOpenTabsDefaultVisible, () => {

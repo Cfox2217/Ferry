@@ -27,8 +27,7 @@ interface PanelMountPartDeps {
 function createPanelMountPart(ctx: OverlayContext, deps: PanelMountPartDeps) {
   const { elements, locale, settings, t } = ctx;
   const addOverlaySessionCleanup = ctx.overlaySessionCleanups.add;
-  const { applyNoTranslate, getOverlaySizePreset, overlayToast } = deps.core;
-  const { colorScheme, searchEngine, siteSearchCatalog } = deps.core;
+  const { applyNoTranslate, colorScheme, getOverlaySizePreset, overlayToast, searchEngine } = deps.core;
   const {
     attachRevealGate,
     closeOverlayWithMotion,
@@ -42,7 +41,6 @@ function createPanelMountPart(ctx: OverlayContext, deps: PanelMountPartDeps) {
 
   addOverlaySessionCleanup(locale.follow());
   addOverlaySessionCleanup(searchEngine.follow());
-  addOverlaySessionCleanup(siteSearchCatalog.follow());
   // Read the page theme while the page's layout is still settled: the font
   // faces and the overlay host below each invalidate it, and sampling the
   // page after them pays for a full style and layout pass.

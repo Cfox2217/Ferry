@@ -1,28 +1,17 @@
-// The search input's mode controller: site search and local scope
-// prefixes, the tab hint for site search, the placeholder and caret color
-// per mode, and the cached provider icons the prefixes show.
-import { siteThemeEvents } from '../../shared/favicon/theme-caches';
-import type { SiteSearchProvider } from '../../domain/search/types';
+// The search input's mode controller: the bookmark scope's tag and prefix,
+// the placeholder and caret color per mode, and the double-Tab mode menu.
 import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
 import * as SEARCH_INPUT_MODE from '../../shared/search/search-input-mode';
 import type { InputModeConfig } from '../../shared/search/input-mode/controller-types';
-import type { InputModeTheme } from '../../shared/search/input-mode/types';
-import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
-import type { RenderSuggestions } from './search-types';
-import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
-import type { SiteSearchIconCache } from '../../shared/search/site-search-icon-cache';
-import { searchResultDisplayLimit, searchResultPriority, searchResultSourceTypes, siteSearchIconCache as siteSearchIconCacheSetting } from '../../domain/settings/search';
+import { searchResultDisplayLimit, searchResultPriority } from '../../domain/settings/search';
 import { newtabOpenInNewTab } from '../../domain/settings/newtab-page';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
-import type { SuggestionsController } from './suggestions-controller';
+import type { FormatMessage, Translate, ShowToast } from '../newtab-types';
+import type { RenderSuggestions } from './search-types';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import { getSiteSearchDisplayName, getSiteSearchPrefixText } from '../../shared/search-panel/labels';
-import type { SearchLocale } from '../../shared/search-panel/labels';
-import type { SearchModeMenuOrder } from '../../shared/search-panel/mode-menu-order';
-import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { SearchModeMenu } from '../../shared/search-panel/mode-menu';
 import type { SearchBoxParts } from './search-box-parts';
 
@@ -34,13 +23,10 @@ type ModeOption<K extends keyof InputModeConfig> = NonNullable<InputModeConfig[K
 
 
 interface SearchModeControllerDeps {
-  modeActions: SearchModeActions<SiteSearchProvider>;
-  locale: SearchLocale;
   searchResults: SearchResults<Suggestion>;
-  searchMode: SearchMode<SiteSearchProvider>;
+  searchMode: SearchMode;
   searchQuery: SearchQuery;
   settings: Pick<SettingsStore, 'getStored' | 'include' | 'subscribe'>;
-  requestSuggestions: SuggestionsController['requestSuggestions'];
   renderSuggestions: RenderSuggestions;
   searchInput: HTMLInputElement;
   getThemeForMode: ModeOption<'getThemeForMode'>;
@@ -49,23 +35,14 @@ interface SearchModeControllerDeps {
   parseCssColor: ModeOption<'parseCssColor'>;
   rgbToCss: ModeOption<'rgbToCss'>;
   isNewtabDarkMode: ModeOption<'isDarkMode'>;
-  getProviderIcon: ModeOption<'getProviderIcon'>;
-  getPageFaviconUrlResolver(): Pick<FaviconUrlResolver, 'getProviderFaviconUrl'>;
-  getProviderFaviconPageUrl(provider: SiteSearchProvider | null | undefined): string;
-  getProviderThemeHost: ModeOption<'getProviderThemeHost'>;
-  // The theme a provider's icon gives its prefix, once worked out.
-  getThemeForProvider(provider: SiteSearchProvider): Promise<InputModeTheme | null | undefined>;
-  attachInputModeFaviconData: ModeOption<'attachFaviconData'>;
   formatMessage: FormatMessage;
   bookmarkCursorTooltipController: ModeOption<'modeMenuCursorTooltipController'>;
   modeMenu: SearchModeMenu;
-  menuOrder: SearchModeMenuOrder;
   showToast: ShowToast;
   t: Translate;
   hideToast(): void;
   setSearchScopeIconEnabled(enabled: boolean): void;
   syncSearchModeMenuResultOffset(): void;
-  siteSearchIconCache: Pick<SiteSearchIconCache, 'applyStored' | 'load'>;
   searchBox: Pick<SearchBoxParts, 'inputParts' | 'mountModeController'>;
   suggestionsContainer: HTMLElement;
 }
@@ -74,12 +51,9 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
   const {
     suggestionsContainer,
     searchBox,
-    modeActions,
-    locale,
     searchResults,
     searchMode,
     searchQuery,
-    requestSuggestions,
     settings,
     renderSuggestions,
     searchInput,
@@ -89,22 +63,14 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     parseCssColor,
     rgbToCss,
     isNewtabDarkMode,
-    getProviderIcon,
-    getPageFaviconUrlResolver,
-    getProviderFaviconPageUrl,
-    getProviderThemeHost,
-    getThemeForProvider,
-    attachInputModeFaviconData,
     formatMessage,
     bookmarkCursorTooltipController,
     modeMenu,
-    menuOrder,
     showToast,
     t,
     hideToast,
     setSearchScopeIconEnabled,
-    syncSearchModeMenuResultOffset,
-    siteSearchIconCache
+    syncSearchModeMenuResultOffset
   } = deps;
 
 
@@ -114,7 +80,7 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     throw new Error('Search input unavailable');
   }
 
-  void settings.include([searchResultPriority, searchResultSourceTypes, searchResultDisplayLimit, overlayTabPriority, newtabOpenInNewTab])
+  void settings.include([searchResultPriority, searchResultDisplayLimit, overlayTabPriority, newtabOpenInNewTab])
     .then(() => {
       if (searchQuery.text) {
         renderSuggestions(searchResults.lastResponse, searchQuery.text);
@@ -139,22 +105,10 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     parseCssColor,
     rgbToCss,
     isDarkMode: isNewtabDarkMode,
-    getProviderIcon,
-    resolveProviderIconUrl: (provider, iconUrl) => getPageFaviconUrlResolver().getProviderFaviconUrl(
-      getProviderFaviconPageUrl(provider), iconUrl
-    ),
-    getProviderThemeHost,
-    getThemeForProvider,
-    getSiteSearchPrefixText: (provider) => getSiteSearchPrefixText(locale, provider),
-    getSiteSearchDisplayName: (provider) => getSiteSearchDisplayName(locale, provider),
-    attachFaviconData: attachInputModeFaviconData,
     formatMessage,
     modeMenuCursorTooltipController: bookmarkCursorTooltipController,
     getModeMenuItems: modeMenu.getItems,
     onModeMenuSelect: modeMenu.select,
-    onModeMenuReorder: menuOrder.reorder,
-    onModeMenuGroupMove: menuOrder.moveGroup,
-    onModeMenuHistory: menuOrder.step,
     onModeTagRemovalConfirmation: () => {
       showToast(t(
         'search_scope_remove_confirmation',
@@ -166,7 +120,7 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
       setSearchScopeIconEnabled(!active);
     },
     onModeMenuLayoutChange: syncSearchModeMenuResultOffset,
-    isTabHintSuppressed: () => Boolean(searchMode.site || searchMode.local)
+    isTabHintSuppressed: () => Boolean(searchMode.local)
   });
   searchBox.mountModeController(modeController);
   syncSearchModeMenuResultOffset();
@@ -176,37 +130,6 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     );
     searchModeMenuResultResizeObserver.observe(suggestionsContainer);
   }
-  // The active site search's prefix shows its icon once the icons are read.
-  function showActiveProviderIcon(): void {
-    if (!searchMode.site) {
-      return;
-    }
-    const activeProvider = searchMode.site;
-    modeActions.setSiteSearchPrefix(activeProvider, defaultTheme);
-    getThemeForProvider(activeProvider).then((theme) => {
-      if (searchMode.site === activeProvider) {
-        modeActions.setSiteSearchPrefix(activeProvider, theme);
-      }
-    }).catch(() => {});
-  }
-  void siteSearchIconCache.load().then(showActiveProviderIcon);
-  // Icons another page stored redraw the prefix, the mode menu and the
-  // suggestions.
-  settings.subscribe(siteSearchIconCacheSetting, () => {
-    siteSearchIconCache.applyStored(settings.getStored(siteSearchIconCacheSetting));
-    showActiveProviderIcon();
-    modeController.refreshModeMenu();
-    if (searchQuery.text) {
-      requestSuggestions(searchQuery.text, { immediate: true });
-    }
-  });
-
-  // The site search tag takes its site's theme when that theme changes.
-  siteThemeEvents.on('changed', ({ host, theme }) => {
-    if (searchMode.site && getProviderThemeHost(searchMode.site) === host) {
-      modeActions.setSiteSearchPrefix(searchMode.site, theme);
-    }
-  });
 }
 
 

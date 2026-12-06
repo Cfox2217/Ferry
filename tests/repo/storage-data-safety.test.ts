@@ -8,7 +8,9 @@ import {
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
   REMOVED_AI_SYNC_KEYS,
-  REMOVED_BING_CACHE_KEYS
+  REMOVED_BING_CACHE_KEYS,
+  REMOVED_SITE_SEARCH_CACHE_KEYS,
+  REMOVED_SITE_SEARCH_KEYS
 } from '../../src/domain/settings/removed';
 import { extensionIdFromManifestKey, isStringArray, listRepoFiles, readRepoJson, repoPath } from './repository';
 
@@ -49,14 +51,17 @@ describe('stored data safety', () => {
       ...REMOVED_AI_SYNC_KEYS,
       ...BOOKMARK_TOPBAR_SURFACE_KEYS,
       ...OVERLAY_FONT_KEYS,
-      NEWTAB_GLASS_THEME_KEY
+      NEWTAB_GLASS_THEME_KEY,
+      ...REMOVED_SITE_SEARCH_KEYS
     ].sort());
     expect(patch.local.remove.slice().sort()).toEqual([
       LANGUAGE_MESSAGES_KEY,
       ...REMOVED_AI_LOCAL_KEYS,
       ...LEGACY_SITE_SEARCH_ICON_KEYS,
       NEWTAB_GLASS_THEME_KEY,
-      ...REMOVED_BING_CACHE_KEYS
+      ...REMOVED_BING_CACHE_KEYS,
+      ...REMOVED_SITE_SEARCH_KEYS,
+      ...REMOVED_SITE_SEARCH_CACHE_KEYS
     ].sort());
   });
 
@@ -70,6 +75,8 @@ describe('stored data safety', () => {
       ...LEGACY_SITE_SEARCH_ICON_KEYS,
       ...REMOVED_AI_SYNC_KEYS,
       ...REMOVED_AI_LOCAL_KEYS,
+      ...REMOVED_SITE_SEARCH_KEYS,
+      ...REMOVED_SITE_SEARCH_CACHE_KEYS,
       LANGUAGE_MESSAGES_KEY,
       NEWTAB_GLASS_THEME_KEY
     ];

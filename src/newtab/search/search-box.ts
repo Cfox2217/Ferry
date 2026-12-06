@@ -4,7 +4,7 @@
 import type { createSearchInputHistoryController } from '../../domain/search/search-input-history';
 import type { createImeKeyGuard } from '../../domain/search/ime-key-guard';
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
-import type { SiteSearchProvider, SuggestionLike } from '../../domain/search/types';
+import type { SuggestionLike } from '../../domain/search/types';
 import * as LumnoMessaging from '../../platform/messaging';
 import { isHtmlTag } from '../../shared/dom-guards';
 import type { createSearchInput } from '../../shared/react/search-input';
@@ -26,7 +26,6 @@ import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import { getSiteSearchDisplayName } from '../../shared/search-panel/labels';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { SuggestionModifiers } from '../../shared/search-panel/suggestion-modifiers';
 import { pageColorScheme } from '../theme/page-color-scheme';
@@ -45,9 +44,9 @@ type ViewOption<K extends keyof SuggestionsViewOptions> = NonNullable<Suggestion
 interface SearchBoxDeps {
   suggestionSource: SuggestionSource;
   suggestionModifiers: SuggestionModifiers;
-  modeActions: SearchModeActions<SiteSearchProvider>;
+  modeActions: SearchModeActions;
   searchResults: SearchResults<Suggestion>;
-  searchMode: SearchMode<SiteSearchProvider>;
+  searchMode: SearchMode;
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
@@ -81,7 +80,6 @@ interface SearchBoxDeps {
   setSuggestionsVisible: ViewOption<'setSuggestionsVisible'>;
   resultActivation: ResultActivation;
   activateRenderedSuggestion: ViewOption<'onActivateSuggestion'>;
-  deleteRenderedHistorySuggestion: ViewOption<'onDeleteHistory'>;
   copySearchResultUrl: ViewOption<'onCopyUrl'>;
   showTopActionTooltip: ViewOption<'showTopActionTooltip'>;
   hideTopActionTooltip: ViewOption<'hideTopActionTooltip'>;
@@ -181,7 +179,6 @@ function createSearchBox(deps: SearchBoxDeps) {
     setSuggestionsVisible,
     resultActivation,
     activateRenderedSuggestion,
-    deleteRenderedHistorySuggestion,
     copySearchResultUrl,
     showTopActionTooltip,
     hideTopActionTooltip,
@@ -311,13 +308,11 @@ function createSearchBox(deps: SearchBoxDeps) {
       }
     },
     onActivateSuggestion: activateRenderedSuggestion,
-    onDeleteHistory: deleteRenderedHistorySuggestion,
     onCopyUrl: copySearchResultUrl,
     showTopActionTooltip,
     hideTopActionTooltip,
     bindCursorTooltip,
     getSearchActionLabel,
-    getSiteSearchDisplayName: (provider) => getSiteSearchDisplayName(locale, provider),
     getDefaultSearchEngineThemeUrl,
     getBrandAccentForUrl,
     buildThemeFromAccent,
@@ -486,18 +481,7 @@ function createSearchBox(deps: SearchBoxDeps) {
         searchResults.select(-1);
         return;
       }
-      // Leaving a site search lists the query's ordinary results.
-      if (event.key === 'Escape' && searchMode.site) {
-        event.preventDefault();
-        modeActions.clearSiteSearch();
-        const fallbackQuery = input.value.trim();
-        if (fallbackQuery) {
-          requestSuggestions(fallbackQuery, { immediate: true });
-        } else {
-          clearSearchSuggestions();
-        }
-        return;
-      }
+      // Leaving the scope lists the query's ordinary results.
       if (event.key === 'Escape' && searchMode.local) {
         event.preventDefault();
         modeActions.clearLocalSearchScope();
@@ -507,13 +491,6 @@ function createSearchBox(deps: SearchBoxDeps) {
         } else {
           clearSearchSuggestions();
         }
-        return;
-      }
-      if (event.key === 'Backspace' && searchMode.site && !input.value) {
-        if (!shouldRemoveSearchModeTagOnBackspace(event)) {
-          return;
-        }
-        modeActions.clearSiteSearch();
         return;
       }
       if (event.key === 'Backspace' && searchMode.local && !input.value) {

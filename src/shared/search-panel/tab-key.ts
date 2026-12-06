@@ -1,9 +1,9 @@
 // Tab in the search input: moves focus into and out of the mode menu, takes
 // the row the arrows show as typed text or its address to edit, opens the
-// menu for the active mode or on a double Tab, turns a typed trigger into
-// its site search or local scope, or takes the inline completion.
+// menu for the active mode or on a double Tab, or turns a typed trigger
+// into its bookmark scope.
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
-import type { SiteSearchProvider, SuggestionLike } from '../../domain/search/types';
+import type { SuggestionLike } from '../../domain/search/types';
 import type { InputModeController } from '../search/search-input-mode';
 import type { SearchAutocomplete } from './autocomplete';
 import type { SearchMatching } from './matching';
@@ -11,8 +11,6 @@ import type { SearchModeActions } from './mode-actions';
 import type { SearchModeMenu } from './mode-menu';
 import type { SearchMode } from './search-mode';
 import type { SearchQuery } from './search-query';
-import type { SearchResults } from './search-results';
-import type { SiteSearchCatalog } from './site-search/catalog';
 import { getLoadedShortcutRules, loadShortcutRules } from './shortcut-rules';
 
 type TabModeController = Pick<InputModeController,
@@ -32,12 +30,10 @@ interface SearchTabKeySurface {
 
 interface SearchTabKeyOptions {
   query: SearchQuery;
-  mode: SearchMode<SiteSearchProvider>;
-  results: Pick<SearchResults<SuggestionLike>, 'rows'>;
+  mode: SearchMode;
   autocomplete: Pick<SearchAutocomplete, 'state' | 'accept'>;
-  matching: Pick<SearchMatching, 'getTopSiteMatchCandidate' | 'getSiteSearchTriggerCandidate' | 'getLocalSearchScopeCandidate'>;
-  catalog: Pick<SiteSearchCatalog, 'triggerProviders' | 'loadedProviders' | 'loadProviders' | 'loadAggregates'>;
-  actions: Pick<SearchModeActions<SiteSearchProvider>, 'activateSiteSearch' | 'activateLocalSearchScope'>;
+  matching: Pick<SearchMatching, 'getLocalSearchScopeCandidate'>;
+  actions: Pick<SearchModeActions, 'activateLocalSearchScope'>;
   modeMenu: Pick<SearchModeMenu, 'openFromDoubleTab'>;
   preview: Pick<SuggestionInputPreview, 'commit' | 'editAddress'>;
   surface: SearchTabKeySurface;
@@ -76,7 +72,7 @@ class SearchTabKey {
       void controller.openModeMenu('none');
       return true;
     }
-    if (mode.site || mode.local || mode.openTabs) {
+    if (mode.local || mode.openTabs) {
       return false;
     }
     // On a page the arrows selected, Tab puts its address in the input to edit.
@@ -97,28 +93,21 @@ class SearchTabKey {
       }
       return event.defaultPrevented;
     }
-    const siteTrigger = mode.siteTrigger;
-    if (siteTrigger && siteTrigger.rawInput === triggerInput && siteTrigger.provider) {
-      event.preventDefault();
-      actions.activateSiteSearch(siteTrigger.provider);
-      return true;
-    }
     const scopeTrigger = mode.localTrigger;
     if (scopeTrigger && scopeTrigger.rawInput === triggerInput && scopeTrigger.scope) {
       event.preventDefault();
       return actions.activateLocalSearchScope(scopeTrigger.scope);
     }
     event.preventDefault();
-    if (!this.activateTrigger(triggerInput, getLoadedShortcutRules(), false)) {
-      const { catalog } = this.options;
-      void Promise.all([catalog.loadProviders(), catalog.loadAggregates(), loadShortcutRules()]).then(([, , rules]) => {
-        // The input or the mode may have changed while the lists loaded.
+    if (!this.activateTrigger(triggerInput, getLoadedShortcutRules())) {
+      void loadShortcutRules().then((rules) => {
+        // The input or the mode may have changed while the rules loaded.
         const liveInput = surface.getInput();
-        if (!liveInput || mode.site || mode.local || mode.openTabs ||
+        if (!liveInput || mode.local || mode.openTabs ||
             String(liveInput.value || '').trim() !== triggerInput) {
           return;
         }
-        if (!this.activateTrigger(triggerInput, rules, true) && autocomplete.state && autocomplete.state.completion) {
+        if (!this.activateTrigger(triggerInput, rules) && autocomplete.state && autocomplete.state.completion) {
           autocomplete.accept();
         }
       });
@@ -126,18 +115,11 @@ class SearchTabKey {
     return true;
   };
 
-  // Starts the site search or local scope the typed text names; a scope
-  // only once the site searches are known, unless `loaded`.
-  private activateTrigger(triggerInput: string, rules: ReturnType<typeof getLoadedShortcutRules>, loaded: boolean): boolean {
-    const { results, matching, catalog, actions } = this.options;
-    const topSiteMatch = matching.getTopSiteMatchCandidate(results.rows, triggerInput);
-    const provider = matching.getSiteSearchTriggerCandidate(triggerInput, catalog.triggerProviders, topSiteMatch);
-    if (provider) {
-      actions.activateSiteSearch(provider);
-      return true;
-    }
+  // Starts the bookmark scope the typed text names.
+  private activateTrigger(triggerInput: string, rules: ReturnType<typeof getLoadedShortcutRules>): boolean {
+    const { matching, actions } = this.options;
     const scope = matching.getLocalSearchScopeCandidate(triggerInput, rules);
-    if (scope && (loaded || catalog.loadedProviders)) {
+    if (scope) {
       actions.activateLocalSearchScope(scope);
       return true;
     }

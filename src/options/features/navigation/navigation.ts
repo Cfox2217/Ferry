@@ -15,8 +15,6 @@ interface NavigationDeps {
   doc: Document;
   // Stops a running panel height animation, which belongs to the old tab.
   cancelPanelMotion(): void;
-  // The Search sources tab reads its providers again whenever it opens.
-  onSearchSourcesOpened(): void;
 }
 
 // The tab and target a link names, after the "#".

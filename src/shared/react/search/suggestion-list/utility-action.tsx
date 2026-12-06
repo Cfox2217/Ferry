@@ -1,20 +1,12 @@
-// A row's utility button (copy the link, remove from history), shown on
-// hover in the row's theme when the row is selected or a brand's, and in a
-// neutral color otherwise.
+// A row's utility button (copy the link), shown on hover in the row's
+// theme when the row is selected or a brand's, and in a neutral color
+// otherwise.
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
 import { RemixIcon } from '../../remix-icon';
 import type { RemixIconName } from '../../../ui/remix-icon';
 import { setSurfaceStyle, surfaceClass } from './surface-options';
-import type { NormalizedOptions, Suggestion } from './types';
+import type { NormalizedOptions } from './types';
 import type { RowSelection } from './action-styles';
-
-function isTopSite(suggestion: Suggestion): boolean {
-  return Boolean(suggestion.type === 'topSite' || suggestion.isTopSite);
-}
-
-function canDeleteHistory(suggestion: Suggestion): boolean {
-  return Boolean(suggestion.url && (suggestion.type === 'history' || isTopSite(suggestion)));
-}
 
 // The button takes the row's theme while the row is drawn in it.
 function applyUtilityHover(options: NormalizedOptions, row: RowSelection | null, button: HTMLButtonElement): void {
@@ -100,4 +92,4 @@ function SuggestionUtilityAction({
   );
 }
 
-export { SuggestionUtilityAction, canDeleteHistory, isTopSite };
+export { SuggestionUtilityAction };

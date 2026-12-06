@@ -5,7 +5,6 @@
 // and the key router.
 import { defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { parseCssColor, rgbToCss } from '../../../domain/color';
-import * as AGGREGATE_SEARCH_STORE from '../../../domain/search/aggregate-search-store';
 import * as SEARCH_INPUT_HISTORY from '../../../domain/search/search-input-history';
 import * as SEARCH_INPUT_MODE from '../../../shared/search/search-input-mode';
 import * as SUGGESTION_NAVIGATION from '../../../shared/search/suggestion-navigation';
@@ -16,15 +15,8 @@ import * as PANEL_SETTINGS_SYNC from '../../panel/settings-sync';
 import * as PANEL_ROW_ACTIONS from '../../panel/row-actions';
 import * as LumnoMessaging from '../../../platform/messaging';
 import { createSearchInput } from '../../../shared/react/search-input';
-import {
-  searchInputHistory,
-  searchSourceOrder,
-  siteSearchIconCache as siteSearchIconCacheSetting
-} from '../../../domain/settings/search';
+import { searchInputHistory } from '../../../domain/settings/search';
 import { createSettingPort } from '../../../platform/settings-store';
-import * as BundledIcons from '../../../domain/favicon/shortcut-favicon/bundled-icons';
-import { isAggregateSearchProvider } from '../../../domain/search/aggregate-search-store';
-import { getSiteSearchDisplayName, getSiteSearchPrefixText } from '../../../shared/search-panel/labels';
 import type { OverlayContext } from '../../app/context';
 import type { CoreFeature } from '../core';
 import type { PanelFeature } from '../panel';
@@ -56,14 +48,11 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     suggestionInputPreview
   } = deps.core;
   const {
-    menuOrder,
     numberShortcutOptions,
     searchEngine,
     searchMode,
     searchQuery,
     searchResults,
-    siteSearchCatalog,
-    siteSearchIconCache,
     suggestionItems,
     suggestionModifiers
   } = deps.core;
@@ -74,24 +63,16 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     createOverlayWheelIsolationHandler,
     faviconRuntime,
     finishOverlayResultActivation,
-    getImmediateThemeForSuggestion,
-    getOverlayFaviconUrlResolver,
     getOverlayMountHost,
-    getPageRenderableProviderIcon,
-    getProviderThemeHost,
     getThemeForMode,
-    getThemeForProvider,
     isOverlayDarkMode,
     notifyOverlayLoadingSession,
-    openSiteSearchProviderQuery,
     removeOverlay,
-    resultActivation,
-    toPageRenderableIconUrl
+    resultActivation
   } = deps.panel;
   const {
     activateOpenTabsSearchMode,
     clearDefaultOpenTabsSuggestions,
-    modeActions,
     modeMenu,
     renderTabSuggestions,
     requestOverlaySearchSuggestions,
@@ -117,9 +98,7 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     handleSearchInputKeydown,
     handleTabKey,
     isSearchInputActive,
-    openOverlayCommunityQrDialog,
-    syncLiveSearchInputFromEvent,
-    syncSearchTriggerHintFromInput
+    syncLiveSearchInputFromEvent
   } = deps.controls;
   const { copySearchResultUrl, overlayHost, overlayMount, overlayStyleRoot } = deps.mount;
 
@@ -231,19 +210,14 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     rowEvents,
     elements,
     searchQuery,
-    modeActions,
     resultActivation,
     finishOverlayResultActivation,
     shouldSwitchMatchedTabSuggestion,
     removeOverlay,
     activateOpenTabsSearchMode,
-    openOverlayCommunityQrDialog,
     applyThemeModeChange,
     applyWebAppearanceMode,
-    openSiteSearchProviderQuery,
-    copySearchResultUrl,
-    updateSearchSuggestions,
-    requestOverlaySearchSuggestions
+    copySearchResultUrl
   });
 
   applyNoTranslate(elements.searchInput);
@@ -405,9 +379,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   });
 
   const defaultPlaceholder = inputParts.input.placeholder;
-  const attachFaviconData = faviconRuntime.attachFaviconData;
-  const attachInputModeFaviconData =
-    BundledIcons.createSiteSearchProviderIconHydrator(attachFaviconData);
   const refreshOverlayFaviconsForPolicyChange = faviconRuntime.refreshOverlayFaviconsForPolicyChange;
   const defaultCaretColor = inputParts.input.style.caretColor || 'var(--x-ext-input-caret, #7DB7FF)';
   const inputModePrefixTransition = 'opacity 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease';
@@ -417,19 +388,16 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     elements,
     overlayViewportSizeSync,
     settings,
-    modeActions,
     searchResults,
     searchMode,
     searchQuery,
     updateSearchSuggestions,
     overlayThemeChoice,
     searchEngine,
-    requestOverlaySearchSuggestions,
     shouldShowOpenTabsForEmptyQuery,
     renderTabSuggestions,
     filterTabsForOverlay,
     refreshOverlayFaviconsForPolicyChange,
-    getImmediateThemeForSuggestion,
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
     applyOverlayFontFamily
@@ -454,23 +422,10 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     parseCssColor,
     rgbToCss,
     isDarkMode: isOverlayDarkMode,
-    getProviderIcon: getPageRenderableProviderIcon,
-    resolveProviderIconUrl: (provider, iconUrl) => {
-      const pageUrl = BundledIcons.getSiteSearchProviderPageUrl(provider);
-      return toPageRenderableIconUrl(getOverlayFaviconUrlResolver().getProviderFaviconUrl(pageUrl, iconUrl), pageUrl);
-    },
-    getProviderThemeHost,
-    getThemeForProvider,
-    getSiteSearchPrefixText: (provider) => getSiteSearchPrefixText(locale, provider),
-    getSiteSearchDisplayName: (provider) => getSiteSearchDisplayName(locale, provider),
-    attachFaviconData: attachInputModeFaviconData,
     formatMessage,
     modeMenuCursorTooltipController: overlayModeMenuCursorTooltipController,
     getModeMenuItems: modeMenu.getItems,
     onModeMenuSelect: modeMenu.select,
-    onModeMenuReorder: menuOrder.reorder,
-    onModeMenuGroupMove: menuOrder.moveGroup,
-    onModeMenuHistory: menuOrder.step,
     onModeTagRemovalConfirmation: () => {
       overlayToast.show(t(
         'search_scope_remove_confirmation',
@@ -483,7 +438,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     },
     onModeMenuLayoutChange: syncSearchModeMenuResultOffset,
     isTabHintSuppressed: () => Boolean(
-      searchMode.site ||
       searchMode.local ||
       searchMode.openTabs
     )
@@ -498,82 +452,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
       modeMenuResultResizeObserver.disconnect();
     });
   }
-  siteSearchIconCache.load().then(() => {
-    if (!searchMode.site || !elements.inputModeController) {
-      return;
-    }
-    const activeProvider = searchMode.site;
-    modeActions.setSiteSearchPrefix(activeProvider, defaultTheme);
-    getThemeForProvider(activeProvider).then((theme) => {
-      if (searchMode.site === activeProvider) {
-        modeActions.setSiteSearchPrefix(activeProvider, theme);
-      }
-    }).catch(() => {});
-  });
-
-  void siteSearchCatalog.loadProviders();
-  siteSearchCatalog.loadAggregates().then(() => {
-    if (elements.inputModeController) {
-      elements.inputModeController.refreshModeMenu();
-    }
-    if (elements.searchInput && elements.searchInput.value) {
-      syncSearchTriggerHintFromInput(elements.searchInput.value);
-    }
-    if (searchQuery.text) {
-      requestOverlaySearchSuggestions(searchQuery.text);
-    }
-  });
-
-  // A new order from Settings or another surface reaches an open scope
-  // panel now; a closed one reads it when it opens.
-  settings.follow(searchSourceOrder, () => {
-    if (elements.inputModeController) {
-      elements.inputModeController.refreshModeMenu();
-    }
-  });
-  // A changed list may drop the aggregate search the input is in, or
-  // change its sources.
-  siteSearchCatalog.store.subscribe(() => {
-    const activeProvider = searchMode.site;
-    if (activeProvider && isAggregateSearchProvider(activeProvider)) {
-      const activeId = String(activeProvider.aggregateId || '');
-      const definition = siteSearchCatalog.aggregates.find((item) => String(item && item.id ? item.id : '') === activeId);
-      const updatedProvider = definition && siteSearchCatalog.isAggregateAvailable(definition)
-        ? AGGREGATE_SEARCH_STORE.createScopeProvider(definition)
-        : null;
-      if (updatedProvider) {
-        searchMode.replaceSite(updatedProvider);
-        modeActions.setSiteSearchPrefix(updatedProvider, defaultTheme, { animate: false });
-      } else {
-        modeActions.clearSiteSearch();
-      }
-    }
-    if (elements.inputModeController) {
-      elements.inputModeController.refreshModeMenu();
-    }
-    if (searchQuery.text) {
-      requestOverlaySearchSuggestions(searchQuery.text);
-    }
-  });
-
-  settings.follow(siteSearchIconCacheSetting, () => {
-    siteSearchIconCache.applyStored(settings.store.getStored(siteSearchIconCacheSetting));
-    if (searchMode.site && elements.inputModeController) {
-      const activeProvider = searchMode.site;
-      modeActions.setSiteSearchPrefix(activeProvider, defaultTheme);
-      getThemeForProvider(activeProvider).then((theme) => {
-        if (searchMode.site === activeProvider) {
-          modeActions.setSiteSearchPrefix(activeProvider, theme);
-        }
-      }).catch(() => {});
-    }
-    if (elements.inputModeController) {
-      elements.inputModeController.refreshModeMenu();
-    }
-    if (searchQuery.text) {
-      requestOverlaySearchSuggestions(searchQuery.text);
-    }
-  });
 
   inputParts.input.addEventListener('compositionstart', handleSearchInputCompositionStart);
   inputParts.input.addEventListener('compositionend', handleSearchInputCompositionEnd);

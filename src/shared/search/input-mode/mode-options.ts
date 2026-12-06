@@ -1,12 +1,8 @@
 // The surface's options for the search box's mode with their defaults
 // filled in, and the page helpers the mode's parts share.
 import type {
-  AttachFaviconData,
   FormatMessage,
-  GetThemeForProvider,
-  InputModeProvider,
   InputModeTheme,
-  ResolveProviderIconUrl,
   Rgb
 } from './types';
 import type { NavigatorLike } from '../../../domain/shortcut-display';
@@ -29,14 +25,6 @@ interface InputModeOwnConfig {
   setInputStyle?: (target: HTMLElement, property: string, value: string) => void;
   formatMessage?: FormatMessage;
   getThemeForMode?: (theme: InputModeTheme) => InputModeTheme | null | undefined;
-  getSiteSearchPrefixText?: (provider: InputModeProvider | null | undefined) => string;
-  getSiteSearchDisplayName?: (provider: InputModeProvider | null | undefined) => string;
-  getProviderIcon?: (provider: InputModeProvider | null | undefined) => string;
-  resolveProviderIconUrl?: ResolveProviderIconUrl;
-  getProviderThemeHost?: (provider: InputModeProvider | null | undefined) => string;
-  getThemeForProvider?: GetThemeForProvider;
-  isAiSiteSearchProvider?: (provider: InputModeProvider | null | undefined) => boolean;
-  attachFaviconData?: AttachFaviconData;
   isDarkMode?: () => unknown;
   parseCssColor?: (color: unknown) => Rgb | null;
   rgbToCss?: (rgb: Rgb) => string;
@@ -69,22 +57,12 @@ type ControllerOptionsSource = InputModeOwnConfig & {
   onModeMenuGroupMove?: unknown;
 };
 
-type ProviderReader<T> = (provider: InputModeProvider | null | undefined) => T;
-
 // The surface's options with their defaults filled in.
 interface ControllerOptions {
   surface: 'newtab' | 'overlay';
   setInputStyle: (target: HTMLElement, property: string, value: string) => void;
   formatMessage: FormatMessage;
   getThemeForMode: (theme: InputModeTheme) => InputModeTheme | null | undefined;
-  getSiteSearchPrefixText: ProviderReader<string>;
-  getSiteSearchDisplayName: ProviderReader<string>;
-  getProviderIcon: ProviderReader<string>;
-  resolveProviderIconUrl: ResolveProviderIconUrl;
-  getProviderThemeHost: ProviderReader<string>;
-  getThemeForProvider: GetThemeForProvider | null;
-  isAiSiteSearchProvider: ProviderReader<boolean>;
-  attachFaviconData: AttachFaviconData | null;
   isDarkMode: () => unknown;
   parseCssColor: (color: unknown) => Rgb | null;
   rgbToCss: (rgb: Rgb) => string;
@@ -113,34 +91,16 @@ function formatFallbackMessage(_key: string, fallback?: string, values?: Record<
   ));
 }
 
-function readProviderName(provider: InputModeProvider | null | undefined): string {
-  return provider && (provider.name || provider.key) ? (provider.name || provider.key) : '';
-}
-
 function readTextOptions(config: ControllerOptionsSource, input: HTMLInputElement) {
-  const getSiteSearchPrefixText = functionOr(config.getSiteSearchPrefixText, readProviderName);
   const defaultPlaceholder = hasOwn(config, 'defaultPlaceholder')
     ? String(config.defaultPlaceholder ?? '')
     : input.placeholder;
   return {
     formatMessage: functionOr<FormatMessage>(config.formatMessage, formatFallbackMessage),
-    getSiteSearchPrefixText,
-    getSiteSearchDisplayName: functionOr(config.getSiteSearchDisplayName, getSiteSearchPrefixText),
     getDefaultPlaceholder: functionOr(config.getDefaultPlaceholder, () => defaultPlaceholder),
     defaultCaretColor: hasOwn(config, 'defaultCaretColor')
       ? String(config.defaultCaretColor ?? '')
       : (input.style.caretColor || 'var(--x-ext-input-caret, #7DB7FF)')
-  };
-}
-
-function readProviderOptions(config: ControllerOptionsSource) {
-  return {
-    getProviderIcon: functionOr<ProviderReader<string>>(config.getProviderIcon, () => ''),
-    resolveProviderIconUrl: functionOr<ResolveProviderIconUrl>(config.resolveProviderIconUrl, (_provider, iconUrl) => iconUrl),
-    getProviderThemeHost: functionOr<ProviderReader<string>>(config.getProviderThemeHost, () => ''),
-    getThemeForProvider: functionOr<GetThemeForProvider | null>(config.getThemeForProvider, null),
-    isAiSiteSearchProvider: functionOr<ProviderReader<boolean>>(config.isAiSiteSearchProvider, () => false),
-    attachFaviconData: functionOr<AttachFaviconData | null>(config.attachFaviconData, null)
   };
 }
 
@@ -187,7 +147,6 @@ function readControllerOptions(config: ControllerOptionsSource, input: HTMLInput
   return {
     ...readLayoutOptions(config),
     ...readTextOptions(config, input),
-    ...readProviderOptions(config),
     ...readThemeOptions(config)
   };
 }

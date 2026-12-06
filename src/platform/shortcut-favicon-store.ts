@@ -1,11 +1,9 @@
 // The saved icon snapshots (domain/favicon/shortcut-favicon.ts) in the
-// extension's local storage: the shortcuts' icons, and the site search
-// providers' icons kept longer. Updates run one at a time across pages when
-// the page has Web Locks, so two pages never overwrite each other's icons.
+// extension's local storage: the shortcuts' icons. Updates run one at a
+// time across pages when the page has Web Locks, so two pages never
+// overwrite each other's icons.
 import type { StorageAreaLike } from '../domain/storage-port';
 import { newtabShortcutFaviconCache } from '../domain/settings/newtab-shortcuts';
-import { siteSearchIconCache } from '../domain/settings/search';
-import { SITE_SEARCH_CACHE_OPTIONS } from '../domain/favicon/shortcut-favicon/persisted';
 import { normalizeCacheMap, normalizeCacheOptions, retainCachedIcons } from '../domain/favicon/shortcut-favicon/persisted';
 import type { CachedIconMap, IconCacheOptions } from '../domain/favicon/shortcut-favicon/types';
 import type { StorageChromeApi } from './settings-storage';
@@ -109,9 +107,5 @@ function createShortcutFaviconStore(options?: ShortcutFaviconStoreOptions | null
   return createIconStore(newtabShortcutFaviconCache.key, options || {});
 }
 
-function createSiteSearchIconStore(options?: ShortcutFaviconStoreOptions | null): Readonly<ShortcutFaviconStore> {
-  return createIconStore(siteSearchIconCache.key, { ...SITE_SEARCH_CACHE_OPTIONS, ...(options || {}) });
-}
-
-export { createShortcutFaviconStore, createSiteSearchIconStore };
+export { createShortcutFaviconStore };
 export type { LockManagerLike, ShortcutFaviconStore, ShortcutFaviconStoreOptions };

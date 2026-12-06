@@ -2,19 +2,16 @@
 // button, close other tabs, the input's right padding, and which action
 // buttons the page shows.
 import { getExtensionResourceUrl } from '../../platform/extension-url';
-import type { SiteSearchProvider } from '../../domain/search/types';
 import type { FormatMessage, Translate } from '../newtab-types';
 import type { PageNavigation } from '../page-navigation';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { newtabAppearanceButtonVisible } from '../../domain/settings/newtab-page';
 import type { SettingsStore } from '../../platform/settings-store';
-import type { SearchMode } from '../../shared/search-panel/search-mode';
 import * as EXTENSION_ROUTES from '../../domain/extension-routes';
 import type { SearchBoxParts } from './search-box-parts';
 
 
 interface SearchBoxControlsDeps {
-  searchMode: SearchMode<SiteSearchProvider>;
   settings: Pick<SettingsStore, 'get' | 'include' | 'subscribe'>;
   locale: Pick<SurfaceLocale, 'store'>;
   rightIcon: HTMLElement | null;

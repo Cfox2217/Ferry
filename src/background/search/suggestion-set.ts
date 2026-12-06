@@ -57,9 +57,9 @@ class SuggestionSet {
     this.rows.push(row);
   }
 
-  // Bookmarks and top sites carry no visit data. When the same page was
-  // already seen in history, its behavior signals are kept so adding a
-  // bookmark never makes a frequently used page rank lower.
+  // Bookmarks carry no visit data. When the same page was already seen with
+  // stronger signals, they are kept so adding a bookmark never makes a
+  // frequently used page rank lower.
   private mergeSignals(rawItem: SourceItem & { url: string }, existing: SuggestionRow | null): SourceItem & { url: string } {
     if (!existing) {
       return { ...rawItem };
@@ -68,8 +68,7 @@ class SuggestionSet {
       ...rawItem,
       lastVisitTime: Math.max(Number(rawItem.lastVisitTime) || 0, Number(existing.lastVisitTime) || 0),
       visitCount: Math.max(Number(rawItem.visitCount) || 0, Number(existing.visitCount) || 0),
-      typedCount: Math.max(Number(rawItem.typedCount) || 0, Number(existing.typedCount) || 0),
-      isTopSite: Boolean(rawItem.isTopSite || existing.isTopSite)
+      typedCount: Math.max(Number(rawItem.typedCount) || 0, Number(existing.typedCount) || 0)
     };
   }
 
@@ -104,7 +103,6 @@ class SuggestionSet {
     const rowExtras: RowExtras = {
       favicon: buildSearchSuggestionFavicon(item.url),
       reasons: buildSuggestionReasons(item, sourceType, context, scoreOptions),
-      ...(item.isTopSite ? { isTopSite: true } : {}),
       ...normalizedExtras
     };
     const row: SuggestionRow = SearchRelevanceScore.createSearchSuggestion(item, sourceType, score, rowExtras);
@@ -123,18 +121,6 @@ class SuggestionSet {
       return;
     }
     this.upsert(item, 'openTab', { _xMatchedTabId: item._xMatchedTabId });
-  }
-
-  // A top site already listed only gains its mark and a little score;
-  // returns false when it is not listed yet.
-  markTopSite(site: SourceItem): boolean {
-    const { index } = this.find(site);
-    if (typeof index !== 'number') {
-      return false;
-    }
-    const existing = this.rows[index];
-    this.rows[index] = { ...existing, isTopSite: true, score: (existing.score || 0) + 6 };
-    return true;
   }
 
   // A finished row from elsewhere (the brand's own site), replacing the

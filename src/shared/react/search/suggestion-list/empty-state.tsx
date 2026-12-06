@@ -1,6 +1,6 @@
-// The empty state, and the captions for help center groups.
+// The empty state.
 import { useLayoutEffect, useRef } from 'react';
-import type { NormalizedOptions, Suggestion } from './types';
+import type { NormalizedOptions } from './types';
 import { surfaceClass } from './surface-options';
 import {
   followEmptyStateArtIn,
@@ -58,25 +58,3 @@ export function EmptyState({
   );
 }
 
-// Help center pages that only loosely match the query sit under a "recommended reading"
-// caption; when nothing matches, the ways to ask instead sit under their own.
-function getHelpGroupCaption(
-  suggestion: Suggestion | undefined
-): [string, string] | null {
-  if (suggestion && suggestion.type === 'helpArticle' && suggestion.recommended) {
-    return ['help_center_recommended', '推荐阅读'];
-  }
-  if (suggestion && suggestion.type === 'helpFeedback') {
-    return ['help_center_no_results', '没有找到相关内容，欢迎与开发者联系'];
-  }
-  return null;
-}
-
-export function getHelpGroupCaptionStart(
-  suggestions: Suggestion[],
-  index: number
-): [string, string] | null {
-  const caption = getHelpGroupCaption(suggestions[index]);
-  const previous = getHelpGroupCaption(suggestions[index - 1]);
-  return caption && (!previous || previous[0] !== caption[0]) ? caption : null;
-}

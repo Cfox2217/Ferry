@@ -14,7 +14,6 @@ import {
   whenBackgroundSettingsReady
 } from './worker-context';
 import * as LumnoMessaging from '../platform/messaging';
-import { loadSiteSearchProviders, siteSearchCache } from './search/site-search-providers';
 import {
   canOpenOverlayOnUrl,
   getResolvedTabUrl,
@@ -43,7 +42,6 @@ import {
   setOverlayReopener,
   updateOverlayLoadingRecordFromInvocation
 } from './overlay-loading-service';
-import { scheduleSiteSearchProviderIconWarmup } from './favicon/site-search-icons';
 import { canSplitBeside } from '../domain/split-view';
 
 // The overlay being opened on a tab; a second open meanwhile is ignored.
@@ -253,7 +251,6 @@ function buildOverlayContext(
     currentTabPinned: activeTab.pinned === true,
     splitViewAvailable: canSplitBeside(chrome.tabs, activeTab),
     openedAt: attempt.startedAt,
-    siteSearchProviders: Array.isArray(siteSearchCache) ? siteSearchCache : [],
     ensureOpen: options.ensureOpen === true,
     loadingSessionTracked: Boolean(loadingRecord),
     loadingSession: loadingRecord && loadingRecord.session ? loadingRecord.session : null
@@ -286,12 +283,6 @@ function injectOverlay(
   const { tabs, source } = attempt;
   const tabId = activeTab.id;
   const overlayContext = buildOverlayContext(attempt, activeTab, tabZoomFactor, loadingRecord);
-  // Icon warmup is best effort; the overlay falls back to bundled icons.
-  loadSiteSearchProviders()
-    .then((providers) => {
-      scheduleSiteSearchProviderIconWarmup(providers, '');
-    })
-    .catch(() => {});
   const overlayCommand: OverlayToggleCommand = { type: 'toggle', tabs, context: overlayContext };
   // The icon font preload loads alongside the overlay, so the font starts
   // loading before the overlay's larger modules have parsed.
@@ -318,8 +309,7 @@ function injectOverlay(
       tabId,
       tabCount: Array.isArray(tabs) ? tabs.length : 0,
       source: source || '',
-      tabZoomFactor,
-      siteSearchProviderCount: overlayContext.siteSearchProviders.length
+      tabZoomFactor
     });
     finishOpenAttempt(attempt, Boolean(result && result.overlayOpen === true));
   });

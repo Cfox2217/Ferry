@@ -1,4 +1,4 @@
-// A search, history, bookmark or help center suggestion row.
+// A search, bookmark or open tab suggestion row.
 import { useMemo, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type RefObject, memo } from 'react';
 import type { NormalizedOptions, SearchSuggestionRowProps, SuggestionElement, SuggestionsRuntime,
   SuggestionValueRef } from './types';
@@ -7,7 +7,6 @@ import { getSuggestionIconSpec } from './icon-spec';
 import { SuggestionIcon } from './suggestion-icon';
 import { surfaceClass } from './surface-options';
 import { bindRowTooltip } from './highlight';
-import { isHelpPassage } from '../help-passage-card';
 import { applyRowStyles } from './action-styles';
 import type { RowSelection } from './action-styles';
 import { queryHtmlElement } from '../../../dom-lookup';
@@ -28,14 +27,7 @@ function useRowTooltip(options: NormalizedOptions, suggestionRef: SuggestionValu
       { getElement: () => titleRef.current },
       {
         getElement: () => item && queryHtmlElement(item, `.${surfaceClass(options, 'x-nt-suggestion-url-line')}`),
-        // A help center page's line shows the matched passage, so its tooltip shows the passage too,
-        // unless the row has a passage card beside the list to show it in full.
-        getText: () => {
-          const latest = suggestionRef.current;
-          return latest.type === 'helpArticle'
-            ? isHelpPassage(latest.context) ? '' : latest.detail || ''
-            : latest.url || '';
-        }
+        getText: () => suggestionRef.current.url || ''
       }
     );
   }, [itemRef, options, suggestionRef, titleRef]);
@@ -83,7 +75,6 @@ function SearchSuggestionRowComponent({
   index,
   isPrimary,
   primaryHighlightReason,
-  isMergedHighlight,
   onlyKeywordSuggestions,
   last,
   simpleMode
@@ -111,12 +102,11 @@ function SearchSuggestionRowComponent({
       isPrimarySearchSuggest: primarySearch,
       primaryHighlightReason,
       onlyKeywordSuggestions,
-      isMergedHighlight,
       shouldSwitchMatchedTab,
       enterAction: options.enterAction,
       simpleMode
     }),
-    [isPrimary, isMergedHighlight, onlyKeywordSuggestions, options, primaryHighlightReason, primarySearch, simpleMode,
+    [isPrimary, onlyKeywordSuggestions, options, primaryHighlightReason, primarySearch, simpleMode,
       shouldSwitchMatchedTab, suggestion]
   );
   const directIcon = suggestion.type === 'directUrl' || suggestion.type === 'browserPage';
@@ -195,7 +185,6 @@ function SearchSuggestionRowComponent({
         runtime={runtime}
         simpleMode={simpleMode}
         suggestion={suggestion}
-        suggestionRef={suggestionRef}
       />
     </div>
   );

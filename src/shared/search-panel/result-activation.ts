@@ -99,7 +99,7 @@ class ResultActivation {
   // Teaches the ranking which result was picked for the query.
   readonly recordSelection = (suggestion: DisplayedSuggestion | null | undefined, query: string): void => {
     const trimmedQuery = String(query || '').trim();
-    if (!suggestion || suggestion.forceSearch || suggestion.provider || !suggestion.url || !trimmedQuery) {
+    if (!suggestion || suggestion.forceSearch || !suggestion.url || !trimmedQuery) {
       return;
     }
     try {

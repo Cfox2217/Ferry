@@ -7,19 +7,16 @@ import type { SuggestionLike } from '../../domain/search/types';
 import type { ThemeMode } from '../../domain/settings/appearance';
 import * as LumnoMessaging from '../../platform/messaging';
 import type { SuggestionElement } from '../../shared/react/search/suggestion-list/types';
-import type { InputModeProvider } from '../../shared/search/input-mode/types';
 import type { NumberShortcutOptions } from '../../shared/search/suggestion-navigation';
 import type { ActivationEvent } from './result-activation';
 import type { SlashCommand } from './slash-commands';
 import type { OverlaySuggestion } from './types';
 import { macosCtrlSuggestionNavigationEnabled } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
-import type { SiteSearchCatalog } from '../../shared/search-panel/site-search/catalog';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import { isAggregateSearchProvider } from '../../domain/search/aggregate-search-store';
 import type { SearchMatching } from '../../shared/search-panel/matching';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { SuggestionModifiers } from '../../shared/search-panel/suggestion-modifiers';
@@ -34,13 +31,12 @@ import type { OverlayThemeMode } from './overlay-theme-mode';
 
 interface PanelKeysDeps {
   suggestionModifiers: SuggestionModifiers;
-  modeActions: SearchModeActions<InputModeProvider>;
+  modeActions: SearchModeActions;
   searchMatching: SearchMatching;
   searchResults: SearchResults<OverlaySuggestion>;
-  searchMode: SearchMode<InputModeProvider>;
+  searchMode: SearchMode;
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
-  siteSearchCatalog: SiteSearchCatalog;
   modeMenu: Pick<SearchModeMenu, 'openFromDoubleTab'>;
   activateOpenTabsSearchMode(options?: { deferPrefixEntry?: boolean; preserveModeMenuDoubleTab?: boolean }): void;
   requestOverlaySearchSuggestions(query: string): void;
@@ -60,8 +56,6 @@ interface PanelKeysDeps {
   applyWebAppearanceMode(mode: WebAppearanceMode): void;
   applyNextWebAppearanceMode(): void;
   isModeCommand(input: string): boolean;
-  openOverlayCommunityQrDialog(qrUrl: string): void;
-  openSiteSearchProviderQuery(provider: InputModeProvider | null, query: string, event: ActivationEvent | null): boolean;
   finishOverlayResultActivation(event: ActivationEvent | null, canOpenInBackground: boolean): boolean;
   resultActivation: ResultActivation;
   isSlashCommandInput(input: string): boolean;
@@ -107,7 +101,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
     searchMode,
     searchAutocomplete,
     searchQuery,
-    siteSearchCatalog,
     modeMenu,
     activateOpenTabsSearchMode,
     requestOverlaySearchSuggestions,
@@ -125,8 +118,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
     isModeCommand,
-    openOverlayCommunityQrDialog,
-    openSiteSearchProviderQuery,
     finishOverlayResultActivation,
     resultActivation,
     isSlashCommandInput,
@@ -139,10 +130,8 @@ function createPanelKeys(deps: PanelKeysDeps) {
   const handleTabKey = new SearchTabKey({
     query: searchQuery,
     mode: searchMode,
-    results: searchResults,
     autocomplete: searchAutocomplete,
     matching: searchMatching,
-    catalog: siteSearchCatalog,
     actions: modeActions,
     modeMenu,
     preview: suggestionInputPreview,
@@ -200,19 +189,7 @@ function createPanelKeys(deps: PanelKeysDeps) {
       searchResults.select(-1);
       return;
     }
-    // Leaving a site search lists the query's ordinary results.
-    if (e.key === 'Escape' && searchMode.site) {
-      e.preventDefault();
-      e.stopPropagation();
-      modeActions.clearSiteSearch();
-      const fallbackQuery = input.value.trim();
-      if (fallbackQuery) {
-        requestOverlaySearchSuggestions(fallbackQuery);
-      } else {
-        clearSearchSuggestions();
-      }
-      return;
-    }
+    // Leaving the scope lists the query's ordinary results.
     if (e.key === 'Escape' && searchMode.local) {
       e.preventDefault();
       e.stopPropagation();
@@ -229,13 +206,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
       e.preventDefault();
       e.stopPropagation();
       clearOpenTabsSearchMode();
-      return;
-    }
-    if (e.key === 'Backspace' && searchMode.site && !input.value) {
-      if (!shouldRemoveSearchModeTagOnBackspace(e)) {
-        return;
-      }
-      modeActions.clearSiteSearch();
       return;
     }
     if (e.key === 'Backspace' && searchMode.local && !input.value) {
@@ -482,21 +452,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
             input.focus();
             return;
           }
-          if (selectedSuggestion.type === 'siteSearchPrompt' && selectedSuggestion.provider) {
-            modeActions.activateSiteSearch(selectedSuggestion.provider);
-            input.focus();
-            return;
-          }
-          if (selectedSuggestion.type === 'helpFeedback' && selectedSuggestion.feedbackKey === 'community') {
-            openOverlayCommunityQrDialog(selectedSuggestion.url || '');
-            return;
-          }
-          if (selectedSuggestion.provider && selectedSuggestion.searchQuery) {
-            if (openSiteSearchProviderQuery(selectedSuggestion.provider, selectedSuggestion.searchQuery, e)) {
-              finishOverlayResultActivation(e, true);
-            }
-            return;
-          }
           if (shouldSwitchMatchedTabSuggestion(selectedSuggestion, activeSuggestionIndex)) {
             resultActivation.openMatchedTab(selectedSuggestion, e, activeItem, query);
             canKeepOverlayOpen = Boolean(selectedSuggestion.url);
@@ -532,36 +487,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
           return;
         }
         if (searchMode.local || searchMode.openTabs) {
-          return;
-        }
-        const activeProvider = searchMode.site;
-        if (activeProvider) {
-          const activeAggregateSearch = isAggregateSearchProvider(activeProvider);
-          if (openSiteSearchProviderQuery(activeProvider, query, e)) {
-            finishOverlayResultActivation(e, true);
-            return;
-          }
-          if (activeAggregateSearch) {
-            return;
-          }
-        }
-        const currentRawInput = (searchQuery.raw || inputValue || '').trim();
-        const inlineSearch = searchMode.inline;
-        if (inlineSearch && inlineSearch.isAuto && inlineSearch.rawInput === currentRawInput) {
-          if (inlineSearch.provider && inlineSearch.query) {
-            if (!openSiteSearchProviderQuery(inlineSearch.provider, inlineSearch.query, e)) {
-              return;
-            }
-          } else if (inlineSearch.url) {
-            LumnoMessaging.sendBackgroundMessage(chrome.runtime, {
-              action: 'createTab',
-              url: inlineSearch.url,
-              disposition: resultActivation.getDisposition(e)
-            });
-          } else {
-            return;
-          }
-          finishOverlayResultActivation(e, true);
           return;
         }
         if (autocompleteTypedQuery !== null && searchAutocomplete.state && searchAutocomplete.state.url) {

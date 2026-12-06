@@ -1,45 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as FaviconResolver from '../../domain/favicon/resolver';
 import { LumnoSearchInputMode, createModeParts, resetModeTest } from '../../../tests/fakes/search-input-mode';
 
 afterEach(resetModeTest);
 
 describe('Search scope menu: Tab, focus and the shortcut hint', () => {
-  it('checks current favicon policy before assigning prefix and menu images', () => {
-    let enhanced = true;
-    const resolver = FaviconResolver.createFaviconUrlResolver({
-      getRuntimeUrl: (path: string) => `chrome-extension://abc${path}`,
-      isEnhancedFaviconFetchEnabled: () => enhanced
-    });
-    const pageUrl = 'https://custom.example.com/';
-    const iconUrl = 'https://custom.example.com/favicon.ico';
-    const provider = { key: 'custom', name: 'Custom', iconUrl };
-    const parts = createModeParts();
-    const controller = LumnoSearchInputMode.createInputModeController(parts, {
-      // These callers deliberately retain a URL chosen before settings changed.
-      getProviderIcon: () => iconUrl,
-      resolveProviderIconUrl: (_provider, source) => (
-        resolver.getProviderFaviconUrl(pageUrl, source)
-      ),
-      getModeMenuItems: () => [{
-        id: 'provider:custom', kind: 'provider', label: 'Custom', provider, iconUrl
-      }]
-    });
-    controller.setProviderPrefix(provider);
-    expect(parts.modePrefixIcon.getAttribute('src')).toBe(iconUrl);
-    controller.openModeMenu();
-    expect(controller.menuElement.querySelector('img')?.getAttribute('src')).toBe(iconUrl);
-    enhanced = false;
-    controller.setProviderPrefix(provider);
-    expect(parts.modePrefixIcon.getAttribute('src')).toBe(resolver.getExtensionFaviconUrl(pageUrl));
-    controller.refreshModeMenu();
-    const menuImages = Array.from(controller.menuElement.querySelectorAll('img'));
-    expect(menuImages).toHaveLength(1);
-    expect(menuImages[0].getAttribute('src')).toBe(resolver.getExtensionFaviconUrl(pageUrl));
-    expect(controller.menuElement.innerHTML).not.toContain(iconUrl);
-    controller.destroy();
-  });
-
+  
   it('reports mode-tag activation only when the visible tag state changes', () => {
     const parts = createModeParts();
     const onModeTagActiveChange = vi.fn();

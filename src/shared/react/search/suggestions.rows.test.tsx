@@ -8,7 +8,6 @@ import {
   render,
   rowPart,
   showTabs,
-  showSuggestions
 } from '../../../../tests/fakes/suggestions';
 
 afterEach(destroyViews);
@@ -23,7 +22,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
       render(
         view,
         Array.from({ length: 11 }, (_, index) => ({
-          type: 'history',
+          type: 'bookmark',
           title: `Result ${index}`,
           url: `https://example.com/${index}`
         }))
@@ -37,24 +36,14 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     });
   });
 
-  it('uses one neutral default style for common, bookmark, and history tags', () => {
+  it('styles the bookmark tag neutrally on both surfaces', () => {
     (['newtab', 'overlay'] as const).forEach((surface) => {
       const { view, items } = createView({ surface });
       render(view, [
         {
-          type: 'topSite',
-          title: 'Common result',
-          url: 'https://common.example/'
-        },
-        {
           type: 'bookmark',
           title: 'Bookmark result',
           url: 'https://bookmark.example/'
-        },
-        {
-          type: 'history',
-          title: 'History result',
-          url: 'https://history.example/'
         }
       ], {
         primaryHighlightIndex: -1,
@@ -69,17 +58,17 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
 
       expect(tags.map((tag) => tag?.style.getPropertyValue(
         `${propertyPrefix}-bg`
-      ))).toEqual(Array(3).fill(
+      ))).toEqual(Array(1).fill(
         `var(${tokenPrefix}-tag-bg, #F3F4F6)`
       ));
       expect(tags.map((tag) => tag?.style.getPropertyValue(
         `${propertyPrefix}-text`
-      ))).toEqual(Array(3).fill(
+      ))).toEqual(Array(1).fill(
         `var(${tokenPrefix}-tag-text, #667085)`
       ));
       expect(tags.map((tag) => tag?.style.getPropertyValue(
         `${propertyPrefix}-border`
-      ))).toEqual(Array(3).fill('transparent'));
+      ))).toEqual(Array(1).fill('transparent'));
     });
   });
 
@@ -102,7 +91,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     });
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Example result',
       url: 'https://example.com/page',
       favicon: 'data:image/png;base64,dGVzdA=='
@@ -128,7 +117,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     });
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Example result',
       url: 'https://example.com/page'
     }]);
@@ -138,76 +127,8 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     ).toBe('x-ov-suggestion-mark');
   });
 
-  it('shows a compact host and path while keeping noisy query parameters out of the row', () => {
-    const { view, items } = createView();
 
-    render(view, [{
-      type: 'history',
-      title: 'Xiaohongshu cashier',
-      url: 'https://mall.xiaohongshu.com/finance/cashier/web?cashierId=123&redirectPath=%2Fexplore'
-    }]);
 
-    expect(
-      items[0].querySelector('.x-nt-suggestion-url-line')?.textContent
-    ).toBe('mall.xiaohongshu.com/finance/cashier/web');
-  });
-
-  it('shows the matched section of a help center page instead of its address', () => {
-    const { view, items } = createView();
-
-    render(view, [{
-      type: 'helpArticle',
-      title: 'Keyboard shortcuts',
-      detail: 'Default shortcuts',
-      url: 'https://lumno.kubai.design/en/help/keyboard-shortcuts/#defaults',
-      favicon: 'chrome-extension://lumno/assets/images/site-search/tile-lm.png'
-    }]);
-
-    expect(
-      items[0].querySelector('.x-nt-suggestion-url-line')?.textContent
-    ).toBe('Default shortcuts');
-  });
-
-  it('lays a help center result\'s passage out in a card beside the list while it is picked', () => {
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-    const { view: passageView, select } = createView({ getHelpPassageHost: () => host });
-
-    act(() => {
-      showSuggestions(passageView, {
-        query: 'shortcut',
-        suggestions: [{
-          type: 'helpArticle',
-          title: 'Keyboard shortcuts',
-          detail: 'Default shortcuts',
-          url: 'https://lumno.kubai.design/en/help/keyboard-shortcuts/#defaults',
-          context: [
-            { kind: 'heading', text: 'Default shortcuts' },
-            { kind: 'row', cells: ['Action', 'Shortcut'], header: true },
-            { kind: 'row', cells: ['Open the command bar', '⌘ ⇧ K'] },
-            { kind: 'step', marker: '2.', text: 'Click the shortcut field.' }
-          ]
-        }, {
-          type: 'history',
-          title: 'Example',
-          url: 'https://example.com/'
-        }]
-      });
-    });
-    const card = () => queryHtmlElement(host, '._x_extension_help_passage_2026_unique_');
-    expect(card()).toBeNull();
-
-    select(0);
-    expect(card()?.getAttribute('data-visible')).toBe('true');
-    expect(card()?.querySelector('._x_extension_help_passage_heading_2026_unique_')?.textContent).toBe('Default shortcuts');
-    expect([...(card()?.querySelectorAll('th') || [])].map((cell) => cell.textContent)).toEqual(['Action', 'Shortcut']);
-    expect(card()?.querySelector('td')?.textContent).toBe('Open the command bar');
-    expect(card()?.querySelector('ol')?.getAttribute('start')).toBe('2');
-    expect(card()?.querySelector('mark')?.textContent?.toLowerCase()).toBe('shortcut');
-
-    select(1);
-    expect(card()?.getAttribute('data-visible')).toBe('false');
-  });
 
   it('keeps a non-primary matching open tab visibly switchable', () => {
     const { view, items } = createView({
@@ -218,12 +139,12 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
 
     render(view, [
       {
-        type: 'topSite',
+        type: 'bookmark',
         title: '小红书',
         url: 'https://www.xiaohongshu.com/'
       },
       {
-        type: 'history',
+        type: 'bookmark',
         title: '小红书 - 你的生活兴趣社区',
         url: 'https://www.xiaohongshu.com/explore/6a4dcb39000000001',
         _xMatchedTabId: 26
@@ -249,9 +170,10 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
         .replace(/^https?:\/\/(?:www\.)?/i, '')
     });
     const suggestions = [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Example result',
-      url: 'https://www.example.com/page'
+      url: 'https://www.example.com/page',
+      path: 'Example/page'
     }];
 
     render(view, suggestions, {
@@ -261,8 +183,8 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     expect(items[0].dataset.simpleMode).toBe('true');
     expect(items[0].querySelector('mark')).toBeNull();
     expect(
-      items[0].querySelector('.x-ov-suggestion-url-line')?.textContent
-    ).toBe('example.com/page');
+      items[0].querySelector('.x-ov-suggestion-url-line')
+    ).toBeNull();
     expect(
       items[0].querySelector('[data-tag-type="history"]')
     ).toBeNull();
@@ -313,7 +235,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     expect(items[0].dataset.simpleMode).toBe('false');
     expect(items[0].querySelector('mark')?.textContent).toBe('Exa');
     expect(
-      items[0].querySelector('[data-tag-type="history"]')
+      items[0].querySelector('[data-tag-type="bookmark"]')
         ?.getAttribute('data-visible')
     ).toBe('true');
     expect(items[0].querySelector('.x-ov-action-tag__key')).toBeNull();
@@ -334,7 +256,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
       });
 
       render(view, [{
-        type: 'history',
+        type: 'bookmark',
         title: 'Example result',
         url: 'https://example.com/'
       }]);
@@ -370,28 +292,28 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     });
   });
 
-  it('highlights separate query terms in both the title and URL', () => {
+  it('highlights the query terms in the title', () => {
     const { view, items } = createView();
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Codex workspace',
-      url: 'https://example.com/最爱'
+      url: 'https://example.com/workspace'
     }], {
-      query: 'codex 最爱'
+      query: 'codex'
     });
 
     expect(
       Array.from(items[0].querySelectorAll('mark')).map((mark) =>
         mark.textContent
       )
-    ).toEqual(['Codex', '最爱']);
+    ).toEqual(['Codex']);
   });
 
   it('marks the title characters a pinyin match spelled while its query is current', () => {
     const { view, items } = createView();
     const suggestion = {
-      type: 'history',
+      type: 'bookmark',
       title: '腾讯视频 - 中国领先的在线视频平台',
       url: 'https://v.qq.com/',
       titleHighlight: {
@@ -414,7 +336,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     const { view, items } = createView();
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Detail of OpenAI',
       url: 'https://example.com/detail'
     }], {
@@ -430,7 +352,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     const { view, items } = createView();
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Когда да',
       url: 'https://example.com/ru'
     }], {
@@ -453,12 +375,12 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
 
     render(view, [
       {
-        type: 'history',
+        type: 'bookmark',
         title: 'Example selected',
         url: 'https://example.com/selected'
       },
       {
-        type: 'history',
+        type: 'bookmark',
         title: 'Example passive',
         url: 'https://example.com/passive'
       }

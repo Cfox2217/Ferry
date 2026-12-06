@@ -1,6 +1,5 @@
-// Search requests from New Tab and the overlay: interactive site-search
-// providers, aggregate search across several engines, the help center index,
-// and the search and site-search message handlers.
+// Search requests from New Tab and the overlay: the query's destination,
+// the local suggestions, and the search message handlers.
 //
 // A module of the service worker; background.ts imports it before its own code
 // runs.
@@ -12,7 +11,6 @@ import { clearPendingSearch, markPendingSearchTab, pendingSearchTabId } from './
 import { getSearchSuggestions } from './search/pipeline';
 import { openSearchResultTab } from './browser-urls-service';
 import type { CreatedTabCallback } from './open-tab';
-import type { SiteSearchProvider } from '../domain/search/types';
 import type { OpenDisposition } from '../domain/messages';
 import type { HandlersFor } from './message-router';
 
@@ -20,39 +18,10 @@ type SearchAction =
   | 'searchOrNavigate'
   | 'getSearchSuggestions'
   | 'getSearchEngineSuggestions'
-  | 'recordSearchSuggestionSelection'
-  | 'deleteHistoryUrl';
-
-type SiteSearchAction =
-  | 'getSiteSearchProviders'
-  | 'getHelpCenterSearchResults'
-  | 'runSiteSearchProviderQuery'
-  | 'runAggregateSearchQuery';
-
-const PROVIDER_STRING_FIELDS = ['id', 'name', 'template', 'action', 'submitStrategy', 'category', 'builtinKey', 'icon', 'iconUrl'] as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object';
-}
-
+  | 'recordSearchSuggestionSelection';
 
 function readDisposition(value: unknown): OpenDisposition | undefined {
   return value === 'currentTab' || value === 'newTab' || value === 'backgroundTab' || value === 'splitTab' ? value : undefined;
-}
-
-// A provider a page asks to run, with only the string fields running it reads.
-export function readSiteSearchProvider(value: unknown): SiteSearchProvider | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-  const provider: SiteSearchProvider = { key: typeof value.key === 'string' ? value.key : '' };
-  PROVIDER_STRING_FIELDS.forEach((field) => {
-    const fieldValue = value[field];
-    if (typeof fieldValue === 'string') {
-      provider[field] = fieldValue;
-    }
-  });
-  return provider;
 }
 
 // Loads the query's shortcut, address or search in the tab it came from.
@@ -89,7 +58,7 @@ function searchOrNavigateInTab(
   });
 }
 
-// Search, suggestions and history.
+// Search and suggestions.
 export const SEARCH_MESSAGE_HANDLERS: HandlersFor<SearchAction> = Object.freeze({
   searchOrNavigate(request, sender, sendResponse) {
     const query = request.query ? String(request.query) : '';
@@ -194,30 +163,6 @@ export const SEARCH_MESSAGE_HANDLERS: HandlersFor<SearchAction> = Object.freeze(
   },
   recordSearchSuggestionSelection(_request, _sender, sendResponse) {
     sendResponse({ ok: true });
-    return false;
-  },
-  deleteHistoryUrl(_request, _sender, sendResponse) {
-    sendResponse({ ok: true });
-    return false;
-  }
-});
-
-// Site search, help center and aggregate search.
-export const SITE_SEARCH_MESSAGE_HANDLERS: HandlersFor<SiteSearchAction> = Object.freeze({
-  getSiteSearchProviders(_request, _sender, sendResponse) {
-    sendResponse({ items: [] });
-    return false;
-  },
-  getHelpCenterSearchResults(_request, _sender, sendResponse) {
-    sendResponse({ items: [] });
-    return false;
-  },
-  runSiteSearchProviderQuery(_request, _sender, sendResponse) {
-    sendResponse({ ok: false, reason: 'not-supported' });
-    return false;
-  },
-  runAggregateSearchQuery(_request, _sender, sendResponse) {
-    sendResponse({ ok: false, reason: 'not-supported' });
     return false;
   }
 });

@@ -24,7 +24,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
   const addOverlaySessionCleanup = ctx.overlaySessionCleanups.add;
   const {
     applyNoTranslate,
-    defaultTheme,
     imeKeyGuard,
     overlayMediaQuery,
     overlayThemeChoice,
@@ -40,7 +39,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     searchMode,
     searchQuery,
     searchResults,
-    siteSearchCatalog,
     suggestionItems,
     suggestionModifiers,
     suggestionSource
@@ -50,10 +48,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     closeOverlayWithMotion,
     faviconRuntime,
     finishOverlayResultActivation,
-    getThemeForProvider,
     invalidatePageTheme,
     notifyOverlayLoadingSession,
-    openSiteSearchProviderQuery,
     panelThemeEvents,
     preloadThemeFromFavicon,
     removeOverlay,
@@ -87,7 +83,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
   } = deps.suggestions;
 
   const {
-    openOverlayCommunityQrDialog,
     applyThemeModeChange,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode
@@ -129,7 +124,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     searchQuery,
     modeMenu,
     activateOpenTabsSearchMode,
-    siteSearchCatalog,
     requestOverlaySearchSuggestions,
     clearSearchSuggestions,
     clearOpenTabsSearchMode,
@@ -145,8 +139,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
     isModeCommand,
-    openOverlayCommunityQrDialog,
-    openSiteSearchProviderQuery,
     finishOverlayResultActivation,
     resultActivation,
     isSlashCommandInput,
@@ -171,7 +163,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     searchMode,
     searchAutocomplete,
     searchQuery,
-    siteSearchCatalog,
     applyNoTranslate,
     clearSiteSearchTabHint,
     isSlashCommandInput,
@@ -193,14 +184,12 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyLanguageStrings
   } = PANEL_PANEL_LANGUAGE.createPanelLanguage({
     elements,
-    defaultTheme,
     modeActions,
     searchResults,
     searchMode,
     searchQuery,
     locale,
     updateModeBadge,
-    getThemeForProvider,
     updateSearchSuggestions,
     requestTabsAndRender
   });
@@ -283,7 +272,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     handleSearchInputKeydown,
     handleTabKey,
     isSearchInputActive,
-    openOverlayCommunityQrDialog,
     startOverlayViewportSizeSync,
     syncLiveSearchInputFromEvent,
     syncSearchTriggerHintFromInput

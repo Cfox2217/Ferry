@@ -86,11 +86,8 @@ function buildModeMenuSearchIndex(ctx: ModeMenuSearchContext, item: ModeMenuItem
       Object.freeze({ start, end: sourceOffset })
     );
   });
-  const provider = item && item.provider ? item.provider : null;
   const searchTerms = [
-    ...(item && Array.isArray(item.searchTerms) ? item.searchTerms : []),
-    ...(provider ? [provider.key, provider.name] : []),
-    ...(provider && Array.isArray(provider.aliases) ? provider.aliases : [])
+    ...(item && Array.isArray(item.searchTerms) ? item.searchTerms : [])
   ]
     .map(((value: unknown) => normalizeModeMenuSearchText(value)))
     .filter(Boolean);

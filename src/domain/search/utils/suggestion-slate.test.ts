@@ -138,8 +138,6 @@ describe('ranking the suggestion slate', () => {
   function createMatchers(overrides: Partial<SlateMatchers<SuggestionLike>> = {}): SlateMatchers<SuggestionLike> {
     return {
       promoteStrongNavigationMatch: () => null,
-      promoteTopSiteMatch: () => null,
-      getSiteSearchTriggerCandidate: () => null,
       getAutocompleteCandidate: () => null,
       getUrlDisplay: urlDisplay,
       filterSuggestions: (list) => list,
@@ -151,8 +149,6 @@ describe('ranking the suggestion slate', () => {
     return rankSearchSuggestionSlate(suggestions, {
       query: 'git',
       rawQuery: 'git',
-      triggerInput: 'git',
-      providers: [],
       preferAutocompleteFirst: true,
       autocompleteSuggestions: suggestions.filter((item) => item.type !== 'newtab'),
       matchers: createMatchers(),
@@ -214,45 +210,6 @@ describe('ranking the suggestion slate', () => {
     expect(result.primarySuggestion).toBe(searchAction);
   });
 
-  it("An inline site search leads, passes through the surface filter, and suppresses local promotions.", () => {
-    const inline = { type: 'inlineSiteSearch', title: 'Search GitHub', url: 'https://github.com/search?q=x' };
-    const filtered = [];
-    const result = rank([searchAction, history], {
-      inlineSuggestion: inline,
-      matchers: createMatchers({
-        promoteStrongNavigationMatch: () => expect.unreachable('inline search skips navigation promotion'),
-        filterSuggestions: (list) => {
-          filtered.push(list.slice());
-          return list;
-        }
-      })
-  });
-    expect(result.primaryHighlightReason).toBe('inline');
-    expect(result.suggestions[0]).toBe(inline);
-    expect(filtered.length, 'the inline row is filtered with the slate').toBe(1);
-    expect(result.siteSearchTrigger, 'inline search has no Tab trigger').toBe(null);
-  });
-
-  it("highlights a promoted top site and offers it as the site search trigger context", () => {
-    let triggerContext = null;
-    const provider = { key: 'gh', name: 'GitHub' };
-    const result = rank([searchAction, history, bookmark], {
-      triggerInput: 'gh',
-      providers: [provider],
-      matchers: createMatchers({
-        promoteTopSiteMatch: (list) => moveFirst(list, bookmark),
-        getSiteSearchTriggerCandidate: (input, providers, topSiteMatch) => {
-          triggerContext = { input, providers, topSiteMatch };
-          return provider;
-        }
-      })
-  });
-    expect(result.primaryHighlightReason).toBe('topSite');
-    expect(result.primarySuggestion).toBe(bookmark);
-    expect(triggerContext).toEqual({ input: 'gh', providers: [provider], topSiteMatch: bookmark });
-    expect(result.siteSearchTrigger).toBe(provider);
-  });
-
   it("keeps a matching open tab at its rank, and moves only the page the panel was opened from first", () => {
     const tabRow = Object.assign({}, history, { _xMatchedTabId: 7 });
     const result = rank([searchAction, bookmark, tabRow], {
@@ -276,7 +233,6 @@ describe('ranking the suggestion slate', () => {
       openTabMatch: { prioritizeCurrentPageMatch: true, currentTabId: 1 },
       matchers: createMatchers({
         promoteStrongNavigationMatch: () => expect.unreachable('search-first skips navigation promotion'),
-        promoteTopSiteMatch: () => expect.unreachable('search-first skips top-site promotion'),
         getAutocompleteCandidate: () => expect.unreachable('search-first skips autocomplete')
       })
   });
@@ -285,20 +241,9 @@ describe('ranking the suggestion slate', () => {
     expect(result.primarySuggestion).toBe(searchAction);
   });
 
-  it("offers no Tab trigger with a site search tag active", () => {
-    const result = rank([searchAction, history], {
-      siteSearchActive: true,
-      matchers: createMatchers({
-        getSiteSearchTriggerCandidate: () => expect.unreachable('an active tag has no Tab trigger')
-      })
-  });
-    expect(result.siteSearchTrigger).toBe(null);
-  });
-
   it("highlights nothing without a query", () => {
     const result = rank([history], { query: '' });
     expect(result.primaryHighlightIndex).toBe(-1);
     expect(result.primarySuggestion).toBe(null);
-    expect(result.mergedProvider).toBe(null);
   });
 });

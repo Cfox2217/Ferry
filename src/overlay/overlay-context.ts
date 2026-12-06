@@ -2,8 +2,6 @@
 // open context (see OverlayOpenContext). They arrive through executeScript,
 // so the page reads them as untrusted.
 import type { OverlayLoadingSession, OverlayTab } from '../domain/messages';
-import { readSiteSearchProvider } from '../domain/search/site-search-provider-reader';
-import type { SiteSearchProvider } from '../domain/search/types';
 
 interface OverlayOpenOptions {
   // The page's zoom, which the overlay undoes to keep its size; 1 when unknown.
@@ -18,7 +16,6 @@ interface OverlayOpenOptions {
   splitViewAvailable: boolean;
   // When the user asked for the overlay, for the entry motion's budget.
   openedAt: number;
-  siteSearchProviders: SiteSearchProvider[];
   // Open even when an overlay is already showing, instead of toggling it.
   ensureOpen: boolean;
   loadingSessionTracked: boolean;
@@ -72,10 +69,6 @@ function readOverlayOpenOptions(value: unknown, now: number): OverlayOpenOptions
   const context = isRecord(value) ? value : {};
   const tabZoomFactor = readNumber(context.tabZoomFactor);
   const currentTabId = readNumber(context.currentTabId);
-  const siteSearchProviders = Array.isArray(context.siteSearchProviders)
-    ? context.siteSearchProviders.map(readSiteSearchProvider)
-      .filter((provider): provider is SiteSearchProvider => provider !== null)
-    : [];
   return {
     tabZoomFactor: Number.isFinite(tabZoomFactor) && tabZoomFactor > 0 ? tabZoomFactor : 1,
     prefillQuery: typeof context.prefillQuery === 'string' ? context.prefillQuery.trim() : '',
@@ -85,7 +78,6 @@ function readOverlayOpenOptions(value: unknown, now: number): OverlayOpenOptions
     currentTabPinned: context.currentTabPinned === true,
     splitViewAvailable: context.splitViewAvailable === true,
     openedAt: readOpenedAt(context.openedAt, now),
-    siteSearchProviders,
     ensureOpen: context.ensureOpen === true,
     loadingSessionTracked: context.loadingSessionTracked === true,
     loadingSession: readLoadingSession(context.loadingSession)

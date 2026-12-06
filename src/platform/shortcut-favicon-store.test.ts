@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getCachedIconDataUrl, setCachedIcon, SITE_SEARCH_CACHE_OPTIONS } from '../domain/favicon/shortcut-favicon/persisted';
+import { getCachedIconDataUrl, setCachedIcon } from '../domain/favicon/shortcut-favicon/persisted';
 import type { CachedIconMap } from '../domain/favicon/shortcut-favicon/types';
 import { newtabShortcutFaviconCache } from '../domain/settings/newtab-shortcuts';
-import { siteSearchIconCache } from '../domain/settings/search';
 import type { StorageItems, StorageKeys } from '../domain/storage-port';
-import { createShortcutFaviconStore, createSiteSearchIconStore } from './shortcut-favicon-store';
+import { createShortcutFaviconStore } from './shortcut-favicon-store';
 
 const NOW = 1_800_000_000_000;
 
@@ -68,13 +67,4 @@ describe('shortcut favicon store', () => {
     expect(getCachedIconDataUrl(retained, 'https://second.example/')).toBe('data:image/png;base64,c2Vjb25k');
   });
 
-  it('reads the site search provider icons with their own cache policy', async () => {
-    let cache: CachedIconMap = {};
-    for (let index = 0; index < 30; index += 1) {
-      cache = setCachedIcon(cache, `https://provider-${index}.example/`, 'data:image/png;base64,aGlnaC1yZXM=',
-        `https://provider-${index}.example/icon-192.png`, NOW - index, SITE_SEARCH_CACHE_OPTIONS);
-    }
-    const store = createSiteSearchIconStore({ storageArea: createArea({ [siteSearchIconCache.key]: cache }), chromeApi: { runtime: {} } });
-    expect(Object.keys(await store.readAll())).toHaveLength(30);
-  });
 });

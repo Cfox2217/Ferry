@@ -90,13 +90,12 @@ describe('the sync contract', () => {
     expect(settings.BROWSER_SYNC_KEYS).toContain(key);
   });
 
-  it('carries custom site searches and bookmark folder colors', () => {
-    [settings.siteSearchCustom, settings.bookmarkFolderColorRefs, settings.bookmarkFolderColorPresets]
+  it('carries bookmark folder colors', () => {
+    [settings.bookmarkFolderColorRefs, settings.bookmarkFolderColorPresets]
       .forEach((setting) => expect(settings.BROWSER_SYNC_KEYS).toContain(setting.key));
   });
 
-  it('keeps the regenerable provider-icon cache and the bookmark bar material on this device', () => {
-    expect(settings.BROWSER_SYNC_KEYS).not.toContain(settings.siteSearchIconCache.key);
+  it('keeps the bookmark bar material on this device', () => {
     expect(settings.BOOKMARK_TOPBAR_SURFACE_KEYS.filter((key) => settings.BROWSER_SYNC_KEYS.includes(key))).toEqual([]);
   });
 });

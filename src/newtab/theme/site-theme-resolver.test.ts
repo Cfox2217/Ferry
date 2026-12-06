@@ -48,7 +48,6 @@ function createResolver() {
     parseCssColor,
     defaultAccentColor,
     defaultTheme,
-    getProviderHost: () => '',
     // The site theme cache: kept entries are read back as stored.
     faviconCacheRuntime: {
       setPersistedThemeEntry: (host, entry) => {
@@ -62,12 +61,10 @@ function createResolver() {
     getPageFaviconUrlResolver: () => ({ getSafeFaviconCandidateUrl: (url) => String(url || ''), resolveFaviconSource: () => '' }),
     getBrandAccentForUrl: () => null,
     extractAverageColor: (image) => averageBySource.get(image.getAttribute('src') || '') || null,
-    getProviderIcon: () => '',
     isHostFaviconVisitDirty: () => false,
     stableHashCode,
     getShortcutFaviconCandidateUrl: () => '',
     getShortcutFaviconDataUrl: (url) => shortcutIconSources.get(String(url)) || '',
-    getProviderFaviconPageUrl: () => '',
     areFaviconRenderCachesReady: () => true,
     // No icon data cached or fetched: themes come from the icons' own colors.
     faviconParts: new FaviconParts()

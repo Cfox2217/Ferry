@@ -7,9 +7,8 @@
 // relies on, since the sender may be an older worker or a page that went
 // away before answering.
 import type { KeyDescriptor } from './shortcut-key-matcher';
-import type { SearchSourceType, SiteSearchProvider, SuggestionLike } from './search/types';
+import type { SearchSourceType, SuggestionLike } from './search/types';
 import type { ThemeColorConfidence, ThemeRgb } from './favicon/types';
-import type { HelpSearchResult } from './search/help-center/types';
 import type { BookmarkSyncReply, BookmarkSyncRequest } from './bookmark-sync/types';
 
 // A message that carries nothing besides its action.
@@ -129,30 +128,6 @@ type WebDavReply =
   | ({ ok: true } & Record<string, unknown>)
   | { ok: false; error: string; diagnostic?: unknown };
 
-// What an aggregate search run did: the source tabs it opened, the group it
-// put them in, and the providers whose prompt it submitted.
-interface AggregateSearchReply extends OkReply {
-  requestedCount?: number;
-  openedCount?: number;
-  failedCount?: number;
-  // Sources the definition names that are missing or disabled.
-  requiredSourceCount?: number;
-  availableSourceCount?: number;
-  unavailableSourceCount?: number;
-  grouped?: boolean;
-  groupId?: number | null;
-  groupTitleApplied?: boolean;
-  activatedTabId?: number | null;
-  // The first tab is activated after a short delay that lets the person see
-  // the group form.
-  activationDeferred?: boolean;
-  activationDelayMs?: number;
-  interactiveRequestedCount?: number;
-  interactiveSucceededCount?: number;
-  interactiveFailedCount?: number;
-  warnings?: string[];
-}
-
 // The request fields (besides `action`) and the reply of every background
 // action.
 interface BackgroundMessages {
@@ -200,7 +175,6 @@ interface BackgroundMessages {
   openOptionsPage: { request: { disposition?: OpenDisposition; hash?: string }; reply: OkReply };
   openReleasePage: { request: { disposition?: OpenDisposition; reason?: string }; reply: OkReply };
   openExtensionShortcutsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
-  openSiteSearchOptionsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openBookmarkManager: { request: NoFields; reply: OkReply & { url?: string } };
   createTab: { request: { url: string; disposition?: OpenDisposition }; reply: OkReply };
   openNewTab: { request: { disposition?: OpenDisposition }; reply: OkReply };
@@ -240,18 +214,8 @@ interface BackgroundMessages {
     request: { query: string; url: string; title?: string; type?: string; source?: string };
     reply: OkReply;
   };
-  deleteHistoryUrl: { request: { url: string }; reply: OkReply & { url?: string } };
-  getSiteSearchProviders: { request: NoFields; reply: { items: SiteSearchProvider[]; reason?: string } };
-  getHelpCenterSearchResults: { request: { query: string; locale?: string }; reply: { items: HelpSearchResult[]; reason?: string } };
-  runSiteSearchProviderQuery: {
-    request: { provider: SiteSearchProvider; query: string; disposition?: OpenDisposition };
-    reply: OkReply;
-  };
-  runAggregateSearchQuery: {
-    request: { aggregateId: string; query: string; disposition?: OpenDisposition };
-    reply: AggregateSearchReply;
-  };
   getWebAppearance: { request: NoFields; reply: WebAppearanceState };
+
   setWebAppearance: { request: { mode: WebAppearanceMode }; reply: OkReply & { mode?: WebAppearanceMode; controllable?: boolean } };
   webdav: { request: WebDavRequest; reply: WebDavReply };
   bookmarkSync: { request: BookmarkSyncRequest; reply: BookmarkSyncReply };
@@ -279,7 +243,6 @@ interface OverlayOpenContext {
   splitViewAvailable: boolean;
   // When the user started waiting, for the entry motion's budget.
   openedAt: number;
-  siteSearchProviders: SiteSearchProvider[];
   // Open even when an overlay is already showing, instead of toggling it.
   ensureOpen: boolean;
   loadingSessionTracked: boolean;
@@ -310,7 +273,6 @@ type PageRequest<A extends PageAction = PageAction> = {
 type PageReply<A extends PageAction> = PageMessages[A]['reply'];
 
 export type {
-  AggregateSearchReply,
   BackgroundAction,
   BackgroundMessages,
   BackgroundReply,

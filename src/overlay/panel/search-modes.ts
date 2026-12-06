@@ -2,7 +2,7 @@
 // prefixes and labels, and the top-site and trigger candidates that suggest
 // switching.
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
-import type { InputModeProvider, InputModeTheme } from '../../shared/search/input-mode/types';
+import type { InputModeTheme } from '../../shared/search/input-mode/types';
 import type { Translate } from './types';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
@@ -12,9 +12,9 @@ import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { OverlayPanelElements } from './panel-elements';
 
 interface SearchModesDeps {
-  modeActions: SearchModeActions<InputModeProvider>;
+  modeActions: SearchModeActions;
   searchResults: Pick<SearchResults<unknown>, 'invalidateRendered'>;
-  searchMode: SearchMode<InputModeProvider>;
+  searchMode: SearchMode;
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
   t: Translate;
@@ -93,7 +93,7 @@ function createSearchModes(deps: SearchModesDeps) {
     const prefixOptions = options || {};
     pendingOpenTabsPrefixEntryTimer = window.setTimeout(() => {
       pendingOpenTabsPrefixEntryTimer = 0;
-      if (!searchMode.openTabs || searchMode.site || searchMode.local) {
+      if (!searchMode.openTabs || searchMode.local) {
         return;
       }
       setOpenTabsSearchPrefix(defaultTheme, {
@@ -133,7 +133,7 @@ function createSearchModes(deps: SearchModesDeps) {
     cancelPendingOpenTabsPrefixEntry();
     searchResults.invalidateRendered();
     searchMode.leaveOpenTabs();
-    modeActions.clearSiteSearchPrefix();
+    modeActions.clearScopePrefix();
     searchAutocomplete.clear();
     const rawValue = elements.searchInput ? elements.searchInput.value || '' : '';
     const query = rawValue.trim();
@@ -148,11 +148,6 @@ function createSearchModes(deps: SearchModesDeps) {
     }
     requestOverlaySearchSuggestions(query);
   }
-
-  // A site search starting drops a pending open tabs tag.
-  modeActions.events.on('enteringSite', () => {
-    cancelPendingOpenTabsPrefixEntry();
-  });
 
   return {
     cancelPendingOpenTabsPrefixEntry,

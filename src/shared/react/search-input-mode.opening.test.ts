@@ -29,7 +29,7 @@ it('opens before optional pinyin data is ready and cancels deferred work on clos
 it('updates filtered results and ordering when menu items change', () => {
   const parts = createModeParts();
   let items: ModeMenuItem[] = [
-    { id: 'one', label: 'Original', provider: { key: 'one', aliases: ['xray'] } },
+    { id: 'one', label: 'Original', searchTerms: ['xray'] },
     { id: 'two', label: 'Second' }
   ];
   const controller = LumnoSearchInputMode.createInputModeController(parts, { getModeMenuItems: () => items });
@@ -41,7 +41,7 @@ it('updates filtered results and ordering when menu items change', () => {
   expect(labels()).toEqual(['Original']);
   items = [
     { id: 'three', label: 'Xylophone' },
-    { id: 'one', label: 'Renamed', provider: { key: 'one', aliases: ['new'] } }
+    { id: 'one', label: 'Renamed', searchTerms: ['new'] }
   ];
   expect(controller.refreshModeMenu()).toBe(true);
   expect(labels()).toEqual(['Xylophone']);

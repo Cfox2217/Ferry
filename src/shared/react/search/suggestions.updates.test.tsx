@@ -11,7 +11,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
     const { view, items } = createView();
     const suggestions: Suggestion[] = [
       {
-        type: 'history',
+        type: 'bookmark',
         title: 'Example one',
         url: 'https://example.com/1'
       },
@@ -28,7 +28,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
     render(
       view,
       suggestions.concat({
-        type: 'history',
+        type: 'bookmark',
         title: 'Example three',
         url: 'https://example.com/3'
       }),
@@ -52,7 +52,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
       view,
       [
         {
-          type: 'history',
+          type: 'bookmark',
           title: 'Example result',
           url: 'https://example.com/result'
         }
@@ -76,7 +76,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
       selection: { store: createStore({ selectedIndex: -1 }), select: onSetSelectedIndex }
     });
     const suggestion: Suggestion = {
-      type: 'history',
+      type: 'bookmark',
       title: 'Example result',
       url: 'https://example.com/result'
     };
@@ -194,7 +194,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
       onActivateSuggestion
     });
     const firstSuggestion: Suggestion = {
-      type: 'history',
+      type: 'bookmark',
       title: 'Home - 0HTTP',
       url: 'https://code.0http.com/',
       favicon: 'https://code.0http.com/favicon.ico',
@@ -271,7 +271,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
   it('keeps existing row nodes when a remote result is inserted ahead of local results', () => {
     const { view, items } = createView();
     const firstLocal: Suggestion = {
-      type: 'history',
+      type: 'bookmark',
       title: 'Example one',
       url: 'https://example.com/1'
     };
@@ -308,7 +308,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
     });
 
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Example',
       url: 'https://example.com/'
     }]);
@@ -328,9 +328,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
     };
     const { view, items } = createView({
       actionModel,
-      getSearchActionLabel: () => '在 Google 中搜索',
-      getSiteSearchDisplayName: () => 'GitHub',
-      isAiSiteSearchProvider: () => false
+      getSearchActionLabel: () => '在 Google 中搜索'
     });
 
     render(view, [
@@ -338,29 +336,23 @@ describe('Suggestion rows: updates, labels and commands', () => {
         type: 'googleSuggest',
         title: 'Engine search',
         url: 'https://google.com/search?q=example'
-      },
-      {
-        type: 'siteSearch',
-        title: 'Site search',
-        url: 'https://github.com/search?q=example',
-        provider: { name: 'GitHub' }
       }
     ]);
 
     expect(
       items.map((item) => rowPart(rowParts(item, 'suggestion-action-tag')[0], 'suggestion-action-tag__label')?.textContent)
-    ).toEqual(['搜索', '搜索']);
+    ).toEqual(['搜索']);
     expect(
       items.map((item) => rowPart(item, 'suggestion-action-button__label')?.textContent)
-    ).toEqual(['搜索', '搜索']);
+    ).toEqual(['搜索']);
     expect(
       items.map((item) => rowParts(item, 'suggestion-action-tag')[0].dataset.action)
-    ).toEqual(['search', 'search']);
+    ).toEqual(['search']);
     expect(
       items.map((item) => rowParts(item, 'suggestion-action-tag')[0].querySelector(
         '.x-nt-suggestion-action-tag__key'
       ))
-    ).toEqual([null, null]);
+    ).toEqual([null]);
   });
 
   it('updates action labels without remounting rows', () => {
@@ -382,7 +374,7 @@ describe('Suggestion rows: updates, labels and commands', () => {
     };
     const { view, items, setModifiers } = createView({ actionModel });
     render(view, [{
-      type: 'history',
+      type: 'bookmark',
       title: 'Example',
       url: 'https://example.com/'
     }]);

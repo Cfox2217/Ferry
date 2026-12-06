@@ -2,10 +2,10 @@ import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModeMenuItem } from '../search/input-mode/types';
 import type { CursorTooltipController } from '../ui/cursor-tooltip-model';
-import { queryHtmlElement, queryHtmlTag } from '../dom-lookup';
+import { queryHtmlTag } from '../dom-lookup';
 import { getElement, getElements, getTags, required } from '../../../tests/fakes/dom';
 import { createLayout } from '../../../tests/fakes/layout';
-import { LumnoSearchInputMode, createModeParts, getTestContrastRatio, resetModeTest } from '../../../tests/fakes/search-input-mode';
+import { LumnoSearchInputMode, createModeParts, resetModeTest } from '../../../tests/fakes/search-input-mode';
 
 afterEach(resetModeTest);
 
@@ -291,198 +291,11 @@ describe('Search scope menu: layout, icons and reordering', () => {
     overlayController.destroy();
   });
 
-  it('shows a provider menu icon in place of its glyph once it loads', () => {
-    const parts = createModeParts();
-    const provider = {
-      key: 'tb',
-      template: 'https://s.taobao.com/search?q={query}'
-    };
-    const attachFaviconData = vi.fn();
-    const controller = LumnoSearchInputMode.createInputModeController(
-      parts,
-      {
-        attachFaviconData,
-        getModeMenuItems: () => [{
-          active: true,
-          iconName: 'ri-global-line',
-          iconUrl: 'https://www.taobao.com/favicon.ico',
-          id: 'provider:tb',
-          kind: 'provider',
-          label: 'Taobao',
-          provider
-        }],
-        getProviderThemeHost: () => 'taobao.com'
-      }
-    );
-    controller.setPrefixText('Taobao');
-    controller.openModeMenu();
-
-    const image = getTags(controller.menuElement, 'img', 'img')[0];
-    expect(image.getAttribute('src')).toBe('https://www.taobao.com/favicon.ico');
-    expect(attachFaviconData).toHaveBeenCalledWith(image, 'https://www.taobao.com/favicon.ico', 'taobao.com');
-    act(() => {
-      image.dispatchEvent(new Event('load'));
-    });
-    expect(
-      controller.menuElement.querySelector(
-        '.x-lumno-search-input-mode__menu-icon'
-      )?.getAttribute('data-icon-state')
-    ).toBe('resolved');
-    expect(
-      queryHtmlElement(controller.menuElement, '.x-lumno-search-input-mode__menu-favicon-mask > i')?.hidden
-    ).toBe(true);
-    const faviconMask = queryHtmlElement(controller.menuElement, '.x-lumno-search-input-mode__menu-favicon-mask');
-    expect(faviconMask).not.toBeNull();
-    expect(faviconMask?.querySelector('img')?.parentElement).toBe(faviconMask);
-    controller.destroy();
-  });
-
-  it('renders canonical provider data directly without host-level favicon replacement', () => {
-    const parts = createModeParts();
-    const provider = {
-      key: 'yt',
-      name: 'YouTube',
-      template: 'https://www.youtube.com/results?search_query={query}'
-    };
-    const canonicalIcon = 'data:image/png;base64,eW91dHViZQ==';
-    const attachFaviconData = vi.fn();
-    const controller = LumnoSearchInputMode.createInputModeController(
-      parts,
-      {
-        attachFaviconData,
-        getProviderIcon: () => canonicalIcon,
-        getModeMenuItems: () => [{
-          active: true,
-          iconUrl: canonicalIcon,
-          id: 'provider:yt',
-          kind: 'provider',
-          label: 'YouTube',
-          provider
-        }]
-      }
-    );
-
-    controller.setProviderPrefix(provider, {});
-    controller.openModeMenu();
-
-    expect(parts.modePrefixIcon.getAttribute('src')).toBe(canonicalIcon);
-    expect(
-      controller.menuElement.querySelector('img')?.getAttribute('src')
-    ).toBe(canonicalIcon);
-    expect(attachFaviconData).not.toHaveBeenCalled();
-    controller.destroy();
-  });
-
-  it('renders a larger prefix favicon with a six-pixel corner mask that follows the tag', () => {
-    const parts = createModeParts();
-    const controller = LumnoSearchInputMode.createInputModeController(
-      parts,
-      {}
-    );
-
-    controller.setPrefixText('Google', {}, {
-      iconHost: 'google.com',
-      iconUrl: 'https://www.gstatic.com/images/branding/googleg/1x/googleg_standard_color_128dp.png',
-      modeId: 'siteSearch'
-    });
-
-    expect(parts.modePrefixIcon.style.width).toBe('20px');
-    expect(parts.modePrefixIcon.style.height).toBe('20px');
-    expect(parts.modePrefixIconFrame.style.width).toBe('20px');
-    expect(parts.modePrefixIconFrame.style.height).toBe('20px');
-    expect(parts.modePrefixIconFrame.style.borderRadius).toBe('6px');
-    expect(parts.modePrefixIconFrame.style.clipPath).toBe('inset(0 round 6px)');
-    expect(parts.modePrefixIconFrame.style.isolation).toBe('isolate');
-    expect(parts.modePrefixIcon.style.borderRadius).toBe('6px');
-    expect(parts.modePrefixIcon.style.clipPath).toBe('inset(0 round 6px)');
-    expect(parts.modePrefixIcon.style.overflow).toBe('hidden');
-    controller.destroy();
-  });
-
-  it('reuses one provider theme result for the icon and selected card', async () => {
-    const parts = createModeParts();
-    const getThemeForProvider = vi.fn().mockResolvedValue({
-      accent: 'rgb(0, 174, 236)',
-      accentRgb: [0, 174, 236]
-    });
-    const controller = LumnoSearchInputMode.createInputModeController(
-      parts,
-      {
-        getThemeForProvider,
-        getModeMenuItems: () => [{
-          iconName: 'ri-bilibili-fill',
-          id: 'provider:bilibili',
-          kind: 'provider',
-          label: 'Bilibili',
-          provider: { key: 'bilibili' }
-        }]
-      }
-    );
-    controller.setPrefixText('Bilibili');
-    controller.openModeMenu();
-    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-
-    const icon = queryHtmlElement(controller.menuElement, '.x-lumno-search-input-mode__menu-icon');
-    const menuItem = queryHtmlElement(controller.menuElement, '.x-lumno-search-input-mode__menu-item');
-    const label = (menuItem ? queryHtmlElement(menuItem, '.x-lumno-search-input-mode__menu-label') : null);
-    menuItem?.dispatchEvent(new MouseEvent('mouseenter'));
-    menuItem?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-
-    expect(getThemeForProvider).toHaveBeenCalledTimes(1);
-    expect(getThemeForProvider).toHaveBeenCalledWith({ key: 'bilibili' });
-    expect(icon?.style.getPropertyValue('--x-lumno-search-mode-icon-bg')).toBe('');
-    expect(icon?.style.getPropertyValue('--x-lumno-search-mode-icon-active-bg')).toBe('');
-    expect(
-      icon?.style.getPropertyValue('--x-lumno-search-mode-icon-color')
-    ).toBe('rgb(3, 148, 203)');
-    expect(
-      menuItem?.style.getPropertyValue('--x-lumno-search-mode-selected-bg')
-    ).toBe('rgba(0, 174, 236, 0.14)');
-    const focusRingRgb = (
-      menuItem?.style.getPropertyValue('--x-lumno-search-mode-item-focus-ring') || ''
-    ).match(/[0-9]+/g)?.map(Number) || [];
-    expect(focusRingRgb).toHaveLength(3);
-    expect(getTestContrastRatio(focusRingRgb, [219, 244, 252]))
-      .toBeGreaterThanOrEqual(3);
-    expect(menuItem?.getAttribute('aria-label')).toBe('Bilibili');
-    expect(label?.textContent).toBe('Bilibili');
-    expect(label?.isConnected).toBe(true);
-    expect(getThemeForProvider).toHaveBeenCalledTimes(1);
-    controller.destroy();
-  });
-
-  it('keeps one glyph and no nested fallback card when a provider favicon fails', () => {
-    const parts = createModeParts();
-    const controller = LumnoSearchInputMode.createInputModeController(
-      parts,
-      {
-        getModeMenuItems: () => [{
-          active: true,
-          iconName: 'ri-global-line',
-          iconUrl: 'https://missing.example/favicon.ico',
-          id: 'provider:missing',
-          kind: 'provider',
-          label: 'Missing',
-          provider: { key: 'missing' }
-        }]
-      }
-    );
-    controller.setPrefixText('Missing');
-    controller.openModeMenu();
-    act(() => {
-      getTags(controller.menuElement, 'img', 'img')[0].dispatchEvent(new Event('error'));
-    });
-
-    const icon = controller.menuElement.querySelector(
-      '.x-lumno-search-input-mode__menu-icon'
-    );
-    expect(icon?.getAttribute('data-icon-state')).toBe('fallback');
-    expect(icon?.querySelectorAll('i')).toHaveLength(1);
-    expect(icon?.querySelector('i')?.classList.contains('ri-size-24')).toBe(true);
-    expect(icon?.querySelector('img')).toBeNull();
-    controller.destroy();
-  });
-
+  
+  
+  
+  
+  
   it('returns focus to the chip when Escape closes the menu', () => {
     const parts = createModeParts();
     const controller = LumnoSearchInputMode.createInputModeController(
@@ -567,53 +380,7 @@ describe('Search scope menu: layout, icons and reordering', () => {
     controller.destroy();
   });
 
-  it('reorders tiles of one list by dragging and reports the new order', async () => {
-    const parts = createModeParts();
-    const items: ModeMenuItem[] = ['a', 'b', 'c'].map((id) => ({
-      group: 'Custom', groupKey: 'custom', id, kind: 'provider', label: id.toUpperCase(), orderList: 'custom'
-    }));
-    items.push({ group: 'Custom', groupKey: 'custom', id: 'pinned', kind: 'provider', label: 'Pinned', orderList: 'pinned' });
-    const onModeMenuReorder = vi.fn();
-    const onModeMenuSelect = vi.fn();
-    const controller = LumnoSearchInputMode.createInputModeController(parts, {
-      getModeMenuItems: () => items,
-      onModeMenuReorder,
-      onModeMenuSelect
-    });
-    controller.openModeMenu();
-    const buttons = getTags(controller.menuElement, '[role="menuitemradio"]', 'button');
-    expect(buttons.map((button) => button.dataset.sortList || '')).toEqual(['custom', 'custom', 'custom', '']);
-    // jsdom has no layout: the tiles sit in a row, 80px wide with 10px gaps.
-    buttons.forEach((button, index) => {
-      button.getBoundingClientRect = () => DOMRect.fromRect({ x: index * 90, y: 0, width: 80, height: 40 });
-    });
-    const pointer = (target: EventTarget, type: string, x: number) => {
-      target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: 20, button: 0 }));
-    };
-    pointer(buttons[0], 'pointerdown', 20);
-    pointer(window, 'pointermove', 40);
-    pointer(window, 'pointermove', 205);
-    pointer(window, 'pointerup', 205);
-    // The click that ends the drag selects nothing.
-    buttons[0].click();
-    expect(onModeMenuSelect).not.toHaveBeenCalled();
-
-    // The tile glides into its slot before the drop lands.
-    expect(onModeMenuReorder).not.toHaveBeenCalled();
-    await new Promise((resolve) => setTimeout(resolve, 220));
-    expect(onModeMenuReorder).toHaveBeenCalledTimes(1);
-    expect(onModeMenuReorder).toHaveBeenCalledWith({
-      item: items[0],
-      list: 'custom',
-      movedItems: [items[1], items[2], items[0]],
-      listItems: [items[1], items[2], items[0]]
-    });
-    expect(
-      getTags(controller.menuElement, '[role="menuitemradio"]', 'button').map((button) => button.dataset.modeId)
-    ).toEqual(['b', 'c', 'a', 'pinned']);
-    controller.destroy();
-  });
-
+  
   it('moves whole groups from their titles', () => {
     const parts = createModeParts();
     const onModeMenuGroupMove = vi.fn();
@@ -636,26 +403,7 @@ describe('Search scope menu: layout, icons and reordering', () => {
     controller.destroy();
   });
 
-  it('shows the glyph in the tag when the site icon fails to load', () => {
-    const parts = createModeParts();
-    const controller = LumnoSearchInputMode.createInputModeController(parts, {});
-    controller.setPrefixText('YouTube', {}, {
-      iconName: 'ri-global-line',
-      iconUrl: 'https://www.youtube.com/favicon.ico',
-      modeId: 'provider:youtube'
-    });
-    expect(parts.modePrefixIconFrame.style.display).toBe('inline-flex');
-    expect(parts.modePrefixGlyph.style.display).toBe('none');
-
-    parts.modePrefixIcon.dispatchEvent(new Event('error'));
-
-    expect(parts.modePrefixIconFrame.style.display).toBe('none');
-    expect(parts.modePrefixIcon.hasAttribute('src')).toBe(false);
-    expect(parts.modePrefixGlyph.style.display).toBe('inline-flex');
-    expect(parts.modePrefixGlyph.className).toContain('ri-global-line');
-    controller.destroy();
-  });
-
+  
   it('keeps the caret past the scope tag as the tag resizes, and lets go of the layout on destroy', () => {
     const observers: Array<{ targets: Element[]; disconnected: boolean; trigger(): void }> = [];
     vi.stubGlobal('ResizeObserver', class {
@@ -694,7 +442,7 @@ describe('Search scope menu: layout, icons and reordering', () => {
     const observer = required(observers[0], 'the layout observer');
     [controller.prefixElement, controller.tabHintElement, badge].forEach((target) => expect(observer.targets).toContain(target));
 
-    act(() => controller.setPrefixText('豆包', {}, { isAi: true }));
+    act(() => controller.setPrefixText('豆包'));
     expect(parts.input.style.getPropertyValue('padding-left')).toBe('121px');
 
     tagWidth = 103;

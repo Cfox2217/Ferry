@@ -23,9 +23,6 @@ import '../domain/search/utils/query-intent';
 import '../domain/search/utils/relevance-score';
 import '../domain/search/utils/brand-suggestions';
 import '../domain/search/utils/navigation-matching';
-import '../domain/search/utils/site-search-providers';
-import '../domain/search/utils/site-search-matching';
-import '../shared/search/site-search-store';
 import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
 import './newtab-fallback';
 import '../platform/browser-profile';
@@ -38,18 +35,12 @@ import {
   pendingSearchTabId,
   setPendingSearchTabId
 } from './search/pending-search';
-import { getSiteSearchProviderEntryUrl, warmSiteSearchProviderIcons } from './search/site-search-providers';
 import {
   maybeAutoSelectRestrictedBrowserSetting,
   rememberBrowserNewtabProviderCandidate
 } from './browser-urls-service';
 import type { BackgroundHandler } from './message-router';
-import {
-  SEARCH_MESSAGE_HANDLERS,
-  SITE_SEARCH_MESSAGE_HANDLERS,
-  readSiteSearchProvider
-} from './site-search-service';
-import { siteSearchCustom, siteSearchDisabled } from '../domain/settings';
+import { SEARCH_MESSAGE_HANDLERS } from './search-service';
 import {
   PINYIN_DATA_SCRIPT_PATH,
   SHOW_SEARCH_COMMAND_NAME,
@@ -63,7 +54,6 @@ import {
 } from './worker-context';
 import { triggerShowSearchForTab } from './command-service';
 import { getBackgroundFaviconCacheRuntime } from './favicon/candidates';
-import { SITE_SEARCH_SHORTCUT_ICON_SETTINGS } from './favicon/site-search-icons';
 import './overlay-loading-service';
 import './overlay-open-service';
 import { registerTabLifecycleEvents } from './tab-lifecycle-events';
@@ -187,7 +177,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   TAB_MESSAGE_HANDLERS,
   SHORTCUT_MESSAGE_HANDLERS,
   SEARCH_MESSAGE_HANDLERS,
-  SITE_SEARCH_MESSAGE_HANDLERS,
   LOCALE_AND_PERMISSION_MESSAGE_HANDLERS,
   EXTENSION_PAGE_MESSAGE_HANDLERS,
   FAVICON_MESSAGE_HANDLERS
@@ -202,9 +191,7 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'getShowSearchShortcut', 'triggerShowSearchFromPageHotkey',
   'notifyTabSwitcherShortcutModifierReleased', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
-  'recordSearchSuggestionSelection', 'deleteHistoryUrl',
-  'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
-  'runAggregateSearchQuery',
+  'recordSearchSuggestionSelection',
   'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab', 'getFaviconData'
 ]);
 
@@ -217,11 +204,7 @@ const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPoli
     createTab: (request) => LumnoUrlGuards.canOpenUrlFromWebPageContext(
       request.url,
       chrome.runtime.getURL('')
-    ),
-    runSiteSearchProviderQuery: (request) => {
-      const entryUrl = getSiteSearchProviderEntryUrl(readSiteSearchProvider(request.provider), request.query);
-      return /^https?:\/\//i.test(entryUrl);
-    }
+    )
   }
 });
 
@@ -282,19 +265,3 @@ if (chrome && chrome.tabs) {
     }
   });
 }
-
-warmSiteSearchProviderIcons();
-
-// Site-search icons follow the icon chosen for a home-page shortcut. One
-// shortcut save touches several keys, so they settle before the rewarm.
-let siteSearchShortcutIconRewarmTimer: ReturnType<typeof setTimeout> | undefined;
-workerSettings.subscribe(SITE_SEARCH_SHORTCUT_ICON_SETTINGS, () => {
-  clearTimeout(siteSearchShortcutIconRewarmTimer);
-  siteSearchShortcutIconRewarmTimer = setTimeout(() => {
-    siteSearchShortcutIconRewarmTimer = undefined;
-    warmSiteSearchProviderIcons();
-  }, 300);
-});
-
-// Changed site searches get their icons.
-workerSettings.subscribe([siteSearchCustom, siteSearchDisabled], () => warmSiteSearchProviderIcons());

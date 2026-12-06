@@ -1,30 +1,23 @@
 // The search's state and actions: the query, the mode and its menu, the
 // results and where they come from, matching, autocomplete, result
-// activation, site search providers and their icons, the slash commands,
-// and the site themes the results, cards and tiles are tinted with.
-import * as LumnoShortcutFaviconStore from '../../../platform/shortcut-favicon-store';
+// activation, the slash commands, and the site themes the results, cards
+// and tiles are tinted with.
 import { hasSplitViews } from '../../../domain/split-view';
-import * as NEWTAB_SITE_SEARCH_PROVIDERS from '../../search/site-search-providers';
 import { createDefaultTheme, createUrlHighlightTheme, defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { extractAverageColor } from '../../../shared/favicon/average-color';
 import { getBrandAccentForUrl, normalizeHost } from '../../../domain/favicon/brand-accents';
 import { parseCssColor, stableHashCode } from '../../../domain/color';
 import * as NEWTAB_SITE_THEME_RESOLVER from '../../theme/site-theme-resolver';
 import { newtabOpenInNewTab } from '../../../domain/settings';
-import { SiteSearchIconCache } from '../../../shared/search/site-search-icon-cache';
-import { SiteSearchCatalog } from '../../../shared/search-panel/site-search/catalog';
 import { SearchQuery } from '../../../shared/search-panel/search-query';
 import { SuggestionSource } from '../../../shared/search-panel/suggestion-source';
 import { SuggestionModifiers } from '../../../shared/search-panel/suggestion-modifiers';
-import { SiteSearchRunner } from '../../../shared/search-panel/site-search/runner';
 import { SearchModeMenu } from '../../../shared/search-panel/mode-menu';
 import { SearchModeActions } from '../../../shared/search-panel/mode-actions';
-import { SearchModeMenuOrder } from '../../../shared/search-panel/mode-menu-order';
 import { SearchMatching } from '../../../shared/search-panel/matching';
 import { SearchResults } from '../../../shared/search-panel/search-results';
 import { SearchMode } from '../../../shared/search-panel/search-mode';
 import { SearchAutocomplete } from '../../../shared/search-panel/autocomplete';
-import type { SiteSearchProvider } from '../../../domain/search/types';
 import type { Suggestion } from '../../../shared/react/search/suggestion-list/types';
 import { ResultActivation } from '../../../shared/search-panel/result-activation';
 import { OpenTabs } from '../../../shared/search-panel/open-tabs';
@@ -42,7 +35,7 @@ interface SearchCorePartDeps {
 }
 
 function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
-  const { formatMessage, localStorageArea, locale, settings, t } = ctx;
+  const { formatMessage, settings, t } = ctx;
   const {
     appliedTheme,
     areFaviconRenderCachesReady,
@@ -53,11 +46,10 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     getUrlDisplay,
     isHostFaviconVisitDirty,
     searchBox,
-    showToast,
     webAppearance
   } = deps.shell;
   const { getShortcutFaviconCandidateUrl, getShortcutFaviconDataUrl } = deps.shortcutStore;
-  const { navigateToUrl, searchEngine } = deps.navigation;
+  const { navigateToUrl } = deps.navigation;
 
   // The search suggestion the arrows show in the input.
   const suggestionInputPreview = SUGGESTION_INPUT_PREVIEW.createSuggestionInputPreview();
@@ -76,19 +68,8 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     buildPageModeSuggestion
   } = commandCatalog;
 
-  const siteSearchIconCache = new SiteSearchIconCache(LumnoShortcutFaviconStore.createSiteSearchIconStore({
-    chromeApi: typeof chrome !== 'undefined' ? chrome : null,
-    storageArea: localStorageArea
-  }));
-  void siteSearchIconCache.load();
   const searchQuery = new SearchQuery();
   const suggestionModifiers = new SuggestionModifiers(settings);
-  const siteSearchRunner = new SiteSearchRunner({
-    t: (key, fallback) => locale.t(key, fallback),
-    showToast,
-    getHelpCenterLocale: () => locale.store.getSnapshot().locale,
-    openInCurrentTab: navigateToUrl
-  });
   const resultActivation = new ResultActivation(settings, {
     source: 'newtab',
     enterAction: 'openNewTab',
@@ -96,33 +77,19 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     canSplitView: () => hasSplitViews(typeof chrome !== 'undefined' ? chrome.tabs : null),
     openInCurrentTab: navigateToUrl
   });
-  const menuOrder = new SearchModeMenuOrder(settings);
   const searchMatching = new SearchMatching({
-    settings,
     getUrlDisplay
   });
   const searchResults = new SearchResults<Suggestion>();
   const suggestionSource = new SuggestionSource(searchQuery, searchResults);
-  const searchMode = new SearchMode<SiteSearchProvider>();
+  const searchMode = new SearchMode();
   const searchAutocomplete = new SearchAutocomplete({
     settings,
     query: searchQuery,
     getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null),
     preview: suggestionInputPreview,
-    isModeActive: () => Boolean(searchMode.site),
+    isModeActive: () => false,
     getUrlDisplay
-  });
-  const siteSearchCatalog = new SiteSearchCatalog(settings, searchEngine);
-  siteSearchCatalog.follow();
-
-  const {
-    getProviderFaviconPageUrl,
-    getProviderIcon,
-    createAggregateSearchScopeProvider,
-    getProviderHost
-  } = NEWTAB_SITE_SEARCH_PROVIDERS.createSiteSearchProviders({
-    getPageFaviconUrlResolver,
-    siteSearchIconCache
   });
 
   const defaultTheme = createDefaultTheme();
@@ -138,10 +105,8 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     getThemeSource,
     buildThemeFromAccent,
     isLowConfidenceTheme,
-    getProviderThemeHost,
     getThemeHostForSuggestion,
     setResolvedThemeForHost,
-    getThemeForProvider,
     getThemeForSuggestion,
     getTileThemeOnSiteChange,
     getImmediateThemeForSuggestion,
@@ -160,23 +125,19 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     parseCssColor,
     defaultAccentColor,
     defaultTheme,
-    getProviderHost,
     faviconCacheRuntime,
     getPersistedSiteThemeEntry,
     getPageFaviconUrlResolver,
     getBrandAccentForUrl,
     extractAverageColor,
-    getProviderIcon,
     isHostFaviconVisitDirty,
     stableHashCode,
     getShortcutFaviconCandidateUrl,
     getShortcutFaviconDataUrl,
-    getProviderFaviconPageUrl,
     areFaviconRenderCachesReady
   });
-  const modeActions = new SearchModeActions<SiteSearchProvider>({
-    settings,
-    locale,
+  const modeActions = new SearchModeActions({
+    locale: ctx.locale,
     mode: searchMode,
     query: searchQuery,
     autocomplete: searchAutocomplete,
@@ -184,24 +145,16 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     surface: {
       getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null),
       getModeController: () => searchBox.modeController,
-      defaultTheme,
-      getImmediateTheme: () => defaultTheme,
-      getThemeForProvider
+      defaultTheme
     }
   });
   const modeMenu = new SearchModeMenu({
-    settings,
-    locale,
-    catalog: siteSearchCatalog,
-    engine: searchEngine,
-    iconCache: siteSearchIconCache,
-    order: menuOrder,
+    locale: ctx.locale,
     mode: searchMode,
     actions: modeActions,
     surface: {
       getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null),
-      getModeController: () => searchBox.modeController,
-      getProviderIcon
+      getModeController: () => searchBox.modeController
     }
   });
   const urlHighlightTheme = createUrlHighlightTheme();
@@ -214,7 +167,6 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     buildThemeFromAccent,
     buildPageModeSuggestion,
     commandCatalog,
-    createAggregateSearchScopeProvider,
     defaultTheme,
     getCanonicalPageUrlForFavicon,
     getCommandMatch,
@@ -224,11 +176,7 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     getImmediateThemeForSuggestion,
     getNeutralHoverActionColors,
     getNextThemeMode,
-    getProviderFaviconPageUrl,
-    getProviderIcon,
-    getProviderThemeHost,
     getThemeForMode,
-    getThemeForProvider,
     getThemeForSuggestion,
     getThemeHostForSuggestion,
     getThemeSource,
@@ -240,7 +188,6 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     isNewtabDarkMode,
     isSlashCommandInput,
     getPageModeCommand,
-    menuOrder,
     modeActions,
     modeMenu,
     normalizeAccentRgb,
@@ -256,9 +203,6 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     searchResults,
     setResolvedThemeForHost,
     shouldUseUrlFallbackThemeForSuggestion,
-    siteSearchCatalog,
-    siteSearchIconCache,
-    siteSearchRunner,
     suggestionInputPreview,
     suggestionModifiers,
     suggestionSource,

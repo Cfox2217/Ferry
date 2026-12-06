@@ -142,10 +142,28 @@ function searchTemplateOn(engine: SearchEngineDef, hostname: string): string {
   return decodeURI(template.href);
 }
 
+// A stored engine the list dropped: the choice falls back to Google instead
+// of keeping an address that no longer searches.
+function isRetiredSearchEngineState(state: { id?: string; host?: string; searchTemplate?: string } | null | undefined): boolean {
+  const engineState = state && typeof state === 'object' ? state : {};
+  const stateId = String(engineState.id || '').trim().toLowerCase();
+  const stateHost = normalizeHost(engineState.host) || getUrlHost(engineState.searchTemplate);
+  return stateId === 'so' || stateHost === 'so.com' || stateHost.endsWith('.so.com');
+}
+
+function getUrlHost(url: unknown): string {
+  try {
+    return normalizeHost(new URL(String(url || '')).hostname);
+  } catch (_error) {
+    return '';
+  }
+}
+
 export {
   SEARCH_ENGINES,
   findSearchEngineByHostname,
   findSearchEngineById,
+  isRetiredSearchEngineState,
   isSearchEngineResultUrl,
   searchTemplateOn
 };

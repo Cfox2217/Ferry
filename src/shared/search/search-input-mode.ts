@@ -278,9 +278,6 @@ function createInputModeApi(mode: InputMode, listeners: ModeListeners) {
     prefixElement: parts.modePrefix,
     tabHintElement: parts.modeTabHint,
     menuElement: parts.modeMenu,
-    setProviderPrefix: (provider: InputModeProvider | null | undefined, theme?: InputModeTheme | null, tagOptions?: ModeTagOptions | null) => (
-      tag.setProvider(provider, theme, tagOptions)
-    ),
     setPrefixText: (prefixText: string, theme?: InputModeTheme | null, tagOptions?: ModeTagOptions | null) => (
       tag.setText(prefixText, theme, tagOptions)
     ),

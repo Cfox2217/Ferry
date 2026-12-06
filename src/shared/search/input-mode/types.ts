@@ -1,7 +1,6 @@
 // Shapes the input mode controller (search-input-mode.ts) hands to several
 // of its modules here.
-import type { AggregateSearch } from '../../../domain/search/aggregate-search-store';
-import type { SearchSourceType, SearchTextIndex, SiteSearchProvider } from '../../../domain/search/types';
+import type { SearchSourceType, SearchTextIndex } from '../../../domain/search/types';
 import type { RemixIconName } from '../../ui/remix-icon';
 import type { ThemeRgb } from '../../../domain/favicon/types';
 
@@ -56,24 +55,15 @@ interface ModeMenuItem {
   // The group's key when the surface lets groups move.
   groupKey?: string;
   active?: boolean;
-  // The list it reorders within ('pinned' items do not drag).
-  orderList?: string;
   // More text the filter matches.
   searchTerms?: string[];
-  provider?: SiteSearchProvider | null;
-  // A built-in line icon (bookmark, browser, history, star).
+  // A built-in line icon (bookmark).
   menuIconName?: string;
   // A Remix icon class for the glyph.
   iconName?: RemixIconName;
-  isAi?: boolean;
   theme?: InputModeTheme | null;
-  iconUrl?: string;
-  // The surface's own fields, handed back to its select and reorder
-  // callbacks: what the item stands for, its saved order key, and the
-  // aggregate search it runs.
+  // What the item stands for, handed back to the surface's select.
   kind?: string;
-  orderKey?: string;
-  aggregate?: AggregateSearch;
   // The local source a local scope item narrows search to.
   sourceType?: SearchSourceType;
 }
@@ -112,10 +102,11 @@ interface ModeMenuEntry {
 // Swaps the image to the icon's cached data URL once there is one.
 type AttachFaviconData = (image: HTMLImageElement, iconUrl: string, iconHost: string) => void;
 
-// A site search provider as the surfaces hand it to the controller; an
-// aggregate search comes as one with its id.
-type InputModeProvider = SiteSearchProvider & {
-  aggregateId?: string;
+// What the controller knows of the mode a Tab hint points at: its name and
+// the hint's own text.
+interface InputModeProvider {
+  key?: string;
+  name?: string;
   // Replaces "Search with {site}" in the Tab hint.
   tabHintLabel?: string;
 };
@@ -123,12 +114,7 @@ type InputModeProvider = SiteSearchProvider & {
 // What the mode prefix shows besides its text, and how it changes.
 interface PrefixContentOptions {
   modeId?: string;
-  provider?: InputModeProvider | null;
-  iconUrl?: string;
-  // The host whose icon and theme the provider uses.
-  iconHost?: string;
   iconName?: RemixIconName;
-  isAi?: boolean;
   menuIconName?: string;
   // Keep an icon animation that is running.
   preserveIconAnimation?: boolean;
@@ -136,17 +122,11 @@ interface PrefixContentOptions {
   animateOutgoingIcon?: boolean;
 }
 
-type ResolveProviderIconUrl = (provider: SiteSearchProvider | null | undefined, iconUrl: string) => string | null | undefined;
-
-type GetThemeForProvider = (provider: SiteSearchProvider) =>
-  InputModeTheme | null | undefined | PromiseLike<InputModeTheme | null | undefined>;
-
 export type {
   AttachFaviconData,
   CssDeclaration,
   CssText,
   FormatMessage,
-  GetThemeForProvider,
   InputModeTheme,
   InputModeVars,
   InputModeProvider,
@@ -157,7 +137,6 @@ export type {
   ModeMenuRange,
   ModeMenuSearchIndex,
   PrefixContentOptions,
-  ResolveProviderIconUrl,
   Rgb,
   SetStyle
 };

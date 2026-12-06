@@ -2,7 +2,6 @@
 // following the system theme.
 import { applyDocumentColorScheme, getDocumentTheme, setDocumentTheme } from './dom/document-state';
 import type { ThemeMode } from '../domain/settings';
-import type { SiteSearchProvider } from '../domain/search/types';
 import type { Suggestion } from '../shared/react/search/suggestion-list/types';
 import type { BookmarkDisplaySettings } from './bookmarks/bookmark-display-settings';
 import type { NewtabThemeScope, Translate } from './newtab-types';
@@ -28,9 +27,9 @@ type ResolvedTheme = 'light' | 'dark';
 
 interface AppearanceModesDeps extends
   Pick<BookmarkDisplaySettings, 'syncBookmarkTopbarSurfaceAppearance'> {
-  modeActions: SearchModeActions<SiteSearchProvider>;
+  modeActions: SearchModeActions;
   searchResults: SearchResults<Suggestion>;
-  searchMode: SearchMode<SiteSearchProvider>;
+  searchMode: SearchMode;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 'store' | 'ready'>;
   settings: Pick<SettingsStore, 'get' | 'set' | 'include' | 'subscribe'>;
@@ -77,7 +76,7 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
       searchBox.modeController.refreshModeMenuLanguage();
     }
     if (searchBox.inputParts && searchBox.inputParts.input) {
-      if (!searchMode.site && !searchMode.local) {
+      if (!searchMode.local) {
         searchBox.inputParts.input.placeholder = t('search_placeholder', 'Search or enter URL…');
       }
       if (searchMode.local) {

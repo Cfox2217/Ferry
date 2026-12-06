@@ -50,7 +50,7 @@ describe('suggestion action model', () => {
     const model = actionModel.createSearchActionModel({
       suggestion: HISTORY,
       isPrimaryHighlight: true,
-      primaryHighlightReason: 'topSite',
+      primaryHighlightReason: 'autocomplete',
       currentTabByDefault: true
     });
     expect([model.visitButtonAction, model.actionTags]).toEqual(['go', [{ action: 'go' }]]);

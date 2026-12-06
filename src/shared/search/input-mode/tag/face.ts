@@ -58,7 +58,7 @@ class ModeTagFace {
   private readonly parts: ModeTagFaceParts;
   private readonly drawing: ModeTagDrawing;
   private readonly layout: ModeTagLayout;
-  private readonly options: Pick<ControllerOptions, 'formatMessage' | 'resolveProviderIconUrl'>;
+  private readonly options: Pick<ControllerOptions, 'formatMessage'>;
   private iconAnimation: Animation | null = null;
   private iconAnimationElement: PrefixIcon | null = null;
   private outgoingIconAnimation: Animation | null = null;
@@ -68,7 +68,7 @@ class ModeTagFace {
     parts: ModeTagFaceParts,
     drawing: ModeTagDrawing,
     layout: ModeTagLayout,
-    options: Pick<ControllerOptions, 'formatMessage' | 'resolveProviderIconUrl'>
+    options: Pick<ControllerOptions, 'formatMessage'>
   ) {
     this.parts = parts;
     this.drawing = drawing;
@@ -158,15 +158,14 @@ class ModeTagFace {
     return { marginLeft: computedStyle ? Number.parseFloat(computedStyle.marginLeft) || 0 : 0, width };
   }
 
-  // The icon a mode tag shows: a line icon from the menu, the site's icon,
-  // or the search glyph.
+  // The icon a mode tag shows: a line icon or the search glyph.
   private readIcon(options: PrefixContentOptions): ModeTagIcon {
     const lineIconName = options.menuIconName ? String(options.menuIconName).trim() : '';
     return {
       lineIcon: getModeLineIconPaths(lineIconName) ? lineIconName : '',
-      glyphName: options.iconName || (options.isAi ? 'ri-search-ai-line' : 'ri-search-line'),
-      iconUrl: String(this.options.resolveProviderIconUrl(options.provider, options.iconUrl || '') || '').trim(),
-      iconHost: options.iconHost ? String(options.iconHost).trim() : ''
+      glyphName: options.iconName || 'ri-search-line',
+      iconUrl: '',
+      iconHost: ''
     };
   }
 

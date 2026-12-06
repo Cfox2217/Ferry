@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SuggestionLike } from '../types';
-import { applySearchSuggestionHostDiversity, buildSearchBrandDirectSuggestion, composeSearchSuggestionSlate, filterSearchSuggestionsBySourceTypes, limitSearchSuggestionsForDisplay } from './brand-suggestions';
+import { applySearchSuggestionHostDiversity, buildSearchBrandDirectSuggestion, composeSearchSuggestionSlate, limitSearchSuggestionsForDisplay } from './brand-suggestions';
 import { getSearchSuggestionFamilyKey } from './direct-navigation';
 import { getSearchSuggestionClusterInfo } from './query-intent';
 import { calculateSearchRelevanceScore } from './relevance-score';
@@ -54,16 +54,8 @@ describe('brand suggestions and the result slate', () => {
       _xMatchedTabId: 26,
       score: 40
     };
-    const xiaohongshuDirect = buildSearchBrandDirectSuggestion(
-      xiaohongshuCandidates,
-      xiaohongshuContext
-    );
-    expect(xiaohongshuDirect &&
-        xiaohongshuDirect.url === 'https://www.xiaohongshu.com/' &&
-        xiaohongshuDirect.isBrandRepresentative === true, 'an exact configured brand alias should synthesize its stable site representative when history lacks one').toBeTruthy();
     const xiaohongshuDiverse = applySearchSuggestionHostDiversity(
       [
-        xiaohongshuDirect,
         ...xiaohongshuCandidates.slice(0, 3),
         xiaohongshuOpenTab
       ].filter((item) => item !== null),
@@ -117,16 +109,6 @@ describe('brand suggestions and the result slate', () => {
     expect(limitSearchSuggestionsForDisplay(withLateTab, { limit: 5 }).map((item) => item.title), 'a matching open tab past the cap should take the last visible place').toEqual(['Result 1', 'Result 2', 'Result 3', 'Result 4', 'Open tab']);
     const withShownTab = [{ ...displaySuggestionItems[0], _xMatchedTabId: 1 }, ...withLateTab.slice(1)];
     expect(limitSearchSuggestionsForDisplay(withShownTab, { limit: 5 }).map((item) => item.title), 'one visible open tab is enough').toEqual(['Result 1', 'Result 2', 'Result 3', 'Result 4', 'Result 5']);
-    const sourceRows = [
-      { type: 'topSite', title: 'Frequent', url: 'https://frequent.example.com/' },
-      { type: 'bookmark', title: 'Bookmark', url: 'https://bookmark.example.com/' },
-      { type: 'history', title: 'History', url: 'https://history.example.com/' },
-      { type: 'googleSuggest', title: 'Search Suggestion', url: 'https://google.example.com/' },
-      { type: 'newtab', title: 'Search', url: 'https://example.com/' },
-      { type: 'directUrl', title: 'Direct', url: 'https://direct.example.com/' }
-    ];
-    expect(filterSearchSuggestionsBySourceTypes(sourceRows, ['bookmark']).map((item) => item.type), 'source filtering should only remove disabled local result types').toEqual(['bookmark', 'googleSuggest', 'newtab', 'directUrl']);
-    expect(filterSearchSuggestionsBySourceTypes(sourceRows, []).map((item) => item.type), 'no chosen sources should remove every local result type').toEqual(['googleSuggest', 'newtab', 'directUrl']);
   });
 
   it("does not collapse search engine suggestions by host", () => {

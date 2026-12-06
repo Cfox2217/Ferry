@@ -2,7 +2,7 @@
 // how modifier keys change the action, and whether a new slate needs a full
 // render or only new highlights.
 import { getDefaultTabDisposition } from '../navigation-disposition';
-import type { SiteSearchProvider, SuggestionLike } from './types';
+import type { SuggestionLike } from './types';
 
 type SearchAction = 'switch' | 'search' | 'open' | 'openNewTab' | 'openBackgroundTab' | 'openSplitView' | 'go';
 
@@ -21,13 +21,6 @@ interface OpenModifiers {
   currentTabByDefault?: boolean;
 }
 
-// A provider as rows carry it; command rows add display fields.
-interface DisplayedProvider extends Partial<SiteSearchProvider> {
-  label?: string;
-  displayName?: string;
-  favicon?: string;
-}
-
 // A row as the suggestion list shows it.
 interface DisplayedSuggestion extends SuggestionLike {
   favicon?: string;
@@ -37,7 +30,6 @@ interface DisplayedSuggestion extends SuggestionLike {
   commandText?: string;
   // The other words that type a command row's command.
   commandAliases?: string[];
-  provider?: DisplayedProvider | null;
   searchQuery?: string;
   forceSearch?: boolean;
   nextMode?: string;
@@ -80,7 +72,6 @@ interface ActionContextOptions {
   primaryHighlightIndex?: number;
   primaryHighlightReason?: string;
   onlyKeywordSuggestions?: boolean;
-  mergedProvider?: { key?: string } | null;
 }
 
 type SuggestionUpdateKind = 'highlight' | 'content' | 'append' | 'structure';
@@ -93,12 +84,6 @@ interface UpdateKindOptions {
   lastRenderedActionContextKey?: string;
   includeDebugReasons?: boolean;
 }
-
-const SITE_SEARCH_TYPES = new Set([
-  'siteSearch',
-  'inlineSiteSearch',
-  'siteSearchPrompt'
-]);
 
 const COMMAND_SUGGESTION_TYPES = new Set([
   'commandNewTab',
@@ -113,8 +98,6 @@ const COMMAND_SUGGESTION_TYPES = new Set([
 ]);
 
 const PRIMARY_ACTION_REASONS = new Set<string>([
-  'topSite',
-  'inline',
   'autocomplete',
   'currentOpenTab'
 ]);
@@ -124,10 +107,6 @@ function isDirectNavigationSuggestion(suggestion: MaybeSuggestion): boolean {
     suggestion &&
     (suggestion.type === 'directUrl' || suggestion.type === 'browserPage')
   );
-}
-
-function isSiteSearchSuggestion(suggestion: MaybeSuggestion): boolean {
-  return Boolean(suggestion && SITE_SEARCH_TYPES.has(String(suggestion.type)));
 }
 
 function getVisitButtonAction(suggestion: MaybeSuggestion, options?: { shouldSwitchMatchedTab?: boolean } | null): SearchAction | null {
@@ -143,9 +122,6 @@ function getVisitButtonAction(suggestion: MaybeSuggestion, options?: { shouldSwi
   }
   if (config.shouldSwitchMatchedTab) {
     return 'switch';
-  }
-  if (isSiteSearchSuggestion(suggestion)) {
-    return 'search';
   }
   if (isDirectNavigationSuggestion(suggestion)) {
     return 'open';
@@ -274,10 +250,6 @@ function shouldShowVisitButton(
   return !(isActive && model.hasActionTags);
 }
 
-function getProviderKey(provider: { key?: string } | null | undefined): string {
-  return provider && provider.key ? String(provider.key) : '';
-}
-
 // What decides the primary row's actions; a change means the rows need
 // their action tags rendered again.
 function getActionContextKey(options?: ActionContextOptions | null): string {
@@ -290,46 +262,15 @@ function getActionContextKey(options?: ActionContextOptions | null): string {
     Number.isInteger(config.primaryHighlightIndex) ? String(config.primaryHighlightIndex) : '-1',
     String(config.primaryHighlightReason || ''),
     config.onlyKeywordSuggestions ? 'keyword' : 'mixed',
-    getProviderKey(config.mergedProvider),
     primarySuggestion && primarySuggestion.type ? String(primarySuggestion.type) : '',
     primarySuggestion && primarySuggestion.url ? String(primarySuggestion.url) : '',
-    getProviderKey(primarySuggestion && primarySuggestion.provider),
     matchedTabId
   ].join('|');
-}
-
-function getSuggestionProviderIdentity(suggestion: MaybeSuggestion): string {
-  const provider = suggestion && suggestion.provider;
-  if (!provider || typeof provider !== 'object') {
-    return '';
-  }
-  return String(
-    provider.key ||
-    provider.id ||
-    provider.template ||
-    provider.name ||
-    ''
-  );
 }
 
 // Everything a row shows; equal fingerprints render the same.
 function fingerprintText(value: unknown): string {
   return String(value || '');
-}
-
-// The provider fields a row shows, '' each when the row has no provider.
-function providerFingerprint(provider: DisplayedProvider | null): string[] {
-  if (!provider) {
-    return ['', '', '', '', '', ''];
-  }
-  return [
-    fingerprintText(provider.name),
-    fingerprintText(provider.label),
-    fingerprintText(provider.displayName),
-    fingerprintText(provider.action),
-    fingerprintText(provider.template),
-    fingerprintText(provider.icon || provider.favicon)
-  ];
 }
 
 function debugReasonsFingerprint(suggestion: NonNullable<MaybeSuggestion>, includeDebugReasons: boolean): string[] {
@@ -347,17 +288,11 @@ function getSuggestionPresentationFingerprint(
     return '';
   }
   const config = options || {};
-  const provider = suggestion.provider && typeof suggestion.provider === 'object'
-    ? suggestion.provider
-    : null;
   return JSON.stringify([
     ...[suggestion.type, suggestion.title, suggestion.url, suggestion.favicon, suggestion.path, suggestion.detail]
       .map(fingerprintText),
     suggestion.recommended === true,
     fingerprintText(suggestion.commandText),
-    suggestion.isTopSite === true,
-    getSuggestionProviderIdentity(suggestion),
-    ...providerFingerprint(provider),
     fingerprintText(suggestion.searchQuery),
     suggestion.forceSearch === true,
     String(suggestion._xMatchedTabId ?? ''),
@@ -369,7 +304,7 @@ function getSuggestionPresentationFingerprint(
 
 // Which row a suggestion is, across slates.
 // What a row is about, after its type: its URL, command, query or title.
-function getContentIdentity(type: string, suggestion: NonNullable<MaybeSuggestion>, providerIdentity: string): string {
+function getContentIdentity(type: string, suggestion: NonNullable<MaybeSuggestion>, searchQuery: string): string {
   const url = String(suggestion.url || '');
   if (url) {
     return `${type}:url:${url}`;
@@ -378,9 +313,8 @@ function getContentIdentity(type: string, suggestion: NonNullable<MaybeSuggestio
   if (commandText) {
     return `${type}:command:${commandText}`;
   }
-  const searchQuery = String(suggestion.searchQuery || '');
-  if (providerIdentity || searchQuery) {
-    return `${type}:provider:${providerIdentity}:query:${searchQuery}`;
+  if (searchQuery) {
+    return `${type}:query:${searchQuery}`;
   }
   return `${type}:title:${String(suggestion.title || '')}`;
 }
@@ -398,11 +332,7 @@ function getSuggestionStructureIdentity(suggestion: MaybeSuggestion): string {
   if (type === 'directUrl' || type === 'newtab') {
     return `${type}:query-action`;
   }
-  const providerIdentity = getSuggestionProviderIdentity(suggestion);
-  if (SITE_SEARCH_TYPES.has(type)) {
-    return `${type}:provider:${providerIdentity || 'default'}`;
-  }
-  return getContentIdentity(type, suggestion, providerIdentity);
+  return getContentIdentity(type, suggestion, String(suggestion.searchQuery || ''));
 }
 
 function hasSameSuggestionSequence(

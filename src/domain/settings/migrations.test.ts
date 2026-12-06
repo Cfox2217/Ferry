@@ -5,7 +5,7 @@ import type { SettingsMigration, SettingsSnapshot } from './migrations';
 import { OVERLAY_FONT_KEYS } from './overlay-panel';
 import { BROWSER_SYNC_KEYS } from './registry';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
-import { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BING_CACHE_KEYS } from './removed';
+import { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS } from './removed';
 import { settingsSchemaVersion } from './sync-state';
 import { AI_SEARCH_LOCAL, AI_SEARCH_SYNC, BOOKMARK_TOPBAR_SYNC, LANGUAGE_MESSAGES_CACHE, LEGACY_ICON_CACHES, OVERLAY_FONT_SYNC, SHARED_SYNC_PREFERENCES } from '../../../tests/fakes/older-device-settings';
 
@@ -37,11 +37,12 @@ describe('settings migrations', () => {
     expect(plan.patch.sync.set).toEqual({});
     expect(plan.patch.local.set).toEqual({});
     expect(new Set(plan.patch.sync.remove)).toEqual(new Set([
-      LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_SYNC_KEYS, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...OVERLAY_FONT_KEYS, NEWTAB_GLASS_THEME_KEY
+      LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_SYNC_KEYS, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...OVERLAY_FONT_KEYS, NEWTAB_GLASS_THEME_KEY,
+      ...REMOVED_SITE_SEARCH_KEYS
     ]));
     expect(new Set(plan.patch.local.remove)).toEqual(new Set([
       LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_LOCAL_KEYS, ...LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY,
-      ...REMOVED_BING_CACHE_KEYS
+      ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS
     ]));
     Object.keys(SHARED_SYNC_PREFERENCES).forEach((key) => {
       expect(plan.patch.sync.remove).not.toContain(key);
@@ -51,21 +52,25 @@ describe('settings migrations', () => {
   it('skips what a device already ran and changes nothing on a current device', () => {
     const partial = planSettingsMigrations(3, EMPTY);
     expect(partial.version).toBe(SETTINGS_SCHEMA_VERSION);
-    expect(partial.patch.local.remove.slice().sort()).toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS].sort());
+    expect(partial.patch.local.remove.slice().sort())
+      .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS].sort());
+    expect(partial.patch.sync.remove.slice().sort())
+      .toEqual([NEWTAB_GLASS_THEME_KEY, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...OVERLAY_FONT_KEYS, ...REMOVED_SITE_SEARCH_KEYS].sort());
     expect(planSettingsMigrations(SETTINGS_SCHEMA_VERSION, EMPTY).patch).toEqual({ sync: { set: {}, remove: [] }, local: { set: {}, remove: [] } });
   });
 
   it('turns a material held light or dark into the New Tab\'s own theme with the glass not adapting', () => {
     const held = planSettingsMigrations(5, { sync: { [NEWTAB_GLASS_THEME_KEY]: 'dark', [newtabGlassStyle.key]: 'liquid' }, local: {} });
+    const glassKeyRemove = [NEWTAB_GLASS_THEME_KEY, ...REMOVED_SITE_SEARCH_KEYS];
     expect(held.patch.sync).toEqual({
       set: { [newtabGlassAdaptive.key]: false, [newtabThemeMode.key]: 'dark', [newtabThemeScope.key]: 'home' },
-      remove: [NEWTAB_GLASS_THEME_KEY]
+      remove: glassKeyRemove
     });
     // Without a glass material the held theme never showed, so the page keeps its own.
     const unused = planSettingsMigrations(5, { sync: { [NEWTAB_GLASS_THEME_KEY]: 'light' }, local: {} });
-    expect(unused.patch.sync).toEqual({ set: { [newtabGlassAdaptive.key]: false }, remove: [NEWTAB_GLASS_THEME_KEY] });
+    expect(unused.patch.sync).toEqual({ set: { [newtabGlassAdaptive.key]: false }, remove: glassKeyRemove });
     const following = planSettingsMigrations(5, { sync: { [NEWTAB_GLASS_THEME_KEY]: 'follow', [newtabGlassStyle.key]: 'frosted' }, local: {} });
-    expect(following.patch.sync).toEqual({ set: {}, remove: [NEWTAB_GLASS_THEME_KEY] });
+    expect(following.patch.sync).toEqual({ set: {}, remove: glassKeyRemove });
   });
 
   it('converts a held material kept on this device as well as one in browser sync', () => {
@@ -77,8 +82,8 @@ describe('settings migrations', () => {
       [newtabGlassAdaptive.key]: false, [newtabThemeMode.key]: 'light', [newtabThemeScope.key]: 'home'
     });
     expect(plan.patch.local.remove.slice().sort())
-      .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS].sort());
-    expect(plan.patch.sync).toEqual({ set: {}, remove: [NEWTAB_GLASS_THEME_KEY] });
+      .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS].sort());
+    expect(plan.patch.sync).toEqual({ set: {}, remove: [NEWTAB_GLASS_THEME_KEY, ...REMOVED_SITE_SEARCH_KEYS] });
     expect(getSettingsMigrationReads(SETTINGS_MIGRATIONS.filter((migration) => migration.version === 6)).local)
       .toEqual([NEWTAB_GLASS_THEME_KEY, newtabGlassStyle.key]);
   });

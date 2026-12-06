@@ -1,10 +1,8 @@
-// Starting and leaving a site search or a local scope: the mode, the empty
-// input, the tag before it and the answers on their way. Both search panels
-// run these one set of actions; a surface only says how it themes the tag,
-// and clears its rows when told the rows no longer apply.
-import { getShownSearchResultSourceTypes } from '../../domain/settings/search';
-import type { SettingsStore } from '../../platform/settings-store';
-import type { InputModeProvider, InputModeTheme } from '../search/input-mode/types';
+// Starting and leaving the bookmark scope: the mode, the empty input, the
+// tag before it and the answers on their way. Both search panels run these
+// one set of actions; a surface only says how it themes the tag, and clears
+// its rows when told the rows no longer apply.
+import type { InputModeTheme } from '../search/input-mode/types';
 import type { InputModeController } from '../search/search-input-mode';
 import type { SearchAutocomplete } from './autocomplete';
 import { getLocalSearchScopeIconName, getLocalSearchScopeLabel } from './labels';
@@ -14,8 +12,6 @@ import type { SearchQuery } from './search-query';
 import type { SuggestionSource } from './suggestion-source';
 import { createEventBus } from '../state/events';
 
-type TagOptions = Parameters<InputModeController['setProviderPrefix']>[2];
-
 interface ModeActivationOptions {
   // Keep the rows shown, as when a mode comes back with its results.
   preserveResults?: boolean;
@@ -23,64 +19,35 @@ interface ModeActivationOptions {
 }
 
 // What differs per surface.
-interface SearchModeSurface<Provider> {
+interface SearchModeSurface {
   getInput(): HTMLInputElement | null;
-  getModeController(): Pick<InputModeController, 'setProviderPrefix' | 'setPrefixText' | 'clearProviderPrefix' | 'updateLayout'> | null;
+  getModeController(): Pick<InputModeController, 'setPrefixText' | 'clearProviderPrefix' | 'updateLayout'> | null;
   defaultTheme: InputModeTheme;
-  // The tag's theme until the provider's own has loaded.
-  getImmediateTheme(provider: Provider): InputModeTheme;
-  getThemeForProvider(provider: Provider): Promise<InputModeTheme | null | undefined>;
 }
 
-interface SearchModeActionsOptions<Provider> {
-  settings: Pick<SettingsStore, 'get'>;
+interface SearchModeActionsOptions {
   locale: SearchLocale;
-  mode: SearchMode<Provider>;
+  mode: SearchMode;
   query: SearchQuery;
   autocomplete: Pick<SearchAutocomplete, 'clear'>;
   // Stops the answers on their way when the mode changes.
   source: Pick<SuggestionSource, 'cancel'>;
-  surface: SearchModeSurface<Provider>;
+  surface: SearchModeSurface;
 }
 
-class SearchModeActions<Provider extends InputModeProvider> {
-  private readonly options: SearchModeActionsOptions<Provider>;
-  // `enteringSite`: a site search is about to start (the overlay drops a
-  // pending open tabs tag). `resultsCleared`: the new mode's rows replace
-  // the ones shown; the surface clears them. `resultsInvalidated`: a mode
-  // left while keeping the query, so the shown rows belong to the old mode.
-  readonly events = createEventBus<{ enteringSite: null; resultsCleared: null; resultsInvalidated: null }>();
+class SearchModeActions {
+  private readonly options: SearchModeActionsOptions;
+  // `resultsCleared`: the new mode's rows replace the ones shown; the
+  // surface clears them. `resultsInvalidated`: a mode left while keeping the
+  // query, so the shown rows belong to the old mode.
+  readonly events = createEventBus<{ resultsCleared: null; resultsInvalidated: null }>();
 
-  constructor(options: SearchModeActionsOptions<Provider>) {
+  constructor(options: SearchModeActionsOptions) {
     this.options = options;
   }
 
-  readonly activateSiteSearch = (provider: Provider | null | undefined, activation?: ModeActivationOptions | null): void => {
-    if (!provider) {
-      return;
-    }
-    const { mode, surface } = this.options;
-    const config = activation || {};
-    this.events.emit('enteringSite', null);
-    if (config.preserveResults === true) {
-      this.options.source.cancel();
-    }
-    mode.enterSite(provider);
-    this.emptyInput();
-    this.setSiteSearchPrefix(provider, surface.getImmediateTheme(provider), { animate: config.animatePrefix !== false });
-    void surface.getThemeForProvider(provider).then((theme) => {
-      if (mode.site === provider) {
-        this.setSiteSearchPrefix(provider, theme);
-      }
-    });
-    if (config.preserveResults !== true) {
-      this.events.emit('resultsCleared', null);
-    }
-  };
-
-  // False when the scope's source is off.
   readonly activateLocalSearchScope = (scope: ActiveLocalScope | null | undefined, activation?: ModeActivationOptions | null): boolean => {
-    if (!scope || !getShownSearchResultSourceTypes(this.options.settings).includes(scope.sourceType)) {
+    if (!scope || scope.sourceType !== 'bookmark') {
       return false;
     }
     this.options.source.cancel();
@@ -93,16 +60,6 @@ class SearchModeActions<Provider extends InputModeProvider> {
     return true;
   };
 
-  readonly clearSiteSearch = (): void => {
-    if (!this.options.mode.site) {
-      return;
-    }
-    this.options.mode.leaveSite();
-    this.clearSiteSearchPrefix();
-    this.options.autocomplete.clear();
-    this.events.emit('resultsInvalidated', null);
-  };
-
   // False when no scope was active.
   readonly clearLocalSearchScope = (): boolean => {
     if (!this.options.mode.local) {
@@ -110,17 +67,10 @@ class SearchModeActions<Provider extends InputModeProvider> {
     }
     this.options.source.cancel();
     this.options.mode.leaveLocal();
-    this.clearSiteSearchPrefix();
+    this.clearScopePrefix();
     this.options.autocomplete.clear();
     this.events.emit('resultsInvalidated', null);
     return true;
-  };
-
-  readonly setSiteSearchPrefix = (provider: Provider | null, theme?: InputModeTheme | null, tagOptions?: TagOptions): void => {
-    const controller = this.options.surface.getModeController();
-    if (controller) {
-      controller.setProviderPrefix(provider, theme, tagOptions);
-    }
   };
 
   readonly setLocalSearchScopePrefix = (scope: ActiveLocalScope | null): void => {
@@ -131,19 +81,19 @@ class SearchModeActions<Provider extends InputModeProvider> {
     controller.setPrefixText(getLocalSearchScopeLabel(this.options.locale, scope), this.options.surface.defaultTheme, {
       animate: true,
       iconName: getLocalSearchScopeIconName(scope.sourceType),
-      menuIconName: scope.sourceType === 'topSite' ? 'star' : scope.sourceType,
+      menuIconName: scope.sourceType,
       modeId: `local:${scope.sourceType}`
     });
   };
 
-  readonly clearSiteSearchPrefix = (): void => {
+  readonly clearScopePrefix = (): void => {
     const controller = this.options.surface.getModeController();
     if (controller) {
       controller.clearProviderPrefix();
     }
   };
 
-  readonly updateSiteSearchPrefixLayout = (): void => {
+  readonly updateScopePrefixLayout = (): void => {
     const controller = this.options.surface.getModeController();
     if (controller) {
       controller.updateLayout();

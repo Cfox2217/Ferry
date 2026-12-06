@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as settings from '../domain/settings';
 import { LANGUAGE_MESSAGES_KEY } from '../domain/settings/removed';
-import { siteSearchIconCache } from '../domain/settings/search';
 import { bootWorker } from '../../tests/fakes/worker';
 
 // The worker keeps settings on this device: nothing is copied into browser
@@ -24,16 +23,6 @@ describe('worker startup settings', () => {
         .toEqual(['fade', 'top', false]);
       expect(Object.hasOwn(sync, settings.overlayEnterAnimation.key)).toBe(false);
       expect(Object.hasOwn(sync, settings.bookmarkViewMode.key)).toBe(false);
-    });
-  });
-});
-
-describe('worker startup site search icons', () => {
-  it('warms the provider icons as soon as it starts, from the canonical icon cache', async () => {
-    const fake = await bootWorker();
-    await vi.waitFor(() => {
-      const readKeys = fake.storage.local.get.mock.calls.flatMap(([keys]) => (Array.isArray(keys) ? keys : [keys]));
-      expect(readKeys).toContain(siteSearchIconCache.key);
     });
   });
 });

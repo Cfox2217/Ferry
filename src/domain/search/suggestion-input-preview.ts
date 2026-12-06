@@ -18,7 +18,7 @@ interface PreviewSuggestion {
 }
 
 // Rows that open a page whose address Tab can take.
-const PAGE_ROW_TYPES = new Set(['history', 'bookmark', 'topSite', 'browserPage']);
+const PAGE_ROW_TYPES = new Set(['bookmark', 'browserPage']);
 
 // The query a row puts in the input, or '' for a row that keeps what was
 // typed (pages, tabs, commands, the search action itself).

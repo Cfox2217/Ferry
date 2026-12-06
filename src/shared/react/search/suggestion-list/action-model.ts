@@ -15,10 +15,6 @@ export function getSuggestionUrlLineText(
   options: NormalizedOptions,
   suggestion: Suggestion
 ): string {
-  // Help center pages show the section or passage that matched instead of their address.
-  if (suggestion.type === 'helpArticle') {
-    return String(suggestion.detail || '');
-  }
   const rawUrl = String(suggestion.url || '').trim();
   if (!rawUrl) {
     return '';
@@ -110,15 +106,6 @@ export function getActionLabel(
 ): string {
   const options = runtime.options;
   if (action === 'search') {
-    const provider = suggestion.provider;
-    if (provider && options.isAiSiteSearchProvider(provider)) {
-      const site = options.getSiteSearchDisplayName(provider);
-      return options.formatMessage(
-        'action_open_ai_web',
-        '打开 {site} 网页版',
-        { site }
-      );
-    }
     return options.t('action_search', '搜索');
   }
   const labels: Record<string, [string, string]> = {

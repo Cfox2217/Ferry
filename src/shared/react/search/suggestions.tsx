@@ -1,6 +1,5 @@
 import { Fragment } from 'react';
 import { flushSync } from 'react-dom';
-import { createHelpPassageCard, isHelpPassage } from './help-passage-card';
 import type {
   NormalizedOptions,
   SuggestionsViewOptions,
@@ -17,10 +16,9 @@ import {
   normalizeOptions,
   createQueryStore
 } from './suggestion-list/surface-options';
-import { getHighlightedParts } from './suggestion-list/highlight';
 import { SearchSuggestionRow } from './suggestion-list/search-suggestion-row';
 import { OpenTabRow } from './suggestion-list/open-tab-row';
-import { EmptyState, getHelpGroupCaptionStart } from './suggestion-list/empty-state';
+import { EmptyState } from './suggestion-list/empty-state';
 import { queryHtmlTags } from '../../dom-lookup';
 import { createStore } from '../../state/store';
 export type {
@@ -176,18 +174,11 @@ function SuggestionRows({ runtime, payload, suggestions, renderKeys, refs, simpl
   simpleMode: boolean;
   getFingerprint(suggestion: Suggestion): string;
 }) {
-  const { options } = runtime;
   const primaryHighlightIndex = Number.isInteger(payload.primaryHighlightIndex) ? Number(payload.primaryHighlightIndex) : -1;
   return suggestions.map((suggestion, index) => {
-    const caption = getHelpGroupCaptionStart(suggestions, index);
     const isPrimary = index === primaryHighlightIndex;
     return (
       <Fragment key={renderKeys[index]}>
-        {caption && (
-          <div className={surfaceClass(options, 'x-nt-suggestion-caption')} role="presentation">
-            {options.t(caption[0], caption[1])}
-          </div>
-        )}
         <SearchSuggestionRow
           runtime={runtime}
           suggestionRef={refs[index]}
@@ -195,7 +186,6 @@ function SuggestionRows({ runtime, payload, suggestions, renderKeys, refs, simpl
           index={index}
           isPrimary={isPrimary}
           primaryHighlightReason={payload.primaryHighlightReason || 'none'}
-          isMergedHighlight={Boolean(payload.mergedProvider && payload.primarySuggestion === suggestion && isPrimary)}
           onlyKeywordSuggestions={Boolean(payload.onlyKeywordSuggestions)}
           last={index === suggestions.length - 1}
           simpleMode={simpleMode}
@@ -216,7 +206,6 @@ class SuggestionsView implements SuggestionsViewController {
   private readonly options: NormalizedOptions;
   private readonly runtime: SuggestionsRuntime;
   private readonly tabBatches: IdleBatches;
-  private readonly helpPassage: ReturnType<typeof createHelpPassageCard>;
   private readonly getStructureIdentity: StructureIdentity;
   private readonly getPresentationFingerprint: PresentationFingerprint;
   private readonly unsubscribes: Array<() => void>;
@@ -230,22 +219,12 @@ class SuggestionsView implements SuggestionsViewController {
     options.container.setAttribute('data-react-island', 'suggestions');
     this.lastSimpleModeEnabled = options.isSimpleModeEnabled();
     this.tabBatches = new IdleBatches(options.document.defaultView);
-    this.helpPassage = createHelpPassageCard({
-      document: options.document,
-      getHost: rawOptions.getHelpPassageHost || (() => options.document.body),
-      getList: () => options.container,
-      highlight: (text) => getHighlightedParts(options, text, queryStore.getSnapshot())
-    });
-    options.container.addEventListener('scroll', () => this.helpPassage.place(), { passive: true });
     this.runtime = {
       options,
       queryStore,
       listState: createStore({ hoveredIndex: -1 })
     };
-    // A help center row shows its passage while hovered or selected.
     this.unsubscribes = [
-      options.selection.store.subscribe(() => this.syncHelpPassage()),
-      this.runtime.listState.subscribe(() => this.syncHelpPassage()),
       options.list.subscribe(() => this.drawShown(options.list.getSnapshot().shown))
     ];
     // A list made after its owner set what it shows draws that at once.
@@ -311,7 +290,6 @@ class SuggestionsView implements SuggestionsViewController {
     syncLatestSuggestionMetadata(options, suggestions);
     this.lastRenderWasSuggestions = true;
     this.lastSimpleModeEnabled = simpleMode;
-    this.syncHelpPassage();
   }
 
   // Draws the open tabs: the first batch now, the rest in idle time.
@@ -355,7 +333,6 @@ class SuggestionsView implements SuggestionsViewController {
     const { options } = this;
     this.tabBatches.cancel();
     options.hideTopActionTooltip();
-    this.helpPassage.hide();
     this.options.portals.show(this.options.container, null);
     this.lastRenderWasSuggestions = false;
     this.suggestionValueRefs.clear();
@@ -372,7 +349,6 @@ class SuggestionsView implements SuggestionsViewController {
     this.tabBatches.cancel();
     this.unsubscribes.forEach((unsubscribe) => unsubscribe());
     options.hideTopActionTooltip();
-    this.helpPassage.destroy();
     this.options.portals.remove(this.options.container);
     this.destroyed = true;
     this.lastRenderWasSuggestions = false;
@@ -392,22 +368,6 @@ class SuggestionsView implements SuggestionsViewController {
   };
 
   readonly getItems = () => this.options.items;
-
-  // A help center result shows its passage while it is hovered, or picked with the arrow keys.
-  private syncHelpPassage(): void {
-    if (this.destroyed) {
-      return;
-    }
-    const { items, selection } = this.options;
-    const hovered = items[this.runtime.listState.getSnapshot().hoveredIndex];
-    const row = hovered || items[selection.store.getSnapshot().selectedIndex];
-    const suggestion = row?._xSuggestion;
-    if (!row || suggestion?.type !== 'helpArticle' || !isHelpPassage(suggestion.context)) {
-      this.helpPassage.hide();
-      return;
-    }
-    this.helpPassage.show(row, suggestion.context, { delay: Boolean(hovered) });
-  }
 
   private renderEmpty(payload: SuggestionsRenderPayload): void {
     const { options } = this;

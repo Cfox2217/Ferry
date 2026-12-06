@@ -15,7 +15,7 @@ import { getNow, normalizeSearchSelectionQuery } from './selection-stats';
 import { getSearchDirectNavigationAdjustment } from './navigation-signals';
 
 // What a ranking pass scores: a browser page, with the source it came from.
-type ScoredItem = Pick<BrowserItem, 'url' | 'title' | 'lastVisitTime' | 'visitCount' | 'typedCount' | 'type' | 'isTopSite'>;
+type ScoredItem = Pick<BrowserItem, 'url' | 'title' | 'lastVisitTime' | 'visitCount' | 'typedCount' | 'type'>;
 
 // Selection stats as they come from storage; read defensively.
 interface StoredSelectionStats {
@@ -50,7 +50,7 @@ function scoreVisits(item: ScoredItem, now: number): number {
   return score;
 }
 
-const SOURCE_BASE_SCORES: Readonly<Record<string, number>> = Object.freeze({ bookmark: 12, history: 4, topSite: 6 });
+const SOURCE_BASE_SCORES: Readonly<Record<string, number>> = Object.freeze({ bookmark: 12 });
 
 function scoreSource(sourceType: string, intentType: unknown): number {
   const base = Object.prototype.hasOwnProperty.call(SOURCE_BASE_SCORES, sourceType) ? SOURCE_BASE_SCORES[sourceType] : 0;
@@ -155,12 +155,6 @@ function getSearchSuggestionSourceRank(suggestion: SuggestionLike | null | undef
   }
   if (suggestion.type === 'bookmark') {
     return 3;
-  }
-  if (suggestion.type === 'history') {
-    return 2;
-  }
-  if (suggestion.type === 'topSite' || suggestion.isTopSite) {
-    return 1;
   }
   return 0;
 }

@@ -8,8 +8,7 @@ interface ScrollToTargetOptions {
 }
 
 const TARGET_ELEMENT_IDS: Readonly<Record<string, string>> = Object.freeze({
-  'document-pip': '_x_extension_document_pip_row_2026_unique_',
-  'site-search-ai': '_x_extension_site_search_ai_group_2026_unique_'
+  'document-pip': '_x_extension_document_pip_row_2026_unique_'
 });
 
 // Points the eye at the row a deep link opened, e.g. the web clip switch

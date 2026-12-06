@@ -6,7 +6,6 @@ import { getExtensionResourceUrl } from '../../platform/extension-url';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
 import * as BundledIcons from '../../domain/favicon/shortcut-favicon/bundled-icons';
 import * as FaviconCanonical from '../../domain/favicon/canonical';
-import * as SearchSiteSearchProviders from '../../domain/search/utils/site-search-providers';
 import * as ShortcutNormalize from '../../domain/shortcuts/normalize';
 import { getShortcutUrl, isShortcutFolder } from '../../domain/shortcuts/normalize';
 import { isRecord } from '../../platform/storage-call';
@@ -236,9 +235,7 @@ function createShortcutFavicons(deps: ShortcutFaviconsDeps) {
 
   function getShortcutDialogBuiltinIconUrl(url: unknown): string {
     const pageUrl = ShortcutNormalize.normalizeShortcutUrl(url);
-    const assetPath = BundledIcons.getBundledShortcutIconAssetPath(
-      pageUrl, SearchSiteSearchProviders.getDefaultSiteSearchProviders()
-    );
+    const assetPath = BundledIcons.getBundledShortcutIconAssetPath(pageUrl);
     return assetPath ? getExtensionResourceUrl(assetPath) : '';
   }
 

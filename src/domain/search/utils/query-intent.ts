@@ -18,7 +18,6 @@ interface IntentItem {
   url?: string;
   title?: string;
   type?: string;
-  isTopSite?: boolean;
 }
 
 type QueryTextContext = Pick<SearchQueryContext, 'queryLower'> &
@@ -323,8 +322,8 @@ function isRootCategory(category: string): boolean {
   return category === 'site-root' || category === 'repo-root';
 }
 
-// Site roots, sections, landing pages and docs rank up, more so as top sites.
-function getPageKindAdjustment(info: SearchClusterInfo, isTopSite: boolean): number {
+// Site roots, sections, landing pages and docs rank up.
+function getPageKindAdjustment(info: SearchClusterInfo): number {
   let adjustment = 0;
   if (isRootCategory(info.category)) {
     adjustment += 18;
@@ -332,13 +331,6 @@ function getPageKindAdjustment(info: SearchClusterInfo, isTopSite: boolean): num
     adjustment += 8;
   } else if (info.category === 'landing' || info.category === 'docs') {
     adjustment += 10;
-  }
-  if (isTopSite) {
-    if (isRootCategory(info.category)) {
-      adjustment += 20;
-    } else {
-      adjustment += info.category === 'section' || info.category === 'landing' ? 10 : 4;
-    }
   }
   return adjustment;
 }
@@ -368,7 +360,7 @@ function getPageDepthPenalty(info: SearchClusterInfo, querySet: ReadonlySet<stri
 
 // With two or more terms: a page matching all of them ranks up, a
 // representative page missing some ranks down.
-function getCoverageAdjustment(info: SearchClusterInfo, isTopSite: boolean, coverageStats: SearchTermCoverage | null | undefined): number {
+function getCoverageAdjustment(info: SearchClusterInfo, coverageStats: SearchTermCoverage | null | undefined): number {
   if (!coverageStats || coverageStats.total < 2) {
     return 0;
   }
@@ -382,8 +374,7 @@ function getCoverageAdjustment(info: SearchClusterInfo, isTopSite: boolean, cove
   if (!isRepresentativePage) {
     return 0;
   }
-  const topSitePenalty = isTopSite && info.category !== 'repo-root' ? 6 : 0;
-  return -Math.min(36, coverageStats.missingCount * 18) - topSitePenalty;
+  return -Math.min(36, coverageStats.missingCount * 18);
 }
 
 function getSearchSuggestionCategoryAdjustment(
@@ -397,10 +388,9 @@ function getSearchSuggestionCategoryAdjustment(
   const info = getSearchSuggestionClusterInfo(item.url);
   const queryTerms = context && context.queryTerms;
   const querySet = new Set(Array.isArray(queryTerms) ? queryTerms : []);
-  const isTopSite = item.type === 'topSite' || Boolean(item.isTopSite);
-  return getPageKindAdjustment(info, isTopSite) -
+  return getPageKindAdjustment(info) -
     getPageDepthPenalty(info, querySet, Boolean(context && context.hasSettingsIntent)) +
-    getCoverageAdjustment(info, isTopSite, coverageStats);
+    getCoverageAdjustment(info, coverageStats);
 }
 
 function getOwnExtensionUtilityPenalty(

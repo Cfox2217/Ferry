@@ -1,7 +1,6 @@
 // The panel's session and looks: the favicon policy and runtime, the panel
 // session (mount host, removal, key router and reveal gate), result
-// activation, the panel's theme from the page, the site search provider icons
-// and the suggestion themes.
+// activation, the panel's theme from the page, and the suggestion themes.
 import { buildTheme, defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { parseCssColor } from '../../../domain/color';
 import * as LumnoOverlayFaviconView from '../../dom/favicon-view';
@@ -9,7 +8,6 @@ import * as PANEL_FAVICON_POLICY from '../../panel/favicon-policy';
 import * as PANEL_PANEL_SESSION from '../../panel/panel-session';
 import * as PANEL_PANEL_THEME from '../../panel/panel-theme';
 import * as PANEL_RESULT_ACTIVATION from '../../panel/result-activation';
-import * as PANEL_SITE_SEARCH_PROVIDERS from '../../panel/site-search-providers';
 import * as PANEL_SUGGESTION_THEMES from '../../panel/suggestion-themes';
 import { themeColorCache, themeHostCache } from '../../../shared/favicon/theme-caches';
 import * as FaviconDecisionLog from '../../../domain/favicon/decision-log';
@@ -42,7 +40,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     pauseOverlayAntiTranslateObserverForScroll,
     stopOverlayAntiTranslateObserver
   } = deps.core;
-  const { colorScheme, siteSearchIconCache, siteSearchRunner, suggestionSource } = deps.core;
+  const { colorScheme, suggestionSource } = deps.core;
 
   const logOverlayFaviconDecision = FaviconDecisionLog.createFaviconDecisionLogger({ surface: 'overlay' });
 
@@ -159,24 +157,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
   });
 
   const {
-    openSiteSearchProviderQuery,
-    getProviderIcon,
-    toPageRenderableIconUrl,
-    getPageRenderableProviderIcon
-  } = PANEL_SITE_SEARCH_PROVIDERS.createSiteSearchProviders({
-    siteSearchRunner,
-    favicons: faviconRuntime,
-    resultActivation,
-    finishOverlayResultActivation,
-    getOverlayFaviconUrlResolver,
-    siteSearchIconCache,
-    faviconDataCache
-  });
-
-  const {
     getBrandAccentForUrl,
-    getProviderThemeHost,
-    getThemeForProvider,
     getThemeForSuggestion,
     getImmediateThemeForSuggestion,
     applyThemeVariables,
@@ -194,7 +175,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     defaultAccentColor,
     shouldBlockOverlayFaviconForHost,
     faviconDataCache,
-    getProviderIcon,
     getThemeForMode
   });
 
@@ -251,11 +231,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     getOverlayFaviconUrlResolver,
     getOverlayMountHost,
     getPageFaviconCandidateUrl,
-    getPageRenderableProviderIcon,
-    getProviderIcon,
-    getProviderThemeHost,
     getThemeForMode,
-    getThemeForProvider,
     getThemeForSuggestion,
     invalidatePageTheme,
     isLoadingSessionTracked,
@@ -266,7 +242,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     limitOverlaySuggestionsForDisplay,
     normalizeSearchResultDisplayLimit,
     notifyOverlayLoadingSession,
-    openSiteSearchProviderQuery,
     panelThemeEvents,
     preloadThemeFromFavicon,
     removeOverlay,
@@ -275,8 +250,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     setOverlayMountVisibility,
     setOverlayStoredContextToken,
     shouldBlockOverlayFaviconForHost,
-    syncOverlayPageThemeObservation,
-    toPageRenderableIconUrl
+    syncOverlayPageThemeObservation
   };
 }
 

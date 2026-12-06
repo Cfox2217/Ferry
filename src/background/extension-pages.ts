@@ -86,12 +86,6 @@ function openExtensionOptionsPage(options?: PageOpenOptions | OpenCallback | nul
   });
 }
 
-function openSiteSearchOptionsPage(options?: PageOpenOptions | OpenCallback | null, callback?: OpenCallback | null): void {
-  const { openOptions, done } = readOpenArguments(options, callback);
-  openExtensionOptionsPage({ ...openOptions, hash: 'shortcuts' }, done);
-}
-
-
 function normalizeExtensionVersionTag(value: unknown): string {
   const version = String(value || '').trim();
   if (!version) {
@@ -288,7 +282,6 @@ export {
   openBookmarkManagerPage,
   openExtensionOptionsPage,
   openExtensionShortcutsPage,
-  openSiteSearchOptionsPage,
   openReleasePage
 };
 export type { OpenCallback, PageOpenOptions, ReleasePageOpen };

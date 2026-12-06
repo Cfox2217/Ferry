@@ -5,11 +5,9 @@
 import { createElement } from 'react';
 import * as SETTINGS from '../../domain/settings';
 import * as LumnoShortcutDisplay from '../../domain/shortcut-display';
-import * as ProviderStorage from '../../platform/provider-storage';
-import { getContextSettingsStore, readStoredSetting } from '../../platform/settings-store';
+import { getContextSettingsStore } from '../../platform/settings-store';
 import { createToastController } from '../../shared/react/toast';
 import * as LumnoTooltip from '../../shared/ui/tooltip';
-import { AggregateSearches } from '../features/aggregate-search/searches';
 import { APPEARANCE_TAB_SETTINGS } from '../features/appearance/appearance-tab';
 import { PageTheme } from '../features/appearance/page-theme';
 import { BLACKLIST_TAB_SETTINGS } from '../features/blacklist/blacklist-tab';
@@ -17,10 +15,7 @@ import { GENERAL_TAB_SETTINGS } from '../features/general/general-tab';
 import { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { loadExtensionLocaleMessages } from '../../shared/i18n/locale-messages';
 import { OptionsNavigation } from '../features/navigation/navigation';
-import { SEARCH_SOURCES_TAB_SETTINGS } from '../features/search-sources/search-sources-tab';
 import { BrowserCommands } from '../features/shortcuts/browser-commands';
-import { SiteSearchProviders } from '../features/site-search/providers';
-import { createSearchSourceOrderController } from '../options-search-source-order';
 import type { OptionsPage } from './context';
 import { createPageFeedback } from './feedback';
 import { notifyNewtab } from './notify-newtab';
@@ -58,47 +53,34 @@ function createPage(portals: PortalHost, host: HTMLElement) {
     console.warn(`[Lumno] Could not load ${what}.`, error);
     feedback.showToast(locale.t('toast_error', '操作失败，请重试。'), true);
   };
-  // The provider area holds the synced settings; the settings transfer and
-  // the aggregate searches' byte budget depend on which it is.
-  const providerStorage = ProviderStorage.getProviderStorage(chrome);
-  const siteSearchProviders = new SiteSearchProviders(settingsStore, showLoadError('site search providers'));
+  void showLoadError;
   const panelMotion = new PanelMotion();
   const navigation = new OptionsNavigation({
     win: window,
     doc: document,
-    cancelPanelMotion: () => panelMotion.cancel(),
-    onSearchSourcesOpened: () => void siteSearchProviders.refresh()
+    cancelPanelMotion: () => panelMotion.cancel()
   });
   const page: OptionsPage = {
     portals,
     settingsStore,
     locale,
     commands: new BrowserCommands(),
-    siteSearchProviders,
-    aggregateSearches: new AggregateSearches(settingsStore, providerStorage.runtime, showLoadError('aggregate searches')),
-    sourceOrder: createSearchSourceOrderController({
-      getMessage: locale.t,
-      showToast: feedback.showToast,
-      read: () => readStoredSetting(settingsStore, SETTINGS.searchSourceOrder),
-      write: (value) => settingsStore.set(SETTINGS.searchSourceOrder, SETTINGS.searchSourceOrder.parse(value))
-    }),
     pageTheme: new PageTheme(settingsStore, { doc: document, win: window, animatePanel: (mutate) => panelMotion.animate(mutate) }),
     showToast: feedback.showToast,
     notifyNewtab,
     hideTooltip: feedback.hideTooltip,
     bindTooltips: feedback.bindTooltips,
-    onSearchSourcesDrawn: () => navigation.scrollToPendingTarget(),
     getViewportTopInset: () => getTabsRowInset(host),
     isMacPlatform: LumnoShortcutDisplay.getNavigatorPlatform(navigator) === 'mac',
     browserFamily: document.documentElement.getAttribute('data-browser-family') || ''
   };
-  return { page, navigation, panelMotion, providerStorage };
+  return { page, navigation, panelMotion };
 }
 
 // Everything that follows storage, the browser or the address starts once
 // the root is drawn.
-function follow(page: OptionsPage, navigation: OptionsNavigation, providerStorage: ReturnType<typeof ProviderStorage.getProviderStorage>): void {
-  const { settingsStore, sourceOrder, commands } = page;
+function follow(page: OptionsPage, navigation: OptionsNavigation): void {
+  const { settingsStore, commands } = page;
   navigation.start();
   page.pageTheme.start();
   page.locale.follow();
@@ -108,27 +90,19 @@ function follow(page: OptionsPage, navigation: OptionsNavigation, providerStorag
   commands.follow(window, document);
   // The search shortcut falls back to another chord when the browser has none.
   settingsStore.subscribe(SETTINGS.fallbackShortcut, () => commands.load());
-  settingsStore.subscribe(SETTINGS.searchSourceOrder, () => sourceOrder.accept(settingsStore.getStored(SETTINGS.searchSourceOrder)));
-  void sourceOrder.load();
-  page.aggregateSearches.followStorage();
-  page.siteSearchProviders.followStorage();
-  void page.siteSearchProviders.refresh();
-  void page.aggregateSearches.refresh();
   page.bindTooltips();
 }
 
 function start(host: HTMLElement): void {
   const startedAt = markRuntimeStart(document);
   const portals = new PortalHost(host);
-  const { page, navigation, panelMotion, providerStorage } = createPage(portals, host);
+  const { page, navigation, panelMotion } = createPage(portals, host);
   portals.show(host, createElement(OptionsApp, { page, navigation, panelMotion, host }));
-  follow(page, navigation, providerStorage);
+  follow(page, navigation);
   markReadyOnceRead(page.settingsStore.include([
     ...GENERAL_TAB_SETTINGS,
     ...APPEARANCE_TAB_SETTINGS,
-    ...SEARCH_SOURCES_TAB_SETTINGS,
     ...BLACKLIST_TAB_SETTINGS,
-    SETTINGS.searchSourceOrder,
     SETTINGS.language,
     SETTINGS.themeMode
   ]), document, window, startedAt);
