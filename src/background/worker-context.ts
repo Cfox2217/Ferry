@@ -7,7 +7,6 @@
 import type { StorageAreaLike } from '../domain/storage-port';
 import type { RestrictedAction } from '../domain/settings/overlay-panel';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
-import { documentPipEnabled } from '../domain/settings/features';
 import { normalizeLocale } from '../domain/settings/locale';
 import { createSettingsStore } from '../platform/settings-store';
 import { WORKER_SETTINGS } from './worker-settings';
@@ -82,14 +81,6 @@ function markRestrictedActionAutoSelected(): Promise<void> {
     [restrictedActionAutoBrowserSettingDone, true]
   ]);
 }
-
-function isDocumentPipEnabled(): boolean {
-  return workerSettings.get(documentPipEnabled);
-}
-
-// A service worker woken by the toolbar button or a clip command handles that
-// event before its stored settings arrive, so web clip waits for the real value.
-const documentPipEnabledReady = workerSettings.ready;
 
 // Whether the stored settings arrived since the worker woke.
 function areBackgroundSettingsLoaded(): boolean {
@@ -241,12 +232,10 @@ export {
   SHOW_TAB_SWITCHER_COMMAND_NAME,
   SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME,
   areBackgroundSettingsLoaded,
-  documentPipEnabledReady,
   getImportScripts,
   getRestrictedAction,
   getShortcutUrl,
   ignoreExpectedChromeError,
-  isDocumentPipEnabled,
   isPrimaryStorageAreaName,
   isRestrictedActionAutoBrowserSettingDone,
   loadLocaleMessages,

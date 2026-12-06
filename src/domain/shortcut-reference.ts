@@ -188,22 +188,6 @@ const FIXED_SHORTCUTS: ShortcutDefinition[] = [
     descKey: 'shortcut_reference_tab_switcher_confirm_desc',
     descFallback: 'Confirm the selected tab in the tab switcher',
     shortcut: 'Enter / release Alt'
-  },
-  {
-    id: 'document-pip-picker-parent',
-    titleKey: 'shortcut_reference_document_pip_parent_title',
-    titleFallback: 'Select outer clip target',
-    descKey: 'shortcut_reference_document_pip_parent_desc',
-    descFallback: 'Move to a larger parent element while choosing a web clip',
-    shortcut: '[ / ArrowUp'
-  },
-  {
-    id: 'document-pip-picker-child',
-    titleKey: 'shortcut_reference_document_pip_child_title',
-    titleFallback: 'Select inner clip target',
-    descKey: 'shortcut_reference_document_pip_child_desc',
-    descFallback: 'Move to a smaller child element while choosing a web clip',
-    shortcut: '] / ArrowDown'
   }
 ];
 

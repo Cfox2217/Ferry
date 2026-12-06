@@ -8,7 +8,7 @@ import { getElement, required } from '../../fakes/dom';
 const COMMAND_TYPE = /^(command|modeSwitch|zenSwitch|webAppearanceSwitch)/;
 const DOCUMENT_PIP_KEY = '_x_extension_document_pip_enabled_2026_unique_';
 const THEME_KEY = '_x_extension_theme_mode_2024_unique_';
-const COMMANDS = ['commandNewTab', 'commandSettings', 'modeSwitch', 'commandOpenTabs', 'commandCopyUrl', 'commandDocumentPip'];
+const COMMANDS = ['commandNewTab', 'commandSettings', 'modeSwitch', 'commandOpenTabs', 'commandCopyUrl'];
 
 const opened: OverlayPage[] = [];
 
@@ -51,7 +51,7 @@ describe('Overlay slash commands', () => {
     expect(await rowsFor(page, '/')).toEqual(COMMANDS);
     expect(await rowsFor(page, '/m')).toEqual(['modeSwitch']);
     expect(await rowsFor(page, '/set')).toEqual(['commandSettings']);
-    expect(await rowsFor(page, '/c')).toEqual(['commandCopyUrl', 'commandDocumentPip']);
+    expect(await rowsFor(page, '/c')).toEqual(['commandCopyUrl']);
     expect(await rowsFor(page, '/t')).toEqual(['commandOpenTabs']);
     for (const input of ['/continue', '/test', '/copycat', '/tabs-extra']) {
       expect(await rowsFor(page, input)).toEqual([]);
@@ -118,11 +118,6 @@ describe('Overlay slash commands', () => {
     expect(root.activeElement).toBe(page.input());
   });
 
-  it('leaves out only /clip while web clipping is off', async () => {
-    const { page } = await openOverlay(false);
-
-    expect(await rowsFor(page, '/')).toEqual(COMMANDS.filter((type) => type !== 'commandDocumentPip'));
-  });
 
   it('does not offer back the address of the page it is open on', async () => {
     const url = 'https://page.example.test/';

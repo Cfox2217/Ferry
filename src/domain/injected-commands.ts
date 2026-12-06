@@ -8,7 +8,6 @@ const INJECTED_APP_PATHS = Object.freeze({
   'icon-font-preload': 'build/injected/icon-font-preload.js',
   overlay: 'build/injected/overlay.js',
   'tab-switcher': 'build/injected/tab-switcher.js',
-  'pip-picker': 'build/injected/pip-picker.js',
   'page-shortcut-toast': 'build/injected/page-shortcut-toast.js',
   'copy-url-listener': 'build/injected/copy-url-listener.js',
   'ai-prompt-submit': 'build/injected/ai-prompt-submit.js'
@@ -39,8 +38,6 @@ interface TabSwitcherToggleCommand {
   type: 'toggle';
   context: unknown;
 }
-
-type PipPickerCommand = { type: 'toggle' } | { type: 'conflict-toast' };
 
 interface PageShortcutToastCommand {
   type: 'show';
@@ -73,16 +70,6 @@ function readTabSwitcherCommand(value: unknown): TabSwitcherToggleCommand | null
   return { type: 'toggle', context: value.context };
 }
 
-function readPipPickerCommand(value: unknown): PipPickerCommand | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-  if (value.type === 'toggle') {
-    return { type: 'toggle' };
-  }
-  return value.type === 'conflict-toast' ? { type: 'conflict-toast' } : null;
-}
-
 function readPageShortcutToastCommand(value: unknown): PageShortcutToastCommand | null {
   if (!isRecord(value) || value.type !== 'show' || typeof value.message !== 'string' || !value.message) {
     return null;
@@ -107,7 +94,6 @@ export {
   OVERLAY_PANEL_ID,
   readOverlayCommand,
   readPageShortcutToastCommand,
-  readPipPickerCommand,
   readStartCommand,
   readTabSwitcherCommand
 };
@@ -116,7 +102,6 @@ export type {
   OverlayReply,
   OverlayToggleCommand,
   PageShortcutToastCommand,
-  PipPickerCommand,
   StartCommand,
   TabSwitcherToggleCommand
 };

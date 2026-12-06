@@ -10,7 +10,6 @@ import { openBrowserNewtabFallback, openNewtabFallback, openNewtabFallbackForUrl
 import {
   getRestrictedAction,
   ignoreExpectedChromeError,
-  isDocumentPipEnabled,
   logHotkeyDebug,
   whenBackgroundSettingsReady
 } from './worker-context';
@@ -254,7 +253,6 @@ function buildOverlayContext(
     currentTabPinned: activeTab.pinned === true,
     splitViewAvailable: canSplitBeside(chrome.tabs, activeTab),
     openedAt: attempt.startedAt,
-    documentPipEnabled: isDocumentPipEnabled(),
     siteSearchProviders: Array.isArray(siteSearchCache) ? siteSearchCache : [],
     ensureOpen: options.ensureOpen === true,
     loadingSessionTracked: Boolean(loadingRecord),

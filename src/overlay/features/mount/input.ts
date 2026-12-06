@@ -96,14 +96,12 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const {
     activateOpenTabsSearchMode,
     clearDefaultOpenTabsSuggestions,
-    documentPipSupported,
     modeActions,
     modeMenu,
     renderTabSuggestions,
     requestOverlaySearchSuggestions,
     requestTabsAndRender,
     rowEvents,
-    setDocumentPipEnabled,
     setInputScopedStyle,
     shouldShowOpenTabsForEmptyQuery,
     syncSearchModeMenuResultOffset,
@@ -124,7 +122,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     handleSearchInputKeydown,
     handleTabKey,
     isSearchInputActive,
-    openDocumentPipPickerFromOverlay,
     openOverlayCommunityQrDialog,
     syncLiveSearchInputFromEvent,
     syncSearchTriggerHintFromInput
@@ -256,7 +253,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     shouldSwitchMatchedTabSuggestion,
     removeOverlay,
     activateOpenTabsSearchMode,
-    openDocumentPipPickerFromOverlay,
     openOverlayCommunityQrDialog,
     applyThemeModeChange,
     applyWebAppearanceMode,
@@ -433,7 +429,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const inputModePrefixTransition = 'opacity 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease';
 
   const settingsApplied = PANEL_SETTINGS_SYNC.createSettingsSync({
-    setDocumentPipEnabled,
     overlayTabs,
     elements,
     overlayViewportSizeSync,
@@ -454,7 +449,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     getImmediateThemeForSuggestion,
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
-    documentPipSupported,
     applyOverlayFontFamily
   });
 

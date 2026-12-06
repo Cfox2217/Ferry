@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { ensurePiPDockAssets } from '../../src/content/document-pip-picker/dock';
 import { appendOverlayStyleNodes } from '../../src/overlay/dom/overlay-styles';
 import { parseCss, parsePageCss, readStylesheetSource, type ParsedCss } from '../fakes/css';
 import { readRepoText } from './repository';
@@ -26,15 +25,7 @@ function readOverlayShellCss(): ParsedCss {
   return parseCss(Array.from(root.querySelectorAll('style'), (style) => style.textContent || '').join('\n'));
 }
 
-// The clip window's dock styles, as the picker puts them in the clip window.
-function readPipDockCss(): ParsedCss {
-  const pipDocument = document.implementation.createHTMLDocument('clip');
-  ensurePiPDockAssets(pipDocument);
-  return parseCss(pipDocument.getElementById('__lumno_pip_dock_style_2026__')?.textContent || '');
-}
-
 const overlayShell = readOverlayShellCss();
-const pipDock = readPipDockCss();
 
 const OVERLAY = ':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_)';
 const PANEL = '#_x_extension_overlay_2024_unique_';
@@ -139,9 +130,6 @@ describe('interaction cursors', () => {
 
   describe('hover motion on shared and injected controls', () => {
     it('keeps the hit box stationary and moves only the decorative icon', () => {
-      expectStableHoverTarget(pipDock, ['.lumno-pip-dock-btn:hover', '.lumno-pip-dock-btn:focus-visible']);
-      expectDecorative(pipDock, ['.lumno-pip-dock-btn > *']);
-      expectDeclared(pipDock, ['.lumno-pip-dock-btn:hover .ri-icon', '.lumno-pip-dock-btn:focus-visible .ri-icon'], 'transform', 'scale(1.03)');
       expectStableHoverTarget(featureHints, ['.x-lumno-feature-hint__link:hover']);
       expectStableHoverTarget(searchInput, ['.x-lumno-search-input__right-icon[data-hover-active="true"]']);
       expectDeclared(searchInput, ['.x-lumno-search-input__right-icon[data-hover-active="true"] .ri-icon'], 'transform', 'scale(1.06)');

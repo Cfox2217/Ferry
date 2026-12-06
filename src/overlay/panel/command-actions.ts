@@ -1,11 +1,11 @@
 // What the commands and help rows that act at once do: switch the
 // overlay's theme and save it, ask the background to switch the pages'
-// color scheme, then draw the command row and the badge again; open the
-// web clip picker, or the community QR code.
+// color scheme, then draw the command row and the badge again, or open the
+// community QR code.
 import type { OverlayThemeMode } from './overlay-theme-mode';
+import * as LumnoMessaging from '../../platform/messaging';
 import type { WebAppearanceMode } from '../../domain/messages';
 import { themeMode } from '../../domain/settings/appearance';
-import * as LumnoMessaging from '../../platform/messaging';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayPanelElements } from './panel-elements';
 import type { SlashCommands } from './slash-commands';
@@ -54,11 +54,6 @@ function createCommandActions(deps: CommandActionsDeps) {
       closeLabel: t('newtab_feedback_wechat_close_tooltip', '关闭'),
       theme
     });
-  }
-
-  // The web clip command: the background shows its tab picker.
-  function openDocumentPipPickerFromOverlay(): void {
-    LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openDocumentPipPicker' });
   }
 
   function applyThemeModeChange(mode: string): void {
@@ -120,7 +115,6 @@ function createCommandActions(deps: CommandActionsDeps) {
 
   return {
     openOverlayCommunityQrDialog,
-    openDocumentPipPickerFromOverlay,
     applyThemeModeChange,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode

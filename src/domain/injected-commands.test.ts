@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   readOverlayCommand,
   readPageShortcutToastCommand,
-  readPipPickerCommand,
   readStartCommand,
   readTabSwitcherCommand
 } from './injected-commands';
@@ -16,11 +15,6 @@ describe('injected commands', () => {
     expect(readTabSwitcherCommand(null)).toBeNull();
   });
 
-  it('reads the page clip commands', () => {
-    expect(readPipPickerCommand({ type: 'toggle' })).toEqual({ type: 'toggle' });
-    expect(readPipPickerCommand({ type: 'conflict-toast' })).toEqual({ type: 'conflict-toast' });
-    expect(readPipPickerCommand({ type: 'restore' })).toBeNull();
-  });
 
   it('reads a toast and drops what it cannot show', () => {
     expect(readPageShortcutToastCommand({ type: 'show', message: 'Added', error: 1, duration: 'long', themeMode: 3 }))

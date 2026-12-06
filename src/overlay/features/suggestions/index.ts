@@ -83,7 +83,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   } = deps.panel;
 
   // Web clip needs Document Picture-in-Picture, which Firefox does not ship.
-  const documentPipSupported = 'documentPictureInPicture' in window;
   const setInputScopedStyle = (element: HTMLElement | null, property: string, value: string): void => {
     if (!element) {
       return;
@@ -188,7 +187,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     getWebAppearanceMode,
     setWebAppearanceState,
     getNextWebAppearanceMode,
-    setDocumentPipEnabled,
     getCommandMatches,
     isSlashCommandInput,
     getCommandMatch,
@@ -199,7 +197,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     buildModeSuggestion
   } = PANEL_SLASH_COMMANDS.createSlashCommands({
     overlayThemeChoice,
-    documentPipEnabledAtOpen: documentPipSupported && openOptions.documentPipEnabled,
     elements,
     overlayMediaQuery,
     t,
@@ -351,7 +348,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     clearOpenTabsSearchMode,
     clearSearchSuggestions,
     clearSiteSearchTabHint,
-    documentPipSupported,
     getCommandMatch,
     getDirectUrlSuggestion,
     getNextThemeMode,
@@ -368,7 +364,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     requestTabsAndRender,
     rowEvents,
     scrollSelectedSuggestionIntoView,
-    setDocumentPipEnabled,
     setInputScopedStyle,
     setSiteSearchTabHint,
     setWebAppearanceState,

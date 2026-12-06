@@ -90,7 +90,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
 
   const {
     openOverlayCommunityQrDialog,
-    openDocumentPipPickerFromOverlay,
     applyThemeModeChange,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode
@@ -147,7 +146,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     getNextThemeMode,
     applyWebAppearanceMode,
     applyNextWebAppearanceMode,
-    openDocumentPipPickerFromOverlay,
     isModeCommand,
     openOverlayCommunityQrDialog,
     openSiteSearchProviderQuery,
@@ -291,7 +289,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     handleSearchInputKeydown,
     handleTabKey,
     isSearchInputActive,
-    openDocumentPipPickerFromOverlay,
     openOverlayCommunityQrDialog,
     startOverlayViewportSizeSync,
     syncLiveSearchInputFromEvent,

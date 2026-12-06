@@ -2,7 +2,6 @@
 // picture-in-picture, the tab switcher, pinned tab recovery, link preview,
 // the selection toolbar, and the update and engagement notices.
 import { defineSetting, defineSettingFamily } from './define';
-import type { PipKind, PipOwner } from '../messages';
 import { custom, flag, isOneOf, isRecord, opaque } from './schema';
 
 type SelectionQuickActionsProvider =
@@ -23,13 +22,6 @@ const SELECTION_QUICK_ACTIONS_PROVIDER_KEYS: readonly SelectionQuickActionsProvi
   'ais',
   'af'
 ]);
-
-const autoPipEnabled = defineSetting({
-  key: '_x_extension_auto_pip_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
-});
 
 // Whether the browser draws with the GPU. 'software' when neither WebGL nor
 // WebGPU reaches a GPU: graphics acceleration is off, or the browser blocks
@@ -60,46 +52,6 @@ const graphicsProbe = defineSetting({
   key: '_x_lumno_graphics_probe_2026_unique_',
   area: 'device',
   schema: custom(normalizeGraphicsProbe)
-});
-
-const documentPipEnabled = defineSetting({
-  key: '_x_extension_document_pip_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-function normalizePipOwnerRecord(value: unknown): PipOwner | null {
-  if (!isRecord(value)) {
-    return null;
-  }
-  const kind: PipKind | '' = value.kind === 'document' ? 'document' : (value.kind === 'video' ? 'video' : '');
-  const tabId = Number(value.tabId);
-  if (!kind || !Number.isInteger(tabId) || tabId < 0) {
-    return null;
-  }
-  const frameId = Number.isInteger(Number(value.frameId)) ? Number(value.frameId) : 0;
-  const token = typeof value.token === 'string' && value.token
-    ? value.token
-    : '';
-  if (!token) {
-    return null;
-  }
-  return {
-    kind: kind,
-    tabId: tabId,
-    frameId: frameId,
-    token: token,
-    url: typeof value.url === 'string' ? value.url : '',
-    updatedAt: Number.isFinite(Number(value.updatedAt)) ? Number(value.updatedAt) : Date.now()
-  };
-}
-
-// Which frame holds the picture-in-picture window this browser session.
-const globalPipOwner = defineSetting({
-  key: '_x_lumno_global_pip_owner_2026_',
-  area: 'session',
-  schema: custom(normalizePipOwnerRecord)
 });
 
 const tabSwitcherEnabled = defineSetting({
@@ -256,14 +208,11 @@ const featureHintDismissedThisSession = defineSettingFamily({
 
 export {
   SELECTION_QUICK_ACTIONS_PROVIDER_KEYS,
-  autoPipEnabled,
-  documentPipEnabled,
   engagementNoticeState,
   fallbackShortcut,
   featureHintDismissedEverywhere,
   featureHintDismissedOnDevice,
   featureHintDismissedThisSession,
-  globalPipOwner,
   graphicsProbe,
   normalizeGraphicsProbe,
   normalizeGraphicsRendering,

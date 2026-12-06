@@ -53,16 +53,6 @@ function claimContentScript(name: string): boolean {
   return true;
 }
 
-// Whether the page clip picker has the page in its Picture-in-Picture window,
-// which the automatic picture-in-picture scripts leave alone meanwhile.
-function setDocumentPipActiveState(active: boolean): void {
-  getRegistry().documentPipActive = active;
-}
-
-function isDocumentPipActiveState(): boolean {
-  return getRegistry().documentPipActive === true;
-}
-
 // The overlay's font faces the shortcut observer registered at document
 // start, for the overlay to keep when it first opens; read as untrusted.
 function setEarlyOverlayFontFaces(scope: object, faces: unknown): void {
@@ -98,10 +88,8 @@ function isOverlayOpenState(): boolean {
 
 export {
   claimContentScript,
-  isDocumentPipActiveState,
   isOverlayOpenState,
   readEarlyOverlayFontFaces,
-  setDocumentPipActiveState,
   setEarlyOverlayFontFaces,
   setOverlayOpenState,
   setOverlayTypeAhead,

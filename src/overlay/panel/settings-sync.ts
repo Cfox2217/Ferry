@@ -1,7 +1,6 @@
 import type { OverlayThemeMode } from './overlay-theme-mode';
 import type { OverlayTab } from '../../domain/messages';
 import { simpleModeEnabled, themeMode } from '../../domain/settings/appearance';
-import { documentPipEnabled } from '../../domain/settings/features';
 import {
   overlayFontFallback,
   overlayFontFamily,
@@ -53,13 +52,11 @@ interface SettingsSyncDeps<Row> {
   clearDefaultOpenTabsSuggestions(): void;
   refreshOverlayFaviconsForPolicyChange(): void;
   getImmediateThemeForSuggestion(suggestion: { provider: InputModeProvider }): InputModeTheme | null;
-  documentPipSupported: boolean;
   settings: OverlaySettings;
   overlayNoticeLayer: { sync(overlayElement: HTMLElement | null): void };
   overlayViewportSizeSync: { apply(overlayElement: HTMLElement | null): void };
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'overlay' | 'suggestionsContainer'>;
   overlayTabs: Pick<OpenTabs, 'tabs'>;
-  setDocumentPipEnabled(enabled: boolean): void;
 }
 
 // What the panel does when an overlay setting changes while it is open;
@@ -68,7 +65,6 @@ interface SettingsSyncDeps<Row> {
 // applied.
 function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   const {
-    setDocumentPipEnabled,
     overlayTabs,
     elements,
     overlayViewportSizeSync,
@@ -89,7 +85,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     getImmediateThemeForSuggestion,
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
-    documentPipSupported,
     applyOverlayFontFamily
   } = deps;
 
@@ -170,14 +165,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     }
   });
 
-  // The open context says whether Picture-in-Picture is on until the
-  // session's own read.
-  function readDocumentPip(): void {
-    setDocumentPipEnabled(documentPipSupported && settings.get(documentPipEnabled));
-    refreshOverlaySuggestionsFromLastResponse();
-  }
-  settings.follow(documentPipEnabled, readDocumentPip);
-
   settings.follow([overlaySizeMode, overlayWidth], applyOverlaySize);
   // The fonts are this device's own choice (installed faces).
   settings.follow([overlayFontFamily, overlayFontFallback], applyOverlayFontFamily);
@@ -189,7 +176,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   });
 
   return loaded.then(() => {
-    readDocumentPip();
     overlayThemeChoice.apply(settings.get(themeMode));
     applyOverlaySize();
     applyOverlayFontFamily();

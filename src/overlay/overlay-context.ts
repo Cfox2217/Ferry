@@ -18,7 +18,6 @@ interface OverlayOpenOptions {
   splitViewAvailable: boolean;
   // When the user asked for the overlay, for the entry motion's budget.
   openedAt: number;
-  documentPipEnabled: boolean;
   siteSearchProviders: SiteSearchProvider[];
   // Open even when an overlay is already showing, instead of toggling it.
   ensureOpen: boolean;
@@ -86,7 +85,6 @@ function readOverlayOpenOptions(value: unknown, now: number): OverlayOpenOptions
     currentTabPinned: context.currentTabPinned === true,
     splitViewAvailable: context.splitViewAvailable === true,
     openedAt: readOpenedAt(context.openedAt, now),
-    documentPipEnabled: Boolean(context.documentPipEnabled),
     siteSearchProviders,
     ensureOpen: context.ensureOpen === true,
     loadingSessionTracked: context.loadingSessionTracked === true,

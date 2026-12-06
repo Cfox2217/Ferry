@@ -50,50 +50,6 @@
       "all_frames": true,
       "match_about_blank": true,
       "match_origin_as_fallback": true
-    },
-    {
-      "matches": [
-        "*://*.iqiyi.com/*",
-        "*://*.iq.com/*",
-        "*://*.kuaishou.com/*",
-        "*://*.kwai.com/*",
-        "*://*.netflix.com/*",
-        "*://*.vimeo.com/*",
-        "*://*.dailymotion.com/*",
-        "*://*.primevideo.com/*",
-        "*://*.amazon.com/*",
-        "*://*.amazon.co.uk/*",
-        "*://*.amazon.de/*",
-        "*://*.amazon.co.jp/*",
-        "*://*.amazon.in/*",
-        "*://*.disneyplus.com/*",
-        "*://*.hotstar.com/*",
-        "*://*.max.com/*",
-        "*://*.hbomax.com/*",
-        "*://*.tiktok.com/*",
-        "*://*.tubitv.com/*",
-        "*://*.pluto.tv/*",
-        "*://*.twitch.tv/*",
-        "*://*.douyin.com/*",
-        "*://*.youku.com/*",
-        "*://*.v.qq.com/*",
-        "*://*.bilibili.com/*",
-        "*://*.bilibili.tv/*"
-      ],
-      "js": [
-        "build/site-auto-pip.js"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "*://*.youtube.com/*",
-        "*://youtube.com/*"
-      ],
-      "js": [
-        "build/youtube-auto-pip.js"
-      ],
-      "run_at": "document_idle"
     }
   ],
   "description": "__MSG_ext_description__",

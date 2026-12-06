@@ -161,44 +161,6 @@ interface AggregateSearchReply extends OkReply {
   warnings?: string[];
 }
 
-type PipKind = 'video' | 'document';
-
-// The frame that holds picture-in-picture; one at a time across tabs.
-interface PipOwner {
-  kind: PipKind;
-  tabId: number;
-  frameId: number;
-  token: string;
-  url: string;
-  updatedAt: number;
-}
-
-interface PipOwnershipReply extends OkReply {
-  granted: boolean;
-  token?: string;
-  owner?: PipOwner;
-}
-
-// What a page-world picture-in-picture helper reports about the page.
-interface PipMainWorldReply extends OkReply {
-  // Whether the page showed picture-in-picture before and after.
-  before?: boolean;
-  after?: boolean;
-  attempted?: boolean;
-  attemptedExit?: boolean;
-  // The player method that worked.
-  used?: string;
-  unminimized?: boolean;
-  // iQIYI: the automatic picture-in-picture handler is set up.
-  bound?: boolean;
-  preparedVideos?: number;
-  error?: string;
-}
-
-interface PipReleaseReply extends OkReply {
-  released: boolean;
-}
-
 interface BookmarkTabGroupReply extends OkReply {
   requestedCount?: number;
   openedCount?: number;
@@ -281,14 +243,6 @@ interface BackgroundMessages {
     reply: ShortcutFaviconData;
   };
   resolveSiteThemeColor: { request: { url: string; host?: string; preferredTheme?: string }; reply: SiteThemeColor };
-  pipRequestOwnership: { request: { kind: string }; reply: PipOwnershipReply };
-  pipReleaseOwnership: { request: { token: string }; reply: PipReleaseReply };
-  openDocumentPipPicker: { request: NoFields; reply: OkReply & { enabled?: boolean } };
-  siteTryEnterPiPInMainWorld: { request: NoFields; reply: PipMainWorldReply };
-  iqiyiTryEnterPiPInMainWorld: { request: NoFields; reply: PipMainWorldReply };
-  iqiyiSetupAutoPiPInMainWorld: { request: NoFields; reply: PipMainWorldReply };
-  forceExitPiPInMainWorld: { request: NoFields; reply: PipMainWorldReply };
-  ytForceExitPiPInMainWorld: { request: NoFields; reply: PipMainWorldReply };
   runSelectionQuickAction: { request: { text: string; intent?: string; locale?: string }; reply: OkReply };
   searchOrNavigate: {
     request: { query: string; forceSearch?: boolean; disposition?: OpenDisposition };
@@ -379,7 +333,6 @@ interface OverlayOpenContext {
   splitViewAvailable: boolean;
   // When the user started waiting, for the entry motion's budget.
   openedAt: number;
-  documentPipEnabled: boolean;
   siteSearchProviders: SiteSearchProvider[];
   // Open even when an overlay is already showing, instead of toggling it.
   ensureOpen: boolean;
@@ -400,7 +353,6 @@ interface TabSwitcherThumbnailUpdate {
 // background sends to a tab's content scripts or to extension pages.
 interface PageMessages {
   // Another tab takes picture-in-picture over; the owner closes its window.
-  'lumno:pip-force-surrender': { request: { reason: string; ownerKind: string }; reply: OkReply };
   copyCurrentPageUrlFromCommand: { request: NoFields; reply: OkReply };
   // The keys whose release commits the switcher, sent to every tab of the window.
   armTabSwitcherShortcutRelease: { request: { keys: string[]; commandStartedAt: number }; reply: OkReply };
@@ -444,11 +396,6 @@ export type {
   PageReply,
   PageRequest,
   PageShortcutResult,
-  PipKind,
-  PipMainWorldReply,
-  PipOwner,
-  PipOwnershipReply,
-  PipReleaseReply,
   SearchContext,
   ShortcutFaviconData,
   ShortcutRule,

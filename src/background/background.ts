@@ -39,14 +39,11 @@ import './bookmark-tab-groups';
 import './selection-target';
 import './selection-quick-action-provider';
 import * as LumnoSelectionScriptRegistration from './selection-script-registration';
-import * as LumnoPipPageBridgeRegistration from './pip-page-bridge-registration';
 import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
 import './newtab-fallback';
 import '../platform/browser-profile';
 import './shortcut-rules';
 import * as LumnoWebAppearance from './web-appearance';
-import './pip-ownership';
-import '../shared/pip-main-world';
 import '../domain/progress-match';
 import '../domain/progress-history';
 import { pageShortcutMenuController, startProgressTracking } from './worker-controllers';
@@ -77,7 +74,6 @@ import {
   rememberBrowserNewtabProviderCandidate
 } from './browser-urls-service';
 import { ensureTabSwitchStatsLoaded } from './tab-switch-stats-service';
-import { PIP_MESSAGE_HANDLERS } from './pip-service';
 import type { BackgroundHandler } from './message-router';
 import { SELECTION_QUICK_ACTION_MESSAGE_HANDLERS } from './selection-quick-actions-service';
 import {
@@ -295,11 +291,6 @@ registerTabLifecycleEvents();
 
 const selectionScriptRegistration = LumnoSelectionScriptRegistration
   .createSelectionScriptRegistration({ chromeApi: chrome });
-// The page bridge is in every page the automatic picture-in-picture scripts
-// run in, as it was when they injected it themselves.
-LumnoPipPageBridgeRegistration
-  .createPipPageBridgeRegistration({ chromeApi: chrome, manifest: chrome.runtime.getManifest() })
-  .sync(true);
 void workerSettings.ready.then(() => selectionScriptRegistration.sync(workerSettings.get(selectionQuickActionsEnabled)));
 workerSettings.subscribe(selectionQuickActionsEnabled, () => {
   const enabled = workerSettings.get(selectionQuickActionsEnabled);
@@ -353,7 +344,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   { bookmarkSync: handleBookmarkSyncMessage },
   TAB_MESSAGE_HANDLERS,
   SHORTCUT_MESSAGE_HANDLERS,
-  PIP_MESSAGE_HANDLERS,
   SEARCH_MESSAGE_HANDLERS,
   SITE_SEARCH_MESSAGE_HANDLERS,
   SELECTION_QUICK_ACTION_MESSAGE_HANDLERS,
@@ -364,18 +354,15 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   FAVICON_MESSAGE_HANDLERS
 );
 
-// Actions the in-page surfaces (content scripts, the injected overlay, tab
-// switcher, selection toolbar and picture-in-picture helpers) send. Those run
-// inside web pages; every other action is accepted from extension pages only.
+// Actions the in-page surfaces (content scripts, the injected overlay and the
+// tab switcher) send. Those run inside web pages; every other action is
+// accepted from extension pages only.
 const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'switchToTab', 'closeTabFromTabSwitcher', 'notifyOverlayClosed', 'notifyTopFrameDocumentStarted',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'closeOtherTabsForOverlay',
   'getShowSearchShortcut', 'copyCurrentPageUrl', 'triggerShowSearchFromPageHotkey',
   'getWebAppearance', 'setWebAppearance',
   'notifyTabSwitcherShortcutModifierReleased', 'getShortcutRules',
-  'pipRequestOwnership', 'pipReleaseOwnership', 'openDocumentPipPicker', 'siteTryEnterPiPInMainWorld',
-  'iqiyiTryEnterPiPInMainWorld', 'iqiyiSetupAutoPiPInMainWorld', 'forceExitPiPInMainWorld',
-  'ytForceExitPiPInMainWorld',
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',

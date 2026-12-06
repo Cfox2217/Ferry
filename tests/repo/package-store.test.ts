@@ -84,7 +84,7 @@ describe('store package', () => {
   });
 
   it('ships the scripts loaded by URL or registered by the worker', () => {
-    expect(entries).toEqual(expect.arrayContaining(['build/han-variants.js', 'build/pip-page-bridge.js']));
+    expect(entries).toEqual(expect.arrayContaining(['build/han-variants.js']));
   });
 
   it('packages the store manifest: the built worker, no development key, the source version', () => {

@@ -3,7 +3,6 @@
 // closes, so a closed overlay leaves no storage listener behind.
 import type { Setting } from '../domain/settings/define';
 import { motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
-import { documentPipEnabled } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import {
   overlayEnterAnimation,
@@ -43,7 +42,6 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   language,
   motionEffectsEnabled,
   simpleModeEnabled,
-  documentPipEnabled,
   overlayEnterAnimation,
   overlayFontFamily,
   overlayFontFallback,

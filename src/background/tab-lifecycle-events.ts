@@ -14,7 +14,6 @@ import { maybeAutoSelectRestrictedBrowserSetting } from './browser-urls-service'
 import type { UrlTabLike } from './browser-urls-service';
 import { clearTabSwitchStat, recordTabSwitchEvent } from './tab-switch-stats-service';
 import { finishOverlayOpening, overlayOpeningByTabId } from './overlay-open-service';
-import { pipOwnership } from './pip-service';
 import { warnBackgroundFailure } from './worker-context';
 import { clearOverlayLoadingRecord, clearOverlayNavigationState, rememberOverlayTopFrameNavigation, updateOverlayTopFrameNavigation } from './overlay-loading-records';
 import { markOverlayLoadingRecordUnstable, recoverOverlayAfterLoadingUpdate } from './overlay-loading-service';
@@ -67,7 +66,6 @@ function trackSwitcherTab(tabId: number, changeInfo: TabChange, tab: chrome.tabs
   if (typeof changeInfo.url === 'string') {
     // URL changed means the tab semantic target changed; reset historical switch stats.
     clearTabSwitchStat(tabId);
-    pipOwnership.clearGlobalPipOwnerForTabId(tabId);
     clearSwitcherThumbnailPriority(tabId);
     updateRecentSwitcherTab(tab);
   }
@@ -155,7 +153,6 @@ function handleTabRemoved(tabId: number, removeInfo: chrome.tabs.OnRemovedInfo):
   clearOverlayLoadingRecord(tabId);
   clearTabSwitchStat(tabId);
   removeRecentSwitcherTab(tabId);
-  pipOwnership.clearGlobalPipOwnerForTabId(tabId);
   Array.from(tabSwitcherHostTabIdByWindowId.entries()).forEach(([windowId, hostTabId]) => {
     if (hostTabId === tabId) {
       tabSwitcherHostTabIdByWindowId.delete(windowId);

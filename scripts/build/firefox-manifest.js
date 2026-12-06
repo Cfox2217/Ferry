@@ -14,10 +14,6 @@ const FIREFOX_COMMAND_KEYS = {
   'show-search-prefill-v': { default: 'Alt+C', mac: 'MacCtrl+Shift+C' }
 };
 
-// Auto picture-in-picture needs requestPictureInPicture on web pages, which
-// Firefox does not offer; its per-site content scripts would only add work.
-const AUTO_PIP_SCRIPTS = ['build/site-auto-pip.js', 'build/youtube-auto-pip.js'];
-
 function toFirefoxManifest(chromeManifest, options) {
   const { lazyBackgroundDeps, importShim } = options;
   const ffManifest = JSON.parse(JSON.stringify(chromeManifest));
@@ -42,13 +38,6 @@ function toFirefoxManifest(chromeManifest, options) {
     }
     ffManifest.commands[name].suggested_key = suggestedKey;
   });
-
-  const contentScriptCount = ffManifest.content_scripts.length;
-  ffManifest.content_scripts = ffManifest.content_scripts.filter((entry) =>
-    !entry.js.some((script) => AUTO_PIP_SCRIPTS.includes(script)));
-  if (contentScriptCount - ffManifest.content_scripts.length !== AUTO_PIP_SCRIPTS.length) {
-    throw new Error('Expected one content_scripts entry per auto picture-in-picture script.');
-  }
 
   // Chrome-only: the _favicon service permission and the font list the
   // overlay font picker reads. Firefox lists neither.

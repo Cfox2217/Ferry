@@ -2,8 +2,6 @@
 // (worker-context.ts) on every wake.
 import type { Setting } from '../domain/settings/define';
 import {
-  documentPipEnabled,
-  globalPipOwner,
   graphicsProbe,
   pinnedTabRecoveryEnabled,
   pinnedTabSnapshot,
@@ -46,8 +44,6 @@ import {
 const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   restrictedAction,
   restrictedActionAutoBrowserSettingDone,
-  documentPipEnabled,
-  globalPipOwner,
   graphicsProbe,
   tabSwitcherEnabled,
   tabSwitcherCurrentWindowOnly,

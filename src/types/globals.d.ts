@@ -54,7 +54,6 @@ declare global {
     // Whether the search overlay is open; absent until the overlay loads.
     overlayOpen?: boolean;
     // Whether the page clip picker has the page in its PiP window.
-    documentPipActive?: boolean;
     // The overlay font faces registered at document start, read as untrusted
     // (src/shared/overlay-font-faces.ts).
     earlyOverlayFontFaces?: unknown;

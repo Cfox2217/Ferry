@@ -13,8 +13,7 @@ type SlashCommandType =
   | 'modeSwitch'
   | 'webAppearanceSwitch'
   | 'commandOpenTabs'
-  | 'commandCopyUrl'
-  | 'commandDocumentPip';
+  | 'commandCopyUrl';
 
 interface SlashCommand {
   type: SlashCommandType;
@@ -23,7 +22,6 @@ interface SlashCommand {
   // Words that run the command without the slash.
   legacyExactAliases?: string[];
   requiresWebAppearance?: boolean;
-  requiresDocumentPipEnabled?: boolean;
 }
 
 // The suggestion row a command shows as.
@@ -50,14 +48,12 @@ interface SlashCommandsDeps {
   detectPageTheme(): string | null;
   overlayMediaQuery: MediaQueryList;
   elements: Pick<OverlayPanelElements, 'inputParts' | 'searchInput'>;
-  documentPipEnabledAtOpen: boolean;
   overlayThemeChoice: Pick<OverlayThemeMode, 'mode'>;
 }
 
 function createSlashCommands(deps: SlashCommandsDeps) {
   const {
     overlayThemeChoice,
-    documentPipEnabledAtOpen,
     elements,
     overlayMediaQuery,
     t,
@@ -69,13 +65,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
   // Firefox's website appearance setting (the color scheme pages see), read
   // and switched through the background for the /appearance command.
   let webAppearanceState: WebAppearanceCommandState = { supported: false, mode: 'auto' };
-
-  // Whether the web clip command shows: supported, and on in the settings.
-  let documentPipEnabled = documentPipEnabledAtOpen;
-
-  function setDocumentPipEnabled(enabled: boolean): void {
-    documentPipEnabled = enabled;
-  }
 
   function getThemeModeLabel(mode: string): string {
     if (mode === 'dark') {
@@ -118,14 +107,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
       type: 'commandCopyUrl',
       primary: '/copy',
       aliases: ['/c']
-    },
-    {
-      type: 'commandDocumentPip',
-      // legacy primary: 'clip'
-      primary: '/clip',
-      aliases: [],
-      legacyExactAliases: ['clip', 'webclip', 'web clip'],
-      requiresDocumentPipEnabled: true
     }
   ];
 
@@ -134,10 +115,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
     const matches: SlashCommand[] = [];
     for (let i = 0; i < commandDefinitions.length; i += 1) {
       const command = commandDefinitions[i];
-      // The setting may sync from a browser that has Document PiP (Firefox has none).
-      if (command.requiresDocumentPipEnabled && !documentPipEnabled) {
-        continue;
-      }
       // Only Firefox has a website appearance setting to switch.
       if (command.requiresWebAppearance && !webAppearanceState.supported) {
         continue;
@@ -203,8 +180,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
       titleText = t('command_tabs_title', '仅搜索已打开的标签页');
     } else if (command.type === 'commandCopyUrl') {
       titleText = t('command_copy_title', '复制当前页面链接');
-    } else if (command.type === 'commandDocumentPip') {
-      titleText = t('document_pip_command_title', '开启网页剪裁');
     } else {
       titleText = t('command_newtab', '新建标签页');
     }
@@ -322,7 +297,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
   }
 
   return {
-    setDocumentPipEnabled,
     getCommandMatches,
     isSlashCommandInput,
     getCommandMatch,

@@ -50,7 +50,6 @@ const ENTRIES = [
   { name: 'icon-font-preload', kind: 'injected', source: 'src/shared/icon-font-preload.ts' },
   { name: 'overlay', kind: 'injected', source: 'src/overlay/overlay-app.ts' },
   { name: 'tab-switcher', kind: 'injected', source: 'src/shared/tab-switcher/tab-switcher-app.ts' },
-  { name: 'pip-picker', kind: 'injected', source: 'src/content/document-pip-picker.ts' },
   { name: 'page-shortcut-toast', kind: 'injected', source: 'src/content/page-shortcut-toast.ts' },
   { name: 'copy-url-listener', kind: 'injected', source: 'src/content/hotkey-listener.ts' },
   { name: 'ai-prompt-submit', kind: 'injected', source: 'src/content/ai-prompt-submit.ts' },
@@ -58,11 +57,8 @@ const ENTRIES = [
 
   // Manifest content scripts
   { name: 'shortcut-key-observer', kind: 'classic', source: 'src/content/shortcut-key-observer-entry.ts' },
-  { name: 'site-auto-pip', kind: 'classic', source: 'src/content/site-auto-pip.ts' },
-  { name: 'youtube-auto-pip', kind: 'classic', source: 'src/content/youtube-auto-pip.ts' },
 
   // Registered by the background in the page's main world
-  { name: 'pip-page-bridge', kind: 'classic', source: 'src/content/pip-page-bridge.ts' },
 
   // Imported by URL on first use: by the pages and the overlay, and by the worker
   { name: 'han-variants', kind: 'module', source: 'src/domain/search/han-variants.generated.ts' },

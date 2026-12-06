@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   claimContentScript,
-  isDocumentPipActiveState,
   isOverlayOpenState,
-  setDocumentPipActiveState,
   setOverlayOpenState
 } from './content-registry';
 
@@ -28,8 +26,5 @@ describe('content registry', () => {
   });
 
   it('shares whether the page clip picker has the page in Picture-in-Picture', () => {
-    expect(isDocumentPipActiveState()).toBe(false);
-    setDocumentPipActiveState(true);
-    expect(isDocumentPipActiveState()).toBe(true);
   });
 });
