@@ -4,7 +4,7 @@ import { getFaviconIsUrl } from './candidate-urls';
 import { createFaviconUrlResolver } from './resolver';
 
 const getRuntimeUrl = (path: string) => `chrome-extension://abc${path}`;
-const BUNDLED_TILE = 'chrome-extension://abc/assets/images/site-search/tile-ddg.png';
+const BUNDLED_GLYPH = 'chrome-extension://abc/assets/images/glyphs/glyph-ddg.svg';
 const PAGE = 'https://foo.example.com/account';
 const PAGE_ICON = 'https://foo.example.com/favicon.ico?unread=3';
 const CUSTOM_PROVIDER_ICON = 'https://cdn.example.com/custom-search.png';
@@ -42,7 +42,7 @@ describe('favicon resolver with enhanced fetching off', () => {
     const { resolver } = createStrictResolver(false);
     const own = 'chrome-extension://abc/_favicon/?pageUrl=https%3A%2F%2Ffoo.example.com%2F&fallbackToHost=0';
     expect(resolver.getSafeFaviconCandidateUrl(own, 'https://foo.example.com/', 'browser-cache')).toBe(own);
-    expect(resolver.getSafeFaviconCandidateUrl(BUNDLED_TILE, BUNDLED_TILE, 'bundled-provider')).toBe(BUNDLED_TILE);
+    expect(resolver.getSafeFaviconCandidateUrl(BUNDLED_GLYPH, BUNDLED_GLYPH, 'bundled-provider')).toBe(BUNDLED_GLYPH);
     expect(resolver.getSafeFaviconCandidateUrl('chrome-extension://other/_favicon/?pageUrl=https%3A%2F%2Ffoo.example.com%2F',
       'https://foo.example.com/', 'browser-cache')).toBe('');
   });
@@ -135,7 +135,7 @@ describe('favicon resolver with enhanced fetching on', () => {
       pageSpecificUrl: 'data:image/png;base64,c25hcHNob3Q='
     }))).toEqual(['data:image/png;base64,c25hcHNob3Q=']);
     expect(resolver.buildFaviconCandidatePlan({ pageUrl: PAGE, sourceProfile: 'shortcut', skipPersisted: true })).toHaveLength(0);
-    const bundled = 'chrome-extension://abc/assets/images/site-search/tile-xhs.png';
+    const bundled = 'chrome-extension://abc/assets/images/glyphs/glyph-xhs.svg';
     expect(resolver.getShortcutFaviconCandidateUrl(PAGE, bundled)).toBe(bundled);
     expect(resolver.getShortcutFaviconCandidateUrl(PAGE, browserUrl)).toBe('');
   });
@@ -178,10 +178,10 @@ describe('favicon resolver acquiring shortcut icons with enhanced fetching off',
 
   it('keeps bundled artwork and local bytes but not custom remote artwork', () => {
     const { resolver } = createStrictResolver(false);
-    const bundled = 'chrome-extension://abc/assets/images/site-search/tile-xhs.png';
+    const bundled = 'chrome-extension://abc/assets/images/glyphs/glyph-xhs.svg';
     expect(resolver.getShortcutFaviconCandidateUrl(PAGE, bundled)).toBe(bundled);
     expect(resolver.getProviderFaviconUrl(PAGE, CUSTOM_PROVIDER_ICON)).toBe(resolver.getExtensionFaviconUrl(PAGE));
-    expect(resolver.getProviderFaviconUrl(PAGE, BUNDLED_TILE)).toBe(BUNDLED_TILE);
+    expect(resolver.getProviderFaviconUrl(PAGE, BUNDLED_GLYPH)).toBe(BUNDLED_GLYPH);
     expect(resolver.resolveFaviconSource('data:image/png;base64,Y2FjaGVk', PAGE)).toBe('data:image/png;base64,Y2FjaGVk');
   });
 });
@@ -328,7 +328,7 @@ describe('favicon resolver checks and plans', () => {
     expect(resolver.buildFaviconCandidatePlan({
       pageUrl: page,
       persistedDataUrl: 'data:image/png;base64,QQ==',
-      primaryUrl: 'chrome-extension://abc/assets/images/site-search/tile.png'
+      primaryUrl: 'chrome-extension://abc/assets/images/glyphs/tile.png'
     }).map((candidate) => candidate.kind)).toEqual(['primary', 'persisted-data', 'extension', 'gstatic']);
     expect(resolver.buildFaviconCandidatePlan({
       pageUrl: page,

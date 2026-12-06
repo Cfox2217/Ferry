@@ -26,7 +26,7 @@ function readOverlayShellCss(): ParsedCss {
 
 const overlayShell = readOverlayShellCss();
 
-const OVERLAY = ':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_)';
+const OVERLAY = '#_x_extension_overlay_2024_unique_';
 const PANEL = '#_x_extension_overlay_2024_unique_';
 
 // The declarations every selector of a list ends up with at the top level.
@@ -100,7 +100,6 @@ describe('interaction cursors', () => {
     it('keep hovered hit boxes stationary', () => {
       expectStableHoverTarget(newtab, [
         '.x-nt-bookmark-card.x-nt-bookmark-card--hover',
-        '.x-nt-feedback-action:hover',
         '.x-nt-suggestion-action-button[data-visible="true"]:hover',
         '.x-nt-suggestion-utility-button[data-hover="true"]'
       ]);
@@ -154,7 +153,7 @@ describe('interaction cursors', () => {
   describe('unavailable and busy controls', () => {
     it('show not-allowed while unavailable and progress while loading', () => {
       expectDeclared(newtab, ['.x-nt-bookmarks-pager-btn:disabled', '.x-nt-bookmarks-pager-btn[aria-disabled="true"]'], 'cursor', 'not-allowed');
-      expectDeclared(newtab, ['.x-nt-feedback-detail-action:disabled', '.x-nt-wallpaper-tile[data-loading="true"]'], 'cursor', 'progress');
+      expectDeclared(newtab, ['.x-nt-wallpaper-tile[data-loading="true"]'], 'cursor', 'progress');
       expectDeclared(shortcutDialog, ['.x-lumno-action-button:disabled'], 'cursor', 'not-allowed');
     });
 

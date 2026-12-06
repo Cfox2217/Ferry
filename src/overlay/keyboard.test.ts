@@ -84,7 +84,7 @@ describe('Overlay key router', () => {
   function startRouter(handlers: OverlayKeyRouterHandlers = {}) {
     const parts = createOverlayMount();
     const { shadowRoot, input, modeMenu, panel } = parts;
-    const state = { yielded: false, ctrlNavigation: false };
+    const state = { ctrlNavigation: false };
     const inputKeys: string[] = [];
     const modeMenuKeys: string[] = [];
     const takenEscapes: string[] = [];
@@ -92,7 +92,6 @@ describe('Overlay key router', () => {
     const router = new OverlayKeyRouter(window, {
       getMount: () => parts.mount,
       isOverlayConnected: () => panel.isConnected,
-      isKeyboardYielded: () => state.yielded,
       isSearchInputActive: () => shadowRoot.activeElement === input,
       shouldHandleModeMenuKey: () => shadowRoot.activeElement === modeMenu,
       handleModeMenuKey(event) {
@@ -210,35 +209,10 @@ describe('Overlay key router', () => {
     expect(pageKeys).toEqual(['keydown:v']);
   });
 
-  it('lets every key pass while the tab switcher holds the keyboard', () => {
-    const { input, inputKeys, press, release, state } = startRouter();
-    state.yielded = true;
-    const switcherKeys: string[] = [];
-    const recordSwitcherKey = (event: KeyboardEvent) => switcherKeys.push(`${event.type}:${event.key}`);
-    // The switcher listens on the window after the router.
-    window.addEventListener('keydown', recordSwitcherKey, true);
-    window.addEventListener('keyup', recordSwitcherKey, true);
-    try {
-      ['ArrowRight', 'Enter', 'Escape', 'Tab'].forEach((key) => press(input, key));
-      release(input, 'Alt', { code: 'AltLeft' });
-    } finally {
-      window.removeEventListener('keydown', recordSwitcherKey, true);
-      window.removeEventListener('keyup', recordSwitcherKey, true);
-    }
-    expect(switcherKeys).toEqual(['keydown:ArrowRight', 'keydown:Enter', 'keydown:Escape', 'keydown:Tab', 'keyup:Alt']);
-    expect(inputKeys).toEqual([]);
-  });
-
   // Surfingkeys keeps the Escape keydown that leaves its insert mode (#127).
-  it('closes on an Escape keyup whose keydown another listener took, and only then', () => {
-    const { input, takenEscapes, press, release, state } = startRouter();
+  it('closes on an Escape keyup whose keydown never reached the router, and only then', () => {
+    const { input, takenEscapes, press, release } = startRouter();
     press(input, 'Escape', { code: 'Escape' });
-    release(input, 'Escape', { code: 'Escape' });
-    expect(takenEscapes).toEqual([]);
-
-    state.yielded = true;
-    press(input, 'Escape', { code: 'Escape' });
-    state.yielded = false;
     release(input, 'Escape', { code: 'Escape' });
     expect(takenEscapes).toEqual([]);
 

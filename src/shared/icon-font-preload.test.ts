@@ -4,7 +4,7 @@ import { getTag, getTags } from '../../tests/fakes/dom';
 import { parseCss, readRepoFile } from '../../tests/fakes/css';
 
 // The icon font and the first-frame icon masks, warmed before the overlay,
-// the tab switcher or Options draw, so their first icons show at once.
+// Options draws, so its first icons show at once.
 
 const FONT_PRELOAD_ID = '_x_extension_remixicon_font_preload_2026_unique_';
 const FALLBACK_SVGS = [

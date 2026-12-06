@@ -86,7 +86,6 @@ function createPager({ pages = 8, page = 0, limit = 2, columns = 2 } = {}) {
     updateBookmarkSectionPosition() {},
     bookmarkParts: { view: { getCacheKey: (item) => String(item.id), getCards: () => [] } },
     dragSessions: new DragSessions(),
-    shortcutSection: document.createElement('section'),
     setBookmarkSurfaceVisible() {}
   });
   return { pager, state, grid, clock, headerUpdates: () => headerUpdates };

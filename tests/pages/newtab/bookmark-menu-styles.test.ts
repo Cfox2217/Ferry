@@ -48,10 +48,8 @@ describe('the bookmark menu look', () => {
     ['en', 'zh_CN'].forEach((locale) => {
       const messages: Record<string, { message?: string }> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
       [
-        'bookmarks_delete', 'newtab_open_in_new_tab', 'bookmarks_open_in_new_tab_group', 'bookmarks_open_group_confirm_title',
-        'bookmarks_open_group_confirm_description', 'bookmarks_open_group_confirm_button', 'bookmarks_open_group_partial_failed',
-        'bookmarks_open_group_failed', 'bookmarks_context_menu_label', 'bookmarks_delete_undone', 'bookmarks_delete_redone',
-        'bookmarks_delete_failed'
+        'bookmarks_delete', 'newtab_open_in_new_tab', 'bookmarks_context_menu_label', 'bookmarks_delete_undone',
+        'bookmarks_delete_redone', 'bookmarks_delete_failed'
       ].forEach((key) => expect(messages[key]?.message, `${locale} ${key}`).toBeTruthy());
     });
   });

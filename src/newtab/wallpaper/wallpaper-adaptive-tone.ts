@@ -63,9 +63,6 @@ interface AdaptiveToneTarget {
   iconButton?: boolean;
   // Samples the wallpaper without the overlay mask over it.
   ignoreOverlay?: boolean;
-  surface?: 'topbar';
-  // A top bar keeps the light or dark family of a strong mask.
-  preferOverlayPolarity?: boolean;
   forcedIconBackground?: 'shortcut-fallback' | 'shortcut-add' | 'default-theme';
   // A glass plate: it gets a glass ink and tint density instead.
   glass?: boolean;
@@ -151,11 +148,6 @@ const adaptiveToneStyleProps = [
   '--x-nt-wallpaper-icon-solid-bg-hover',
   '--x-nt-wallpaper-icon-solid-ink',
   '--x-nt-wallpaper-icon-solid-ink-hover',
-  '--x-nt-wallpaper-surface-border',
-  '--x-nt-wallpaper-surface-clear',
-  '--x-nt-wallpaper-surface-clear-terminal',
-  '--x-nt-wallpaper-surface-mist',
-  '--x-nt-wallpaper-surface-mist-terminal',
   '--x-nt-shortcut-wallpaper-icon-bg',
   '--x-nt-shortcut-wallpaper-icon-color',
   '--x-nt-shortcut-fallback-icon-bg',
@@ -180,7 +172,6 @@ const ADAPTIVE_INK_MIN_CONTRAST = 4.5;
 const ADAPTIVE_INK_MUTED_MIN_CONTRAST = 3;
 const TONE_LIGHT_TARGET: RgbColor = { red: 248, green: 250, blue: 252 };
 const TONE_DARK_TARGET: RgbColor = { red: 15, green: 23, blue: 42 };
-const TOPBAR_MASK_POLARITY_MIN_ALPHA = 0.36;
 // Chrome drops a hidden window's last frame (a minimized one, say) and, once the window is shown
 // again, fills it with the page's background color until the wallpaper is drawn anew. The wallpaper
 // covers that color at every other moment, so it takes the mean of what the wallpaper shows with the
@@ -413,17 +404,6 @@ function getToneProtection(
 
 function isWallpaperOverlayCovered(overlayAlpha: number): boolean {
   return clampNumber(overlayAlpha, 0, 1) >= 0.995;
-}
-
-function chooseSurfaceInk(overlayAlpha: number, overlayLuminance: number, fallbackInk: ToneInk): ToneInk {
-  // Once the mask is visually strong enough to establish the top edge, keep
-  // the material in the same light/dark family as that mask. Otherwise a
-  // bright wallpaper under a black mask can land exactly on the generic ink
-  // threshold and produce a pale surface with dark text (and vice versa).
-  if (clampNumber(overlayAlpha, 0, 1) >= TOPBAR_MASK_POLARITY_MIN_ALPHA) {
-    return clampNumber(overlayLuminance, 0, 1) < 0.5 ? 'light' : 'dark';
-  }
-  return fallbackInk;
 }
 
 function shouldUseIconSolidBackground(
@@ -833,43 +813,6 @@ function applyAdaptiveToneStyles(
     formatRgb(15, 23, 42, Math.max(mixNumber(26, 42, amount), mixNumber(26, 42, protection))));
   setStyleProperty(element, '--x-nt-wallpaper-adaptive-halo',
     formatRgb(15, 23, 42, Math.max(mixNumber(12, 22, amount), mixNumber(12, 26, protection))));
-}
-
-function applySurfaceToneStyles(
-  element: HTMLElement,
-  luminance: number,
-  ink: ToneInk,
-  color: RgbColor,
-  textureContrast: number
-): void {
-  const sourceColor = getValidToneColor(color);
-  const neutralColor = ink === 'dark'
-    ? { red: 248, green: 250, blue: 252 }
-    : { red: 18, green: 24, blue: 34 };
-  const hueStrength = smoothstep((getColorChroma(sourceColor) - 0.025) / 0.25);
-  const surfaceColor = mixColor(
-    neutralColor,
-    sourceColor,
-    mixNumber(0.08, 0.18, hueStrength)
-  );
-  const protection = getToneProtection(luminance, textureContrast);
-  const mistAlpha = mixNumber(ink === 'dark' ? 64 : 62, 74, protection);
-  // The clear surface is liquid glass: a light tint, raised only where texture threatens the ink.
-  const clearAlpha = mixNumber(ink === 'dark' ? 16 : 22, 38, protection);
-  const borderColor = ink === 'dark'
-    ? { red: 15, green: 23, blue: 42 }
-    : { red: 248, green: 250, blue: 252 };
-
-  setStyleProperty(element, '--x-nt-wallpaper-surface-mist',
-    formatRgb(surfaceColor.red, surfaceColor.green, surfaceColor.blue, mistAlpha));
-  setStyleProperty(element, '--x-nt-wallpaper-surface-mist-terminal',
-    formatRgb(surfaceColor.red, surfaceColor.green, surfaceColor.blue, Math.min(88, mistAlpha + 13)));
-  setStyleProperty(element, '--x-nt-wallpaper-surface-clear',
-    formatRgb(surfaceColor.red, surfaceColor.green, surfaceColor.blue, clearAlpha));
-  setStyleProperty(element, '--x-nt-wallpaper-surface-clear-terminal',
-    formatRgb(surfaceColor.red, surfaceColor.green, surfaceColor.blue, Math.min(72, clearAlpha + 14)));
-  setStyleProperty(element, '--x-nt-wallpaper-surface-border',
-    formatRgb(borderColor.red, borderColor.green, borderColor.blue, ink === 'dark' ? 8 : 13));
 }
 
 // Under the light theme, glass over wallpaper darker than this takes light ink. A fresh decision
@@ -1492,13 +1435,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
         : target.element.getAttribute('data-wallpaper-ink');
       const sampledInk = shared
         ? shared.ink
-        : target.surface === 'topbar' && target.preferOverlayPolarity === true
-          ? chooseSurfaceInk(
-              sampled.overlayAlpha,
-              overlayLuminance,
-              chooseInk(luminance, currentInk)
-            )
-          : chooseReadableInk(chooseInk(luminance, currentInk), luminance, sampled.color);
+        : chooseReadableInk(chooseInk(luminance, currentInk), luminance, sampled.color);
       // An ink the user fixed (the clock's) is its own; the rest of its group keeps the sampled one.
       const nextInk = target.ink || sampledInk;
       if (target.toneGroup && !shared) {
@@ -1517,15 +1454,6 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
         overlayLuminance,
         sampled.textureContrast
       );
-      if (target.surface === 'topbar') {
-        applySurfaceToneStyles(
-          target.element,
-          luminance,
-          nextInk,
-          sampled.color,
-          sampled.textureContrast
-        );
-      }
       if (target.iconButton) {
         applyIconSolidBackgroundStyles(
           target.element,

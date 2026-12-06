@@ -61,7 +61,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     openShortcutAddDialog,
     persistShortcuts,
     refreshShortcutFolderReferences,
-    shortcutAreaScroll,
     shortcutData,
     shortcutFavicons,
     shortcutGroupHeaders,
@@ -186,7 +185,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     handleBookmarkDragPointerDown,
     handleBookmarkCascadeItemPointerDown
   } = NEWTAB_BOOKMARK_DRAG_CONTROLLER.createBookmarkDragController({
-    shortcutAreaScroll,
     syncOpenBookmarkCascadeAnchorVisual,
     bookmarkLayoutAnimation,
     moveBookmarkToShortcuts,
@@ -227,7 +225,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     finishShortcutDrag
   } = NEWTAB_SHORTCUT_DRAG.createShortcutDrag({
     shortcutTiles,
-    shortcutAreaScroll,
     shortcutLayoutAnimation,
     dragSessions,
     historyLock,

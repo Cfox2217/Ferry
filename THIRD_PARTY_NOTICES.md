@@ -44,17 +44,17 @@ by the other.
 | Component | Files | License | License text |
 | --- | --- | --- | --- |
 | [Remix Icon](https://github.com/Remix-Design/RemixIcon) 4.9.1 | `assets/remixicon/` | Remix Icon License v1.0 (not GPL-compatible; not covered by the GPL) | [`assets/remixicon/LICENSE.txt`](assets/remixicon/LICENSE.txt) |
-| [Lobe Icons](https://github.com/lobehub/lobe-icons) (`@lobehub/icons-static-svg` 1.94.0) | `assets/images/site-search/{tile,glyph}-{gpt,gm,yb,ds,kimi,cp,grok,qwen,ais}.*` | MIT | [`assets/images/site-search/LICENSE-lobe-icons.txt`](assets/images/site-search/LICENSE-lobe-icons.txt) |
-| [Material Design Icons](https://github.com/Templarian/MaterialDesign) (`mdi:yahoo`) | `assets/images/site-search/{tile,glyph}-yh.*` | Apache-2.0 | [`assets/images/site-search/LICENSE-material-design-icons.txt`](assets/images/site-search/LICENSE-material-design-icons.txt) |
-| [Tabler Icons](https://github.com/tabler/tabler-icons) (`tabler:brand-yandex`) | `assets/images/site-search/{tile,glyph}-yx.*` | MIT | [`assets/images/site-search/LICENSE-tabler-icons.txt`](assets/images/site-search/LICENSE-tabler-icons.txt) |
-| [Simple Icons](https://github.com/simple-icons/simple-icons), [Iconify `logos`](https://github.com/gilbarbara/logos) | site-search icons listed in [`SOURCES.md`](assets/images/site-search/SOURCES.md) | CC0-1.0 | None required |
+| [Lobe Icons](https://github.com/lobehub/lobe-icons) (`@lobehub/icons-static-svg` 1.94.0) | `assets/images/glyphs/glyph-{gpt,gm,yb,ds,kimi,cp,grok,qwen,ais}.*` | MIT | [`assets/images/glyphs/LICENSE-lobe-icons.txt`](assets/images/glyphs/LICENSE-lobe-icons.txt) |
+| [Material Design Icons](https://github.com/Templarian/MaterialDesign) (`mdi:yahoo`) | `assets/images/glyphs/glyph-yh.*` | Apache-2.0 | [`assets/images/glyphs/LICENSE-material-design-icons.txt`](assets/images/glyphs/LICENSE-material-design-icons.txt) |
+| [Tabler Icons](https://github.com/tabler/tabler-icons) (`tabler:brand-yandex`) | `assets/images/glyphs/glyph-yx.*` | MIT | [`assets/images/glyphs/LICENSE-tabler-icons.txt`](assets/images/glyphs/LICENSE-tabler-icons.txt) |
+| [Simple Icons](https://github.com/simple-icons/simple-icons), [Iconify `logos`](https://github.com/gilbarbara/logos) | shortcut glyphs listed in [`SOURCES.md`](assets/images/glyphs/SOURCES.md) | CC0-1.0 | None required |
 
-The remaining site-search icons and the browser logos in
+The remaining shortcut glyphs and the browser logos in
 `assets/images/browser-logos/` are the artwork of the brands they show, used
 only to identify those brands. They are not licensed under the GPL, and the
 names and marks in every brand icon, including those from the icon sets above,
-remain the property of their owners. [`SOURCES.md`](assets/images/site-search/SOURCES.md)
-records where each site-search icon came from.
+remain the property of their owners. [`SOURCES.md`](assets/images/glyphs/SOURCES.md)
+records where each shortcut glyph came from.
 
 ## Fonts
 

@@ -45,7 +45,6 @@ function createFixture(shortcuts: Array<{ id: string; groupId: string }>) {
   renderShortcuts.mockClear();
   const drag = createShortcutDrag({
     shortcutTiles: [],
-    shortcutAreaScroll: { area: () => null, step: () => false },
     shortcutLayoutAnimation: { change: (apply) => apply(), measure: () => new Map(), shift() {} },
     renderShortcuts,
     flushDeferredShortcutRender: vi.fn(),

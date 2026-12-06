@@ -1,7 +1,6 @@
 // Bookmark card layout animation, drag and drop (within the grid, across
 // folders and onto shortcuts) and the bookmark move undo history.
 import { getBookmarkElementDropTarget, isBookmarkCascadeSurfaceAtPoint, isBookmarkCopyAction } from '../dom/bookmark-drop-targets';
-import type { ShortcutAreaScroll } from '../dom/shortcut-area-scroll';
 import type { BookmarkCascadeActions } from './bookmark-cascade-actions';
 import { getShortcutInsertionSlotAt, getShortcutReorderTiles, getShortcutTileId, getShortcutTileLayoutRect, placeShortcutDragTile } from '../dom/shortcut-tiles';
 import { getBookmarkCardFromNode, getBookmarkCardId, getBookmarkCardLayoutRect, getBookmarkReorderCards } from '../dom/bookmark-cards';
@@ -60,7 +59,6 @@ interface BookmarkDragControllerDeps {
   hideCursorTooltip(): void;
   closeBookmarkCascadeMenu(options?: { animate?: boolean }): void;
   renderCurrentBookmarkPage(): void;
-  // Scrolls the shortcuts while a drag rests near their edge.
   closeBookmarkContextMenu(): void;
   shortcutList: Pick<ShortcutList, 'items'>;
   shortcutSection: HTMLElement;
@@ -74,7 +72,6 @@ interface BookmarkDragControllerDeps {
   dragSessions: Pick<DragSessions, 'bookmark' | 'isSurfaceDragRunning' | 'setBookmark' | 'shortcut' | 'shortcutDragging'>;
   getAddShortcutButton(): HTMLElement | null;
   syncOpenBookmarkCascadeAnchorVisual: BookmarkCascadeActions['syncOpenBookmarkCascadeAnchorVisual'];
-  shortcutAreaScroll: Pick<ShortcutAreaScroll, 'step'>;
   bookmarkLayoutAnimation: Pick<BookmarkLayoutAnimation, 'queue'>;
   moveBookmarkToShortcuts: BookmarkShortcutTransfer['moveBookmarkToShortcuts'];
   persistBookmarkDragOrder: BookmarkMoveActions['persistBookmarkDragOrder'];
@@ -93,7 +90,6 @@ type InsertionGapKey = [string, string, HTMLElement | null];
 
 function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
   const {
-    shortcutAreaScroll,
     syncOpenBookmarkCascadeAnchorVisual,
     bookmarkLayoutAnimation,
     moveBookmarkToShortcuts,
@@ -405,17 +401,14 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     return folderTarget ? resolveExternalBookmarkDropTarget(state, folderTarget) : null;
   }
 
-  // A scrolling shortcut section shows only part of its grid; the rest,
-  // scrolled under the search box or off the page, takes no drops.
+  // The shortcut grid takes a drop while it is visible and the cascade menu
+  // is not covering the point.
   function isPointOverShortcutDropSurface(pointerX: number, pointerY: number): boolean {
-    const section = shortcutSection;
     return Boolean(
       shortcutGrid &&
-      isContentSectionVisible(section) &&
+      isContentSectionVisible(shortcutSection) &&
       !isBookmarkCascadeSurfaceAtPoint(pointerX, pointerY) &&
-      NEWTAB_BOOKMARK_DRAG.isPointInsideElement(shortcutGrid, pointerX, pointerY) &&
-      (!section || section.getAttribute('data-shortcuts-scrollable') !== 'true' ||
-        NEWTAB_BOOKMARK_DRAG.isPointInsideElement(section, pointerX, pointerY))
+      NEWTAB_BOOKMARK_DRAG.isPointInsideElement(shortcutGrid, pointerX, pointerY)
     );
   }
 
@@ -886,9 +879,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     const pointerY = Number(state.pendingPointerY);
     if (!Number.isFinite(pointerX) || !Number.isFinite(pointerY)) {
       return;
-    }
-    if (isPointOverShortcutDropSurface(pointerX, pointerY) && shortcutAreaScroll.step(pointerX, pointerY)) {
-      scheduleBookmarkDragMove(state, pointerX, pointerY);
     }
     setBookmarkDragCardTransform(state, pointerX, pointerY);
     const pageSwitchDirection = getBookmarkDragPageSwitchDirection(pointerX, pointerY);

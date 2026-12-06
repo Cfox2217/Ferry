@@ -241,10 +241,9 @@ describe('the shortcut editor beside the other floating surfaces', () => {
     });
   });
 
-  it('shares continuous corners with New Tab\'s floating panels and Settings\' popups', () => {
-    ['.x-nt-wallpaper-panel', '.x-nt-feedback-popover', '.x-nt-bookmark-cascade-level']
+  it('shares continuous corners with New Tab\'s floating panels and Settings\' dialog', () => {
+    ['.x-nt-wallpaper-panel', '.x-nt-bookmark-cascade-level']
       .forEach((selector) => expect(hasContinuousCorners(newtab, selector), selector).toBe(true));
-    ['._x_extension_popconfirm_2024_unique_', '._x_extension_confirm_dialog_2024_unique_']
-      .forEach((selector) => expect(hasContinuousCorners(options, selector), selector).toBe(true));
+    expect(hasContinuousCorners(options, '._x_extension_confirm_dialog_2024_unique_')).toBe(true);
   });
 });

@@ -34,7 +34,7 @@ export interface SearchInputChrome {
   // its results); null leaves it to the field's text.
   underline: boolean | null;
   tooltip: SearchInputTooltip | null;
-  // The mode badge at the field's end (a slash command's current mode);
+  // The mode badge at the field's end (the active search mode);
   // its text stays while it fades out.
   badgeVisible: boolean;
   badgeText: string;

@@ -17,53 +17,6 @@
 .x-nt-bookmark-cascade-copy-tooltip {
   --x-extension-tooltip-z-index: calc(var(--lumno-z-menu) + 3);
 }
-.x-nt-bookmark-cascade-debug-svg {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  overflow: visible;
-}
-.x-nt-bookmark-cascade-safe-triangle {
-  fill: rgba(59, 130, 246, 0.16);
-  stroke: rgb(var(--lumno-color-accent-rgb) / 0.78);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 4;
-  vector-effect: non-scaling-stroke;
-  opacity: 0;
-  transition: opacity 90ms ease;
-}
-.x-nt-bookmark-cascade-safe-triangle[data-visible="true"] {
-  opacity: 1;
-}
-.x-nt-bookmark-cascade-debug-label {
-  position: fixed;
-  z-index: 4;
-  min-width: 58px;
-  padding: 5px 7px;
-  border-radius: var(--lumno-radius-pill);
-  box-sizing: border-box;
-  color: #1d4ed8;
-  background: rgba(239, 246, 255, 0.94);
-  border: 1px solid rgb(var(--lumno-color-accent-rgb) / 0.32);
-  box-shadow: 0 8px 18px rgba(30, 64, 175, 0.14);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-size: var(--lumno-font-size-2xs);
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 90ms ease;
-}
-.x-nt-bookmark-cascade-debug-label[data-visible="true"] {
-  opacity: 1;
-}
 .x-nt-bookmark-cascade-level {
   position: fixed;
   z-index: 2;
@@ -171,29 +124,24 @@ body[data-glass-style] .x-nt-bookmark-cascade-content[data-glass-ink-theme="dark
     scrollbar-color: rgba(148, 163, 184, 0.56) transparent;
   }
 }
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar {
   width: 10px;
 }
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-track,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-track {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-track-track {
   margin-block: 10px;
   background: transparent;
 }
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb-thumb {
   min-height: 34px;
   border: 3px solid transparent;
   border-radius: var(--lumno-radius-pill);
   background-color: rgba(148, 163, 184, 0.68);
   background-clip: padding-box;
 }
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb:hover {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover-thumb:hover {
   background-color: rgba(100, 116, 139, 0.82);
 }
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-corner,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-corner {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-corner-corner {
   background: transparent;
 }
 .x-nt-bookmark-cascade-level[data-vertical="below"][data-horizontal="left"],
@@ -427,12 +375,10 @@ body[data-glass-style] .x-nt-bookmark-cascade-icon[data-builtin-monochrome="true
   font-weight: 500;
   box-sizing: border-box;
 }
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb,
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb {
+:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb {
   background-color: rgba(148, 163, 184, 0.58);
 }
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover,
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb:hover {
+:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover {
   background-color: rgba(203, 213, 225, 0.7);
 }
 /* The cascade menu's thumb stays faint until the pointer is on it or drags it.
@@ -453,14 +399,6 @@ body[data-glass-style] .x-nt-bookmark-cascade-icon[data-builtin-monochrome="true
 :root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover,
 :root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:active {
   background-color: rgba(203, 213, 225, 0.66);
-}
-body[data-theme="dark"] .x-nt-bookmark-cascade-debug-label,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-cascade-debug-label,
-body[data-glass-style] .x-nt-bookmark-cascade-debug-label[data-glass-ink-theme="dark"] {
-  color: #bfdbfe;
-  background: rgba(15, 23, 42, 0.92);
-  border-color: rgba(96, 165, 250, 0.44);
-  box-shadow: 0 8px 18px rgba(2, 6, 23, 0.32);
 }
 body[data-theme="dark"] .x-nt-bookmark-cascade-drag-preview,
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-cascade-drag-preview,

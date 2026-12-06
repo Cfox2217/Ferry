@@ -21,8 +21,8 @@ const RESULTS = Array.from({ length: 3 }, (_, index) => ({
 describe('Highlighted result styles', () => {
   const newtab = parsePageCss('newtab.html');
   const overlay = parseStylesheet('src/overlay/suggestions-view.css');
-  const overlayScope = ':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_)';
-  const overlayDark = ':is(#_x_extension_overlay_2024_unique_[data-theme="dark"], #_x_extension_onboarding_overlay_demo_2026_unique_[data-theme="dark"])';
+  const overlayScope = '#_x_extension_overlay_2024_unique_';
+  const overlayDark = '#_x_extension_overlay_2024_unique_[data-theme="dark"]';
 
   it('marks the New Tab row with a background only, its rows reserving their border and animating the background', () => {
     const active = rule(newtab, '.x-nt-suggestion-item[data-row-state="active"]');

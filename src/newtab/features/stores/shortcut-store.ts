@@ -1,6 +1,6 @@
 // The shortcuts and what keeps them: their list as a view of one bookmark
 // folder, the icons of websites in shortcut folders, the shortcut dialog,
-// and the tiles' slide and scrolling.
+// and the tiles' slide when the grid changes.
 import * as LumnoShortcutFaviconStore from '../../../platform/shortcut-favicon-store';
 import * as LumnoNewtabFolderItemIcons from '../../bookmarks/folder-item-icons';
 import { normalizeHost } from '../../../domain/favicon/brand-accents';
@@ -10,7 +10,6 @@ import { createShortcutFavicons } from '../../shortcuts/shortcut-favicons';
 import { createShortcutData } from '../../shortcuts/shortcut-data';
 import { createShortcutDialogActions } from '../../shortcuts/shortcut-dialog-actions';
 import { ShortcutLayoutAnimation } from '../../dom/shortcut-layout-animation';
-import { ShortcutAreaScroll } from '../../dom/shortcut-area-scroll';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
 import type { BookmarkStorePart } from './bookmark-store';
@@ -39,8 +38,6 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
 
   // The slide the shortcut tiles make when the grid changes.
   const shortcutLayoutAnimation = new ShortcutLayoutAnimation(shortcutGrid);
-  // The shortcut section's scrolling while a drag holds the pointer by its edge.
-  const shortcutAreaScroll = new ShortcutAreaScroll(shortcutGrid);
   // The shortcuts the page shows.
   const shortcutList = new ShortcutList();
   const folderItemIconStore = LumnoNewtabFolderItemIcons.createStore({
@@ -147,7 +144,6 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     persistShortcuts,
     refreshShortcutFolderReferences,
     removeShortcutById,
-    shortcutAreaScroll,
     shortcutData,
     shortcutFavicons,
     shortcutGroupHeaders,

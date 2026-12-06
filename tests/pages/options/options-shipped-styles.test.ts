@@ -47,8 +47,6 @@ describe('Options page styles', () => {
   it('gives icon buttons, segmented options and theme cards a keyboard focus ring', () => {
     [
       '._x_extension_shortcut_group_action_2024_unique_:focus-visible',
-      '._x_extension_shortcut_edit_2024_unique_:focus-visible',
-      '._x_extension_shortcut_remove_2024_unique_:focus-visible',
       // Despite their all: unset.
       '._x_extension_theme_option_2024_unique_:focus-visible',
       '._x_extension_theme_gallery_2026_unique_ ._x_extension_theme_option_2024_unique_:focus-visible ._x_extension_theme_preview_2026_unique_'
@@ -57,20 +55,8 @@ describe('Options page styles', () => {
     });
   });
 
-  it('hides closed confirmations, growing leftward from their right-edge trigger, and shows open ones', () => {
-    const closed = rule('._x_extension_popconfirm_2024_unique_');
-    expect([closed.get('visibility'), closed.get('right')]).toEqual(['hidden', '0']);
-    expect(closed.get('transform')).toMatch(/^translateY\(-6px\)/);
-    expect(rule('._x_extension_popconfirm_2024_unique_[data-open="true"]').get('visibility')).toBe('visible');
-  });
-
   it('makes disabled header actions look unavailable', () => {
     expect(rule('._x_extension_shortcut_group_action_2024_unique_:disabled').get('cursor')).toBe('not-allowed');
-  });
-
-  it('leaves no space under a card header for a collapsed item editor', () => {
-    expect(values('._x_extension_shortcut_editor_2024_unique_', ['margin-top', 'padding-top', 'border-top']))
-      .toEqual(['-12px', '0', '1px dashed transparent']);
   });
 
   it('gives every settings tab the same bottom spacing, without padding of its own', () => {
@@ -91,12 +77,6 @@ describe('Options page styles', () => {
   it('hides a conditional setting\'s whole row, not just its control', () => {
     const hidden = rule('._x_extension_setting_row_2024_unique_[hidden]');
     expect([hidden.get('display'), hidden.priority('display')]).toEqual(['none', 'important']);
-  });
-
-  it('lays the feedback channels out as one row of equal, filled tiles', () => {
-    expect(values('._x_extension_feedback_support_links_2026_unique_', ['display', 'grid-auto-flow', 'grid-auto-columns']))
-      .toEqual(['grid', 'column', 'minmax(0, 1fr)']);
-    expect(rule('._x_extension_feedback_support_link_2026_unique_').get('background')).toBe('var(--feedback-support-link-bg)');
   });
 
   it('shows the version button as clickable, with a hover background in both themes', () => {

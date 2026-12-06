@@ -22,7 +22,7 @@ function expectRule(selector: string, expected: Record<string, string | RegExp>,
 
 describe('the New Tab entrance', () => {
   it('hides the corner controls until their entrance state is installed', () => {
-    ['.x-nt-wallpaper-control', '.x-nt-feedback-control', '.x-nt-bookmark-cascade-debug-control']
+    ['.x-nt-wallpaper-control']
       .forEach((control) => expectRule(`body:not([data-nt-ready="1"]) ${control}`, { visibility: 'hidden' }));
   });
 

@@ -30,15 +30,15 @@ describe('enhanced favicon fetch policy', () => {
     expect(isAllowed('chrome-extension://other/_favicon/?pageUrl=https%3A%2F%2Ffoo.example.com%2F', true, OWN)).toBe(false);
   });
 
-  it('keeps Lumno\'s own icon and bundled site-search artwork', () => {
+  it('keeps Lumno\'s own icon and bundled shortcut glyph artwork', () => {
     expect(isAllowed('chrome-extension://abc/assets/images/lumno.png', false, OWN)).toBe(true);
-    expect(isAllowed('chrome-extension://abc/assets/images/site-search/tile-gg.png', false, OWN)).toBe(true);
-    expect(isAllowed('chrome-extension://abc/assets/images/site-search/tile-ddg.png', false, OWN)).toBe(true);
+    expect(isAllowed('chrome-extension://abc/assets/images/glyphs/glyph-gg.svg', false, OWN)).toBe(true);
+    expect(isAllowed('chrome-extension://abc/assets/images/glyphs/glyph-ddg.svg', false, OWN)).toBe(true);
   });
 
   it('rejects other extensions\' assets and own pages outside the approved artwork', () => {
-    expect(isAllowed('chrome-extension://other/assets/images/site-search/tile-ddg.png', true, OWN)).toBe(false);
-    expect(isAllowed('chrome-extension://abc/assets/images/site-search/duckduckgo.html', true, OWN)).toBe(false);
+    expect(isAllowed('chrome-extension://other/assets/images/glyphs/glyph-ddg.svg', true, OWN)).toBe(false);
+    expect(isAllowed('chrome-extension://abc/assets/images/glyphs/duckduckgo.html', true, OWN)).toBe(false);
     expect(isAllowed('chrome-extension://other/assets/images/icon.png', false, OWN)).toBe(false);
     expect(isAllowed('chrome-extension://abc/src/options/options.html', false, OWN)).toBe(false);
     expect(isAllowed('chrome-extension://abc/src/options/options.html', true, OWN)).toBe(false);

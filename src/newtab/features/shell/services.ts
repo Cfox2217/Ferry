@@ -56,7 +56,7 @@ function createServicesPart(ctx: PageContext) {
   // The folder color dialog handles its own Escape.
   const dismissStack = LumnoNewtabDismissStack.getDismissStack();
 
-  // Firefox's website appearance setting, and the slash commands typed in the search box.
+  // Firefox's website appearance setting, and the search mode typed in the search box.
   const {
     getPageFaviconUrlResolver,
     logFaviconDecision,

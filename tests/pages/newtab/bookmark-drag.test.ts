@@ -117,7 +117,7 @@ describe('the bookmark drag look', () => {
   it('has the move messages in every language checked', () => {
     ['en', 'zh_CN'].forEach((locale) => {
       const messages: Record<string, { message?: string }> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
-      ['bookmarks_move_success', 'bookmarks_move_undone', 'bookmarks_move_redone', 'bookmarks_move_failed']
+      ['bookmarks_move_undone', 'bookmarks_move_redone', 'bookmarks_move_failed']
         .forEach((key) => expect(messages[key]?.message, `${locale} ${key}`).toBeTruthy());
     });
   });

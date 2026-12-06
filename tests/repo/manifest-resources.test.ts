@@ -22,11 +22,11 @@ const check = exported;
 
 describe('manifest resource paths', () => {
   it('normalizes Windows paths to the manifest form', () => {
-    expect(check.normalizeManifestResourcePath('assets\\images\\site-search\\tile-gg.png')).toBe('assets/images/site-search/tile-gg.png');
+    expect(check.normalizeManifestResourcePath('assets\\images\\glyphs\\glyph-gg.svg')).toBe('assets/images/glyphs/glyph-gg.svg');
   });
 
   it('matches a wildcard resource against a Windows path by extension', () => {
-    expect(check.manifestResourcePatternMatchesPath('assets/images/site-search/*.png', 'assets\\images\\site-search\\tile-gg.png')).toBe(true);
-    expect(check.manifestResourcePatternMatchesPath('assets/images/site-search/*.svg', 'assets\\images\\site-search\\tile-gg.png')).toBe(false);
+    expect(check.manifestResourcePatternMatchesPath('assets/images/glyphs/*.svg', 'assets\\images\\glyphs\\glyph-gg.svg')).toBe(true);
+    expect(check.manifestResourcePatternMatchesPath('assets/images/glyphs/*.png', 'assets\\images\\glyphs\\glyph-gg.svg')).toBe(false);
   });
 });

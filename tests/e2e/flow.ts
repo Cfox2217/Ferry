@@ -5,7 +5,7 @@
 // driver/browser.ts). Needs a local Chrome:
 //
 //   npm run test:e2e
-//   npm run test:e2e -- -t 'tab switcher'            (some flows)
+//   npm run test:e2e -- -t 'copy-URL command'        (some flows)
 //   LUMNO_E2E_EXTENSION=<dir> npm run test:e2e        (another unpacked build)
 //   LUMNO_E2E_CHROME=/path/to/chrome npm run test:e2e
 import { existsSync } from 'node:fs';
@@ -27,9 +27,6 @@ const EXTENSION_PATH = process.env.LUMNO_E2E_EXTENSION
 
 export const OVERLAY_HOST_ID = '_x_extension_overlay_host_2026_unique_';
 export const OVERLAY_INPUT = '#_x_extension_search_input_2024_unique_';
-export const TAB_SWITCHER_HOST_ID = '_x_extension_tab_switcher_host_2026_unique_';
-export const LINK_PREVIEW_HOST_ID = '_x_extension_link_preview_host_2026_unique_';
-export const LINK_PREVIEW_TOGGLE_ID = '_x_extension_link_preview_toggle_2026_unique_';
 export const NEWTAB_INPUT_ID = '_x_extension_newtab_search_input_2024_unique_';
 
 export interface FlowContext {
@@ -122,12 +119,6 @@ export function readNumbers(value: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(value).map(([key, number]) => [key, Number(number)]));
 }
 
-// The URL of the active tab, as the worker sees it.
-export function activeTabUrl(browser: Browser): Promise<unknown> {
-  return browser.worker.evaluate(`chrome.tabs.query({ active: true, lastFocusedWindow: true })
-    .then(([tab]) => (tab ? tab.url : ''))`);
-}
-
 // Makes a tab the active one and gives it input focus. The tabs API learns
 // a page's address a moment after the page has it, so the tab is waited for.
 export async function focusTab(browser: Browser, page: PageSession): Promise<void> {
@@ -142,7 +133,7 @@ export async function focusTab(browser: Browser, page: PageSession): Promise<voi
   await browser.cdp.send('Page.bringToFront', {}, page.sessionId);
 }
 
-export function dispatchCommand(browser: Browser, command: string): Promise<unknown> {
+function dispatchCommand(browser: Browser, command: string): Promise<unknown> {
   return browser.worker.evaluate(`chrome.commands.onCommand.dispatch(${JSON.stringify(command)})`);
 }
 

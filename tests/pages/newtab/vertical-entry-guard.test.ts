@@ -28,7 +28,6 @@ describe('New Tab vertical entry guard', () => {
     '.x-nt-wallpaper-grid[data-motion="enter"]',
     '.x-nt-search-width-control',
     '.x-nt-folder-preview',
-    '.x-nt-bookmark-cascade-debug-label',
     '.x-nt-bookmark-cascade-level',
   ])('reveals %s in place', (fragment) => {
     const matching = blocks(newtabCss, (selector) => selector.includes(fragment));

@@ -1,7 +1,6 @@
 // The extension's keyboard commands as the browser has them bound. The
 // browser owns them, so the page reads them again whenever it comes back
-// into view; the shortcut chip, the shortcut list and the tab switcher's
-// Ctrl+Tab link all follow this store.
+// into view; the shortcut chip and the shortcut list follow this store.
 import { createStore } from '../../../shared/state/store';
 import type { Store } from '../../../shared/state/store';
 

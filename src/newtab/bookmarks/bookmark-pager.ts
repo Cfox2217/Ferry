@@ -20,7 +20,6 @@ interface BookmarkPagerDeps {
   bookmarkGrid: HTMLElement;
   bookmarkParts: Pick<BookmarkSectionParts, 'view'>;
   dragSessions: Pick<DragSessions, 'bookmark' | 'shortcutDragging'>;
-  shortcutSection: HTMLElement;
   setBookmarkSurfaceVisible(visible: boolean): void;
 }
 
@@ -40,7 +39,6 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
     updateBookmarkSectionPosition,
     bookmarkParts,
     dragSessions,
-    shortcutSection,
     setBookmarkSurfaceVisible
   } = deps;
 
@@ -302,26 +300,9 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
       dragSessions.shortcutDragging);
   }
 
-  function getShortcutAreaLimit(): string {
-    return shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height');
-  }
-
-  function showEmptyBookmarkRoot(visible: boolean, keepForDrag: boolean): void {
-    const limitBefore = getShortcutAreaLimit();
+  function showEmptyBookmarkRoot(visible: boolean): void {
     const layoutOptions = isDragActive() ? { preserveSearchEntryLayout: true } : undefined;
     setBookmarkSurfaceVisible(visible);
-    updateBookmarkGridHeightLock();
-    updateBookmarkSectionPosition(layoutOptions);
-    const limitAfter = getShortcutAreaLimit();
-    const coversShortcuts = keepForDrag && limitAfter &&
-      (!limitBefore || Number.parseFloat(limitAfter) < Number.parseFloat(limitBefore));
-    if (!coversShortcuts) {
-      return;
-    }
-    if (bookmarkGrid) {
-      bookmarkGrid.removeAttribute('data-bookmark-empty-drop-surface');
-    }
-    setBookmarkSurfaceVisible(false);
     updateBookmarkGridHeightLock();
     updateBookmarkSectionPosition(layoutOptions);
   }
@@ -347,7 +328,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
     const changed = bookmarksShown.draw(normalizedItems);
     if (!changed) {
       if (normalizedItems.length === 0) {
-        showEmptyBookmarkRoot(keepEmptyRootVisibleForDrag, keepEmptyRootVisibleForDrag);
+        showEmptyBookmarkRoot(keepEmptyRootVisibleForDrag);
       } else {
         setBookmarkSurfaceVisible(true);
         updateBookmarkGridHeightLock();
@@ -357,7 +338,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
       return;
     }
     if (normalizedItems.length === 0) {
-      showEmptyBookmarkRoot(keepEmptyRootVisibleForDrag, keepEmptyRootVisibleForDrag);
+      showEmptyBookmarkRoot(keepEmptyRootVisibleForDrag);
       updateBookmarkPagerState();
       return;
     }

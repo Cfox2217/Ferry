@@ -16,44 +16,11 @@
 body:not([data-nt-ready="1"]) .x-nt-shortcuts-section {
   visibility: hidden;
 }
-body:not([data-nt-ready="1"]) .x-nt-wallpaper-control,
-body:not([data-nt-ready="1"]) .x-nt-feedback-control,
-body:not([data-nt-ready="1"]) .x-nt-bookmark-cascade-debug-control {
+body:not([data-nt-ready="1"]) .x-nt-wallpaper-control {
   visibility: hidden;
 }
 .x-nt-shortcuts-section[data-visible="false"] {
   display: none;
-}
-/* When the page gives the shortcuts less room than their grid needs, the
-   section scrolls inside instead; the layout sets the limit only then. The
-   stable gutters keep the columns centered and as wide as without them. */
-.x-nt-shortcuts-section[data-shortcuts-scrollable="true"] {
-  width: calc(min(90vw, var(--x-nt-shortcuts-target-width, 692px)) + var(--x-nt-shortcuts-scrollbar-gutter, 0px));
-  max-height: var(--x-nt-shortcuts-max-height);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable both-edges;
-  --x-nt-shortcuts-fade-top: 0px;
-  --x-nt-shortcuts-fade-bottom: 0px;
-  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--x-nt-shortcuts-fade-top),
-    #000 calc(100% - var(--x-nt-shortcuts-fade-bottom)), transparent 100%);
-}
-/* Rows continue past a faded edge. A drag drops the fade: the lifted tile
-   is drawn outside the section and must not be masked with it. */
-.x-nt-shortcuts-section[data-shortcuts-scrollable="true"][data-shortcuts-more-above="true"] {
-  --x-nt-shortcuts-fade-top: 16px;
-}
-.x-nt-shortcuts-section[data-shortcuts-scrollable="true"][data-shortcuts-more-below="true"] {
-  --x-nt-shortcuts-fade-bottom: 16px;
-}
-body[data-drag-source] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"] {
-  mask-image: none;
-}
-body[data-zen-mode="true"] .x-nt-wallpaper-control,
-body[data-zen-mode="true"] .x-nt-feedback-control,
-body[data-zen-mode="true"] .x-lumno-feature-hint--update-notice-newtab {
-  display: none !important;
 }
 .x-nt-shortcuts-grid {
   width: 100%;
@@ -263,20 +230,6 @@ body[data-glass-style] .x-nt-shortcut-group-empty[data-glass-ink-theme="dark"]:h
   outline: 2px solid var(--lumno-color-focus-ring);
   outline-offset: 2px;
   border-radius: var(--lumno-radius-lg);
-}
-/* A scrolling section would clip the dragged tile, so it is lifted out as a
-   fixed element while this placeholder keeps its slot. It still stacks inside
-   the lifted section, so it stays under menus with the rest of the drag. */
-.x-nt-shortcut-tile[data-shortcut-lifted="true"] {
-  position: fixed;
-  margin: 0;
-  z-index: var(--lumno-z-drag-lift);
-}
-.x-nt-shortcut-drag-placeholder {
-  width: var(--x-nt-shortcut-tile-size, 64px);
-  min-height: var(--x-nt-shortcut-tile-size, 64px);
-  display: inline-block;
-  flex: 0 0 auto;
 }
 /* Dragging a group title: the title follows the pointer and a line marks
    where the group will land. */

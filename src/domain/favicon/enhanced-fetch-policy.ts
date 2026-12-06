@@ -30,7 +30,7 @@ function isAllowedOwnExtensionUrl(parsed: URL, options: EnhancedFetchPolicyOptio
   const pathname = String(parsed.pathname || '').toLowerCase();
   return pathname.startsWith('/_favicon/') ||
     pathname === `/${LUMNO_EXTENSION_ICON_PATH.toLowerCase()}` ||
-    /^\/assets\/images\/site-search\/[^/]+\.(?:svg|png)$/.test(pathname);
+    /^\/assets\/images\/glyphs\/[^/]+\.(?:svg|png)$/.test(pathname);
 }
 
 function isFaviconSourceAllowedByEnhancedFetchPolicy(

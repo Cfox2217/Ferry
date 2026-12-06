@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createReactRootController, type ReactRootController } from '../../shared/react/root-controller';
+import { createReactRootController, type ReactRootController } from '../../../tests/fakes/react-root-controller';
 import { SettingsNavigation, type SettingsNavigationRenderModel } from './settings-navigation';
 import { getElement } from '../../../tests/fakes/dom';
 import { queryHtmlTag } from '../../shared/dom-lookup';

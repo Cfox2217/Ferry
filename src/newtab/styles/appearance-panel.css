@@ -228,34 +228,8 @@
   outline-offset: 2px;
 }
 /* Square icon actions such as refresh and restore; info buttons only explain and keep their help cursor. */
-.x-nt-panel-icon-button {
-  all: unset;
-  flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--lumno-radius-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  color: var(--x-nt-panel-muted-ink);
-  background: transparent;
-  cursor: pointer;
-  transition: background-color var(--lumno-duration-xs) ease, color var(--lumno-duration-xs) ease;
-}
-.x-nt-panel-icon-button[hidden] {
-  display: none;
-}
 .x-nt-panel-icon-button .ri-icon {
   --ri-size: 14px;
-}
-.x-nt-panel-icon-button:hover {
-  background: var(--x-nt-panel-icon-hover-bg);
-  color: var(--x-nt-text, #111827);
-}
-.x-nt-panel-icon-button:focus-visible {
-  outline: 2px solid var(--lumno-color-focus-ring);
-  outline-offset: 2px;
 }
 .x-nt-appearance-section,
 .x-nt-wallpaper-section {
@@ -682,16 +656,6 @@ body[data-glass-style] .x-nt-row-select[data-glass-ink-theme="dark"] {
   width: 100%;
   min-width: 0;
   height: 30px;
-  font-weight: 400;
-}
-.x-nt-overlay-control-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--x-nt-panel-muted-ink);
-  font-size: var(--lumno-font-size-sm);
-  line-height: 1.25;
   font-weight: 400;
 }
 .x-nt-appearance-option {

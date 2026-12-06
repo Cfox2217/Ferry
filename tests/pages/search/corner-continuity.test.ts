@@ -81,7 +81,7 @@ describe('Search corner continuity', () => {
     const inset = px(css, '--x-ov-results-inset');
     expect(token(css, '--x-ov-content-radius')).toBe('calc(var(--x-ov-panel-radius, 26px) - var(--x-ov-panel-border-width))');
     expect(token(css, '--x-ov-result-radius')).toBe('calc(var(--x-ov-content-radius) - var(--x-ov-results-inset))');
-    const scope = ':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_)';
+    const scope = '#_x_extension_overlay_2024_unique_';
     expect(ruleValue(css, `${scope} .x-ov-suggestion-item`, 'border-radius')).toBe('var(--x-ov-result-radius, 13px)');
     const shapes = cornerShapes(css);
     ['.x-ov-suggestions-container', '.x-ov-close-other-tabs', '.x-ov-suggestion-item', '.x-ov-action-tag'].forEach((part) => {

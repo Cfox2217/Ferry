@@ -45,13 +45,6 @@ function createShortcutGroupDropLine(doc: Document): HTMLElement {
   return line;
 }
 
-function createShortcutDragPlaceholder(doc: Document): HTMLElement {
-  const placeholder = doc.createElement('span');
-  placeholder.className = 'x-nt-shortcut-drag-placeholder';
-  placeholder.setAttribute('aria-hidden', 'true');
-  return placeholder;
-}
-
 // The slots of the groups that hold no tile.
 function getEmptyShortcutGroupSlots(grid: HTMLElement): HTMLButtonElement[] {
   return queryHtmlTags(grid, '.x-nt-shortcut-group-empty', 'button');
@@ -59,7 +52,6 @@ function getEmptyShortcutGroupSlots(grid: HTMLElement): HTMLButtonElement[] {
 
 export {
   getEmptyShortcutGroupSlots,
-  createShortcutDragPlaceholder,
   createShortcutGroupDropLine,
   createShortcutGroupGhost,
   getDraggableShortcutGroupHeader,

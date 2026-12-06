@@ -455,7 +455,7 @@ describe('Shortcuts React island', () => {
   });
 
   it('uses bundled artwork without acquiring an icon from the browser or a remote service', () => {
-    const assetUrl = 'chrome-extension://abc/assets/images/site-search/glyph-xhs.png';
+    const assetUrl = 'chrome-extension://abc/assets/images/glyphs/glyph-xhs.png';
     const attachFavicon = vi.fn();
     const resolveShortcutFaviconDataUrl = vi.fn(() => Promise.resolve(''));
     const { view } = createView({

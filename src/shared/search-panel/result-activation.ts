@@ -70,7 +70,7 @@ class ResultActivation {
   };
 
   // For results that always open beside the current tab: Shift on a matched
-  // open tab, and aggregate searches.
+  // open tab, and the search action.
   readonly getNewTabDisposition = (event: ActivationEvent | null | undefined): 'backgroundTab' | 'newTab' => {
     return this.opensInBackground(event) ? 'backgroundTab' : 'newTab';
   };

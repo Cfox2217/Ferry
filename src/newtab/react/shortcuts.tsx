@@ -300,7 +300,7 @@ function ShortcutFavicon({
   const url = shortcut.url;
   const iconSource = shortcut.iconSource || '';
   const primaryFaviconUrl = options.getShortcutFaviconCandidateUrl(url);
-  const isBuiltinIcon = /\/assets\/images\/site-search\/glyph-[a-z0-9]+\.(?:svg|png)(?:[?#]|$)/.test(primaryFaviconUrl);
+  const isBuiltinIcon = /\/assets\/images\/glyphs\/glyph-[a-z0-9]+\.(?:svg|png)(?:[?#]|$)/.test(primaryFaviconUrl);
   const isMonochromeBuiltinIcon = isBuiltinIcon && /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(primaryFaviconUrl);
   const cachedFaviconDataUrl = options.getShortcutFaviconDataUrl(url);
   const faviconPolicyRevision = options.getShortcutFaviconPolicyRevision();

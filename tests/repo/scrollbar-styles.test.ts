@@ -119,8 +119,7 @@ describe('scrollbar styles', () => {
   });
 
   it.each([
-    '#_x_extension_newtab_suggestions_container_2024_unique_',
-    '._x_extension_aggregate_search_sources_2026_unique_'
+    '#_x_extension_newtab_suggestions_container_2024_unique_'
   ])('keeps a stable gutter in %s so rows do not shift when the bar appears', (key) => {
     expect(scrollBoxes.has(key)).toBe(true);
     expect(ALL_RULES.some(({ selector, body }) => selector.includes(key) && /scrollbar-gutter:\s*stable/.test(body))).toBe(true);
@@ -155,8 +154,7 @@ describe('scrollbar styles', () => {
   });
 
   it.each([
-    ['src/newtab/newtab.css', /:root\[data-lumno-scrollbars="overlay"\] #_x_extension_newtab_suggestions_container_2024_unique_\s*\{\s*--x-nt-suggestions-scrollbar-gutter:\s*0px;/],
-    ['src/options/options.css', /:root\[data-lumno-scrollbars="overlay"\] \._x_extension_aggregate_search_sources_2026_unique_\s*\{\s*--x-aggregate-sources-scrollbar-gutter:\s*0px;/]
+    ['src/newtab/newtab.css', /:root\[data-lumno-scrollbars="overlay"\] #_x_extension_newtab_suggestions_container_2024_unique_\s*\{\s*--x-nt-suggestions-scrollbar-gutter:\s*0px;/]
   ])('drops the thin-bar inset for overlay bars in %s', (file, pattern) => {
     expect(readStylesheetSource(file)).toMatch(pattern);
   });

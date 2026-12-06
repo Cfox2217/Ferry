@@ -94,16 +94,6 @@
         font-weight: 600;
         line-height: 1.25;
       }
-      .x-nt-shortcut-dialog-description {
-        margin: -4px 0 2px;
-        color: var(--panel-subtext, #64748b);
-        font-size: var(--lumno-font-size-md);
-        font-weight: 400;
-        line-height: 1.6;
-      }
-      body[data-theme="dark"] .x-nt-shortcut-dialog-description {
-        color: rgba(226, 232, 240, 0.72);
-      }
       .x-nt-shortcut-field {
         display: flex;
         flex-direction: column;
@@ -113,8 +103,7 @@
         font-weight: 600;
         line-height: 1;
       }
-      .x-nt-shortcut-url-label-row,
-      .x-nt-shortcut-icon-label-row {
+      .x-nt-shortcut-url-label-row {
         display: flex;
         align-items: center;
         gap: 4px;
@@ -134,21 +123,6 @@
         white-space: nowrap;
         border: 0;
       }
-      .x-nt-shortcut-icon-source-select {
-        --control-hover-bg: rgba(0, 0, 0, 0.05);
-        --control-open-bg: rgba(0, 0, 0, 0.08);
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-source-select {
-        --control-hover-bg: #363636;
-        --control-open-bg: #404040;
-      }
-      .x-nt-shortcut-icon-source-menu {
-        --menu-bg: #ffffff;
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-source-menu {
-        --menu-bg: #252525;
-      }
-      .x-nt-shortcut-icon-source-select,
       .x-nt-shortcut-icon-source-select ._x_extension_select_trigger_2024_unique_ {
         width: 100%;
       }
@@ -157,135 +131,15 @@
         font-size: var(--lumno-font-size-lg);
         font-weight: 400;
       }
-      .x-nt-shortcut-icon-source-hint {
-        margin: 0 0 6px;
-        color: var(--panel-subtext, #64748b);
-        font-size: var(--lumno-font-size-sm);
-        font-weight: 400;
-        line-height: 1.6;
-        overflow-wrap: anywhere;
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-source-hint {
-        color: rgba(226, 232, 240, 0.72);
-      }
-      .x-nt-shortcut-icon-source-hint p {
-        margin: 0;
-      }
-      .x-nt-shortcut-icon-source-select button:disabled {
-        cursor: default;
-        opacity: 0.65;
-      }
-      .x-nt-shortcut-icon-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .x-nt-shortcut-icon-control {
-        min-height: 64px;
-        display: flex;
-        align-items: center;
-      }
-      .x-nt-shortcut-online-icon-control {
-        gap: 12px;
-      }
-      .x-nt-shortcut-online-icon-preview {
-        width: 64px;
-        height: 64px;
-        flex: 0 0 64px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--tab-border);
-        border-radius: var(--lumno-radius-2xl);
-        background: var(--control-bg);
-        box-sizing: border-box;
-      }
-      .x-nt-shortcut-online-icon-preview img {
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-        border-radius: var(--lumno-radius-md);
-      }
-      .x-nt-shortcut-online-icon-preview[data-icon-source="builtin"] img {
-        border-radius: 0;
-      }
-      body[data-theme="dark"] .x-nt-shortcut-online-icon-preview[data-builtin-monochrome="true"] img {
-        filter: invert(1);
-      }
       /* Shows the plate the shortcut tile will get, at the tile's proportions. */
-      .x-nt-shortcut-icon-plate-preview {
-        width: 40px;
-        height: 40px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--lumno-radius-md);
-        transition: background-color var(--lumno-duration-sm) ease;
-      }
-      .x-nt-shortcut-icon-plate-preview[hidden] {
-        display: none;
-      }
-      .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-plate-preview:not([data-icon-plate="true"]) {
-        width: 100%;
-        height: 100%;
-        border-radius: inherit;
-      }
-      .x-nt-shortcut-icon-plate-preview[data-icon-plate="true"] {
-        border-radius: 12px;
-        background: var(--x-nt-shortcut-icon-plate-light, #ffffff);
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-plate-preview[data-icon-plate="true"] {
-        background: var(--x-nt-shortcut-icon-plate-dark, #3a3a3c);
-      }
-      .x-nt-shortcut-online-icon-preview .x-nt-shortcut-icon-plate-preview img {
-        width: 100%;
-        height: 100%;
-      }
       .x-nt-shortcut-dialog .x-nt-shortcut-icon-plate-preview[data-icon-plate="true"] img {
         width: 70%;
         height: 70%;
         border-radius: 0;
       }
-      .x-nt-shortcut-icon-plate-toggle {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        cursor: pointer;
-      }
       /* Swatches are the folder color picker's (folder-color-picker.css). */
-      .x-nt-shortcut-icon-plate-colors {
-        --control-hover-bg: rgb(0 0 0 / 0.05);
-        --control-open-bg: rgb(0 0 0 / 0.08);
-        /* The folder color picker's preset grid, so swatches sit as far apart. */
-        display: grid;
-        grid-template-columns: repeat(8, minmax(0, 24px));
-        justify-content: space-between;
-        justify-items: center;
-        gap: 8px;
-        padding: 4px 0;
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-plate-colors {
-        --control-hover-bg: #363636;
-        --control-open-bg: #404040;
-      }
-      .x-nt-shortcut-icon-plate-swatch[data-auto="true"] {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: rgb(15 23 42 / 0.62);
-        background: var(--x-nt-shortcut-icon-plate-light, #ffffff);
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-plate-swatch[data-auto="true"] {
-        background: var(--x-nt-shortcut-icon-plate-dark, #3a3a3c);
-        color: rgb(248 250 252 / 0.72);
-      }
       .x-nt-shortcut-icon-plate-swatch .ri-icon {
         pointer-events: none;
-      }
-      .x-nt-shortcut-icon-plate-swatch:disabled {
-        cursor: default;
-        opacity: 0.65;
       }
       .x-nt-shortcut-dialog .x-nt-shortcut-icon-refresh {
         min-width: 0;
@@ -305,84 +159,14 @@
           color var(--lumno-duration-sm) ease,
           box-shadow var(--lumno-duration-sm) ease;
       }
-      .x-nt-shortcut-icon-refresh-glyph {
-        display: inline-flex;
-        flex: 0 0 auto;
-      }
-      .x-nt-shortcut-icon-refresh-label {
-        flex: 0 0 auto;
-        white-space: nowrap;
-      }
-      .x-nt-shortcut-icon-refresh[data-success="true"] .x-nt-shortcut-icon-refresh-label {
-        animation: x-nt-shortcut-icon-success-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1);
-      }
       @keyframes x-nt-shortcut-icon-success-reveal {
         from { clip-path: inset(0 100% 0 0); }
         to { clip-path: inset(0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .x-nt-shortcut-icon-refresh[data-success="true"] .x-nt-shortcut-icon-refresh-label {
-          animation: none;
-        }
         .x-nt-shortcut-dialog .x-nt-shortcut-icon-refresh {
           transition: background var(--lumno-duration-sm) ease, border-color var(--lumno-duration-sm) ease, color var(--lumno-duration-sm) ease, box-shadow var(--lumno-duration-sm) ease;
         }
-      }
-      .x-nt-shortcut-icon-upload-tile {
-        width: 64px;
-        flex: 0 0 64px;
-      }
-      .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-preview {
-        width: 64px;
-        height: 64px;
-        aspect-ratio: 1 / 1;
-        border-radius: var(--lumno-radius-2xl);
-      }
-      .x-nt-shortcut-icon-upload-tile[data-has-icon="true"] .x-nt-shortcut-icon-preview {
-        border-style: solid;
-        border-color: var(--tab-border);
-        background: var(--control-bg);
-      }
-      .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-preview img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        border-radius: inherit;
-        box-sizing: border-box;
-        -webkit-user-drag: none;
-        user-select: none;
-      }
-      .x-nt-shortcut-icon-upload-tile[data-has-icon="false"] .x-nt-shortcut-icon-preview img {
-        display: none;
-      }
-      .x-nt-shortcut-icon-upload-tile[data-has-icon="true"] .x-nt-shortcut-icon-preview img {
-        display: block;
-      }
-      .x-nt-shortcut-icon-upload-tile[data-has-icon="true"] .x-nt-shortcut-icon-placeholder {
-        display: none;
-      }
-      .x-nt-shortcut-icon-remove[hidden] {
-        display: none;
-      }
-      .x-nt-shortcut-icon-input {
-        position: fixed;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-        pointer-events: none;
-      }
-      .x-nt-shortcut-icon-error {
-        display: none;
-        color: #dc2626;
-        font-size: var(--lumno-font-size-sm);
-        font-weight: 600;
-        line-height: 16px;
-      }
-      .x-nt-shortcut-icon-error[data-visible="true"] {
-        display: block;
-      }
-      body[data-theme="dark"] .x-nt-shortcut-icon-error {
-        color: #fca5a5;
       }
       .x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_ {
         display: flex;
@@ -593,12 +377,8 @@
 
       @supports (corner-shape: superellipse(1.25)) {
         .x-nt-shortcut-dialog,
-        .x-nt-shortcut-online-icon-preview,
-        .x-nt-shortcut-online-icon-preview img,
-        .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-preview,
-        .x-nt-shortcut-icon-upload-tile .x-nt-shortcut-icon-preview img,
-        .x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_,
-        ._x_extension_shortcut_input_2024_unique_ {
+.x-nt-shortcut-dialog ._x_extension_shortcut_input_affix_2026_unique_,
+._x_extension_shortcut_input_2024_unique_ {
           corner-shape: superellipse(1.25);
         }
       }

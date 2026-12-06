@@ -96,7 +96,7 @@ describe('the cross-surface drag look and copy', () => {
   it('has the transfer messages in every language checked', () => {
     ['en', 'zh_CN'].forEach((locale) => {
       const messages: Record<string, { message?: string }> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
-      ['newtab_shortcuts_moved_to_bookmarks', 'newtab_shortcuts_move_to_bookmarks_failed', 'bookmarks_moved_to_shortcuts']
+      ['newtab_shortcuts_moved_to_bookmarks']
         .forEach((key) => expect(messages[key]?.message, `${locale} ${key}`).toBeTruthy());
     });
   });

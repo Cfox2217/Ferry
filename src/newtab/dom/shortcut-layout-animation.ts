@@ -11,7 +11,7 @@ const SHORTCUT_REORDER_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 // undone) shrinks out where it was instead of vanishing. It plays in a
 // layer beside the grid, which carries the grid's classes and state so the
 // tile keeps its look, while the grid's own render never meets it.
-const SHORTCUT_GHOST_ATTRIBUTES = ['data-shortcut-lifted', 'data-shortcut-dragging', 'data-shortcut-dropping',
+const SHORTCUT_GHOST_ATTRIBUTES = ['data-shortcut-dragging', 'data-shortcut-dropping',
   'data-drag-gap', 'data-bookmark-drop-target', 'data-shortcut-context-menu-open'];
 
 // A shortcut's tile can be drawn anew by a render (a folder whose contents

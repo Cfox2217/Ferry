@@ -1009,9 +1009,6 @@ body[data-glass-style] :is(.x-nt-shortcut-dialog, .x-nt-shortcut-dialog *) {
   --input-focus-bg: var(--x-nt-glass-chip-strong);
   --input-placeholder: var(--x-nt-placeholder);
 }
-body[data-glass-style] :is(.x-nt-shortcut-dialog-description, .x-nt-shortcut-icon-source-hint) {
-  color: var(--x-nt-glass-ink-secondary);
-}
 body[data-glass-style] .x-nt-folder-color-stage {
   --x-nt-folder-color-dot: var(--x-nt-glass-well);
 }
@@ -1037,9 +1034,6 @@ body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-shortcut-dialog {
 }
 body[data-glass-style] [data-glass-ink-theme="dark"] :is(.x-nt-shortcut-error, .x-nt-shortcut-icon-error) {
   color: #fca5a5;
-}
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-shortcut-online-icon-preview[data-builtin-monochrome="true"] img {
-  filter: invert(1);
 }
 
 /* Light theme over dark wallpaper. A plate whose backdrop is dark (data-glass-ink="light", set by

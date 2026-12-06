@@ -37,7 +37,7 @@ function sendBackgroundMessage<A extends BackgroundAction>(
   return callback ? runtime.sendMessage(request, callback) : runtime.sendMessage(request);
 }
 
-// Sends a message to the extension's own pages (a New Tab, onboarding).
+// Sends a message to the extension's own pages (New Tab, Options).
 function sendPageMessage<A extends PageAction>(
   runtime: MessageRuntime,
   request: PageRequest<A>,

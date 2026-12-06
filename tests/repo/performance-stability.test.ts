@@ -9,7 +9,7 @@ import { readRepoText } from './repository';
 describe('performance and style stability', () => {
   it('lets off-screen overlay rows skip layout and paint', () => {
     const row = parseStylesheet('src/overlay/suggestions-view.css')
-      .rule(':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-item');
+      .rule('#_x_extension_overlay_2024_unique_ .x-ov-suggestion-item');
 
     expect(row ? row.get('content-visibility') : null).toBe('auto');
     expect(row ? row.has('contain-intrinsic-block-size') : false).toBe(true);
@@ -21,10 +21,9 @@ describe('performance and style stability', () => {
       /blur/.test(entry.style.getPropertyValue('filter')))).toEqual([]);
   });
 
-  it('keeps a keyboard focus ring on the Settings toggles and scrolls its tabs instead of wrapping them', () => {
+  it('scrolls the Settings tabs instead of wrapping them', () => {
     const options = parsePageCss('src/options/options.html');
 
-    expect(options.rule('._x_extension_toggle_2024_unique_ input:focus-visible')?.has('outline')).toBe(true);
     expect(options.rule('#_x_extension_settings_tabs_2024_unique_')?.get('overflow-x')).toBe('auto');
     expect(options.rule('._x_extension_settings_tab_button_2024_unique_')?.get('white-space')).toBe('nowrap');
   });

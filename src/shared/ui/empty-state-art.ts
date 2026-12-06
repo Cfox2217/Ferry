@@ -171,7 +171,7 @@ function browserWindow(x: number, y: number, width: number, height: number, opti
   return nodes;
 }
 
-// A round control like the link preview's buttons beside its window.
+// A round control beside a window, like a window's own toolbar buttons.
 function control(cx: number, cy: number, r: number, name: IconName, accent?: boolean): ArtNode[] {
   return [
     ['circle', { paint: accent ? 'accent' : 'surface', shadow: 'lift', cx, cy, r, class: accent ? 'pop' : undefined }],
@@ -213,7 +213,7 @@ const ART: Record<EmptyStateArtName, () => ArtNode[]> = {
     return [...searchPill(lead, 82), surface(26, 56, 108, 40, 11), ...emptyRow(80, 76, 44)];
   },
 
-  // A slash command that matches nothing: the pill led by the / key.
+  // A query that matches nothing: the pill led by the search key.
   noCommands: () => {
     const lead: ArtNode[] = [
       ['rect', { paint: 'key', x: 22, y: 29, width: 14, height: 14, rx: 4 }],

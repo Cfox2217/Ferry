@@ -1,7 +1,6 @@
 // Pointer-driven shortcut reordering and dragging shortcuts onto bookmarks.
 import { isBookmarkCascadeSurfaceAtPoint } from '../dom/bookmark-drop-targets';
-import { createShortcutDragPlaceholder, getShortcutGroupHeader } from '../dom/shortcut-groups';
-import type { ShortcutAreaScroll } from '../dom/shortcut-area-scroll';
+import { getShortcutGroupHeader } from '../dom/shortcut-groups';
 import { SHORTCUT_REORDER_EASING } from '../dom/shortcut-layout-animation';
 import type { ShortcutLayoutAnimation } from '../dom/shortcut-layout-animation';
 import { shortcutEvents } from './shortcut-events';
@@ -35,7 +34,6 @@ import { adaptiveToneEvents } from '../wallpaper/tone-requests';
 interface ShortcutDragDeps {
   // The tiles' cache, read again after a tile moves in the grid.
   shortcutTiles: HTMLElement[];
-  shortcutAreaScroll: Pick<ShortcutAreaScroll, 'area' | 'step'>;
   shortcutLayoutAnimation: Pick<ShortcutLayoutAnimation, 'change' | 'measure' | 'shift'>;
   renderShortcuts(): void;
   flushDeferredShortcutRender(): void;
@@ -112,19 +110,12 @@ interface ShortcutReorderOrigin {
   tile?: HTMLElement | null;
 }
 
-// A tile lifted out of a scrolling section, and the placeholder holding
-// its slot.
-interface ShortcutDragLift {
-  placeholder: HTMLElement | null;
-}
-
 // Where a tile goes: beside an anchor, or at an index among the tiles.
 type TileMoveSlot = Pick<ShortcutInsertionSlot, 'anchorTile' | 'markerPosition'>;
 
 function createShortcutDrag(deps: ShortcutDragDeps) {
   const {
     shortcutTiles,
-    shortcutAreaScroll,
     shortcutLayoutAnimation,
     dragSessions,
     historyLock,
@@ -172,8 +163,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
   } = deps;
 
 
-  // Tiles lifted out of a scrolling section, and the timers of tiles that land.
-  const dragLifts = new WeakMap<HTMLElement, ShortcutDragLift>();
+  // The timers of tiles that land.
   const dropTimers = new WeakMap<HTMLElement, number>();
 
   // One click guard for every drag on the page (drag-click-guard.ts).
@@ -188,50 +178,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
   const SHORTCUT_DRAG_START_THRESHOLD_PX = 10;
   const SHORTCUT_DROP_ANIMATION_MS = 210;
   
-  // A scrolling section would clip the dragged tile, so the tile leaves it
-  // as a fixed element while a placeholder keeps its slot.
-  function liftShortcutDragTile(tile: HTMLElement): void {
-    if (dragLifts.has(tile) || !tile.parentNode || !shortcutAreaScroll.area()) {
-      return;
-    }
-    const rect = tile.getBoundingClientRect();
-    const placeholder = createShortcutDragPlaceholder(document);
-    tile.parentNode.insertBefore(placeholder, tile);
-    dragLifts.set(tile, { placeholder });
-    tile.setAttribute('data-shortcut-lifted', 'true');
-    tile.style.setProperty('left', `${rect.left}px`);
-    tile.style.setProperty('top', `${rect.top}px`);
-  }
-
-  // The placeholder holding a lifted tile's slot.
-  function getDragPlaceholder(tile: HTMLElement | null | undefined): HTMLElement | null {
-    const lift = tile ? dragLifts.get(tile) : undefined;
-    return lift ? lift.placeholder : null;
-  }
-
-  function removeShortcutDragPlaceholder(tile: HTMLElement | null | undefined): void {
-    const lift = tile ? dragLifts.get(tile) : undefined;
-    if (lift && lift.placeholder && lift.placeholder.parentNode) {
-      lift.placeholder.parentNode.removeChild(lift.placeholder);
-    }
-    if (lift) {
-      lift.placeholder = null;
-    }
-  }
-
-  function unliftShortcutDragTile(tile: HTMLElement | null | undefined): void {
-    if (!tile || !dragLifts.has(tile)) {
-      return;
-    }
-    removeShortcutDragPlaceholder(tile);
-    dragLifts.delete(tile);
-    tile.removeAttribute('data-shortcut-lifted');
-    tile.style.removeProperty('left');
-    tile.style.removeProperty('top');
-  }
-
-
-
   // How long a dropped tile takes to land and lose its drag styles.
   function getShortcutDropSettleMs(): number {
     return NEWTAB_CROSS_SURFACE_DRAG.prefersReducedMotion(window) ? 0 : SHORTCUT_DROP_ANIMATION_MS + 90;
@@ -244,14 +190,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     tile.style.transition = reducedMotion
       ? 'none'
       : `transform ${SHORTCUT_DROP_ANIMATION_MS}ms ${SHORTCUT_REORDER_EASING}`;
-    // A lifted tile lands on its placeholder, wherever the area scrolled.
-    const placeholder = getDragPlaceholder(tile);
-    const slotRect = placeholder && placeholder.isConnected
-      ? placeholder.getBoundingClientRect()
-      : null;
-    tile.style.transform = slotRect
-      ? `translate3d(${slotRect.left - (Number.parseFloat(tile.style.left) || 0)}px, ${slotRect.top - (Number.parseFloat(tile.style.top) || 0)}px, 0)`
-      : 'translate3d(0, 0, 0)';
+    tile.style.transform = 'translate3d(0, 0, 0)';
     const pendingDrop = dropTimers.get(tile);
     if (pendingDrop) {
       window.clearTimeout(pendingDrop);
@@ -260,7 +199,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       dropTimers.delete(tile);
       tile.removeAttribute('data-shortcut-dragging');
       tile.removeAttribute('data-shortcut-dropping');
-      unliftShortcutDragTile(tile);
       tile.style.removeProperty('transition');
       tile.style.removeProperty('transform');
       tile.style.removeProperty('will-change');
@@ -277,12 +215,10 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
         !Number.isFinite(pointerY)) {
       return null;
     }
-    // The dragged tile filling an empty group hides that group's slot; the
-    // slot keeps the tile's place, held by its placeholder while lifted.
+    // The dragged tile filling an empty group hides that group's slot, so the
+    // slot is read against the tile itself.
     const tile = dragSessions.shortcut.tile;
-    const placeholder = getDragPlaceholder(tile);
-    return getShortcutInsertionSlotAt(shortcutGrid, pointerX, pointerY, tile,
-      placeholder && placeholder.isConnected ? placeholder : tile);
+    return getShortcutInsertionSlotAt(shortcutGrid, pointerX, pointerY, tile, tile);
   }
 
 
@@ -294,23 +230,18 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     if (!grid || tile.parentNode !== grid || !Number.isFinite(targetIndex)) {
       return false;
     }
-    // A lifted tile keeps its placeholder right before it.
-    const placeholder = getDragPlaceholder(tile);
-    const lead = placeholder && placeholder.parentNode === grid ? placeholder : tile;
     const place = (reference: Node | null): boolean => {
       grid.insertBefore(tile, reference);
-      if (lead !== tile) grid.insertBefore(lead, tile);
       readShortcutTiles(grid, shortcutTiles);
       return true;
     };
-    const anchor = slot && slot.anchorTile && slot.anchorTile !== tile && slot.anchorTile !== lead &&
+    const anchor = slot && slot.anchorTile && slot.anchorTile !== tile &&
       slot.anchorTile.parentNode === grid ? slot.anchorTile : null;
     if (slot && anchor) {
       // An empty group's slot stays after the tile that fills it.
       const after = slot.markerPosition === 'after' && !anchor.classList.contains('x-nt-shortcut-group-empty');
       const reference = after ? anchor.nextSibling : anchor;
-      if (reference === tile || reference === lead || (after ? lead.previousSibling === anchor
-        : tile.nextSibling === anchor)) {
+      if (reference === tile || (after ? tile.previousSibling === anchor : tile.nextSibling === anchor)) {
         return false;
       }
       return place(reference);
@@ -357,9 +288,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
   }
 
   function restoreShortcutDragOrder(state: ShortcutReorderOrigin): void {
-    if (state.tile && dragLifts.has(state.tile)) {
-      // Back in the flow, the tile no longer aims at its fixed position.
-      unliftShortcutDragTile(state.tile);
+    if (state.tile) {
       state.tile.style.transition = 'none';
       state.tile.style.transform = '';
     }
@@ -465,7 +394,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     tile.setAttribute('aria-grabbed', 'true');
     tile.style.pointerEvents = 'none';
     tile.style.willChange = 'transform';
-    liftShortcutDragTile(tile);
     placeShortcutDragTile(state, Number(event.clientX), Number(event.clientY));
     if (typeof tile.setPointerCapture === 'function') {
       try {
@@ -491,11 +419,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     }
     placeShortcutDragTile(state, pointerX, pointerY);
     document.body.removeAttribute('data-drag-blocked');
-    // Near the shortcut area's edges the area scrolls whatever is under the
-    // pointer, so a tile there does not hold the drag as a stack target.
-    if (isPointOverShortcutDropSurface(pointerX, pointerY) && shortcutAreaScroll.step(pointerX, pointerY)) {
-      scheduleShortcutDragMove(state, pointerX, pointerY);
-    }
     if (updateShortcutDragBookmarkTarget(state, pointerX, pointerY)) {
       return;
     }
@@ -631,8 +554,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       }
     }
     if (bookmarkDropTarget) {
-      // React removes or re-renders the tile; only its placeholder is ours.
-      removeShortcutDragPlaceholder(tile);
       if (event) {
         event.preventDefault();
       }

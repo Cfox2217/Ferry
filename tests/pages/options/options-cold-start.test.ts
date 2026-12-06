@@ -65,7 +65,7 @@ describe('Options cold start', () => {
 
   it('paints the stored theme, opens the linked tab and preloads the matching background', async () => {
     loadMarkup();
-    history.replaceState(null, '', '#appearance:site-search-ai');
+    history.replaceState(null, '', '#appearance');
     vi.stubGlobal('chrome', createBrowserFake({ sync: { [themeMode.key]: 'dark' } }));
     const appended: Array<[string, string]> = [];
     const appendChild = document.head.appendChild.bind(document.head);

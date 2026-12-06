@@ -18,7 +18,6 @@ function createHeadersPart(ctx: PageContext, deps: HeadersPartDeps) {
   const { t } = ctx;
   const bookmarkSection = ctx.structure.bookmark.section;
   const pageStructureRuntime = ctx.structure;
-  const shortcutSection = ctx.structure.shortcut.section;
   const { dragSessions, hideTopActionTooltip, showTopActionTooltip } = deps.shell;
   const { bookmarkParts, bookmarksShown } = deps.bookmarkStore;
   const {
@@ -57,7 +56,6 @@ function createHeadersPart(ctx: PageContext, deps: HeadersPartDeps) {
     handleBookmarkWheel
   } = NEWTAB_BOOKMARK_PAGER.createBookmarkPager({
     setBookmarkSurfaceVisible,
-    shortcutSection,
     dragSessions,
     bookmarkParts,
     bookmarkGrid: pageStructureRuntime.bookmark.grid,

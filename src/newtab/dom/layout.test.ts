@@ -228,22 +228,6 @@ describe('the page modes', () => {
     expect(body.classList.contains('x-nt-narrow')).toBe(false);
   });
 
-  // The page scrolls now, so a tall shortcut grid is not capped into its
-  // own scroller any more.
-  it('leaves the shortcut area uncapped', () => {
-    const layout = createLayout();
-    const { shortcutSection, controller } = createFixture(layout);
-    const grid = element();
-    grid.className = 'x-nt-shortcuts-grid';
-    shortcutSection.append(grid);
-    layout.measure(grid, { offsetHeight: 900 });
-    layout.measure(shortcutSection, { offsetWidth: 260, clientWidth: 240, clientHeight: 200, scrollHeight: 900 });
-
-    controller.updatePageLayout();
-
-    expect(shortcutSection.getAttribute('data-shortcuts-scrollable')).toBeNull();
-    expect(shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height')).toBe('');
-  });
 });
 
 describe('the suggestions', () => {

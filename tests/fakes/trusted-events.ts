@@ -1,6 +1,6 @@
 // Trusted input for tests. JSDOM marks every event a script dispatches as
 // untrusted, and the extension ignores those for anything privileged (keys
-// the overlay owns, a tab switcher's activation). dispatchTrusted delivers an
+// the overlay owns). dispatchTrusted delivers an
 // event through JSDOM's own dispatch with isTrusted set, the way a real key
 // press or click reaches the page: along the composed path, with capture,
 // target and bubble phases and stopPropagation as the browser has them.

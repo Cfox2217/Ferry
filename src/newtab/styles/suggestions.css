@@ -226,15 +226,6 @@
   vertical-align: middle;
 }
 /* Help center groups: "recommended reading", or ways to ask when nothing matched. */
-.x-nt-suggestion-caption {
-  all: unset;
-  display: block;
-  padding: 6px 16px 4px;
-  color: var(--x-nt-subtext, #6B7280);
-  font-size: var(--lumno-font-size-xs);
-  font-family: var(--lumno-font-sans);
-  line-height: 1.4;
-}
 .x-nt-suggestion-bookmark-path {
   all: unset;
   color: var(--x-nt-link, rgb(var(--lumno-color-accent-rgb)));

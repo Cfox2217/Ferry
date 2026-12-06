@@ -19,8 +19,6 @@
     "check:js": "node scripts/check/check-js-syntax.js",
     "check:locales": "node scripts/check/check-locales.js",
     "check:locales:strict": "node scripts/check/check-locales.js --strict",
-    "i18n:export": "node scripts/i18n/export-chunks.js",
-    "i18n:import": "node scripts/i18n/import-chunks.js",
     "check:manifest": "node scripts/check/check-manifest-resources.js",
     "lint": "eslint .",
     "audit:style": "node scripts/check/audit-style-debt.js",

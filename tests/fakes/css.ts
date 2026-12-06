@@ -52,12 +52,7 @@ export const SPLIT_STYLESHEETS: Readonly<Record<string, readonly string[]>> = {
     'page', 'shortcuts', 'top-content', 'bookmarks-and-entry', 'sections',
     'bookmark-cascade', 'notices-and-suggestions', 'corner-controls',
     'wallpaper-ink', 'appearance-panel', 'appearance-options', 'suggestions', 'page-overrides'
-  ].map((name) => `src/newtab/styles/${name}.css`),
-  'src/onboarding/onboarding.css': [
-    'shell', 'page-copy', 'interactions', 'dark-theme', 'responsive', 'visual-stage',
-    'newtab-preview', 'newtab-preview-sections', 'site-search-demo', 'feature-cards',
-    'browser-window', 'overlay-demo', 'cursor-layer'
-  ].map((name) => `src/onboarding/styles/${name}.css`)
+  ].map((name) => `src/newtab/styles/${name}.css`)
 };
 
 // A stylesheet's source as written, joining a split stylesheet's parts.
@@ -71,8 +66,7 @@ export function readStylesheet(relativePath: string): string {
 
 const PAGE_STYLESHEETS: Readonly<Record<string, string>> = {
   'newtab.html': 'src/newtab/newtab.css',
-  'src/options/options.html': 'src/options/options.css',
-  'src/onboarding/onboarding.html': 'src/onboarding/onboarding.css'
+  'src/options/options.html': 'src/options/options.css'
 };
 
 // A page's HTML with its own stylesheet inlined where it is linked, so a

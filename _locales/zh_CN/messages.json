@@ -47,263 +47,17 @@
   "newtab_search_width_aria": {
     "message": "调整新标签页搜索框宽度"
   },
-  "newtab_search_width_standard": {
-    "message": "标准"
-  },
-  "newtab_search_width_wide": {
-    "message": "宽屏"
-  },
-  "newtab_search_width_max": {
-    "message": "最大"
-  },
   "newtab_appearance_settings_title": {
     "message": "外观设置"
   },
   "newtab_more_settings": {
     "message": "更多设置"
   },
-  "settings_tab_shortcuts": {
-    "message": "搜索源"
-  },
-  "settings_tab_labs": {
-    "message": "实验室功能"
-  },
-  "settings_selection_quick_actions_title": {
-    "message": "划词快捷操作"
-  },
-  "settings_selection_quick_actions_desc": {
-    "message": "选中文字后显示 AI 操作"
-  },
-  "settings_selection_quick_actions_provider_title": {
-    "message": "优先 Provider"
-  },
-  "settings_selection_quick_actions_group_title": {
-    "message": "在后台查询"
-  },
-  "settings_selection_quick_actions_group_desc": {
-    "message": "所有 AI 网页皆归入「AI 查询」标签组"
-  },
-  "selection_quick_actions_group_name": {
-    "message": "AI 查询"
-  },
-  "selection_quick_action_ask": {
-    "message": "解答"
-  },
-  "selection_quick_action_translate": {
-    "message": "翻译"
-  },
-  "selection_quick_action_explain": {
-    "message": "解释"
-  },
-  "selection_quick_action_summarize": {
-    "message": "总结"
-  },
-  "selection_quick_action_search": {
-    "message": "调研"
-  },
-  "selection_quick_action_calculate": {
-    "message": "计算"
-  },
-  "selection_quick_action_open_menu": {
-    "message": "使用 Lumno 处理所选文字"
-  },
-  "selection_quick_action_more": {
-    "message": "更多操作"
-  },
-  "selection_quick_action_sending": {
-    "message": "正在后台打开…"
-  },
-  "selection_quick_action_failed": {
-    "message": "发送失败，请重试。"
-  },
-  "selection_debug_decision_title": {
-    "message": "划词判定"
-  },
-  "selection_debug_status_show": {
-    "message": "显示"
-  },
-  "selection_debug_status_hide": {
-    "message": "不显示"
-  },
-  "selection_debug_sort_title": {
-    "message": "菜单排序"
-  },
-  "selection_debug_item_count": {
-    "message": "{count} 项"
-  },
-  "selection_debug_reason_calculate": {
-    "message": "检测到算式、货币或单位换算"
-  },
-  "selection_debug_reason_question": {
-    "message": "检测到明确问句"
-  },
-  "selection_debug_reason_prose": {
-    "message": "检测到词汇足够丰富的完整正文"
-  },
-  "selection_debug_reason_search": {
-    "message": "检测到新闻、价格、官网、版本等检索意图"
-  },
-  "selection_debug_reason_translate": {
-    "message": "所选文字与 Lumno 界面语言不匹配"
-  },
-  "selection_debug_reason_error": {
-    "message": "检测到报错或异常信息"
-  },
-  "selection_debug_reason_code": {
-    "message": "检测到代码结构或代码区域"
-  },
-  "selection_debug_reason_term": {
-    "message": "检测到有意义的短词或术语"
-  },
-  "selection_debug_reason_explain_score": {
-    "message": "解释得分最高"
-  },
-  "selection_debug_reason_top_score": {
-    "message": "该操作的匹配得分最高"
-  },
-  "selection_debug_rejection_disabled": {
-    "message": "划词快捷操作的功能开关未开启"
-  },
-  "selection_debug_rejection_sensitive": {
-    "message": "所选区域属于密码、支付或其他敏感字段，未读取内容"
-  },
-  "selection_debug_rejection_no_selection": {
-    "message": "未获取到有效的文字选区"
-  },
-  "selection_debug_rejection_too_short": {
-    "message": "少于 2 个字符"
-  },
-  "selection_debug_rejection_too_long": {
-    "message": "超过 2400 个字符"
-  },
-  "selection_debug_rejection_url": {
-    "message": "内容是完整网址"
-  },
-  "selection_debug_rejection_email": {
-    "message": "内容是邮箱地址"
-  },
-  "selection_debug_rejection_generic_ui": {
-    "message": "命中“了解更多 / 保存 / 下一步”等通用界面文案"
-  },
-  "selection_debug_rejection_plain_number": {
-    "message": "只是普通数字，未构成计算或换算"
-  },
-  "selection_debug_rejection_symbols": {
-    "message": "符号占比过高"
-  },
-  "selection_debug_rejection_no_intent": {
-    "message": "未命中明确任务、有意义术语或足够完整的正文"
-  },
-  "selection_debug_primary_meta": {
-    "message": "首选：{action} · 得分 {score} · {confidence}置信度"
-  },
-  "selection_debug_confidence_high": {
-    "message": "高"
-  },
-  "selection_debug_confidence_medium": {
-    "message": "中"
-  },
-  "selection_debug_confidence_low": {
-    "message": "低"
-  },
-  "selection_debug_sort_primary_cause": {
-    "message": "{reason}，得分 {score}"
-  },
-  "selection_debug_sort_fallback_cause": {
-    "message": "通用备选，按固定顺序补齐并去重"
-  },
-  "selection_debug_sort_footer": {
-    "message": "首项取意图得分最高者；其余按“解释 → 调研 → 翻译”补齐。"
-  },
   "settings_global_section_title": {
     "message": "全局设置"
   },
-  "settings_feedback_support_section_title": {
-    "message": "反馈与支持"
-  },
-  "settings_feedback_support_wechat_action": {
-    "message": "加入反馈群"
-  },
-  "settings_help_center_title": {
-    "message": "帮助中心"
-  },
-  "settings_help_center_desc": {
-    "message": "每个功能的用法和常见问题都在这里。"
-  },
-  "settings_help_center_desc_with_ask": {
-    "message": "每个功能的用法和常见问题都在这里，也可以{ask}。"
-  },
-  "settings_help_center_action": {
-    "message": "访问帮助中心"
-  },
-  "settings_help_center_ask_action": {
-    "message": "在搜索框里直接提问"
-  },
-  "settings_help_center_ask_caption": {
-    "message": "在新标签页或命令栏输入 lm 或「帮助中心」，按 Tab，再写下你的问题。"
-  },
-  "settings_help_center_ask_demo_query": {
-    "message": "怎么修改快捷键"
-  },
-  "settings_help_center_ask_demo_result_1_title": {
-    "message": "快捷键"
-  },
-  "settings_help_center_ask_demo_result_1_detail": {
-    "message": "修改快捷键"
-  },
-  "settings_help_center_ask_demo_result_2_title": {
-    "message": "常见问题"
-  },
-  "settings_help_center_ask_demo_result_2_detail": {
-    "message": "快捷键没反应怎么办？"
-  },
-  "settings_feedback_support_review_action": {
-    "message": "为 Lumno 评分"
-  },
-  "settings_feedback_support_github_issue_action": {
-    "message": "创建 Issue"
-  },
-  "settings_feedback_support_licenses_action": {
-    "message": "开源许可"
-  },
-  "settings_feedback_support_contact_author_action": {
-    "message": "联系作者"
-  },
-  "settings_onboarding_tutorial_action": {
-    "message": "新手引导"
-  },
   "settings_language_title": {
     "message": "语言"
-  },
-  "settings_language_desc": {
-    "message": "选择界面显示语言"
-  },
-  "settings_language_machine_note": {
-    "message": "此语言由 AI 翻译，如有不准确之处，欢迎反馈。"
-  },
-  "settings_translation_help_action": {
-    "message": "改进翻译"
-  },
-  "settings_translation_help_title": {
-    "message": "帮助改进{language}翻译"
-  },
-  "settings_translation_help_desc": {
-    "message": "看到不准确或不自然的译文？告诉我们是哪一句，或者下载全部文案，直接在表格里改。"
-  },
-  "settings_translation_help_report_action": {
-    "message": "报告问题"
-  },
-  "settings_translation_help_download_action": {
-    "message": "下载翻译表格"
-  },
-  "settings_translation_help_download_hint": {
-    "message": "用 Excel 或 Google 表格打开，在「建议译文」一列写下修改，再把文件拖进「报告问题」页面提交。"
-  },
-  "settings_translation_help_sheet_suggestion": {
-    "message": "建议译文"
-  },
-  "settings_translation_help_sheet_note": {
-    "message": "备注"
   },
   "settings_language_search_placeholder": {
     "message": "搜索语言"
@@ -314,50 +68,8 @@
   "language_system": {
     "message": "跟随浏览器语言"
   },
-  "settings_recent_title": {
-    "message": "新标签页底部内容"
-  },
   "settings_newtab_section_title": {
     "message": "新标签页"
-  },
-  "settings_search_results_section_title": {
-    "message": "搜索结果设置"
-  },
-  "settings_search_result_priority_title": {
-    "message": "搜索结果首位优先级"
-  },
-  "settings_search_result_tab_position_title": {
-    "message": "搜索结果标签页打开位置"
-  },
-  "search_result_tab_position_end": {
-    "message": "标签栏最右侧（最下方）"
-  },
-  "search_result_tab_position_after_current": {
-    "message": "当前标签页右侧（下方）"
-  },
-  "search_result_tab_position_before_current": {
-    "message": "当前标签页左侧（上方）"
-  },
-  "settings_search_fuzzy_pinyin_title": {
-    "message": "拼音模糊音"
-  },
-  "settings_search_fuzzy_pinyin_desc": {
-    "message": "开启后，用拼音或首字母搜索时，z 与 zh、c 与 ch、s 与 sh、n 与 l、an 与 ang、en 与 eng、in 与 ing 视为相同"
-  },
-  "settings_search_result_sources_title": {
-    "message": "显示结果类型"
-  },
-  "settings_search_result_sources_desc": {
-    "message": "演示模式（输入 /present 开关）下不显示这三类结果，并隐藏最近访问和书签"
-  },
-  "settings_search_result_display_limit_title": {
-    "message": "最多显示结果"
-  },
-  "settings_overlay_open_tabs_default_visible_title": {
-    "message": "在网页唤起时，默认展示所有已打开标签页"
-  },
-  "settings_overlay_open_in_current_tab_title": {
-    "message": "在网页唤起时，结果在当前标签页打开"
   },
   "settings_overlay_open_in_current_tab_desc": {
     "message": "关闭后在当前页打开（固定标签页除外），按住 Shift 可临时换成另一种，按住 Option/Alt 分屏打开"
@@ -365,122 +77,8 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "默认展示所有已打开标签页"
   },
-  "settings_favicon_enhanced_fetch_title": {
-    "message": "增强图标与主题色获取"
-  },
-  "settings_favicon_enhanced_fetch_desc": {
-    "message": "若遇到本地网络访问权限提示，可关闭此功能。关闭后不直接加载网站图片，仍可使用浏览器缓存、内置图标和第三方图标服务。"
-  },
-  "search_result_priority_autocomplete": {
-    "message": "补全优先"
-  },
-  "search_result_priority_search": {
-    "message": "搜索优先"
-  },
-  "settings_recent_desc": {
-    "message": "显示最近/最常访问站点"
-  },
-  "settings_recent_sites_title": {
-    "message": "站点卡片"
-  },
-  "newtab_recent_rows_title": {
-    "message": "站点卡片行数"
-  },
   "settings_bookmarks_title": {
     "message": "书签行数"
-  },
-  "settings_document_pip_title": {
-    "message": "网页剪裁"
-  },
-  "settings_document_pip_desc": {
-    "message": "把网页里的局部内容单独剪出来悬浮查看，可用于参考、对照"
-  },
-  "settings_document_pip_unsupported_tooltip": {
-    "message": "网页剪裁依赖文档画中画（Document Picture-in-Picture），Firefox 暂不支持。"
-  },
-  "document_pip_command_title": {
-    "message": "开启网页剪裁"
-  },
-  "settings_update_notice_title": {
-    "message": "更新提示"
-  },
-  "settings_update_notice_desc": {
-    "message": "更新到新版本时显示新功能组件"
-  },
-  "settings_auto_pip_title": {
-    "message": "视频自动画中画"
-  },
-  "settings_auto_pip_desc": {
-    "message": "在网页上播放视频时，若切换至其他标签页，则正在播放中的视频将以浮窗的形式播放"
-  },
-  "settings_auto_pip_unsupported_tooltip": {
-    "message": "Firefox 不允许扩展让网页视频自动进入画中画，此功能暂不可用。"
-  },
-  "settings_pinned_tab_recovery_title": {
-    "message": "重启后恢复置顶标签页"
-  },
-  "settings_pinned_tab_recovery_desc": {
-    "message": "记录可恢复的置顶网页标签页，在浏览器重启后自动补回"
-  },
-  "settings_macos_ctrl_suggestion_navigation_title": {
-    "message": "Mac 键盘导航"
-  },
-  "settings_macos_ctrl_suggestion_navigation_tooltip": {
-    "message": "在 macOS 的新标签页和命令栏中可用。感谢 @wanghanzhen 的贡献。"
-  },
-  "settings_macos_ctrl_suggestion_navigation_desc": {
-    "message": "用 Ctrl+N / Ctrl+P 选择下一项 / 上一项"
-  },
-  "document_pip_picker_hint": {
-    "message": "移动鼠标选择元素，点击打开悬浮窗，滚轮切换父级，Esc 取消。"
-  },
-  "document_pip_picker_started": {
-    "message": "点击要悬浮的内容，滚轮可切换范围，Esc 取消。"
-  },
-  "document_pip_picker_cancelled": {
-    "message": "已退出内容选择"
-  },
-  "document_pip_picker_closed": {
-    "message": "已关闭内容悬浮窗"
-  },
-  "document_pip_picker_unsupported": {
-    "message": "当前页面暂不支持 Document PiP。"
-  },
-  "document_pip_picker_conflict_video_pip": {
-    "message": "当前已有视频画中画，请先关闭后再进行网页剪裁。"
-  },
-  "document_pip_picker_invalid": {
-    "message": "这个区域暂时不能悬浮，请换一个更大的内容区域。"
-  },
-  "document_pip_picker_open_failed": {
-    "message": "打开内容悬浮窗失败，请换一个区域再试。"
-  },
-  "document_pip_picker_button_reselect": {
-    "message": "重新选择"
-  },
-  "document_pip_picker_button_return": {
-    "message": "返回原页"
-  },
-  "document_pip_picker_button_close": {
-    "message": "关闭"
-  },
-  "settings_newtab_scope_desc": {
-    "message": "新标签页"
-  },
-  "settings_overlay_tab_priority_title": {
-    "message": "快速切换已开启标签页"
-  },
-  "settings_overlay_tab_priority_desc": {
-    "message": "当输入文字匹配到已打开标签页时，首个候选项的快捷键动作"
-  },
-  "settings_overlay_tab_quick_switch_tooltip": {
-    "message": "结果所在页面已打开时，按下 Enter 切换到该标签页，不再重复打开"
-  },
-  "overlay_tab_priority_switch_first": {
-    "message": "按下 Enter 切换已打开标签页"
-  },
-  "overlay_tab_priority_newtab_first": {
-    "message": "按下 Enter 用新标签页打开"
   },
   "settings_shortcuts_title": {
     "message": "唤起聚焦搜索窗口"
@@ -491,23 +89,14 @@
   "settings_shortcuts_browser_desc_path_extensions": {
     "message": "「扩展程序」"
   },
-  "settings_shortcuts_browser_desc_path_extensions__firefox": {
-    "message": "「附加组件和主题」"
-  },
   "settings_shortcuts_browser_desc_path_shortcuts": {
     "message": "「键盘快捷键」"
-  },
-  "settings_shortcuts_browser_desc_path_shortcuts__firefox": {
-    "message": "「管理扩展快捷键」"
   },
   "settings_shortcuts_browser_desc_suffix": {
     "message": "修改快捷键"
   },
   "settings_shortcuts_section_title": {
     "message": "快捷键设置"
-  },
-  "settings_shortcuts_desc": {
-    "message": "用于唤起 Lumno 搜索框"
   },
   "overlay_close_other_tabs_tooltip": {
     "message": "关闭其他标签页"
@@ -518,92 +107,17 @@
   "overlay_close_other_tabs_confirm_button": {
     "message": "关闭"
   },
-  "settings_shortcuts_status": {
-    "message": "当前：{shortcut}"
-  },
   "settings_shortcuts_unset": {
     "message": "未设置"
   },
   "settings_shortcuts_action": {
     "message": "前往快捷键设置"
   },
-  "settings_shortcuts_browser_tooltip": {
-    "message": "在 Chromium 浏览器中，唤起浮层快捷键需要前往扩展快捷键页面设置或修改。"
-  },
-  "settings_shortcuts_browser_tooltip__firefox": {
-    "message": "在 Firefox 中，唤起浮层的快捷键需要在附加组件管理器的「管理扩展快捷键」中设置或修改。"
-  },
-  "settings_shortcuts_save": {
-    "message": "保存快捷键"
-  },
-  "settings_shortcuts_reset": {
-    "message": "恢复默认"
-  },
-  "settings_shortcuts_record_placeholder": {
-    "message": "按下快捷键"
-  },
-  "settings_shortcuts_empty_state": {
-    "message": "无"
-  },
-  "settings_shortcuts_invalid": {
-    "message": "快捷键无效，请按组合键（如 Ctrl+K）。"
-  },
-  "newtab_file_access_notice_title": {
-    "message": "由于浏览器限制，若要在本地文件页面（如 PDF、HTML）中唤起聚焦搜索，请手动开启“允许访问文件网址”"
-  },
-  "newtab_file_access_notice_body": {
-    "message": "当前未授予 file URL 访问权限。请在扩展详情页打开“允许访问文件网址”，然后回到刚才的页面再按一次快捷键。"
-  },
-  "newtab_file_access_notice_open_cta": {
-    "message": "前往开启"
-  },
-  "newtab_file_access_notice_dismiss": {
-    "message": "稍后再说"
-  },
-  "newtab_file_access_notice_close": {
-    "message": "关闭提示"
-  },
-  "recent_count_4": {
-    "message": "显示 1 行"
-  },
-  "recent_count_8": {
-    "message": "显示 2 行"
-  },
-  "recent_count_off": {
-    "message": "不显示"
-  },
-  "bookmark_count_off": {
-    "message": "不显示"
-  },
-  "bookmark_count_4": {
-    "message": "显示 1 行"
-  },
-  "bookmark_count_8": {
-    "message": "显示 2 行"
-  },
-  "bookmark_count_16": {
-    "message": "显示 4 行"
-  },
-  "bookmark_count_32": {
-    "message": "显示 8 行"
-  },
   "settings_bookmark_columns_title": {
     "message": "书签每行数量"
   },
-  "settings_bookmark_columns_desc": {
-    "message": "设置每行最多显示数量，窄屏会自动适配"
-  },
   "settings_bookmark_adaptive_count_tooltip": {
     "message": "该值为宽度充足时的最大数量，实际显示数量会根据可用空间自适应。"
-  },
-  "bookmark_columns_4": {
-    "message": "每行 4 个"
-  },
-  "bookmark_columns_6": {
-    "message": "每行 6 个"
-  },
-  "bookmark_columns_8": {
-    "message": "每行 8 个"
   },
   "settings_overlay_size_title": {
     "message": "尺寸"
@@ -617,20 +131,8 @@
   "overlay_size_large": {
     "message": "大"
   },
-  "recent_mode_latest": {
-    "message": "最近访问"
-  },
-  "recent_mode_most": {
-    "message": "最常访问"
-  },
-  "settings_toggle_on": {
-    "message": "开启"
-  },
   "settings_theme_title": {
     "message": "深浅色模式"
-  },
-  "settings_theme_desc": {
-    "message": "跟随系统或手动选择主题"
   },
   "settings_theme_system": {
     "message": "跟随系统设置"
@@ -671,9 +173,6 @@
   "newtab_time_12_hour_title": {
     "message": "12 小时制"
   },
-  "settings_newtab_feedback_button_visible_title": {
-    "message": "展示反馈按钮"
-  },
   "settings_newtab_shortcuts_title": {
     "message": "快捷方式"
   },
@@ -685,9 +184,6 @@
   },
   "settings_newtab_shortcut_dock_magnification_title": {
     "message": "仿 macOS Dock 程序坞缩放效果"
-  },
-  "settings_newtab_shortcut_width_title": {
-    "message": "快捷方式宽度"
   },
   "settings_newtab_shortcut_columns_title": {
     "message": "快捷方式每行数量"
@@ -704,62 +200,8 @@
   "settings_newtab_shortcut_gap_reset": {
     "message": "恢复默认间距"
   },
-  "settings_wallpaper_title": {
-    "message": "新标签页壁纸"
-  },
-  "settings_wallpaper_desc": {
-    "message": "上传本地图片作为 newtab 背景"
-  },
-  "settings_wallpaper_upload": {
-    "message": "上传图片"
-  },
-  "settings_wallpaper_remove": {
-    "message": "移除"
-  },
-  "settings_wallpaper_fit_cover": {
-    "message": "填充"
-  },
-  "settings_wallpaper_fit_contain": {
-    "message": "完整显示"
-  },
-  "settings_wallpaper_status_none": {
-    "message": "未上传壁纸"
-  },
-  "settings_wallpaper_status_ready": {
-    "message": "已上传壁纸"
-  },
-  "settings_wallpaper_status_local_only": {
-    "message": "已上传壁纸（仅此设备）"
-  },
-  "settings_wallpaper_status_missing": {
-    "message": "壁纸文件缺失，请重新上传。"
-  },
-  "settings_wallpaper_status_processing": {
-    "message": "处理中…"
-  },
-  "settings_wallpaper_upload_done": {
-    "message": "壁纸已更新"
-  },
-  "settings_wallpaper_remove_done": {
-    "message": "壁纸已移除"
-  },
-  "settings_wallpaper_error_type": {
-    "message": "请上传图片文件（JPG / PNG / WEBP）。"
-  },
-  "settings_wallpaper_error_oversize": {
-    "message": "图片太大，请上传 8MB 以内文件。"
-  },
-  "settings_wallpaper_error_oversize_after_compress": {
-    "message": "图片过大，请换一张更小的图片。"
-  },
-  "settings_wallpaper_error_save": {
-    "message": "壁纸保存失败，请重试。"
-  },
   "newtab_wallpaper_title": {
     "message": "壁纸"
-  },
-  "newtab_logo_title": {
-    "message": "品牌标识"
   },
   "newtab_wallpaper_source_title": {
     "message": "来源"
@@ -800,60 +242,6 @@
   "newtab_wallpaper_mode_select_label": {
     "message": "设置{mode}模式壁纸"
   },
-  "newtab_wallpaper_sources_feature_hint_badge": {
-    "message": "新功能"
-  },
-  "newtab_wallpaper_sources_feature_hint_text": {
-    "message": "新增精选壁纸：自然、城市、艺术等分类可每日自动更新，也能添加图片链接。"
-  },
-  "newtab_wallpaper_sources_feature_hint_close": {
-    "message": "关闭新壁纸提示"
-  },
-  "newtab_webdav_feature_hint_badge": {
-    "message": "新功能"
-  },
-  "newtab_webdav_feature_hint_text": {
-    "message": "书签同步开放测试：通过你自己的 WebDAV 服务器同步一个书签文件夹，还能跨浏览器使用。"
-  },
-  "newtab_webdav_feature_hint_link": {
-    "message": "去设置"
-  },
-  "newtab_webdav_feature_hint_close": {
-    "message": "关闭书签同步提示"
-  },
-  "newtab_help_center_ask_feature_hint_badge": {
-    "message": "新功能"
-  },
-  "newtab_help_center_ask_feature_hint_text": {
-    "message": "不会用某个功能？输入 lm 或「帮助中心」按 Tab，直接向帮助中心提问。"
-  },
-  "newtab_help_center_ask_feature_hint_link": {
-    "message": "试一试"
-  },
-  "newtab_help_center_ask_feature_hint_close": {
-    "message": "关闭帮助中心提示"
-  },
-  "newtab_ai_quick_jump_feature_hint_badge": {
-    "message": "新功能"
-  },
-  "newtab_ai_quick_jump_feature_hint_text": {
-    "message": "常用 AI 网站现已支持一键输入并跳转。试着输入 “doubao” 并按下 Tab。"
-  },
-  "newtab_ai_quick_jump_feature_hint_link": {
-    "message": "支持列表"
-  },
-  "newtab_ai_quick_jump_feature_hint_close": {
-    "message": "关闭 AI 跳转提示"
-  },
-  "newtab_tab_switcher_feature_hint_badge": {
-    "message": "新功能"
-  },
-  "newtab_tab_switcher_feature_hint_text": {
-    "message": "按 {shortcut} 打开标签页切换器，直接在最近标签页之间快速跳转。"
-  },
-  "newtab_tab_switcher_feature_hint_close": {
-    "message": "关闭标签页切换器提示"
-  },
   "newtab_input_auto_focus_title": {
     "message": "输入框自动聚焦"
   },
@@ -863,144 +251,6 @@
   "newtab_input_auto_focus_help": {
     "message": "如倾向使用浏览器原生地址栏，可关闭该选项。关闭后地址栏中的扩展 URL 将不再显示。"
   },
-  "update_notice_badge": {
-    "message": "已更新至 {version}"
-  },
-  "update_notice_text_fallback": {
-    "message": "查看本次更新"
-  },
-  "update_notice_link": {
-    "message": "更新日志"
-  },
-  "update_notice_close": {
-    "message": "关闭更新提示"
-  },
-  "engagement_notice_badge": {
-    "message": "Lumno"
-  },
-  "engagement_notice_text": {
-    "message": "如果用得开心，诚邀"
-  },
-  "engagement_notice_connector": {
-    "message": "，或者"
-  },
-  "engagement_notice_trailing": {
-    "message": "和我们聊聊。"
-  },
-  "engagement_notice_review": {
-    "message": "满分好评"
-  },
-  "engagement_notice_community": {
-    "message": "进群"
-  },
-  "engagement_notice_close": {
-    "message": "关闭评分和加群提示"
-  },
-  "graphics_notice_badge": {
-    "message": "图形加速未开启"
-  },
-  "graphics_notice_text": {
-    "message": "开启后页面更流畅，需重启浏览器生效"
-  },
-  "graphics_notice_link": {
-    "message": "去开启"
-  },
-  "graphics_notice_close": {
-    "message": "关闭图形加速提示"
-  },
-  "newtab_bookmark_cascade_debug_enable": {
-    "message": "显示书签菜单安全三角"
-  },
-  "newtab_bookmark_cascade_debug_disable": {
-    "message": "隐藏书签菜单安全三角"
-  },
-  "newtab_bookmark_cascade_debug_open_label": {
-    "message": "打开"
-  },
-  "newtab_bookmark_cascade_debug_switch_label": {
-    "message": "切换"
-  },
-  "newtab_bookmark_cascade_debug_safe_label": {
-    "message": "保护"
-  },
-  "newtab_bookmark_cascade_debug_close_label": {
-    "message": "关闭"
-  },
-  "newtab_feedback_button_aria": {
-    "message": "反馈"
-  },
-  "newtab_feedback_menu_aria": {
-    "message": "反馈渠道"
-  },
-  "newtab_feedback_x_label": {
-    "message": "X"
-  },
-  "newtab_feedback_x_tooltip": {
-    "message": "通过 X 联系"
-  },
-  "newtab_feedback_github_issue_label": {
-    "message": "GitHub Issue"
-  },
-  "newtab_feedback_github_issue_tooltip": {
-    "message": "提交 GitHub Issue"
-  },
-  "newtab_feedback_chrome_review_label": {
-    "message": "商店评分"
-  },
-  "newtab_feedback_chrome_review_tooltip": {
-    "message": "去扩展商店为 Lumno 评分"
-  },
-  "newtab_feedback_mail_label": {
-    "message": "邮箱"
-  },
-  "newtab_feedback_mail_tooltip": {
-    "message": "发送邮件"
-  },
-  "newtab_feedback_wechat_label": {
-    "message": "微信"
-  },
-  "newtab_feedback_wechat_tooltip": {
-    "message": "加入微信群"
-  },
-  "newtab_feedback_wechat_panel_title": {
-    "message": "Bug 反馈 & 新功能提需"
-  },
-  "newtab_feedback_wechat_refresh_tooltip": {
-    "message": "刷新二维码"
-  },
-  "newtab_feedback_wechat_refresh_success": {
-    "message": "已拉取最新二维码"
-  },
-  "newtab_feedback_wechat_refresh_error": {
-    "message": "刷新失败，请稍后重试。"
-  },
-  "newtab_feedback_wechat_close_tooltip": {
-    "message": "关闭"
-  },
-  "newtab_feedback_wechat_qr_title": {
-    "message": "微信群二维码"
-  },
-  "newtab_feedback_wechat_qr_alt": {
-    "message": "Lumno 微信群二维码"
-  },
-  "newtab_feedback_mail_subject": {
-    "message": "Lumno 反馈"
-  },
-  "newtab_feedback_mail_source_label": {
-    "message": "来源"
-  },
-  "newtab_feedback_mail_version_label": {
-    "message": "Lumno 版本"
-  },
-  "newtab_feedback_mail_language_label": {
-    "message": "语言"
-  },
-  "newtab_feedback_mail_os_label": {
-    "message": "操作系统"
-  },
-  "newtab_feedback_mail_browser_label": {
-    "message": "浏览器"
-  },
   "newtab_wallpaper_delete_local": {
     "message": "删除已导入的壁纸"
   },
@@ -1009,15 +259,6 @@
   },
   "newtab_wallpaper_overlay_opacity": {
     "message": "遮罩效果"
-  },
-  "newtab_wallpaper_overlay_transparent_tick": {
-    "message": "透明"
-  },
-  "newtab_wallpaper_overlay_default_tick": {
-    "message": "默认"
-  },
-  "newtab_wallpaper_overlay_cover_tick": {
-    "message": "覆盖"
   },
   "newtab_wallpaper_save_error": {
     "message": "壁纸保存失败"
@@ -1091,146 +332,20 @@
   "newtab_wallpaper_name_settings_bg_light_monet_newtab": {
     "message": "莫奈浅色背景"
   },
-  "shortcuts_duplicate_tag": {
-    "message": "与内置重复"
-  },
-  "shortcuts_duplicate_action": {
-    "message": "定位内置项"
-  },
-  "shortcuts_template_help": {
-    "message": "1.打开你想添加的网站\n2.输入任一搜索词，触发搜索\n3.将搜索结果页面 url 粘贴在此处\n4.将关键词替换为{query}"
-  },
-  "shortcuts_title": {
-    "message": "站内搜索"
-  },
-  "shortcuts_desc": {
-    "message": "输入关键词后按 Tab 进入站内搜索"
-  },
-  "shortcuts_group_custom": {
-    "message": "自定义"
-  },
-  "shortcuts_group_builtin": {
-    "message": "内置"
-  },
-  "shortcuts_group_ai": {
-    "message": "AI 搜索"
-  },
-  "shortcuts_group_ai_desc": {
-    "message": "输入关键词，按下 Tab 并键入内容（Prompt）后，可跳转至以下 AI 网站并自动填入（需先登录对应网站）"
-  },
-  "shortcuts_badge_custom": {
-    "message": "自定义"
-  },
-  "shortcuts_badge_builtin": {
-    "message": "内置"
-  },
-  "shortcuts_badge_ai": {
-    "message": "AI 搜索"
-  },
-  "shortcuts_label_key": {
-    "message": "触发词"
-  },
-  "shortcuts_label_name": {
-    "message": "名称"
-  },
-  "shortcuts_label_template": {
-    "message": "搜索链接"
-  },
-  "shortcuts_label_alias": {
-    "message": "别名"
-  },
-  "shortcuts_label_display_group": {
-    "message": "显示位置"
-  },
-  "shortcuts_placeholder_required": {
-    "message": "必填，多个请用英文逗号分隔，如 jd,bili"
-  },
-  "shortcuts_placeholder_optional_default": {
-    "message": "选填，默认同触发词"
-  },
-  "shortcuts_placeholder_template": {
-    "message": "https://example.com/search?q={query}"
-  },
-  "shortcuts_placeholder_alias": {
-    "message": "选填，如 小破站、油管等"
-  },
-  "shortcuts_insert_query": {
-    "message": "插入查询变量"
-  },
-  "shortcuts_add": {
-    "message": "添加自定义搜索"
-  },
-  "shortcuts_save": {
-    "message": "保存修改"
-  },
-  "shortcuts_cancel": {
-    "message": "取消"
-  },
   "shortcuts_edit": {
     "message": "编辑"
   },
   "shortcuts_remove": {
     "message": "移除"
   },
-  "shortcuts_empty_custom": {
-    "message": "暂未添加自定义搜索"
-  },
-  "shortcuts_empty_builtin": {
-    "message": "暂无内置站内搜索"
-  },
-  "shortcuts_empty_engines": {
-    "message": "暂无内置搜索引擎"
-  },
-  "shortcuts_empty_ai": {
-    "message": "暂无内置 AI 搜索"
-  },
-  "toast_saved": {
-    "message": "已保存"
-  },
-  "toast_removed": {
-    "message": "已移除"
-  },
   "toast_error": {
     "message": "操作失败，请重试。"
-  },
-  "toast_error_template": {
-    "message": "搜索模板必须包含 {query}。"
-  },
-  "toast_reset": {
-    "message": "已重置"
-  },
-  "shortcuts_reset_builtin": {
-    "message": "重置为初始列表"
-  },
-  "shortcuts_clear_custom": {
-    "message": "清空自定义"
-  },
-  "toast_cleared": {
-    "message": "已清空"
-  },
-  "confirm_clear_custom": {
-    "message": "确认清空自定义搜索？"
-  },
-  "confirm_reset_builtin": {
-    "message": "确认重置内置列表？"
   },
   "confirm_ok": {
     "message": "确认"
   },
   "confirm_cancel": {
     "message": "取消"
-  },
-  "confirm_remove_item": {
-    "message": "确认移除该项？"
-  },
-  "shortcuts_error_key": {
-    "message": "请填写触发词。"
-  },
-  "shortcuts_error_key_space": {
-    "message": "触发词不能包含空格。"
-  },
-  "shortcuts_error_key_duplicate": {
-    "message": "该触发词已存在，请更换。"
   },
   "search_placeholder": {
     "message": "搜索或输入网址…"
@@ -1243,15 +358,6 @@
   },
   "newtab_page_title": {
     "message": "新标签页"
-  },
-  "recent_heading": {
-    "message": "最近访问"
-  },
-  "recent_heading_latest": {
-    "message": "最近访问"
-  },
-  "recent_heading_most": {
-    "message": "最常访问"
   },
   "bookmarks_heading": {
     "message": "书签"
@@ -1268,29 +374,8 @@
   "bookmarks_open_manager": {
     "message": "打开书签管理页"
   },
-  "bookmarks_open_in_new_tab_group": {
-    "message": "在新标签页组中打开"
-  },
   "newtab_open_in_new_tab": {
     "message": "在新标签页打开"
-  },
-  "bookmarks_open_group_confirm_title": {
-    "message": "打开 {count} 个标签页？"
-  },
-  "bookmarks_open_group_confirm_description": {
-    "message": "将打开“{folder}”及其子文件夹中的所有书签，并放入同一标签页组。"
-  },
-  "bookmarks_open_group_confirm_button": {
-    "message": "打开"
-  },
-  "bookmarks_untitled_folder": {
-    "message": "未命名文件夹"
-  },
-  "bookmarks_open_group_partial_failed": {
-    "message": "已打开 {openedCount} 个标签页，{failedCount} 个未能打开。"
-  },
-  "bookmarks_open_group_failed": {
-    "message": "无法打开此书签文件夹"
   },
   "bookmarks_copy_url": {
     "message": "复制链接"
@@ -1303,9 +388,6 @@
   },
   "bookmarks_edit": {
     "message": "编辑"
-  },
-  "bookmarks_edit_dialog_title": {
-    "message": "编辑书签"
   },
   "bookmarks_edit_folder_dialog_title": {
     "message": "重命名文件夹"
@@ -1346,9 +428,6 @@
   "bookmarks_delete_failed": {
     "message": "无法删除书签"
   },
-  "bookmarks_move_success": {
-    "message": "已移动“{title}” · {shortcut} 撤回"
-  },
   "bookmarks_move_undone": {
     "message": "已撤回移动 · {shortcut} 恢复"
   },
@@ -1357,21 +436,6 @@
   },
   "bookmarks_move_failed": {
     "message": "无法移动书签"
-  },
-  "bookmarks_moved_to_shortcuts": {
-    "message": "已移到快捷方式"
-  },
-  "search_tag_history": {
-    "message": "历史"
-  },
-  "search_remove_history": {
-    "message": "从历史中移除"
-  },
-  "search_remove_history_tooltip": {
-    "message": "移除该历史"
-  },
-  "search_remove_top_site_tooltip": {
-    "message": "移除该常用"
   },
   "search_copy_url_tooltip": {
     "message": "复制链接"
@@ -1382,29 +446,17 @@
   "search_copy_url_failed": {
     "message": "复制结果链接失败，请重试。"
   },
-  "search_tag_top_site": {
-    "message": "常用"
-  },
   "search_tag_bookmark": {
     "message": "书签"
   },
   "search_tag_open_tab": {
     "message": "已打开"
   },
-  "visit_label": {
-    "message": "访问"
-  },
   "action_open_new_tab": {
     "message": "新开"
   },
   "action_open_background_new_tab": {
     "message": "在后台新开"
-  },
-  "action_open_split_view": {
-    "message": "分屏打开"
-  },
-  "action_open_background_tab": {
-    "message": "在后台打开"
   },
   "action_go_current_tab": {
     "message": "前往"
@@ -1418,15 +470,6 @@
   "open_browser_url": {
     "message": "打开 {browser}：{url}"
   },
-  "theme_label_dark": {
-    "message": "深色"
-  },
-  "theme_label_light": {
-    "message": "浅色"
-  },
-  "theme_label_system": {
-    "message": "跟随系统"
-  },
   "search_input_clear": {
     "message": "清空"
   },
@@ -1436,128 +479,14 @@
   "command_show_search": {
     "message": "唤起聚焦搜索窗口"
   },
-  "command_show_search_prefill": {
-    "message": "唤起搜索并预填当前网页链接"
-  },
-  "command_show_search_prefill_v": {
-    "message": "复制当前网页链接"
-  },
   "switch_to_tab": {
     "message": "切换"
   },
   "untitled": {
     "message": "无标题"
   },
-  "site_search_default": {
-    "message": "站内"
-  },
-  "site_search_name_baidu": {
-    "message": "百度"
-  },
-  "site_search_name_metaso": {
-    "message": "秘塔 AI 搜索"
-  },
-  "site_search_name_sogou": {
-    "message": "搜狗"
-  },
-  "site_search_name_shenma": {
-    "message": "神马"
-  },
-  "site_search_name_yuanbao_search": {
-    "message": "元宝搜索"
-  },
   "site_search_name_weibo": {
     "message": "微博"
-  },
-  "site_search_name_xiaohongshu": {
-    "message": "小红书"
-  },
-  "site_search_name_douyin": {
-    "message": "抖音"
-  },
-  "site_search_name_jd": {
-    "message": "京东"
-  },
-  "site_search_name_chatgpt": {
-    "message": "ChatGPT"
-  },
-  "site_search_name_gemini": {
-    "message": "Gemini"
-  },
-  "site_search_name_doubao": {
-    "message": "豆包"
-  },
-  "site_search_name_qianwen": {
-    "message": "千问"
-  },
-  "site_search_name_yuanbao": {
-    "message": "元宝"
-  },
-  "site_search_name_minimax": {
-    "message": "MiniMax"
-  },
-  "site_search_name_deepseek": {
-    "message": "DeepSeek"
-  },
-  "site_search_name_kimi": {
-    "message": "Kimi"
-  },
-  "site_search_name_copilot": {
-    "message": "Copilot"
-  },
-  "site_search_name_grok": {
-    "message": "Grok"
-  },
-  "site_search_name_qwen_chat": {
-    "message": "Qwen Chat"
-  },
-  "site_search_name_ai_studio": {
-    "message": "Google AI Studio"
-  },
-  "site_search_name_afu": {
-    "message": "蚂蚁阿福"
-  },
-  "site_search_name_zhihu": {
-    "message": "知乎"
-  },
-  "site_search_name_douban": {
-    "message": "豆瓣"
-  },
-  "site_search_name_juejin": {
-    "message": "掘金"
-  },
-  "site_search_name_taobao": {
-    "message": "淘宝"
-  },
-  "site_search_name_tmall": {
-    "message": "天猫"
-  },
-  "site_search_name_wechat": {
-    "message": "微信公众号"
-  },
-  "site_search_name_wikipedia": {
-    "message": "维基百科"
-  },
-  "site_search_name_lumno_help": {
-    "message": "Lumno 帮助中心"
-  },
-  "help_center_recommended": {
-    "message": "推荐阅读"
-  },
-  "help_center_no_results": {
-    "message": "没有找到相关内容，欢迎与开发者联系"
-  },
-  "search_in_site": {
-    "message": "在 {site} 中搜索"
-  },
-  "search_in_site_query": {
-    "message": "在 {site} 中搜索 \"{query}\""
-  },
-  "ask_ai_provider": {
-    "message": "向 {site} 提问"
-  },
-  "ask_ai_provider_query": {
-    "message": "向 {site} 提问 \"{query}\""
   },
   "site_search_tab_hint": {
     "message": "使用 {site} 搜索"
@@ -1565,29 +494,11 @@
   "search_query": {
     "message": "搜索 \"{query}\""
   },
-  "search_in_site_ellipsis": {
-    "message": "在 {site} 中搜索…"
-  },
-  "search_in_site_prefix": {
-    "message": "在 {site} 中搜索｜"
-  },
-  "search_open_tabs_only_prefix": {
-    "message": "搜索已打开标签页｜"
-  },
   "search_open_tabs_only_entry": {
     "message": "搜索已打开标签页"
   },
   "action_search": {
     "message": "搜索"
-  },
-  "action_search_engine": {
-    "message": "在 {engine} 中搜索"
-  },
-  "action_open_ai_web": {
-    "message": "打开 {site} 网页版"
-  },
-  "action_search_google": {
-    "message": "在 Google 中搜索"
   },
   "action_switch": {
     "message": "切换"
@@ -1634,110 +545,8 @@
   "search_scope_active_placeholder": {
     "message": "搜索特定内容，复按 Tab 打开范围面板…"
   },
-  "search_scope_group_engines": {
-    "message": "搜索引擎"
-  },
   "search_scope_group_local": {
     "message": "浏览器内容"
-  },
-  "search_scope_group_ai": {
-    "message": "AI 搜索"
-  },
-  "search_scope_group_sites": {
-    "message": "站内搜索"
-  },
-  "search_scope_group_aggregates": {
-    "message": "聚合搜索"
-  },
-  "aggregate_search_action": {
-    "message": "使用{name}搜索"
-  },
-  "aggregate_search_action_query": {
-    "message": "使用{name}搜索“{query}”"
-  },
-  "aggregate_search_group_title": {
-    "message": "聚合搜索"
-  },
-  "aggregate_search_add": {
-    "message": "添加聚合搜索"
-  },
-  "aggregate_search_clear": {
-    "message": "清空聚合搜索"
-  },
-  "confirm_clear_aggregate_search": {
-    "message": "确认清空聚合搜索？"
-  },
-  "aggregate_search_name_label": {
-    "message": "名称"
-  },
-  "aggregate_search_name_required_error": {
-    "message": "请填写聚合搜索名称。"
-  },
-  "aggregate_search_key_placeholder": {
-    "message": "例如 tech"
-  },
-  "aggregate_search_default_name": {
-    "message": "聚合搜索"
-  },
-  "aggregate_search_sources_label": {
-    "message": "搜索源"
-  },
-  "aggregate_search_selected_count": {
-    "message": "已选 {count}/{max}"
-  },
-  "aggregate_search_min_sources_error": {
-    "message": "请至少选择 2 个搜索源。"
-  },
-  "aggregate_search_max_sources_error": {
-    "message": "最多可选择 10 个搜索源。"
-  },
-  "settings_aggregate_search_auto_group_title": {
-    "message": "聚合搜索自动创建标签页组"
-  },
-  "settings_aggregate_search_auto_group_short_title": {
-    "message": "自动创建标签页组"
-  },
-  "settings_aggregate_search_auto_group_desc": {
-    "message": "开启后，聚合搜索打开的所有标签页会归入同一组，并以“聚合名称：搜索关键词”命名"
-  },
-  "aggregate_search_badge": {
-    "message": "聚合"
-  },
-  "aggregate_search_source_summary": {
-    "message": "{count} 个搜索源"
-  },
-  "aggregate_search_source_summary_unavailable": {
-    "message": "{count} 个搜索源 · {unavailable} 个不可用 · 需要更新"
-  },
-  "aggregate_search_sources_unavailable_error": {
-    "message": "该聚合搜索包含已移除或已停用的搜索源，请先到设置中更新。"
-  },
-  "aggregate_search_in_progress": {
-    "message": "该聚合搜索正在执行，请勿重复触发。"
-  },
-  "aggregate_search_partial_failure": {
-    "message": "部分聚合搜索结果未能打开。"
-  },
-  "aggregate_search_degraded_success": {
-    "message": "搜索结果已打开，但标签页分组、命名或切换未完全完成。"
-  },
-  "aggregate_search_storage_unavailable_error": {
-    "message": "聚合搜索读取失败，请重新载入设置页后重试。"
-  },
-  "aggregate_search_source_selection_unavailable_error": {
-    "message": "请移除不可用的搜索源，并至少选择 2 个可用搜索源。"
-  },
-  "aggregate_search_unavailable_group": {
-    "message": "不可用的搜索源"
-  },
-  "aggregate_search_unavailable_name": {
-    "message": "不可用的搜索源（{source}）"
-  },
-  "aggregate_search_name_duplicate_error": {
-    "message": "已存在同名的聚合搜索。"
-  },
-  "aggregate_search_max_items_error": {
-    "message": "最多可创建 8 个聚合搜索。"
   },
   "overlay_empty_open_tabs": {
     "message": "暂无标签"
@@ -1748,108 +557,6 @@
   "site_brand_wechat_official": {
     "message": "微信公众号"
   },
-  "settings_sync_title": {
-    "message": "{browser} 内置同步"
-  },
-  "settings_sync_section_title": {
-    "message": "浏览器内置同步"
-  },
-  "settings_sync_desc": {
-    "message": "配置通过当前浏览器的内置同步服务自动同步"
-  },
-  "sync_status_unavailable": {
-    "message": "同步不可用"
-  },
-  "sync_status_unavailable_hint": {
-    "message": "同步不可用：请检查当前浏览器是否支持并已开启内置同步。"
-  },
-  "sync_status_ready": {
-    "message": "自动同步已开启"
-  },
-  "sync_status_done": {
-    "message": "同步完成"
-  },
-  "sync_status_failed": {
-    "message": "同步失败"
-  },
-  "sync_status_failed_reason": {
-    "message": "同步失败：{reason}"
-  },
-  "sync_action_now": {
-    "message": "手动同步"
-  },
-  "sync_action_export": {
-    "message": "导出配置"
-  },
-  "sync_action_import": {
-    "message": "导入配置"
-  },
-  "sync_tooltip_export": {
-    "message": "导出配置"
-  },
-  "sync_tooltip_import": {
-    "message": "导入配置"
-  },
-  "sync_tooltip_last_manual": {
-    "message": "最近导入/手动同步 {time}"
-  },
-  "sync_tooltip_default": {
-    "message": "手动同步"
-  },
-  "sync_status_hint": {
-    "message": "Lumno 配置通过当前浏览器的内置同步服务自动同步，仅支持同一浏览器账号下的设备，不支持跨浏览器同步。"
-  },
-  "sync_export_done": {
-    "message": "已导出配置"
-  },
-  "sync_export_options_hint": {
-    "message": "会导出设置和全部快捷方式。换浏览器时可以把图片一起带走，文件会更大。"
-  },
-  "sync_export_include_wallpapers": {
-    "message": "包含自定义壁纸"
-  },
-  "sync_export_include_icons": {
-    "message": "包含快捷方式图标"
-  },
-  "sync_export_confirm": {
-    "message": "导出"
-  },
-  "sync_export_media_failed": {
-    "message": "有壁纸或快捷方式图标无法导出，取消勾选后再试。"
-  },
-  "sync_export_shortcuts_pending": {
-    "message": "快捷方式还在从其他设备同步，请稍后再导出。"
-  },
-  "sync_importing": {
-    "message": "正在导入配置…"
-  },
-  "sync_import_done": {
-    "message": "导入完成"
-  },
-  "sync_import_invalid": {
-    "message": "配置文件无效"
-  },
-  "document_pip_picker_unsupported_policy": {
-    "message": "该网站通过站点策略禁用了画中画。"
-  },
-  "document_pip_picker_unsupported_iframe": {
-    "message": "Document Picture-in-Picture 仅支持在顶层页面使用。"
-  },
-  "document_pip_picker_unsupported_insecure": {
-    "message": "Document Picture-in-Picture 仅支持 HTTPS 页面。"
-  },
-  "document_pip_picker_open_failed_not_allowed": {
-    "message": "网站或浏览器阻止了打开 Document Picture-in-Picture。"
-  },
-  "document_pip_picker_open_failed_not_supported": {
-    "message": "当前选择的内容在此页面中无法通过 Document Picture-in-Picture 打开。"
-  },
-  "document_pip_picker_open_failed_invalid_state": {
-    "message": "已有悬浮窗口打开，或页面状态已变化。请重试。"
-  },
-  "document_pip_picker_open_failed_security": {
-    "message": "浏览器基于安全策略阻止了该操作。"
-  },
   "newtab_page_label": {
     "message": "新标签页"
   },
@@ -1859,89 +566,8 @@
   "extension_page_label": {
     "message": "扩展页面"
   },
-  "settings_button_aria": {
-    "message": "设置"
-  },
-  "copy_page_url_failed_retry": {
-    "message": "复制失败，请重试。"
-  },
-  "link_preview_close": {
-    "message": "关闭"
-  },
-  "link_preview_open_in_tab": {
-    "message": "在新标签页中打开"
-  },
-  "link_preview_open_in_split_view": {
-    "message": "分屏打开"
-  },
-  "link_preview_copy_link": {
-    "message": "复制链接"
-  },
-  "link_preview_link_copied": {
-    "message": "已复制链接"
-  },
-  "link_preview_reload": {
-    "message": "重新加载"
-  },
-  "link_preview_back": {
-    "message": "后退"
-  },
-  "link_preview_blocked": {
-    "message": "此页面无法在预览中显示"
-  },
-  "copy_page_url_success": {
-    "message": "已复制当前页面链接"
-  },
-  "copy_page_url_failed_permission": {
-    "message": "复制失败，请检查剪贴板权限。"
-  },
-  "recent_pin_add": {
-    "message": "置顶"
-  },
-  "recent_pin_remove": {
-    "message": "取消置顶"
-  },
-  "recent_pin_limit": {
-    "message": "最多置顶 3 个"
-  },
-  "recent_pin_limit_toast": {
-    "message": "最多只能置顶 3 个卡片。"
-  },
-  "recent_dismiss_tooltip": {
-    "message": "移除"
-  },
   "recent_add_to_shortcuts": {
     "message": "添加到快捷方式"
-  },
-  "recent_dismiss_pinned_tooltip": {
-    "message": "取消置顶并移除"
-  },
-  "recent_dismiss_toast": {
-    "message": "已移除"
-  },
-  "recent_dismiss_pinned_toast": {
-    "message": "已取消置顶并移除"
-  },
-  "recent_context_menu_label": {
-    "message": "最近访问操作"
-  },
-  "tab_switcher_title": {
-    "message": "最近标签页"
-  },
-  "tab_switcher_untitled": {
-    "message": "未命名"
-  },
-  "tab_switcher_favicon_alt": {
-    "message": "网站图标"
-  },
-  "tab_switcher_close_tab": {
-    "message": "关闭标签页"
-  },
-  "tab_switcher_tab_closed": {
-    "message": "已关闭标签页"
-  },
-  "tab_switcher_close_failed": {
-    "message": "无法关闭该标签页"
   },
   "shortcut_reference_title": {
     "message": "快捷键列表"
@@ -2000,24 +626,6 @@
   "shortcut_reference_search_switch_new_tab_desc": {
     "message": "当结果匹配已打开标签页时，在新标签页打开它的 URL"
   },
-  "shortcut_reference_tab_switcher_confirm_title": {
-    "message": "切换到选中标签页"
-  },
-  "shortcut_reference_tab_switcher_confirm_desc": {
-    "message": "确认标签切换器中选中的标签页"
-  },
-  "shortcut_reference_document_pip_parent_title": {
-    "message": "选择外层元素"
-  },
-  "shortcut_reference_document_pip_parent_desc": {
-    "message": "选择网页剪裁目标时切到更大的父级元素"
-  },
-  "shortcut_reference_document_pip_child_title": {
-    "message": "选择内层元素"
-  },
-  "shortcut_reference_document_pip_child_desc": {
-    "message": "选择网页剪裁目标时切到更小的子级元素"
-  },
   "newtab_shortcuts_section_label": {
     "message": "快捷方式"
   },
@@ -2036,9 +644,6 @@
   "newtab_shortcuts_name_label": {
     "message": "名称"
   },
-  "newtab_shortcuts_name_placeholder": {
-    "message": "Lumno"
-  },
   "newtab_shortcuts_url_label": {
     "message": "网址"
   },
@@ -2048,44 +653,8 @@
   "newtab_shortcuts_url_info": {
     "message": "也支持浏览器内置页面，例如：\nchrome://inspect/#devices"
   },
-  "newtab_shortcuts_url_info__firefox": {
-    "message": "Firefox 不允许扩展打开浏览器内置页面（如 about:config），请填写网页地址。"
-  },
   "newtab_shortcuts_url_placeholder": {
     "message": "https://example.com"
-  },
-  "newtab_shortcuts_icon_label": {
-    "message": "图标（可选）"
-  },
-  "newtab_shortcuts_icon_info_label": {
-    "message": "本地图标说明"
-  },
-  "newtab_shortcuts_icon_info": {
-    "message": "支持 PNG、JPG、WebP；推荐使用 128×128 px 以上、透明背景的正方形图标。默认保存在本机，可通过 WebDAV 同步。"
-  },
-  "newtab_shortcuts_folder_item_icon_info": {
-    "message": "支持 PNG、JPG、WebP；推荐使用 128×128 px 以上、透明背景的正方形图标。仅保存在本机。"
-  },
-  "newtab_shortcuts_icon_choose": {
-    "message": "选择图片"
-  },
-  "newtab_shortcuts_icon_replace": {
-    "message": "更换图片"
-  },
-  "newtab_shortcuts_icon_remove": {
-    "message": "移除"
-  },
-  "newtab_shortcuts_icon_unsupported": {
-    "message": "请选择 PNG、JPG 或 WebP 图片。"
-  },
-  "newtab_shortcuts_icon_dimensions_too_large": {
-    "message": "图片尺寸不能超过 4096×4096 px"
-  },
-  "newtab_shortcuts_icon_invalid": {
-    "message": "无法使用该图片，请选择其他图片。"
-  },
-  "newtab_shortcuts_icon_storage_error": {
-    "message": "本地图标保存失败，请尝试其他图片。"
   },
   "folder_rename": {
     "message": "重命名"
@@ -2099,17 +668,11 @@
   "folder_color_title": {
     "message": "文件夹颜色"
   },
-  "folder_color_description": {
-    "message": "快捷栏与菜单中的同一文件夹也会使用此颜色，保存在当前设备。"
-  },
   "folder_color_presets": {
     "message": "预设颜色"
   },
   "folder_color_default": {
     "message": "默认颜色"
-  },
-  "folder_color_reset": {
-    "message": "恢复默认"
   },
   "folder_color_saved": {
     "message": "已保存的颜色"
@@ -2153,50 +716,14 @@
   "newtab_shortcuts_added": {
     "message": "已添加快捷方式"
   },
-  "context_menu_add_page_shortcut": {
-    "message": "添加到 Lumno 新标签页的快捷方式"
-  },
-  "page_shortcut_added": {
-    "message": "已添加到 Lumno 新标签页的快捷方式"
-  },
   "newtab_shortcuts_already_added": {
     "message": "已在快捷方式中"
-  },
-  "newtab_shortcuts_sync_limit_reached": {
-    "message": "快捷方式超出了浏览器同步空间，新加的只保存在本机。在设置中开启 WebDAV 后可以同步到其他设备。"
-  },
-  "newtab_shortcuts_edited": {
-    "message": "已更新快捷方式"
-  },
-  "newtab_shortcuts_removed": {
-    "message": "已移除快捷方式"
-  },
-  "newtab_shortcuts_removed_undo": {
-    "message": "已移除快捷方式 · 按 {shortcut} 撤回"
-  },
-  "newtab_shortcuts_remove_undone": {
-    "message": "已恢复快捷方式 · 按 {shortcut} 重做"
-  },
-  "newtab_shortcuts_remove_redone": {
-    "message": "已重新移除快捷方式 · 按 {shortcut} 撤回"
-  },
-  "newtab_shortcuts_add_undone": {
-    "message": "已撤回添加的快捷方式 · 按 {shortcut} 重做"
-  },
-  "newtab_shortcuts_add_redone": {
-    "message": "已重新添加快捷方式 · 按 {shortcut} 撤回"
-  },
-  "newtab_recent_added_to_folder": {
-    "message": "已添加到“{folder}”"
   },
   "newtab_shortcuts_open_folder": {
     "message": "打开文件夹"
   },
   "newtab_shortcuts_from_bookmarks": {
     "message": "（来自书签）"
-  },
-  "newtab_shortcuts_folder_added": {
-    "message": "已添加文件夹快捷入口"
   },
   "newtab_shortcuts_folder_missing": {
     "message": "此收藏夹文件夹已不存在。"
@@ -2222,638 +749,14 @@
   "newtab_shortcuts_stack_failed": {
     "message": "无法创建文件夹"
   },
-  "newtab_shortcuts_move_to_bookmarks_failed": {
-    "message": "无法移到书签"
-  },
   "newtab_shortcuts_edit_dialog_title": {
     "message": "编辑快捷方式"
   },
   "newtab_shortcuts_context_menu_label": {
     "message": "快捷方式操作"
   },
-  "settings_tab_switcher_title": {
-    "message": "标签切换器"
-  },
-  "settings_tab_switcher_desc": {
-    "message": "快速切换最近标签页，默认 {shortcut}，可自定义"
-  },
-  "settings_tab_switcher_current_window_only_title": {
-    "message": "只显示当前窗口的标签页"
-  },
-  "settings_tab_switcher_current_window_only_desc": {
-    "message": "适用于把每个空间放在独立窗口的浏览器，避免列出其他空间的标签页"
-  },
-  "settings_features_section_title": {
-    "message": "功能"
-  },
-  "settings_link_preview_title": {
-    "message": "网页预览"
-  },
-  "settings_link_preview_desc": {
-    "message": "按住 Shift 点击链接，在页面上的小窗中预览，可随时关闭或移到新标签页"
-  },
-  "command_copy_title": {
-    "message": "复制当前页面链接"
-  },
-  "settings_tab_account": {
-    "message": "账号与同步"
-  },
-  "webdav_endpoint": {
-    "message": "服务器地址（HTTPS）"
-  },
-  "webdav_directory": {
-    "message": "同步目录"
-  },
-  "webdav_username": {
-    "message": "用户名"
-  },
-  "webdav_password": {
-    "message": "应用密码"
-  },
-  "webdav_credentials_hint": {
-    "message": "应用密码只保存在这台设备上。服务器地址、目录和用户名会通过浏览器同步到你的其他设备。"
-  },
-  "webdav_password_hint": {
-    "message": "服务器地址、目录和用户名会通过浏览器同步到你的其他设备，应用密码不会。请记好密码，在新设备上需要重新填写。"
-  },
-  "webdav_password_hint_synced": {
-    "message": "服务器地址、目录和用户名已从你的其他设备同步过来。应用密码不会同步，请在这里重新填写。"
-  },
-  "webdav_suggestion_label": {
-    "message": "来自其他设备"
-  },
-  "webdav_suggestion_add": {
-    "message": "填写密码并连接"
-  },
-  "webdav_suggestion_dismiss": {
-    "message": "忽略"
-  },
-  "webdav_password_saved": {
-    "message": "已保存"
-  },
-  "webdav_password_change": {
-    "message": "更换"
-  },
-  "webdav_password_keep": {
-    "message": "保留原密码"
-  },
-  "webdav_password_show": {
-    "message": "显示密码"
-  },
-  "webdav_password_hide": {
-    "message": "隐藏密码"
-  },
-  "webdav_last_sync": {
-    "message": "最近同步"
-  },
-  "webdav_choice_hint": {
-    "message": "服务器上已经有 Lumno 的配置。可以选一边为准，或合并两边的壁纸、其他设置以服务器为准；本机数据会先自动备份。"
-  },
-  "webdav_conflict_hint": {
-    "message": "本机和服务器改了同一处内容。选一个版本保留，其他不冲突的改动会自动合并。"
-  },
-  "webdav_error_endpoint": {
-    "message": "请输入有效的 HTTPS WebDAV 地址。"
-  },
-  "webdav_error_directory": {
-    "message": "同步目录无效，请使用普通目录名称。"
-  },
-  "webdav_error_credentials": {
-    "message": "请输入用户名和应用密码。"
-  },
-  "webdav_error_auth": {
-    "message": "认证失败，请检查用户名和应用密码。"
-  },
-  "webdav_error_permission": {
-    "message": "服务器拒绝访问，请检查目录的读写权限。"
-  },
-  "webdav_error_rate": {
-    "message": "服务器请求次数受限，请稍后重试。"
-  },
-  "webdav_error_unavailable": {
-    "message": "服务器暂时不可用（HTTP 503）。坚果云在短时间内请求过多时也会这样回应，请过几分钟再试。本机数据已保留。"
-  },
-  "webdav_warning_throttled": {
-    "message": "服务器暂时拒绝了请求（HTTP {status}），通常是短时间内请求过多，坚果云等网盘会这样限流。Lumno 会在 {time} 后自动重试，本机数据已保留。"
-  },
-  "webdav_error_capacity": {
-    "message": "WebDAV 空间不足，请释放空间后重试。"
-  },
-  "webdav_error_conditional": {
-    "message": "该服务器不能可靠防止同时覆盖，暂不支持自动同步。"
-  },
-  "webdav_error_changed": {
-    "message": "同步期间配置发生变化，本机数据已保留，将再次同步。"
-  },
-  "webdav_error_missing": {
-    "message": "远端配置已被删除。选择上传本机配置以重新建立同步，或检查服务器地址。"
-  },
-  "webdav_error_chrome_capacity": {
-    "message": "配置超过 Chrome 同步容量，WebDAV 未应用该版本。原有 Chrome 同步和本机数据保留，请减少配置内容后重试。"
-  },
-  "webdav_error_chrome_capacity__firefox": {
-    "message": "配置超过 Firefox 同步容量，WebDAV 未应用该版本。原有 Firefox 同步和本机数据保留，请减少配置内容后重试。"
-  },
-  "webdav_warning_chrome_backup": {
-    "message": "本机配置超过 Chrome 同步容量，暂未备份到 Chrome 同步。WebDAV 同步照常进行，本机数据保留；减少配置内容后会完成备份。"
-  },
-  "webdav_warning_chrome_backup__firefox": {
-    "message": "本机配置超过 Firefox 同步容量，暂未备份到 Firefox 同步。WebDAV 同步照常进行，本机数据保留；减少配置内容后会完成备份。"
-  },
-  "webdav_error_network": {
-    "message": "连接失败或超时，请检查网络、服务器地址和证书。本机数据已保留。"
-  },
-  "webdav_error_storage": {
-    "message": "无法保存同步数据，请检查浏览器的本地存储。"
-  },
-  "webdav_error_shortcuts": {
-    "message": "恢复后快捷方式数量会超出上限，请先减少本机文件夹快捷方式。"
-  },
-  "webdav_error_remote_unreadable": {
-    "message": "服务器没有正常返回远端配置，请检查服务器状态或稍后重试。本机数据未被替换。"
-  },
-  "webdav_error_remote_corrupt": {
-    "message": "远端配置文件已损坏（不是有效的 JSON），可能是上传中断或被其他程序改写。本机数据未被替换。"
-  },
-  "webdav_error_invalid_state": {
-    "message": "远端配置的结构或版本无法识别，可能来自更新版本的 Lumno，请将各设备升级到最新版本。本机数据未被替换。"
-  },
-  "webdav_error_state_too_large": {
-    "message": "远端配置超出同步上限（最多 200 个快捷方式、256 张壁纸、2 MB 配置数据）。本机数据未被替换。"
-  },
-  "webdav_error_response_too_large": {
-    "message": "服务器返回的文件超过 2 MB 上限。本机数据未被替换。"
-  },
-  "webdav_error_invalid_shortcuts": {
-    "message": "远端快捷方式数据无效（格式错误或编号重复）。本机数据未被替换。"
-  },
-  "webdav_error_invalid_icon": {
-    "message": "远端快捷方式图标记录无效。本机数据未被替换。"
-  },
-  "webdav_error_invalid_wallpaper": {
-    "message": "远端壁纸记录无效（编号或尺寸错误）。本机数据未被替换。"
-  },
-  "webdav_error_invalid_asset": {
-    "message": "远端图片无效（类型、大小或内容不符合要求）。本机数据未被替换。"
-  },
-  "webdav_error_asset_missing": {
-    "message": "远端缺少图片文件，可能是上传未完成或文件被删除。本机数据已保留。"
-  },
-  "webdav_error_asset_integrity": {
-    "message": "远端图片文件已损坏（内容与记录不一致）。本机数据已保留。"
-  },
-  "webdav_error_local_invalid_state": {
-    "message": "本机配置结构无效，无法同步。远端和本机数据均未改动。"
-  },
-  "webdav_error_local_state_too_large": {
-    "message": "本机配置超出同步上限（最多 256 张壁纸、2 MB 配置数据），请删除部分壁纸后重试。远端和本机数据均未改动。"
-  },
-  "webdav_error_local_invalid_shortcuts": {
-    "message": "本机快捷方式数据无效（格式错误或编号重复），无法同步。远端和本机数据均未改动。"
-  },
-  "webdav_error_local_invalid_icon": {
-    "message": "本机快捷方式图标记录无效，无法同步。远端和本机数据均未改动。"
-  },
-  "webdav_error_local_invalid_wallpaper": {
-    "message": "本机壁纸记录无效（编号或尺寸错误），无法同步。远端和本机数据均未改动。"
-  },
-  "webdav_error_local_invalid_asset": {
-    "message": "本机有图片已损坏或格式不支持，无法同步，请删除后重新添加。远端和本机数据均未改动。"
-  },
-  "webdav_error_local_asset_too_large": {
-    "message": "本机有图片超过同步上限（图标 96 KB、壁纸 2 MB），无法同步。远端和本机数据均未改动。"
-  },
-  "webdav_error_shortcut_id_conflict": {
-    "message": "远端快捷方式与本机的书签文件夹快捷方式编号冲突，无法合并。本机数据已保留。"
-  },
-  "webdav_error_write_failed": {
-    "message": "服务器拒绝写入同步文件，请检查目录的写入权限和剩余空间。本机数据已保留。"
-  },
-  "webdav_error_directory_unavailable": {
-    "message": "无法在服务器上创建同步目录，请检查服务器地址和目录权限。"
-  },
-  "webdav_error_folder_create_refused": {
-    "message": "服务器拒绝创建新文件夹（MKCOL 405），无法建立同步锁。请检查账号是否有新建文件夹的权限、挂载是否只读，或反向代理是否拦截了 MKCOL。"
-  },
-  "webdav_error_http": {
-    "message": "服务器返回错误（HTTP {status}），请稍后重试。本机数据已保留。"
-  },
-  "webdav_error_generic": {
-    "message": "同步失败，请稍后重试。本机数据已保留。"
-  },
-  "webdav_test": {
-    "message": "测试连通性"
-  },
-  "webdav_enable": {
-    "message": "保存并开启同步"
-  },
-  "webdav_sync": {
-    "message": "立即同步"
-  },
-  "webdav_restore_backup": {
-    "message": "恢复替换前的本机配置"
-  },
-  "webdav_merge_wallpapers": {
-    "message": "合并壁纸"
-  },
-  "webdav_error_merge_too_large": {
-    "message": "两边的壁纸合在一起超出同步上限（最多 256 张壁纸、2 MB 配置数据、8 KB 图片链接）。请先删除一些，或选一边为准。数据未做改动。"
-  },
-  "webdav_use_remote": {
-    "message": "使用服务器版本"
-  },
-  "webdav_use_local": {
-    "message": "保留本机版本"
-  },
-  "webdav_test_success": {
-    "message": "连接、读写和并发保护验证通过"
-  },
-  "webdav_state_browser": {
-    "message": "未开启"
-  },
-  "webdav_state_ready": {
-    "message": "已同步"
-  },
-  "webdav_state_syncing": {
-    "message": "正在同步…"
-  },
-  "webdav_state_paused": {
-    "message": "已暂停"
-  },
-  "webdav_state_pending": {
-    "message": "等待同步"
-  },
-  "webdav_state_choice": {
-    "message": "需要选择"
-  },
-  "webdav_state_conflict": {
-    "message": "配置冲突"
-  },
-  "webdav_state_error": {
-    "message": "同步失败"
-  },
-  "webdav_error_interrupted": {
-    "message": "上次配置替换未完成，已暂停上传。可恢复替换前的本机配置，或重新连接并使用远端配置。"
-  },
-  "webdav_missing_hint": {
-    "message": "服务器上的配置不见了。可以把本机配置重新上传，或先检查服务器地址。"
-  },
-  "webdav_error_locked": {
-    "message": "另一台设备正在写入，请稍后重试。若长期无法恢复，请按 WebDAV 接入说明处理残留锁。"
-  },
-  "webdav_error_lock_recovery": {
-    "message": "远端写入未能安全结束，已保留写入保护。请先暂停所有设备的同步并确认中断请求已结束，再清理远端同步目录下的 v1/write-lock 文件夹。"
-  },
-  "webdav_error_outdated": {
-    "message": "请重新加载 Lumno 扩展，再刷新设置页以使用多连接同步。"
-  },
-  "webdav_title": {
-    "message": "WebDAV 同步"
-  },
-  "webdav_beta_hint": {
-    "message": "功能测试中：通过 WebDAV 网盘或 NAS 同步设置、自定义图标和壁纸。相比浏览器内置同步，支持跨浏览器，也能同步图标和壁纸。"
-  },
-  "webdav_setup_hint": {
-    "message": "通过坚果云或其他 WebDAV 服务同步配置、自定义图标和壁纸，与浏览器自带的同步同时运行。"
-  },
-  "webdav_edit_config": {
-    "message": "编辑连接配置"
-  },
-  "webdav_save": {
-    "message": "保存"
-  },
-  "webdav_never_synced": {
-    "message": "尚未同步"
-  },
-  "webdav_choice_title": {
-    "message": "选择初始同步版本"
-  },
-  "webdav_conflict_title": {
-    "message": "同步内容存在冲突"
-  },
-  "webdav_conflict_items": {
-    "message": "有冲突的内容"
-  },
-  "webdav_conflict_shortcuts": {
-    "message": "快捷方式及图标"
-  },
-  "webdav_conflict_wallpapers": {
-    "message": "壁纸及选图"
-  },
-  "webdav_conflict_preferences": {
-    "message": "设置项"
-  },
-  "webdav_resolve_later": {
-    "message": "稍后处理并暂停"
-  },
-  "webdav_add": {
-    "message": "添加 WebDAV"
-  },
-  "webdav_state_recovery": {
-    "message": "需要恢复"
-  },
-  "webdav_retry": {
-    "message": "重试"
-  },
-  "webdav_copy_diagnostic": {
-    "message": "复制诊断信息"
-  },
-  "webdav_diagnostic_copied": {
-    "message": "已复制"
-  },
-  "webdav_provider_jianguoyun": {
-    "message": "坚果云"
-  },
-  "webdav_upload_local": {
-    "message": "上传本机配置"
-  },
-  "webdav_error_duplicate": {
-    "message": "已添加过同一服务器、目录和用户名的连接。"
-  },
-  "webdav_error_interrupted_other": {
-    "message": "另一条 WebDAV 连接（{name}）需要先恢复本机配置，恢复后这里会继续同步。"
-  },
-  "webdav_just_now": {
-    "message": "刚刚"
-  },
-  "webdav_view_diff": {
-    "message": "查看差异"
-  },
-  "webdav_hide_diff": {
-    "message": "收起差异"
-  },
-  "webdav_diff_local": {
-    "message": "本机"
-  },
-  "webdav_diff_remote": {
-    "message": "服务器"
-  },
-  "webdav_diff_added": {
-    "message": "新增：{items}"
-  },
-  "webdav_diff_removed": {
-    "message": "删除：{items}"
-  },
-  "webdav_diff_changed": {
-    "message": "修改：{items}"
-  },
-  "webdav_diff_more": {
-    "message": "等 {count} 项"
-  },
-  "webdav_diff_reordered": {
-    "message": "调整了顺序"
-  },
-  "webdav_diff_selection": {
-    "message": "换了当前壁纸"
-  },
-  "webdav_diff_unchanged": {
-    "message": "没有改动"
-  },
-  "webdav_diff_shortcut_total": {
-    "message": "共 {count} 个快捷方式"
-  },
-  "webdav_diff_wallpaper_total": {
-    "message": "共 {count} 张壁纸"
-  },
-  "webdav_diff_loading": {
-    "message": "正在读取…"
-  },
-  "webdav_value_on": {
-    "message": "开启"
-  },
-  "webdav_value_off": {
-    "message": "关闭"
-  },
-  "webdav_value_default": {
-    "message": "默认"
-  },
-  "webdav_value_changed": {
-    "message": "已修改"
-  },
-  "webdav_value_list": {
-    "message": "{count} 项"
-  },
-  "webdav_preference_other": {
-    "message": "其他设置"
-  },
-  "webdav_preference_zen_mode": {
-    "message": "Zen 模式"
-  },
-  "webdav_preference_presentation_mode": {
-    "message": "演示模式"
-  },
-  "webdav_remove": {
-    "message": "删除 WebDAV 配置"
-  },
-  "webdav_remove_confirm": {
-    "message": "删除这条本机连接配置？服务器上的文件会保留。"
-  },
-  "newtab_quote_title": {
-    "message": "每日名句"
-  },
-  "newtab_quote_position": {
-    "message": "名句位置"
-  },
-  "newtab_quote_category": {
-    "message": "名句类型"
-  },
-  "newtab_quote_off": {
-    "message": "关闭"
-  },
-  "newtab_quote_top": {
-    "message": "输入框上方"
-  },
-  "newtab_quote_input": {
-    "message": "输入框下方"
-  },
-  "newtab_quote_search": {
-    "message": "快捷方式下方"
-  },
-  "newtab_quote_bottom": {
-    "message": "页面底部"
-  },
-  "newtab_quote_literature": {
-    "message": "文学"
-  },
-  "newtab_quote_poetry": {
-    "message": "诗词"
-  },
-  "newtab_quote_shuffle": {
-    "message": "换一句"
-  },
-  "newtab_quote_shuffle_error": {
-    "message": "换一句失败，请稍后再试"
-  },
-  "newtab_quote_save_error": {
-    "message": "名句设置保存失败"
-  },
-  "newtab_quote_fallback_text": {
-    "message": "千里之行，始于足下。"
-  },
-  "newtab_quote_fallback_author": {
-    "message": "老子"
-  },
-  "newtab_quote_fallback_source": {
-    "message": "道德经"
-  },
-  "newtab_bing_daily": {
-    "message": "每日自动更新"
-  },
-  "newtab_bing_daily_hint": {
-    "message": "每天跟随 Bing 更新。开启时手动选的壁纸当天有效，次日自动换回。"
-  },
-  "newtab_daily_restore": {
-    "message": "恢复今日壁纸"
-  },
-  "newtab_bing_recent": {
-    "message": "最近一周"
-  },
-  "newtab_bing_refresh": {
-    "message": "刷新"
-  },
-  "newtab_bing_loading": {
-    "message": "正在加载壁纸…"
-  },
-  "newtab_bing_saving": {
-    "message": "正在保存壁纸…"
-  },
-  "newtab_bing_error": {
-    "message": "壁纸加载失败，请稍后重试。"
-  },
-  "newtab_bing_save_error": {
-    "message": "壁纸保存失败，请稍后重试。"
-  },
-  "newtab_bing_source": {
-    "message": "查看壁纸来源"
-  },
-  "newtab_wallpaper_curated_section": {
-    "message": "精选"
-  },
-  "newtab_curated_daily_hint": {
-    "message": "每天从开启时所在的分类换一张，同步的设备看到同一张。手动选的壁纸当天有效，次日自动换回。"
-  },
-  "newtab_curated_category": {
-    "message": "分类"
-  },
-  "newtab_curated_category_random": {
-    "message": "随机"
-  },
-  "newtab_curated_category_nature": {
-    "message": "自然"
-  },
-  "newtab_curated_category_water": {
-    "message": "海与湖"
-  },
-  "newtab_curated_category_city": {
-    "message": "城市"
-  },
-  "newtab_curated_category_minimal": {
-    "message": "极简"
-  },
-  "newtab_curated_category_art": {
-    "message": "艺术"
-  },
-  "newtab_curated_art_meta": {
-    "message": "克利夫兰艺术博物馆"
-  },
-  "newtab_curated_list": {
-    "message": "图片"
-  },
-  "newtab_curated_mix_all": {
-    "message": "全部分类"
-  },
-  "newtab_curated_mix_count": {
-    "message": "{count} 个分类"
-  },
-  "newtab_curated_mix_separator": {
-    "message": "、"
-  },
-  "newtab_curated_mix_aria": {
-    "message": "随机包含的分类"
-  },
-  "newtab_curated_more": {
-    "message": "换一批"
-  },
-  "newtab_curated_photo_by": {
-    "message": "摄影：{name}"
-  },
-  "newtab_curated_source_meta": {
-    "message": "Unsplash · 经由 Lorem Picsum"
-  },
-  "newtab_wallpaper_add_url": {
-    "message": "添加图片链接"
-  },
-  "newtab_wallpaper_url_placeholder": {
-    "message": "粘贴图片链接（https://…）"
-  },
-  "newtab_wallpaper_url_submit": {
-    "message": "添加"
-  },
-  "newtab_wallpaper_url_invalid": {
-    "message": "请输入以 http:// 或 https:// 开头的链接"
-  },
-  "newtab_wallpaper_url_limit": {
-    "message": "链接太长或已保存的链接太多，请删除一些后再试"
-  },
-  "newtab_wallpaper_url_import_error": {
-    "message": "无法从这个链接添加图片"
-  },
-  "newtab_wallpaper_save_to_local": {
-    "message": "保存到本地壁纸"
-  },
-  "newtab_wallpaper_in_local": {
-    "message": "已在本地壁纸中"
-  },
-  "newtab_wallpaper_saving_local": {
-    "message": "正在保存到本地壁纸…"
-  },
-  "newtab_wallpaper_saved_local": {
-    "message": "已保存到本地壁纸"
-  },
   "newtab_wallpaper_local_limit": {
     "message": "本地壁纸最多保存 {count} 张，请删除一些后再试"
-  },
-  "newtab_wallpaper_context_menu_label": {
-    "message": "壁纸操作"
-  },
-  "newtab_quote_provider": {
-    "message": "由一言提供服务"
-  },
-  "recent_history_menu": {
-    "message": "查看最近变更历史"
-  },
-  "recent_history_title": {
-    "message": "变更记录"
-  },
-  "recent_history_description": {
-    "message": "选择任意一个版本设为当前内容，历史记录会继续保留。"
-  },
-  "recent_history_current": {
-    "message": "当前版本"
-  },
-  "recent_history_earlier": {
-    "message": "较早版本"
-  },
-  "recent_history_restore": {
-    "message": "设为当前版本"
-  },
-  "recent_history_restoring": {
-    "message": "正在恢复…"
-  },
-  "recent_history_restore_success": {
-    "message": "已恢复为所选版本"
-  },
-  "recent_history_restore_failed": {
-    "message": "无法恢复此版本"
-  },
-  "recent_update_close": {
-    "message": "关闭"
-  },
-  "settings_progress_tracking_title": {
-    "message": "置顶剧集、小说时自动更新进度"
-  },
-  "settings_progress_tracking_desc": {
-    "message": "置顶剧集或小说后，看到下一集、下一章时卡片会自动跟上，下次点开直接接着看"
   },
   "settings_newtab_open_in_new_tab_title": {
     "message": "点击后在新标签页打开"
@@ -2870,35 +773,8 @@
   "settings_newtab_open_in_new_tab_bookmarks": {
     "message": "书签"
   },
-  "settings_newtab_open_in_new_tab_recent_sites": {
-    "message": "站点卡片"
-  },
-  "recent_progress_track": {
-    "message": "跟踪观看进度"
-  },
-  "recent_progress_stop": {
-    "message": "停止跟踪进度"
-  },
-  "recent_progress_track_toast": {
-    "message": "已开始跟踪，看下一集或下一章时卡片会自动更新"
-  },
-  "recent_progress_stop_toast": {
-    "message": "已停止跟踪进度"
-  },
-  "recent_progress_tracking": {
-    "message": "正在跟踪观看进度"
-  },
-  "recent_progress_auto_toast": {
-    "message": "已置顶，并开始跟踪进度。点击卡片上的雷达图标可停止。"
-  },
   "settings_general_newtab_section_title": {
     "message": "新标签页设置"
-  },
-  "recent_progress_track_tooltip": {
-    "message": "跟踪观看进度\n────────\n适合追剧、看连载小说时打开。\n打开后，在同一部作品里看到下一集或下一章，这张卡片会自动更新到最新进度。"
-  },
-  "recent_progress_stop_tooltip": {
-    "message": "正在跟踪观看进度\n────────\n在同一部作品里看到下一集或下一章时，这张卡片会自动更新。\n点击停止跟踪。"
   },
   "newtab_shortcuts_group_title_placeholder": {
     "message": "添加标题"
@@ -2911,27 +787,6 @@
   },
   "newtab_shortcuts_group_add_site": {
     "message": "添加网站"
-  },
-  "options_shortcut_sync_all": {
-    "message": "快捷方式：{count} 个都随浏览器同步。"
-  },
-  "options_shortcut_sync_split_webdav": {
-    "message": "快捷方式：{synced} 个随浏览器同步，其余 {local} 个通过 WebDAV 同步。"
-  },
-  "options_shortcut_sync_split_local": {
-    "message": "快捷方式：{synced} 个随浏览器同步，{local} 个超出浏览器同步空间，只保存在本机。开启 WebDAV 后可以同步到其他设备。"
-  },
-  "options_shortcut_sync_failed_local": {
-    "message": "快捷方式没能写入浏览器同步，目前 {count} 个都只保存在本机。"
-  },
-  "options_shortcut_sync_failed_webdav": {
-    "message": "快捷方式没能写入浏览器同步，目前 {count} 个都通过 WebDAV 同步。"
-  },
-  "options_shortcut_sync_none_local": {
-    "message": "快捷方式：浏览器同步空间已满，{count} 个都只保存在本机。开启 WebDAV 后可以同步到其他设备。"
-  },
-  "options_shortcut_sync_none_webdav": {
-    "message": "快捷方式：浏览器同步空间已满，{count} 个都通过 WebDAV 同步。"
   },
   "newtab_shortcuts_add_site": {
     "message": "添加网站"
@@ -2978,176 +833,11 @@
   "settings_newtab_liquid_glass_tint_dark_reset": {
     "message": "恢复深色默认着色"
   },
-  "settings_search_source_group_order_title": {
-    "message": "搜索面板顺序"
-  },
-  "settings_search_source_group_order_desc": {
-    "message": "拖动调整 Tab 搜索面板的分组顺序，不影响结果排序。Ctrl/⌘ + Z 撤销。"
-  },
-  "settings_search_source_order_keyboard_hint": {
-    "message": "按 Alt + 左右方向键调整位置"
-  },
-  "settings_search_source_order_failed": {
-    "message": "排序保存失败，请重试。"
-  },
   "settings_search_source_move_up": {
     "message": "上移"
   },
   "settings_search_source_move_down": {
     "message": "下移"
-  },
-  "settings_search_result_sources_order_desc": {
-    "message": "拖动可调整在「浏览器内容」中的顺序，Ctrl/⌘ + Z 撤销。"
-  },
-  "settings_search_result_sources_reset": {
-    "message": "恢复默认"
-  },
-  "settings_search_source_order_undone": {
-    "message": "已撤销排序"
-  },
-  "settings_search_source_order_redone": {
-    "message": "已恢复排序"
-  },
-  "newtab_quote_source": {
-    "message": "句子来源"
-  },
-  "newtab_quote_custom": {
-    "message": "自定义"
-  },
-  "newtab_quote_collection_save_error": {
-    "message": "无法保存到本机，原句库已保留。"
-  },
-  "newtab_quote_hitokoto": {
-    "message": "一言"
-  },
-  "newtab_quote_provider_custom": {
-    "message": "自定义句库 · 保存在本机，可随 WebDAV 同步"
-  },
-  "newtab_quote_importing": {
-    "message": "正在导入…"
-  },
-  "newtab_quote_import_hint": {
-    "message": "每天自动换一句，也可以点「换一句」手动更换。支持 TXT / MD，每个非空正文行作为一句；文件最大 1 MB，最多 1,000 句，每句不超过 500 字。保存在本机，不走浏览器同步；开启 WebDAV 后会随之同步。"
-  },
-  "newtab_quote_count": {
-    "message": "{count} 句"
-  },
-  "newtab_quote_import_error": {
-    "message": "导入失败：格式或大小不符，原句库已保留。"
-  },
-  "newtab_quote_library": {
-    "message": "句库"
-  },
-  "newtab_quote_import": {
-    "message": "导入文件"
-  },
-  "newtab_quote_replace": {
-    "message": "更换文件"
-  },
-  "newtab_quote_shuffle_button": {
-    "message": "换一句"
-  },
-  "popup_actions_label": {
-    "message": "页面操作"
-  },
-  "popup_action_shortcut": {
-    "message": "添加快捷方式"
-  },
-  "popup_action_copy": {
-    "message": "复制链接"
-  },
-  "popup_copy_failed": {
-    "message": "没能复制链接，请重试。"
-  },
-  "popup_theme_label": {
-    "message": "主题"
-  },
-  "popup_link_settings": {
-    "message": "设置"
-  },
-  "popup_link_shortcuts": {
-    "message": "设置快捷键"
-  },
-  "popup_link_feedback": {
-    "message": "反馈"
-  },
-  "popup_sync_error": {
-    "message": "WebDAV 同步失败"
-  },
-  "popup_sync_attention": {
-    "message": "WebDAV 同步待处理"
-  },
-  "popup_sync_busy": {
-    "message": "WebDAV 正在同步"
-  },
-  "popup_sync_waiting": {
-    "message": "WebDAV 等待重试"
-  },
-  "popup_release_notes": {
-    "message": "更新日志"
-  },
-  "popup_section_command_bar": {
-    "message": "命令栏"
-  },
-  "popup_overlay_page_theme": {
-    "message": "跟随网页配色"
-  },
-  "popup_overlay_open_tabs": {
-    "message": "默认显示已打开的标签页"
-  },
-  "popup_action_shortcut_tooltip": {
-    "message": "添加到新标签页的快捷方式"
-  },
-  "popup_action_clip_tooltip": {
-    "message": "剪下网页局部，放进置顶小窗"
-  },
-  "popup_settings_label": {
-    "message": "快速设置"
-  },
-  "popup_sync_ready": {
-    "message": "WebDAV 已同步"
-  },
-  "popup_open_command_bar": {
-    "message": "打开命令栏"
-  },
-  "popup_action_pip": {
-    "message": "画中画"
-  },
-  "popup_action_pip_exit": {
-    "message": "退出画中画"
-  },
-  "popup_action_pip_tooltip": {
-    "message": "让网页视频悬浮播放"
-  },
-  "popup_action_pip_menu": {
-    "message": "自动画中画"
-  },
-  "popup_pip_failed": {
-    "message": "这个视频无法画中画播放。"
-  },
-  "popup_auto_pip_hint": {
-    "message": "切到其他标签页时，视频自动悬浮"
-  },
-  "popup_action_unavailable": {
-    "message": "这个网页不支持"
-  },
-  "popup_action_pin_recent": {
-    "message": "置顶到最近访问"
-  },
-  "popup_action_unpin_recent": {
-    "message": "取消置顶"
-  },
-  "popup_action_pin_recent_tooltip": {
-    "message": "在新标签页的最近访问里置顶"
-  },
-  "popup_action_unpin_recent_tooltip": {
-    "message": "从新标签页的最近访问取消置顶"
-  },
-  "popup_recent_pinned": {
-    "message": "已置顶到新标签页的最近访问"
-  },
-  "popup_recent_unpinned": {
-    "message": "已取消置顶"
   },
   "settings_tab_bookmark_sync": {
     "message": "同步"

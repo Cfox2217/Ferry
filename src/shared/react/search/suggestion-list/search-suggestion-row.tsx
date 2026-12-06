@@ -55,7 +55,7 @@ function useRowPointer(runtime: SuggestionsRuntime, itemRef: RefObject<Suggestio
     },
     onMouseDown(event: ReactMouseEvent<HTMLElement>): void {
       if (command) {
-        // New Tab clears slash commands on input blur, before click fires.
+        // New Tab clears the search mode on input blur, before click fires.
         event.preventDefault();
       }
     },

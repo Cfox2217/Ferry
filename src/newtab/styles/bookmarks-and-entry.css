@@ -75,9 +75,7 @@ body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(n + 8) {
 body[data-nt-enter="run"] #_x_extension_newtab_bookmarks_2024_unique_[data-visible="true"] {
   animation: _x_nt_content_section_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
-body[data-nt-enter="run"] .x-nt-wallpaper-control,
-body[data-nt-enter="run"] .x-nt-feedback-control,
-body[data-nt-enter="run"] .x-nt-bookmark-cascade-debug-control {
+body[data-nt-enter="run"] .x-nt-wallpaper-control {
   animation: _x_nt_corner_control_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
 }
 @keyframes _x_nt_shortcut_entry_2026_unique_ {
@@ -113,10 +111,8 @@ body[data-nt-enter="run"] .x-nt-bookmark-cascade-debug-control {
 /* Reduced motion: no staged entry; everything is in place at once. */
 @media (prefers-reduced-motion: reduce) {
   body[data-nt-enter] .x-nt-shortcut-tile,
-  body[data-nt-enter] #_x_extension_newtab_bookmarks_2024_unique_,
-  body[data-nt-enter] .x-nt-wallpaper-control,
-  body[data-nt-enter] .x-nt-feedback-control,
-  body[data-nt-enter] .x-nt-bookmark-cascade-debug-control {
+body[data-nt-enter] #_x_extension_newtab_bookmarks_2024_unique_,
+body[data-nt-enter] .x-nt-wallpaper-control {
     animation: none;
     filter: none;
     opacity: 1;

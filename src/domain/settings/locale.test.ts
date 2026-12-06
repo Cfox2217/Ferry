@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isMachineTranslatedLocale, localeToHtmlLang, normalizeLocale, resolveSupportedLocale } from './locale';
+import { localeToHtmlLang, normalizeLocale, resolveSupportedLocale } from './locale';
 
 describe('interface language', () => {
   it('maps browser tags onto the _locales folders', () => {
@@ -15,10 +15,5 @@ describe('interface language', () => {
 
   it('gives the page its HTML language tag', () => {
     expect(['en-US', 'ja-JP', 'zh-CN', 'zh-HK', 'pt_BR'].map(localeToHtmlLang)).toEqual(['en', 'en', 'zh-CN', 'zh-CN', 'en']);
-  });
-
-  it('has no machine-translated languages left', () => {
-    expect(isMachineTranslatedLocale('zh-CN')).toBe(false);
-    expect(isMachineTranslatedLocale('en')).toBe(false);
   });
 });

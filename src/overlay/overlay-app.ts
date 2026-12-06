@@ -1,4 +1,4 @@
-// The search overlay the worker injects into a web page (and the onboarding
+// The search overlay the worker injects into a web page (and the
 // page loads for its demo), an ES module the browser loads once per page: the
 // search panel, which imports its views. The worker calls run() with each
 // toggle (src/platform/injection.ts).

@@ -5,7 +5,7 @@ import { parsePageCss, parseStylesheet, type CssRule, type ParsedCss } from '../
 import { openSearchSurface, suggestionOf, type SurfaceMessage } from './surfaces';
 
 // A result row's actions on the right: a text action and utility icons that
-// show on hover, laid out alike on both surfaces and their onboarding
+// show on hover, laid out alike on both surfaces and the onboarding
 // previews; and on the real New Tab, how the rows behave.
 
 function rule(css: ParsedCss, selector: string): CssRule {
@@ -14,7 +14,7 @@ function rule(css: ParsedCss, selector: string): CssRule {
   return found;
 }
 
-const OVERLAY_SCOPE = ':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_)';
+const OVERLAY_SCOPE = '#_x_extension_overlay_2024_unique_';
 
 describe('Result action styles', () => {
   it.each([

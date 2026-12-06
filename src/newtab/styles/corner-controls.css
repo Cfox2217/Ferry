@@ -20,9 +20,7 @@
 /* The page buttons share the bottom-right corner: the wallpaper button at the
    corner, then feedback, then the bookmark menu debug button. Each control takes a
    slot, so a breakpoint only changes the inset, the button size or the direction. */
-.x-nt-wallpaper-control,
-.x-nt-feedback-control,
-.x-nt-bookmark-cascade-debug-control {
+.x-nt-wallpaper-control {
   --x-nt-corner-inset-x: 14px;
   --x-nt-corner-inset-y: 14px;
   --x-nt-corner-size: 38px;
@@ -42,12 +40,6 @@
 .x-nt-wallpaper-control {
   z-index: 18;
 }
-.x-nt-feedback-control {
-  --x-nt-corner-slot: 1;
-}
-.x-nt-bookmark-cascade-debug-control {
-  --x-nt-corner-slot: 2;
-}
 /* Corner layout by viewport; the ranges do not overlap:
    wider than 860px and taller than 680px   row, 14px from the edges
    641-860px wide, taller than 680px        row, 12px
@@ -55,35 +47,27 @@
    wider than 640px, up to 560px tall       column, 8px
    up to 640px wide                         row of 44px buttons at the safe-area inset */
 @media (min-width: 641px) and (max-width: 860px) and (min-height: 681px) {
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control,
-  .x-nt-bookmark-cascade-debug-control {
+  .x-nt-wallpaper-control {
     --x-nt-corner-inset-x: 12px;
     --x-nt-corner-inset-y: 12px;
   }
 }
 @media (min-width: 641px) and (min-height: 561px) and (max-height: 680px) {
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control,
-  .x-nt-bookmark-cascade-debug-control {
+  .x-nt-wallpaper-control {
     --x-nt-corner-inset-x: 10px;
     --x-nt-corner-inset-y: 10px;
     --x-nt-corner-row: 0;
   }
 }
 @media (min-width: 641px) and (max-height: 560px) {
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control,
-  .x-nt-bookmark-cascade-debug-control {
+  .x-nt-wallpaper-control {
     --x-nt-corner-inset-x: 8px;
     --x-nt-corner-inset-y: 8px;
     --x-nt-corner-row: 0;
   }
 }
 @media (max-width: 640px) {
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control,
-  .x-nt-bookmark-cascade-debug-control {
+  .x-nt-wallpaper-control {
     --x-nt-corner-inset-x: max(10px, env(safe-area-inset-right));
     --x-nt-corner-inset-y: max(10px, env(safe-area-inset-bottom));
     --x-nt-corner-size: 44px;
@@ -92,14 +76,12 @@
 }
 /* Touch screens get a larger target, in place. */
 @media (hover: none) {
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control {
+  .x-nt-wallpaper-control {
     --x-nt-corner-size: 44px;
   }
 }
 @media (min-width: 641px) and (max-width: 900px) and (max-height: 560px) {
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control {
+  .x-nt-wallpaper-control {
     --x-nt-corner-size: 44px;
   }
 }
@@ -230,12 +212,10 @@ body[data-glass-style] .x-nt-bookmark-cascade-debug-button[data-glass-ink-theme=
 }
 @media (max-width: 640px) {
   /* Suggestions reach the bottom edge on phones; the page buttons would cover the last rows. */
-  .x-nt-wallpaper-control,
-  .x-nt-feedback-control {
+  .x-nt-wallpaper-control {
     transition: opacity var(--lumno-duration-xs) ease, visibility var(--lumno-duration-xs) ease;
   }
-  body[data-nt-suggestions-open="true"] .x-nt-wallpaper-control,
-  body[data-nt-suggestions-open="true"] .x-nt-feedback-control {
+  body[data-nt-suggestions-open="true"] .x-nt-wallpaper-control {
     opacity: 0;
     visibility: hidden;
   }
@@ -246,9 +226,6 @@ body[data-glass-style] .x-nt-bookmark-cascade-debug-button[data-glass-ink-theme=
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
   }
-}
-.x-nt-feedback-control[data-menu-open="true"] {
-  z-index: 31;
 }
 .x-nt-feedback-popover {
   position: absolute;
@@ -295,62 +272,6 @@ body[data-glass-style] .x-nt-bookmark-cascade-debug-button[data-glass-ink-theme=
   border-radius: var(--x-nt-feedback-detail-radius);
   overflow: hidden;
 }
-.x-nt-feedback-menu {
-  display: grid;
-  grid-template-columns: repeat(4, 34px);
-  gap: 6px;
-  transition:
-    opacity var(--lumno-duration-xs) ease,
-    transform var(--lumno-duration-md) ease,
-    visibility var(--lumno-duration-xs) ease;
-}
-.x-nt-feedback-control[data-detail-open="true"] .x-nt-feedback-menu {
-  height: 0;
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transform: scale(0.98);
-  visibility: hidden;
-}
-.x-nt-feedback-action {
-  all: unset;
-  position: relative;
-  overflow: visible;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  border-radius: var(--lumno-radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--x-nt-feedback-action-ink);
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  box-sizing: border-box;
-  cursor: pointer;
-  text-decoration: none;
-  -webkit-text-fill-color: currentColor;
-  isolation: isolate;
-  transition:
-    transform var(--lumno-duration-md) ease,
-    color var(--lumno-duration-md) ease;
-}
-.x-nt-feedback-action::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--x-nt-feedback-action-face);
-  border: 0;
-  box-shadow: var(--x-nt-feedback-action-edge);
-  box-sizing: border-box;
-  transition:
-    box-shadow var(--lumno-duration-md) ease,
-    background var(--lumno-duration-md) ease;
-}
 .x-nt-feedback-action .ri-icon {
   position: relative;
   z-index: 1;
@@ -359,149 +280,12 @@ body[data-glass-style] .x-nt-bookmark-cascade-debug-button[data-glass-ink-theme=
   --ri-size: 16px;
   line-height: 1;
 }
-.x-nt-feedback-action:focus-visible {
-  outline: 2px solid var(--lumno-color-focus-ring);
-  outline-offset: 2px;
-}
-.x-nt-feedback-action:hover {
-  transform: none;
-}
-.x-nt-feedback-action:hover::before {
-  background: var(--x-nt-feedback-action-hover-face);
-  box-shadow: var(--x-nt-feedback-action-hover-edge);
-}
-.x-nt-feedback-action:active {
-  transform: translateY(1px);
-}
-.x-nt-feedback-action:active::before {
-  background: var(--x-nt-feedback-action-face);
-  box-shadow: var(--x-nt-feedback-action-press-edge);
-}
-.x-nt-feedback-action-community {
-  color: var(--lumno-color-on-primary);
-}
 /* The ring is the first shadow so it sits outside the circle face instead of looking clipped. */
-.x-nt-feedback-action-community::before {
-  background: var(--lumno-color-primary);
-  box-shadow:
-    0 0 0 1px var(--lumno-color-primary-border),
-    var(--lumno-shadow-primary),
-    var(--lumno-shadow-primary-sheen);
-}
-.x-nt-feedback-action-community:hover,
-.x-nt-feedback-action-community[data-active="true"] {
-  color: var(--lumno-color-on-primary);
-}
-.x-nt-feedback-action-community:hover::before,
-.x-nt-feedback-action-community[data-active="true"]::before {
-  background: var(--lumno-color-primary-hover);
-  box-shadow:
-    0 0 0 1px var(--lumno-color-primary-border),
-    var(--lumno-shadow-primary-hover),
-    var(--lumno-shadow-primary-sheen);
-}
-.x-nt-feedback-action-community:active::before {
-  background: var(--lumno-color-primary);
-  box-shadow:
-    0 0 0 1px var(--lumno-color-primary-border),
-    var(--lumno-shadow-primary-pressed),
-    var(--lumno-shadow-primary-sheen-pressed);
-}
-.x-nt-feedback-detail {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  opacity: 0;
-  transform: scale(0.98);
-  transition:
-    opacity 170ms ease,
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  color: var(--x-nt-feedback-detail-ink);
-}
-.x-nt-feedback-detail[hidden] {
-  display: none;
-}
-.x-nt-feedback-control[data-detail-open="true"] .x-nt-feedback-detail {
-  opacity: 1;
-  transform: scale(1);
-}
-.x-nt-feedback-detail-header {
-  min-height: 30px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.x-nt-feedback-detail-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  color: var(--x-nt-feedback-detail-ink);
-  font-size: var(--lumno-font-size-lg);
-  line-height: 1.25;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.x-nt-feedback-detail-actions {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-.x-nt-feedback-detail-action {
-  all: unset;
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  border-radius: var(--lumno-radius-md);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--x-nt-feedback-detail-action-ink);
-  background: transparent;
-  box-sizing: border-box;
-  cursor: pointer;
-  -webkit-text-fill-color: currentColor;
-  transition:
-    color var(--lumno-duration-sm) ease,
-    background var(--lumno-duration-sm) ease,
-    transform var(--lumno-duration-sm) ease,
-    opacity var(--lumno-duration-sm) ease;
-}
 .x-nt-feedback-detail-action .ri-icon {
   color: inherit;
   -webkit-text-fill-color: currentColor;
   --ri-size: 16px;
   line-height: 1;
-}
-.x-nt-feedback-detail-action:hover {
-  color: var(--x-nt-feedback-detail-action-hover-ink);
-  background: var(--x-nt-feedback-detail-action-hover-bg);
-}
-.x-nt-feedback-detail-action:active {
-  background: var(--x-nt-feedback-detail-action-press-bg);
-  transform: scale(0.94);
-}
-.x-nt-feedback-detail-action:focus-visible {
-  outline: 2px solid var(--lumno-color-focus-ring);
-  outline-offset: 1px;
-}
-.x-nt-feedback-detail-action:disabled {
-  cursor: progress;
-  opacity: 0.56;
-}
-.x-nt-feedback-qr-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: min(360px, calc(100vh - 142px));
-  max-height: min(360px, calc(100dvh - 142px));
-  /* Concentric with the popover: its radius minus the inset around the image. */
-  border-radius: calc(var(--x-nt-feedback-detail-radius, 16px) - var(--x-nt-feedback-detail-inset, 10px));
-  object-fit: contain;
-  background: var(--x-nt-feedback-qr-bg);
 }
 body[data-wallpaper-active="true"] {
   --x-nt-wallpaper-adaptive-ink: rgb(248 250 252 / 88%);

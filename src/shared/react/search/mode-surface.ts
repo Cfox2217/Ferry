@@ -4,7 +4,7 @@
 
 export type ModeSurface = 'newtab' | 'overlay';
 
-// The text stack tokens.css defines for New Tab and onboarding, and the
+// The text stack tokens.css defines for New Tab and the
 // overlay panel defines and swaps for the chosen font.
 export const FONT_STACK = 'var(--lumno-font-sans, sans-serif)';
 

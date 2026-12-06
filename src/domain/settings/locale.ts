@@ -8,21 +8,18 @@ interface UiLocale {
   htmlLang: string;
   // The language in its own words.
   name: string;
-  machineTranslated: boolean;
 }
 
 // The UI languages, in the language picker's order. `id` is the _locales
 // folder (a Chrome locale code), `name` is the language in its own words.
-// `machineTranslated` marks copy that no native speaker has reviewed yet.
-const UI_LOCALE_ENTRIES: ReadonlyArray<readonly [string, string, boolean?]> = [
+const UI_LOCALE_ENTRIES: ReadonlyArray<readonly [string, string]> = [
   ['zh_CN', '简体中文'],
   ['en', 'English']
 ];
-const UI_LOCALES: readonly UiLocale[] = Object.freeze(UI_LOCALE_ENTRIES.map(([id, name, machineTranslated]) => Object.freeze({
+const UI_LOCALES: readonly UiLocale[] = Object.freeze(UI_LOCALE_ENTRIES.map(([id, name]) => Object.freeze({
   id,
   htmlLang: id.replace('_', '-'),
-  name,
-  machineTranslated: Boolean(machineTranslated)
+  name
 })));
 const UI_LOCALES_BY_ID: ReadonlyMap<string, UiLocale> = new Map(UI_LOCALES.map((entry) => [entry.id, entry]));
 
@@ -58,10 +55,6 @@ function localeToHtmlLang(locale: unknown): string {
   return getUiLocale(locale).htmlLang;
 }
 
-function isMachineTranslatedLocale(locale: unknown): boolean {
-  return getUiLocale(locale).machineTranslated;
-}
-
 // 'system' follows the browser's language; otherwise the chosen language's
 // HTML tag (zh-CN, en, ...).
 const language = defineSetting({
@@ -76,7 +69,6 @@ const language = defineSetting({
 
 export {
   UI_LOCALES,
-  isMachineTranslatedLocale,
   language,
   localeToHtmlLang,
   normalizeLocale,

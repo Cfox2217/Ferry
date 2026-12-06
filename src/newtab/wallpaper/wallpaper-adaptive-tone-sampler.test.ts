@@ -104,7 +104,6 @@ describe('the wallpaper tone sampler', () => {
       wallpaper: { id: 'dark-wallpaper', url: 'test://dark-wallpaper' },
       overlayAlpha: 0,
       overlayLuminance: 1,
-      preferOverlayPolarity: true,
       extraTargets: new Array<AdaptiveToneTarget>()
     };
     const readySamplers: AdaptiveToneSampler[] = [];
@@ -114,9 +113,7 @@ describe('the wallpaper tone sampler', () => {
         sampleElement: target,
         minWidth: 42,
         minHeight: 42,
-        iconButton: true,
-        surface: 'topbar',
-        preferOverlayPolarity: page.preferOverlayPolarity
+        iconButton: true
       }, ...page.extraTargets],
       getCurrentWallpaper: () => page.wallpaper,
       getWallpaperImageUrl: (wallpaper) => wallpaper.url,
@@ -134,7 +131,7 @@ describe('the wallpaper tone sampler', () => {
     return { page, readySamplers, runtime, show, target };
   }
 
-  it('tints the target, the top bar material and the page base from the first sample', async () => {
+  it('tints the target and the page base from the first sample', async () => {
     const { readySamplers, runtime, target } = setup();
     runtime.refresh();
     resolveImage('test://dark-wallpaper', { red: 16, green: 24, blue: 32 });
@@ -144,9 +141,7 @@ describe('the wallpaper tone sampler', () => {
     expect(readySamplers[0].canvas).toBe(canvas.canvases[0]);
     expect(ink(target)).toBe('light');
     expect(prop(target, '--x-nt-wallpaper-adaptive-ink')).not.toBe('');
-    expect(prop(target, '--x-nt-wallpaper-surface-mist')).not.toBe('');
-    expect(prop(target, '--x-nt-wallpaper-surface-clear')).not.toBe('');
-    expect(prop(target, '--x-nt-wallpaper-surface-mist')).not.toBe(prop(target, '--x-nt-wallpaper-surface-clear'));
+    expect(prop(target, '--x-nt-wallpaper-adaptive-ink-muted')).not.toBe('');
     expect(frames.size).toBe(1);
     // The page color under the wallpaper takes its mean, so a restored window does not flash.
     expect(prop(document.body, '--x-nt-wallpaper-base-color')).toBe('rgb(16 24 32)');
@@ -157,7 +152,7 @@ describe('the wallpaper tone sampler', () => {
     await show('dark-wallpaper', { red: 16, green: 24, blue: 32 });
     const darkInk = ink(target);
     const darkColor = prop(target, '--x-nt-wallpaper-adaptive-ink');
-    const darkMist = prop(target, '--x-nt-wallpaper-surface-mist');
+    const darkMuted = prop(target, '--x-nt-wallpaper-adaptive-ink-muted');
 
     page.wallpaper = { id: 'middle-wallpaper', url: 'test://middle-wallpaper' };
     runtime.refresh();
@@ -185,7 +180,7 @@ describe('the wallpaper tone sampler', () => {
     await flush();
     expect(ink(target)).toBe('dark');
     expect(prop(target, '--x-nt-wallpaper-adaptive-ink')).not.toBe(darkColor);
-    expect(prop(target, '--x-nt-wallpaper-surface-mist')).not.toBe(darkMist);
+    expect(prop(target, '--x-nt-wallpaper-adaptive-ink-muted')).not.toBe(darkMuted);
   });
 
   it('keeps the last tones while a load is pending and hands back the theme once it fails', async () => {
@@ -199,48 +194,12 @@ describe('the wallpaper tone sampler', () => {
     await flush();
     expect(ink(target)).toBeNull();
     expect(prop(target, '--x-nt-wallpaper-adaptive-ink')).toBe('');
-    expect(prop(target, '--x-nt-wallpaper-surface-mist')).toBe('');
+    expect(prop(target, '--x-nt-wallpaper-adaptive-ink-muted')).toBe('');
     expect(prop(document.body, '--x-nt-wallpaper-base-color')).toBe('');
   });
 
-  it('keeps a top bar in the family of a strong black mask, and counts the mask in the page base', async () => {
-    const { page, show, target } = setup();
-    document.body.setAttribute('data-theme', 'dark');
-    page.overlayAlpha = 0.44;
-    page.overlayLuminance = 0;
-    await show('bright-wallpaper-with-dark-mask', { red: 255, green: 255, blue: 255 });
-    expect(ink(target)).toBe('light');
-    const surface = rgbChannels(prop(target, '--x-nt-wallpaper-surface-mist'));
-    expect(surface).toHaveLength(3);
-    expect(Math.max(...surface)).toBeLessThan(80);
-    expect(prop(document.body, '--x-nt-wallpaper-base-color')).toBe('rgb(143 143 143)');
-  });
-
-  it('keeps a top bar in the family of a strong white mask', async () => {
-    const { page, show, target } = setup();
-    document.body.setAttribute('data-theme', 'light');
-    page.overlayAlpha = 0.54;
-    page.overlayLuminance = 1;
-    await show('dark-wallpaper-with-light-mask', { red: 0, green: 0, blue: 0 });
-    expect(ink(target)).toBe('dark');
-    const surface = rgbChannels(prop(target, '--x-nt-wallpaper-surface-mist'));
-    expect(surface).toHaveLength(3);
-    expect(Math.min(...surface)).toBeGreaterThan(200);
-  });
-
-  it('picks a transparent top bar\'s ink from the background actually drawn', async () => {
-    const { page, show, target } = setup();
-    page.preferOverlayPolarity = false;
-    document.body.setAttribute('data-theme', 'dark');
-    page.overlayAlpha = 0.44;
-    page.overlayLuminance = 0;
-    await show('bright-wallpaper-under-transparent-topbar', { red: 255, green: 255, blue: 255 });
-    expect(ink(target)).toBe('dark');
-  });
-
   it('gives dark wordmark ink on a calm bright wallpaper only a faint halo and no offset shadow', async () => {
-    const { page, show, target } = setup();
-    page.preferOverlayPolarity = false;
+    const { show, target } = setup();
     await show('calm-bright-wallpaper', { red: 236, green: 238, blue: 240 });
     expect(ink(target)).toBe('dark');
     expect(Math.max(...rgbChannels(prop(target, '--x-nt-wallpaper-wordmark-ink')))).toBeLessThan(160);

@@ -9,8 +9,6 @@ interface OverlayKeyMount {
 interface OverlayKeyRouterHandlers {
   isTrustedEvent?(event: KeyboardEvent): boolean;
   isOverlayConnected?(): boolean;
-  // Another Lumno surface (the tab switcher over the overlay) holds the keyboard.
-  isKeyboardYielded?(): boolean;
   getMount?(): OverlayKeyMount | null;
   isSearchInputActive?(): boolean;
   shouldHandleModeMenuKey?(event: KeyboardEvent): boolean;
@@ -41,7 +39,6 @@ function ignoreKey(): void {}
 const DEFAULT_HANDLERS: Required<OverlayKeyRouterHandlers> = {
   isTrustedEvent: isTrustedKeyEvent,
   isOverlayConnected: () => false,
-  isKeyboardYielded: () => false,
   getMount: () => null,
   isSearchInputActive: () => false,
   shouldHandleModeMenuKey: () => false,
@@ -156,9 +153,6 @@ class EscapeKeyPairs {
 // - an Escape keyup whose keydown never reached the router closes the
 //   overlay all the same (see EscapeKeyPairs);
 // - window blur: modifier tracking resets.
-// While another Lumno surface holds the keyboard (the tab switcher opened over
-// the overlay), every key passes untouched so that surface sees its arrows,
-// Enter, Escape and the modifier release that commits it.
 // Synthetic (untrusted) events never drive the overlay. `handlers` supplies
 // the overlay's state queries and actions.
 class OverlayKeyRouter {
@@ -211,10 +205,10 @@ class OverlayKeyRouter {
       }
       return;
     }
-    // Every trusted Escape counts, so a keydown another Lumno surface used
-    // still pairs with its keyup.
+    // Every trusted Escape counts, so a keydown another listener used still
+    // pairs with its keyup.
     this.escapes.note(event);
-    if (!config.isOverlayConnected() || config.isKeyboardYielded()) {
+    if (!config.isOverlayConnected()) {
       return;
     }
     if (this.escapes.isUnpairedKeyup(event)) {
@@ -264,14 +258,14 @@ class OverlayKeyRouter {
     if (!this.config.isTrustedEvent(event) || event.key !== 'Tab') {
       return;
     }
-    if (this.config.isKeyboardYielded() || !this.config.isSearchInputActive()) {
+    if (!this.config.isSearchInputActive()) {
       return;
     }
     this.config.handleTab(event);
   };
 
   private readonly handleDocumentKeydown = (event: KeyboardEvent): void => {
-    if (!this.config.isTrustedEvent(event) || this.config.isKeyboardYielded()) {
+    if (!this.config.isTrustedEvent(event)) {
       return;
     }
     if (!isOverlayKeyEvent(event, this.config.getMount())) {
@@ -284,8 +278,7 @@ class OverlayKeyRouter {
   };
 
   private readonly handleDocumentKeyup = (event: KeyboardEvent): void => {
-    if (!this.config.isTrustedEvent(event) || this.config.isKeyboardYielded() ||
-        !isOverlayKeyEvent(event, this.config.getMount())) {
+    if (!this.config.isTrustedEvent(event) || !isOverlayKeyEvent(event, this.config.getMount())) {
       return;
     }
     this.config.handleOverlayKeyup(event);

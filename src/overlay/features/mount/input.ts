@@ -475,7 +475,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
       panel: elements.overlay
     }),
     isOverlayConnected: () => Boolean(elements.overlay && elements.overlay.isConnected),
-    isKeyboardYielded: () => false,
     isSearchInputActive,
     shouldHandleModeMenuKey: (e) => Boolean(
       elements.inputModeController &&

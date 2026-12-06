@@ -13,16 +13,13 @@ const HAN_RE = /\p{Script=Han}/u;
 const STRING_RE = /(['"`])((?:\\.|(?!\1|\\)[\s\S])*?)\1/g;
 
 const ALLOWLIST = [
-  'localized onboarding content model in src/onboarding/onboarding-content.ts',
-  'localized update notice fallback model in src/shared/update-notice.ts',
-  'localized selection prompt model and selection classifier terms in src/domain/selection-intent.ts and selection-text-features.ts',
   'browser built-in bookmark folder aliases used only for folder detection',
   'debug-only score reason strings when the debug flag is disabled by default (src/background/search/suggestion-rows.ts)',
   'Chinese search-intent tokens in the scoring dictionaries of src/domain/search/utils/',
   'generated traditional-to-simplified character table in src/domain/search/han-variants.generated.ts',
   'language names written in their own language in UI_LOCALES (src/domain/settings/locale.ts)'
 ];
-const I18N_CALL_RE = /(?:^|[^\w])(?:t|baseT|getMessage|formatMessage|updateSyncStatusText|attachPopconfirm|createPopconfirmWrap|createModeOption)\s*\(/;
+const I18N_CALL_RE = /(?:^|[^\w])(?:t|getMessage|formatMessage)\s*\(/;
 
 function walk(root) {
   if (!fs.existsSync(root)) {
@@ -103,31 +100,15 @@ function stripHtmlTags(value) {
 }
 
 function isAllowlistedLine(file, line) {
-  if (file === 'src/domain/ai-prompt-strategy.ts') {
-    return true;
-  }
   if (file.startsWith('src/domain/search/utils/') ||
       file === 'src/domain/search/han-variants.generated.ts') {
-    return true;
-  }
-  if (file === 'src/domain/selection-intent.ts' || file === 'src/domain/selection-text-features.ts') {
     return true;
   }
   // The reasons a result matched, shown only with the score debug flag on.
   if (file === 'src/background/search/suggestion-rows.ts') {
     return true;
   }
-  if (file === 'src/domain/search/help-center/query.ts') {
-    return true;
-  }
-  if (file === 'src/onboarding/onboarding-content.ts') {
-    return true;
-  }
-  if (file === 'src/domain/settings/locale.ts' && /^\s*\['[A-Za-z_]+', '[^']+'(?:, true)?\],?$/.test(line)) {
-    return true;
-  }
-  if (file === 'src/shared/update-notice.ts' &&
-      /\b(?:badgeFallback|textFallback|linkFallback|closeLabelFallback):\s*['"`]/.test(line)) {
+  if (file === 'src/domain/settings/locale.ts' && /^\s*\['[A-Za-z_]+', '[^']+'\],?$/.test(line)) {
     return true;
   }
   if (/title === 'bookmarks bar'/.test(line) ||
@@ -141,9 +122,6 @@ function isAllowlistedLine(file, line) {
     return true;
   }
   if (file === 'src/newtab/app/main.ts' && /'weibo\.com':\s*['"`]微博['"`]/.test(line)) {
-    return true;
-  }
-  if (file === 'src/background/tab-switch-stats-service.ts' && /近(?:30分钟|24小时)切换/.test(line)) {
     return true;
   }
   // A message key paired with its fallback copy, which the caller passes to t().
