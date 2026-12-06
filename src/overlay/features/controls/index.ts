@@ -26,9 +26,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyNoTranslate,
     defaultTheme,
     imeKeyGuard,
-    notices,
     overlayMediaQuery,
-    overlayNoticeLayer,
     overlayThemeChoice,
     overlayViewportSizeSync,
     shouldSwitchMatchedTabSuggestion,
@@ -164,7 +162,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     handleSearchInputEvent
   } = PANEL_SEARCH_INPUT_EVENTS.createSearchInputEvents({
     isApplyingInputHistory,
-    notices,
     elements,
     suggestionInputPreview,
     imeKeyGuard,
@@ -195,7 +192,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyOverlayCjkFontFace,
     applyLanguageStrings
   } = PANEL_PANEL_LANGUAGE.createPanelLanguage({
-    notices,
     elements,
     defaultTheme,
     modeActions,
@@ -222,7 +218,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
 
   function applyOverlayTheme(mode: ThemeMode): void {
     applyOverlayThemeVariables(mode);
-    overlayNoticeLayer.sync(elements.overlay);
     const resolvedTheme = elements.overlay ? elements.overlay.getAttribute('data-theme') : '';
     colorScheme.setState({ dark: resolvedTheme === 'dark' });
     updateModeBadge(elements.searchInput ? elements.searchInput.value : '');
@@ -270,7 +265,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
 
   function startOverlayViewportSizeSync(overlayElement: HTMLElement): void {
     overlayViewportSizeSync.start(overlayElement);
-    overlayNoticeLayer.sync(overlayElement);
   }
 
   return {

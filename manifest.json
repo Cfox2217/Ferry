@@ -52,7 +52,6 @@
         "_locales/zh_CN/messages.json",
         "src/shared/search/search-input.css",
         "src/shared/ui/menu-surface.css",
-        "src/shared/ui/feature-hints.css",
         "src/shared/ui/tooltip.css",
         "src/shared/ui/cursor-tooltip.css",
         "src/shared/ui/toast.css",

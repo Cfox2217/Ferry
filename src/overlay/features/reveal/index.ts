@@ -30,7 +30,6 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
     finishOverlayPanelEnterAnimation,
     getOverlayEnterAnimationRevealTransform,
     overlayFrameTracker,
-    overlayNoticeLayer,
     overlayThemeChoice,
     overlayViewportSizeSync,
     pauseOverlayAntiTranslateObserverForScroll,
@@ -137,7 +136,6 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
   });
   fullscreenEscapeLock.start();
   startOverlayViewportSizeSync(overlayMount.panel);
-  overlayNoticeLayer.startFrameSync(elements.overlay);
   startOverlayAntiTranslateObserver(overlayMount.panel);
 
   // Puts the input the opening carried back in the field.
@@ -187,12 +185,10 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
       elements.overlay.style.setProperty('opacity', '1', 'important');
       elements.overlay.style.setProperty('transform', revealTransform, 'important');
       finishOverlayPanelEnterAnimation(elements.overlay);
-      overlayNoticeLayer.scheduleMount(elements.overlay, elements.overlayStyleRoot, 0);
     } else {
       clearOverlayEnterAnimationFrames();
       overlayFrameTracker.runEnterAnimation(elements.overlay, () => {
         playOverlayPanelEnterAnimation(elements.overlay, revealTransform);
-        overlayNoticeLayer.scheduleMount(elements.overlay, elements.overlayStyleRoot, 360);
       });
     }
   };

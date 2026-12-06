@@ -11,7 +11,6 @@ import { bootReadyNewtab } from './boot';
 // slides in vertically.
 const VERTICAL_TRANSLATION = /\btranslate(?:Y|3d)?\s*\(|\btranslate\s*:/;
 const newtabCss = parsePageCss('newtab.html');
-const featureHintCss = parseCss(readStylesheet('src/shared/ui/feature-hints.css'));
 const shortcutDialogCss = parseCss(readStylesheet('src/newtab/shortcuts/shortcut-dialog.css'));
 
 function blocks(css: ParsedCss, matches: (selector: string) => boolean) {
@@ -22,9 +21,6 @@ function blocks(css: ParsedCss, matches: (selector: string) => boolean) {
 
 describe('New Tab vertical entry guard', () => {
   it.each([
-    '.x-nt-feedback-popover',
-    '.x-nt-feedback-menu',
-    '.x-nt-feedback-detail',
     '.x-nt-shortcut-context-menu-portal',
     '.x-nt-section-mode-portal',
     '.x-nt-wallpaper-panel',
@@ -36,32 +32,10 @@ describe('New Tab vertical entry guard', () => {
     '.x-nt-folder-preview',
     '.x-nt-bookmark-cascade-debug-label',
     '.x-nt-bookmark-cascade-level',
-    '.x-nt-recent-action',
-    '.x-nt-recent-pin'
   ])('reveals %s in place', (fragment) => {
     const matching = blocks(newtabCss, (selector) => selector.includes(fragment));
     expect(matching.length).toBeGreaterThan(0);
     matching.forEach(({ declarations }) => expect(declarations).not.toMatch(VERTICAL_TRANSLATION));
-  });
-
-  it.each([
-    '.x-lumno-feature-hint--newtab-ai-quick-jump',
-    '.x-lumno-feature-hint--newtab-tab-switcher',
-    '.x-lumno-feature-hint--newtab-webdav-sync',
-    '.x-lumno-feature-hint--newtab-help-center-ask',
-    '.x-lumno-feature-hint--update-notice-newtab'
-  ])('reveals the %s feature hint in place', (fragment) => {
-    const matching = blocks(featureHintCss, (selector) => selector.includes(fragment));
-    expect(matching.length).toBeGreaterThan(0);
-    matching.forEach(({ declarations }) => expect(declarations).not.toMatch(VERTICAL_TRANSLATION));
-  });
-
-  it('moves the wallpaper hint vertically only to center it on its anchor', () => {
-    const matching = blocks(featureHintCss, (selector) => selector.includes('.x-lumno-feature-hint--newtab-wallpaper'));
-    expect(matching.length).toBeGreaterThan(0);
-    matching.forEach(({ declarations }) => {
-      (declarations.match(/translateY\([^)]*\)/g) || []).forEach((translation) => expect(translation).toBe('translateY(-50%)'));
-    });
   });
 
   it('opens the shortcut dialog in place', () => {

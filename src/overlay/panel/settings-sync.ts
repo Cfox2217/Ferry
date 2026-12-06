@@ -53,7 +53,6 @@ interface SettingsSyncDeps<Row> {
   refreshOverlayFaviconsForPolicyChange(): void;
   getImmediateThemeForSuggestion(suggestion: { provider: InputModeProvider }): InputModeTheme | null;
   settings: OverlaySettings;
-  overlayNoticeLayer: { sync(overlayElement: HTMLElement | null): void };
   overlayViewportSizeSync: { apply(overlayElement: HTMLElement | null): void };
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'overlay' | 'suggestionsContainer'>;
   overlayTabs: Pick<OpenTabs, 'tabs'>;
@@ -68,7 +67,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     overlayTabs,
     elements,
     overlayViewportSizeSync,
-    overlayNoticeLayer,
     settings,
     modeActions,
     searchResults,
@@ -92,7 +90,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
 
   function applyOverlaySize(): void {
     overlayViewportSizeSync.apply(elements.overlay);
-    overlayNoticeLayer.sync(elements.overlay);
   }
 
   function refreshOverlaySuggestionsFromLastResponse(): void {

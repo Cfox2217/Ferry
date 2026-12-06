@@ -18,7 +18,6 @@ import { getInlineSiteSearchCandidate } from '../../domain/search/utils/site-sea
 import type { SearchMatching } from '../../shared/search-panel/matching';
 import { getLoadedShortcutRules } from '../../shared/search-panel/shortcut-rules';
 import type { OverlayPanelElements } from './panel-elements';
-import type { OverlayNotices } from './overlay-notices';
 
 interface SearchInputEventsDeps {
   searchMatching: SearchMatching;
@@ -47,7 +46,6 @@ interface SearchInputEventsDeps {
   // Typing on from a suggestion the arrows show keeps it as typed text.
   suggestionInputPreview: Pick<SuggestionInputPreview, 'commit'>;
   elements: Pick<OverlayPanelElements, 'followLiveInput' | 'inputContainer' | 'inputHistoryController' | 'searchInput'>;
-  notices: Pick<OverlayNotices, 'recordMeaningfulUse'>;
   // Whether a history step is replaying the input's events.
   isApplyingInputHistory(): boolean;
 }
@@ -59,7 +57,6 @@ function readInputType(event: Event | null): string {
 function createSearchInputEvents(deps: SearchInputEventsDeps) {
   const {
     isApplyingInputHistory,
-    notices,
     elements,
     suggestionInputPreview,
     imeKeyGuard,
@@ -228,9 +225,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       notifyOverlayLoadingSession(liveInput);
       const rawValue = liveInput ? liveInput.value : '';
       const query = rawValue.trim();
-      if (query) {
-        notices.recordMeaningfulUse();
-      }
       updateModeBadge(rawValue);
       const inputType = readInputType(event);
       const isPaste = inputType === 'insertFromPaste';

@@ -5,7 +5,6 @@ import { queryHtmlElement } from '../../shared/dom-lookup';
 export type OverlayShellOptions = Record<string, unknown> & {
   cursorTooltipCssUrl?: string;
   externalLinkIconCssUrl?: string;
-  featureHintsCssUrl?: string;
   hostId?: string;
   id?: string;
   suggestionsContainerId?: string;
@@ -124,12 +123,6 @@ function appendOverlayStyleNodes(
     styleRoot,
     '_x_extension_input_component_style_2026_unique_',
     options.searchInputCssUrl
-  );
-  appendStylesheet(
-    doc,
-    styleRoot,
-    '_x_extension_feature_hints_style_2026_unique_',
-    options.featureHintsCssUrl
   );
   appendStylesheet(
     doc,

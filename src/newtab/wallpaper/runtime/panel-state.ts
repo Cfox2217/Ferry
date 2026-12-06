@@ -2,7 +2,6 @@
 // and shortcut sections, each wallpaper source's tiles, effects, favicons,
 // and drawing the model into the React view.
 import type * as LumnoExtensionRoutes from '../../../domain/extension-routes';
-import * as LumnoCommunityLinks from '../../../platform/community-links';
 import type { WallpaperLocalStore } from '../../../shared/wallpaper-records';
 import type { WallpaperThumbnailCache } from '../../../shared/wallpaper-caches';
 import type { FormatMessage, Translate } from '../../newtab-types';
@@ -316,7 +315,7 @@ function createPanelState(deps: PanelStateDeps) {
       moreSettingsUrl: buildAppearanceSettingsUrl(),
       helpPrompt: t('newtab_help_footer_prompt', 'Not sure what an option does?'),
       helpText: t('newtab_help_footer_action', 'Visit the Help Center'),
-      helpUrl: buildHelpCenterUrl()
+      helpUrl: ''
     };
   }
 
@@ -1145,15 +1144,6 @@ function createPanelState(deps: PanelStateDeps) {
     return change && change.dragging && snap
       ? snapWallpaperOverlaySliderValue(value)
       : normalizeWallpaperOverlayOpacity(value, fallbackValue);
-  }
-  // The wallpaper article opens with how this panel works, so it is the panel's help page.
-  function buildHelpCenterUrl(): string {
-    const communityLinks = LumnoCommunityLinks;
-    if (!communityLinks || typeof communityLinks.getHelpUrl !== 'function') {
-      return '';
-    }
-    const htmlLang = document.documentElement && document.documentElement.lang;
-    return communityLinks.getHelpUrl(htmlLang, 'newtab-wallpaper');
   }
 
   function buildAppearanceSettingsUrl(): string {

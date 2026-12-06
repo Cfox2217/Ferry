@@ -30,7 +30,6 @@ interface AdaptiveToneTargetsDeps {
   recentHeader: HTMLElement;
   bottomDockParts: Pick<BottomDockParts, 'scroller'>;
   getEffectiveBookmarkTopbarSurfaceMode(): string;
-  getFeedbackButton(): HTMLElement | null;
 }
 
 function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => AdaptiveToneTarget[] {
@@ -48,7 +47,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     recentHeader,
     bottomDockParts,
     getEffectiveBookmarkTopbarSurfaceMode,
-    getFeedbackButton
   } = deps;
 
   function createWallpaperAdaptiveToneTargets(): AdaptiveToneTarget[] {
@@ -157,13 +155,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
         sampleElement: recentHeader,
         minWidth: 112,
         minHeight: 44,
-        iconButton: true
-      },
-      {
-        element: getFeedbackButton(),
-        sampleElement: getFeedbackButton(),
-        minWidth: 42,
-        minHeight: 42,
         iconButton: true
       },
       // The dock's scrollbar sits on the wallpaper beside the cards; sample

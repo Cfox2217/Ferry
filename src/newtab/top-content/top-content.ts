@@ -23,7 +23,6 @@ import {
   newtabTopContentMode
 } from '../../domain/settings/newtab-time';
 import { newtabZenMode } from '../../domain/settings/newtab-page';
-import * as COMMUNITY_LINKS from '../../platform/community-links';
 import * as SETTINGS from '../../domain/settings';
 import { adaptiveToneEvents } from '../wallpaper/tone-requests';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
@@ -49,7 +48,6 @@ interface TopContentDeps {
 function createTopContentRuntime(deps: TopContentDeps) {
   const {
     topContentContainer,
-    openExternalNewTabUrl,
     recentCards,
     updateSearchEntryLayout,
     updateSuggestionsFloatingLayout,
@@ -64,7 +62,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
   const topContentState = createViewStore<TopContentState>({ model: null });
   createTopContentController(topContentContainer, {
     onActivate(disposition) {
-      openExternalNewTabUrl(COMMUNITY_LINKS.getStoreListing().url, disposition);
+      void disposition;
     },
     onEntryAnimationComplete(animationName) {
       if (!animationName || animationName === WORDMARK_ENTRY_ANIMATION_NAME) {
@@ -341,7 +339,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
     const timeFont = SETTINGS.getNewtabTimeFont(shown.font);
     topContentState.setState({ model: {
       animateEntry: Boolean(animateEntry),
-      ariaLabel: `Lumno ${COMMUNITY_LINKS.getStoreListing().name}`,
+      ariaLabel: 'Lumno',
       font: {
         id: timeFont.id,
         colonGap: timeFont.colonGap,

@@ -10,8 +10,6 @@ import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayPanelElements } from './panel-elements';
 import type { SlashCommands } from './slash-commands';
 import type { Translate } from './types';
-import * as COMMUNITY_QR_DIALOG from '../../shared/ui/community-qr-dialog';
-import * as COMMUNITY_LINKS from '../../platform/community-links';
 
 interface CommandActionsDeps extends Pick<SlashCommands,
   'isModeCommand' | 'isSlashCommandInput' | 'updateModeBadge' | 'getWebAppearanceMode' | 'setWebAppearanceState' |
@@ -36,25 +34,10 @@ function createCommandActions(deps: CommandActionsDeps) {
     settings,
     overlayThemeChoice,
     updateSearchSuggestions,
-    elements,
-    removeOverlay,
-    t
+    elements
   } = deps;
 
-  // The WeChat group QR opens in a dialog over the page, never in a new tab.
-  // The overlay closes first, as it does for any result it opens.
-  function openOverlayCommunityQrDialog(qrUrl: string): void {
-    const theme = elements.overlay && elements.overlay.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    removeOverlay(elements.overlay);
-    COMMUNITY_QR_DIALOG.open({
-      documentObj: document,
-      imageUrl: qrUrl || COMMUNITY_LINKS.FALLBACK_LINKS.wechatQr,
-      title: t('newtab_feedback_wechat_panel_title', 'Bug 反馈 & 新功能提需'),
-      alt: t('newtab_feedback_wechat_qr_alt', 'Lumno 微信群二维码'),
-      closeLabel: t('newtab_feedback_wechat_close_tooltip', '关闭'),
-      theme
-    });
-  }
+  function openOverlayCommunityQrDialog(_qrUrl: string): void {}
 
   function applyThemeModeChange(mode: string): void {
     const nextMode = themeMode.parse(mode);

@@ -120,7 +120,7 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'getLocaleMessages', 'getFileSchemeAccessStatus',
   'openOptionsPage', 'openExtensionShortcutsPage', 'openSiteSearchOptionsPage',
   'openReleasePage', 'openBookmarkManager', 'createTab', 'openNewTab',
-  'openExtensionDetailsPage', 'checkGraphicsRendering', 'openGraphicsSettings', 'probeProgressSeries',
+  'openExtensionDetailsPage', 'probeProgressSeries',
   'resolveFaviconCandidates', 'getFaviconData', 'getShortcutFaviconData', 'resolveSiteThemeColor'
 ];
 
@@ -168,13 +168,6 @@ describe("the worker's message routes", () => {
     await vi.waitFor(() => expect(openedTabs() - before).toBe(3));
   });
 
-  it("probes the graphics again and opens the browser's own setting for the overlay's notice", async () => {
-    const fake = await bootRoutes();
-
-    expect(await fake.sendMessage({ action: 'checkGraphicsRendering' }, webPageSender)).toEqual({ rendering: 'unknown' });
-    expect(await fake.sendMessage({ action: 'openGraphicsSettings' }, webPageSender)).toMatchObject({ ok: true });
-    expect(fake.chrome.tabs.create).toHaveBeenCalledWith(expect.objectContaining({ url: 'chrome://settings/system' }), expect.anything());
-  });
 
   it('lets extension pages send every action', async () => {
     const fake = await bootRoutes();

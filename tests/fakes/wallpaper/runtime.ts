@@ -9,7 +9,6 @@ import { getRecordingPanel } from './view-recorder';
 import type { RecordingPanel } from './view-recorder';
 import type { OnlineTileState, TileState, WallpaperPanelActions, WallpaperPanelState } from '../../../src/newtab/react/wallpaper-view';
 import { ALL_SETTINGS } from '../../../src/domain/settings/registry';
-import * as LumnoFeatureHints from '../../../src/shared/ui/feature-hints';
 import { createSettingsStore } from '../../../src/platform/settings-store';
 import type { SettingsStore } from '../../../src/platform/settings-store';
 import { SettingPreview } from '../../../src/newtab/setting-preview';
@@ -127,8 +126,6 @@ interface RuntimeHarness {
   preview: SettingPreview;
 }
 
-const noFeatureHints: typeof LumnoFeatureHints = { ...LumnoFeatureHints, createFeatureHint: () => null };
-
 // Calls the setter, then tells the preview's subscribers.
 function notifying<A extends unknown[]>(setter: ((...args: A) => void) | undefined, notify: () => void) {
   return setter ? (...args: A) => {
@@ -157,7 +154,6 @@ async function createRuntime(options: RuntimeHarnessOptions = {}): Promise<Runti
   const runtime = createWallpaperRuntime({
     chromeObj: browser,
     localWallpaperStorageArea: browser.storage.local,
-    featureHints: noFeatureHints,
     t: (_key, fallback) => fallback || '',
     ...runtimeOptions,
     ...layoutSetters,

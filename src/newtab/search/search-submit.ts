@@ -42,7 +42,6 @@ interface SearchSubmitDeps extends Pick<SearchNavigation, 'quickNavigation' | 's
   getNextThemeMode(mode: string): string;
   setVisibleThemeMode: AppearanceModes['setVisibleThemeMode'];
   webAppearance: Pick<WebAppearance, 'set'>;
-  openCommunityQrDialog(url: string | undefined): void;
   // Searches the query with the default engine; `forceSearch` skips the
   // address check.
   navigateToQuery(query: string, forceSearch: boolean, disposition: Disposition): void;
@@ -72,7 +71,6 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
     getNextThemeMode,
     setVisibleThemeMode,
     webAppearance,
-    openCommunityQrDialog,
     navigateToQuery,
     searchBox,
     appliedTheme
@@ -138,10 +136,6 @@ function createSearchSubmit(deps: SearchSubmitDeps) {
       if (selectedSuggestion.type === 'siteSearchPrompt' && isSiteSearchProvider(selectedSuggestion.provider)) {
         modeActions.activateSiteSearch(selectedSuggestion.provider);
         searchBox.focusInput();
-        return true;
-      }
-      if (selectedSuggestion.type === 'helpFeedback' && selectedSuggestion.feedbackKey === 'community') {
-        openCommunityQrDialog(selectedSuggestion.url);
         return true;
       }
       if (isSiteSearchProvider(selectedSuggestion.provider) && selectedSuggestion.searchQuery) {

@@ -122,7 +122,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     applyRecentCardTheme,
     attachFaviconWithFallbacks,
     followTheme,
-    notices,
     shouldDelayBookmarkHoverFromRecent
   } = deps.theme;
   const {
@@ -252,7 +251,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     bottomDockParts,
     shortcutSection,
     quoteRuntime,
-    notices,
     searchLayer,
     suggestionsContainer,
     searchBox,

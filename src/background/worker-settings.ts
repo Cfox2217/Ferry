@@ -2,7 +2,6 @@
 // (worker-context.ts) on every wake.
 import type { Setting } from '../domain/settings/define';
 import {
-  graphicsProbe,
   releasePageOpened
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
@@ -34,7 +33,6 @@ import {
 const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   restrictedAction,
   restrictedActionAutoBrowserSettingDone,
-  graphicsProbe,
   releasePageOpened,
   language,
   themeMode,

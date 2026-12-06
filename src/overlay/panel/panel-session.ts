@@ -7,14 +7,12 @@ import * as LumnoMessaging from '../../platform/messaging';
 import * as OverlayLifecycle from '../dom/lifecycle';
 import { destroyOverlayMount } from '../react/shell';
 import { removeOverlayPageStyles } from '../dom/overlay-styles';
-import type { createNoticeLayer } from '../notices';
 import { setOverlayOpenState } from '../../platform/content-registry';
 import { destroySearchInput } from '../../shared/react/search-input';
 import * as SettingsStorage from '../../platform/settings-storage';
 import { motionEffectsEnabled } from '../../domain/settings/appearance';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayPanelElements } from './panel-elements';
-import type { OverlayNotices } from './overlay-notices';
 
 interface PanelSessionDeps {
   pauseOverlayAntiTranslateObserverForScroll(): void;
@@ -25,12 +23,10 @@ interface PanelSessionDeps {
   stopOverlayAntiTranslateObserver(): void;
   settings: Pick<OverlaySettings, 'get' | 'release'>;
   overlaySessionCleanups: Pick<ReturnType<typeof OverlayLifecycle.createSessionCleanupRegistry>, 'run'>;
-  overlayNoticeLayer: Pick<ReturnType<typeof createNoticeLayer>, 'stop'>;
   overlayViewportSizeSync: Pick<ReturnType<typeof OverlayLifecycle.createViewportSizeSync>, 'stop'>;
   // The page under the overlay was loading when the overlay opened.
   loadingSessionTrackingActive: boolean;
   elements: Pick<OverlayPanelElements, 'inputParts' | 'releaseInputControllers'>;
-  notices: Pick<OverlayNotices, 'destroy'>;
 }
 
 interface RemoveOverlayOptions {
@@ -61,11 +57,9 @@ const OVERLAY_CONTEXT_TOKEN = `${Date.now()}:${Math.random().toString(36).slice(
 
 function createPanelSession(deps: PanelSessionDeps) {
   const {
-    notices,
     elements,
     loadingSessionTrackingActive,
     overlayViewportSizeSync,
-    overlayNoticeLayer,
     overlaySessionCleanups,
     settings,
     pauseOverlayAntiTranslateObserverForScroll,
@@ -420,7 +414,6 @@ function createPanelSession(deps: PanelSessionDeps) {
       revealGate = null;
     }
     stopOverlayViewportSizeSync();
-    overlayNoticeLayer.stop();
     stopOverlayAntiTranslateObserver();
     // Session cleanups stop the mount connection guard, so they must run
     // before the host leaves the document or the guard would re-attach it.
@@ -440,7 +433,6 @@ function createPanelSession(deps: PanelSessionDeps) {
     removeOverlayPageStyles(document);
     settings.release();
     elements.releaseInputControllers();
-    notices.destroy();
   }
 
   // Asks the session that owns an existing panel to close; removes the

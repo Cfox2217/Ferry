@@ -103,15 +103,17 @@ function WallpaperPanel(props: WallpaperPanelProps) {
           <span {...ref('helpFooterPrompt')} className="x-nt-appearance-help-footer-prompt">
             {state.header.helpPrompt}
           </span>
-          <LinkButton
-            {...ref('helpFooterLink')}
-            className="x-nt-appearance-help-footer-link"
-            external
-            href={state.header.helpUrl}
-            labelProps={ref('helpFooterText')}
-          >
-            {state.header.helpText}
-          </LinkButton>
+          {state.header.helpUrl ? (
+            <LinkButton
+              {...ref('helpFooterLink')}
+              className="x-nt-appearance-help-footer-link"
+              external
+              href={state.header.helpUrl}
+              labelProps={ref('helpFooterText')}
+            >
+              {state.header.helpText}
+            </LinkButton>
+          ) : null}
         </p>
       </div>
       <button

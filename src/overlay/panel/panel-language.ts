@@ -10,7 +10,6 @@ import type { SearchResults } from '../../shared/search-panel/search-results';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { InputModeProvider, InputModeTheme } from '../../shared/search/input-mode/types';
 import type { OverlayPanelElements } from './panel-elements';
-import type { OverlayNotices } from './overlay-notices';
 
 // Row is a suggestion row; this module only passes it along.
 
@@ -27,12 +26,10 @@ interface PanelLanguageDeps<Row> {
   // Names the search input's buttons again.
   defaultTheme: InputModeTheme;
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'modeBadge' | 'searchInput'>;
-  notices: Pick<OverlayNotices, 'updateLanguage'>;
 }
 
 function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
   const {
-    notices,
     elements,
     defaultTheme,
     modeActions,
@@ -72,7 +69,6 @@ function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
         typeof elements.inputModeController.refreshModeMenuLanguage === 'function') {
       elements.inputModeController.refreshModeMenuLanguage();
     }
-    notices.updateLanguage();
     if (elements.searchInput) {
       defaultPlaceholderText = locale.t('overlay_search_placeholder', locale.t('search_placeholder', defaultPlaceholderText));
       if (!searchMode.site && !searchMode.local) {

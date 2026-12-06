@@ -16,7 +16,7 @@ const TOKEN_STYLESHEETS = [
 // Stylesheets injected into web pages, which have no tokens there.
 const INJECTED_STYLESHEETS = [
   'src/shared/ui/tooltip.css', 'src/shared/ui/menu-surface.css', 'src/shared/ui/toast.css',
-  'src/shared/search/search-input.css', 'src/shared/ui/feature-hints.css', 'src/shared/ui/cursor-tooltip.css',
+  'src/shared/search/search-input.css', 'src/shared/ui/cursor-tooltip.css',
   'src/shared/ui/external-link-icon.css', 'src/overlay/suggestions-view.css'
 ];
 

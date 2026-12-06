@@ -99,7 +99,6 @@ interface SuggestionsControllerDeps {
   t: Translate;
   warmIconCache(list: Suggestion[]): void;
   setSuggestionsVisible(visible: boolean): void;
-  openCommunityQrDialog?(url: string | undefined): void;
   searchBox: Pick<SearchBoxParts, 'focusInput' | 'inputParts' | 'modeController' | 'suggestionList' | 'suggestionsView'>;
   openTabs: Pick<OpenTabs, 'clear'>;
   appliedTheme: Pick<AppliedThemeMode, 'mode'>;
@@ -165,7 +164,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     t,
     warmIconCache,
     setSuggestionsVisible,
-    openCommunityQrDialog,
     openTabs
   } = deps;
 
@@ -227,11 +225,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     if (suggestion.type === 'siteSearchPrompt' && isSiteSearchProvider(suggestion.provider)) {
       modeActions.activateSiteSearch(suggestion.provider);
       searchBox.focusInput();
-      return;
-    }
-    if (suggestion.type === 'helpFeedback' && suggestion.feedbackKey === 'community' &&
-        openCommunityQrDialog) {
-      openCommunityQrDialog(suggestion.url);
       return;
     }
     if (suggestion.type === 'modeSwitch') {

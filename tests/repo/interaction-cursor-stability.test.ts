@@ -12,7 +12,6 @@ const newtab = parsePageCss('newtab.html');
 const options = parsePageCss('src/options/options.html');
 const tooltip = parseCss(readStylesheetSource('src/shared/ui/tooltip.css'));
 const cursorTooltip = parseCss(readStylesheetSource('src/shared/ui/cursor-tooltip.css'));
-const featureHints = parseCss(readStylesheetSource('src/shared/ui/feature-hints.css'));
 const overlaySuggestions = parseCss(readStylesheetSource('src/overlay/suggestions-view.css'));
 const searchInput = parseCss(readStylesheetSource('src/shared/search/search-input.css'));
 const shortcutDialog = parseCss(readStylesheetSource('src/newtab/shortcuts/shortcut-dialog.css'));
@@ -130,7 +129,6 @@ describe('interaction cursors', () => {
 
   describe('hover motion on shared and injected controls', () => {
     it('keeps the hit box stationary and moves only the decorative icon', () => {
-      expectStableHoverTarget(featureHints, ['.x-lumno-feature-hint__link:hover']);
       expectStableHoverTarget(searchInput, ['.x-lumno-search-input__right-icon[data-hover-active="true"]']);
       expectDeclared(searchInput, ['.x-lumno-search-input__right-icon[data-hover-active="true"] .ri-icon'], 'transform', 'scale(1.06)');
       expectStableHoverTarget(overlaySuggestions, [

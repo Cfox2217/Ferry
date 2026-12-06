@@ -4,7 +4,6 @@ import * as LumnoExtensionRoutes from '../../domain/extension-routes';
 import * as SETTINGS from '../../domain/settings';
 import type { StorageAreaLike } from '../../domain/storage-port';
 import type { ToastTask } from '../../shared/ui/toast-screen';
-import type { FeatureHintChromeApi } from '../../shared/ui/feature-hint-catalog';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
 import type { QuoteRuntime } from '../top-content/quotes';
@@ -16,7 +15,6 @@ import type { SectionPanelSettings } from './runtime/panel-actions';
 import type {
   CachedWallpaperImage
 } from './runtime/wallpaper-runtime-types';
-import * as LumnoFeatureHints from '../../shared/ui/feature-hints';
 import * as REMOTE_CONTENT from '../remote-content';
 import * as WALLPAPER_CUSTOM_WALLPAPERS from './runtime/custom-wallpapers';
 import * as WALLPAPER_DAILY_WALLPAPERS from './runtime/daily-wallpapers';
@@ -97,9 +95,8 @@ type PersistOptions = { persist: boolean };
 
 // The extension API parts the runtime reads.
 interface WallpaperChromeApi {
-  runtime?: FeatureHintChromeApi['runtime'] & { getURL?: (path: string) => string };
   i18n?: { getUILanguage?: () => string };
-  storage?: FeatureHintChromeApi['storage'];
+  runtime?: { getURL?: (path: string) => string };
 }
 
 
@@ -140,7 +137,6 @@ interface WallpaperRuntimeOptions {
   setShortcutSize?: (size: number, options: PersistOptions) => void;
   getShortcutGap?: () => unknown;
   setShortcutGap?: (gap: number, options: PersistOptions) => void;
-  featureHints?: typeof LumnoFeatureHints;
   getInputAutoFocusEnabled?: () => unknown;
   setInputAutoFocusEnabled?: (enabled: boolean) => void;
   // Settles once the auto-focus setting is read.
@@ -150,7 +146,6 @@ interface WallpaperRuntimeOptions {
   getGlassAdaptive?: () => unknown;
   setGlassAdaptive?: (enabled: boolean) => void;
   // Feature hints stay hidden until this settles.
-  featureHintVisibilityGate?: PromiseLike<unknown>;
   showToast?: ShowToast;
   beginToast?: (message: string) => ToastTask;
   showTopActionTooltip?: (anchor: HTMLElement, text: string, options?: { placement?: string }) => void;
@@ -277,7 +272,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const setShortcutGap = typeof options.setShortcutGap === 'function'
     ? options.setShortcutGap
     : function() {};
-  const featureHints = options.featureHints || LumnoFeatureHints;
   const getInputAutoFocusEnabled = typeof options.getInputAutoFocusEnabled === 'function'
     ? options.getInputAutoFocusEnabled
     : function() { return false; };
@@ -300,10 +294,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const setGlassAdaptive = typeof options.setGlassAdaptive === 'function'
     ? options.setGlassAdaptive
     : function() {};
-  const featureHintVisibilityGate: PromiseLike<unknown> | null = options.featureHintVisibilityGate &&
-    typeof options.featureHintVisibilityGate.then === 'function'
-    ? options.featureHintVisibilityGate
-    : null;
   const showToast: ShowToast = typeof options.showToast === 'function' ? options.showToast : function() {};
   const beginToast = typeof options.beginToast === 'function'
     ? options.beginToast
@@ -998,9 +988,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 
   const {
     closeWallpaperPanel,
-    updateWallpaperSourcesHintLanguage,
     createWallpaperPanelActions,
-    createWallpaperSourcesFeatureHint
   } = WALLPAPER_PANEL_ACTIONS.createPanelActions({
     drawWallpaperPanelState,
     closeOnlineWallpaperMenu,
@@ -1072,10 +1060,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     persistNewtabFavicon,
     options,
     document,
-    featureHints,
-    window,
-    chrome,
-    featureHintVisibilityGate,
     t,
     syncWallpaperSourceTabToEditMode,
     setWallpaperPanelOpenState,
@@ -1084,7 +1068,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 
   function updateWallpaperLanguageStrings(): void {
     renderWallpaperPanelState();
-    updateWallpaperSourcesHintLanguage();
     const quoteRuntime = options.getQuoteRuntime && options.getQuoteRuntime();
     if (quoteRuntime) quoteRuntime.updateLanguage();
     const sectionSettings = options.getSectionPanelSettings && options.getSectionPanelSettings();
@@ -1097,7 +1080,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     }
     void inputAutoFocusReady.then(() => renderWallpaperPanelState());
     updateWallpaperLanguageStrings();
-    createWallpaperSourcesFeatureHint();
   }
   function handleThemeModeChange(): void {
     if (!choice.state.loaded) {

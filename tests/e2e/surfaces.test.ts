@@ -29,7 +29,6 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
     bookmarkColumns: 3,
     bookmarkFolderIconsVisible: false,
     recentCount: 12,
-    newtabFeedbackButtonVisible: false,
     newtabAppearanceButtonVisible: false,
     newtabZenMode: true,
     searchResultDisplayLimit: 6,
@@ -44,7 +43,6 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
     newtabGlassStyle: 'frosted',
     newtabZenMode: false,
     newtabShortcutsVisible: true,
-    newtabFeedbackButtonVisible: true,
     newtabAppearanceButtonVisible: true
   }
 ];

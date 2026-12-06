@@ -1,7 +1,5 @@
 // What the appearance panel's controls do: the action table the React view
 // calls, slider value inputs, and the wallpaper sources feature hint.
-import type * as LumnoFeatureHints from '../../../shared/ui/feature-hints';
-import type { FeatureHintChromeApi, FeatureHintController, FeatureHintOptions } from '../../../shared/ui/feature-hint-catalog';
 import type { Translate } from '../../newtab-types';
 import type { EffectSliderKey, ThemeScope, WallpaperPanelActions } from '../../react/wallpaper-panel/panel-model';
 import type { SliderChange } from '../../react/wallpaper-panel/panel-primitives';
@@ -25,7 +23,6 @@ import { newtabTimeFont } from '../../../domain/settings/newtab-time';
 import * as REMOTE_CONTENT from '../../remote-content';
 import * as SETTINGS from '../../../domain/settings';
 import { CRT_PARAMETER_PHYSICAL_MAX, NEWTAB_WALLPAPER_DEFAULT_ID } from '../wallpaper-options';
-import { getPagePortals } from '../../app/portals';
 import type { WallpaperPanelUi } from './panel-ui';
 import type { WallpaperLibrary } from './wallpaper-library';
 import type { WallpaperChoice } from './wallpaper-choice';
@@ -82,10 +79,6 @@ interface PanelActionsDeps extends
     getSectionPanelSettings?: () => SectionPanelSettings | null | undefined;
   };
   document: Document;
-  featureHints: Pick<typeof LumnoFeatureHints, 'createFeatureHint'> | null;
-  window: FeatureHintOptions['windowObj'];
-  chrome: FeatureHintChromeApi | null | undefined;
-  featureHintVisibilityGate: PromiseLike<unknown> | null;
   t: Translate;
   panelUi: WallpaperPanelUi;
   library: Pick<WallpaperLibrary, 'isFull'>;
@@ -173,11 +166,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     persistNewtabFavicon,
     options,
     document,
-    featureHints,
-    window,
-    chrome,
-    featureHintVisibilityGate,
-    t,
     syncWallpaperSourceTabToEditMode,
     setWallpaperPanelOpenState,
     loadCustomWallpapers
@@ -371,54 +359,7 @@ function createPanelActions(deps: PanelActionsDeps) {
     }
   }
 
-  function isFocusRoutePending(): boolean {
-    return Boolean(
-      document.documentElement &&
-      document.documentElement.getAttribute('data-nt-focus-route-pending') === 'true'
-    );
-  }
 
-  let sourcesHint: FeatureHintController | null = null;
-
-  // Points at the appearance button until the panel is opened once.
-  function createWallpaperSourcesFeatureHint(): FeatureHintController | null {
-    const control = panelView.control;
-    if (sourcesHint ||
-        isFocusRoutePending() ||
-        !control ||
-        !featureHints ||
-        typeof featureHints.createFeatureHint !== 'function') {
-      return sourcesHint;
-    }
-    const controller = featureHints.createFeatureHint({
-      portals: getPagePortals(),
-      documentObj: document,
-      windowObj: window,
-      chromeApi: chrome,
-      definition: 'newtab-wallpaper-sources',
-      visibilityGate: featureHintVisibilityGate,
-      t
-    });
-    if (!controller || !controller.element) {
-      return null;
-    }
-    sourcesHint = controller;
-    control.appendChild(controller.element);
-    return controller;
-  }
-
-  function updateWallpaperSourcesHintLanguage(): void {
-    if (sourcesHint && typeof sourcesHint.updateLanguage === 'function') {
-      sourcesHint.updateLanguage();
-    }
-  }
-
-  function dismissWallpaperSourcesFeatureHint(): void {
-    if (sourcesHint &&
-        typeof sourcesHint.dismiss === 'function') {
-      sourcesHint.dismiss();
-    }
-  }
 
   function openWallpaperPanel(): void {
     if (!panelView.panel || !panelView.button) {
@@ -438,7 +379,6 @@ function createPanelActions(deps: PanelActionsDeps) {
       // The source tab shows where that wallpaper comes from.
       syncWallpaperSourceTabToEditMode({ force: true });
     }
-    dismissWallpaperSourcesFeatureHint();
     panelUi.setOpen(true);
     setWallpaperPanelOpenState(true);
     if (panelUi.state.tab === 'local') {
@@ -494,9 +434,7 @@ function createPanelActions(deps: PanelActionsDeps) {
 
   return {
     closeWallpaperPanel,
-    updateWallpaperSourcesHintLanguage,
     createWallpaperPanelActions,
-    createWallpaperSourcesFeatureHint
   };
 }
 

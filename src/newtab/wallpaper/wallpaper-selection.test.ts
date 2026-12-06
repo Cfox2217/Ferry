@@ -1,7 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as LumnoFeatureHints from '../../shared/ui/feature-hints';
-import { FEATURE_HINTS } from '../../shared/ui/feature-hint-catalog';
-import type { FeatureHintController, FeatureHintOptions } from '../../shared/ui/feature-hint-catalog';
 import {
   DEFAULT_WALLPAPER_ID,
   NOT_DRAGGING,
@@ -67,52 +64,6 @@ describe('the mask and filter sliders', () => {
     expect(panelState(runtime).wallpaper.effect.sliders.strength.value).toBe(50);
     actions.setEffectParameter('spacing', 47, DRAGGED);
     expect(panelState(runtime).wallpaper.effect.sliders.spacing.value).toBe(47);
-  });
-});
-
-describe('the new wallpapers hint', () => {
-  it('waits while the New Tab is about to move to its focused route', async () => {
-    document.documentElement.setAttribute('data-nt-focus-route-pending', 'true');
-    const createFeatureHint = vi.fn(() => null);
-    const { runtime } = await createRuntime({ featureHints: { ...LumnoFeatureHints, createFeatureHint } });
-    runtime.createControls();
-    await settleTasks(2);
-    expect(createFeatureHint).not.toHaveBeenCalled();
-  });
-
-  it('shows once beside the appearance button and is dismissed when the panel opens', async () => {
-    const featureHintVisibilityGate = Promise.resolve();
-    const hintElement = document.createElement('span');
-    hintElement.setAttribute('data-feature-hint-id', 'newtab-wallpaper-sources');
-    const dismiss = vi.fn();
-    const createFeatureHint = vi.fn((_options: FeatureHintOptions): FeatureHintController => ({
-      definition: FEATURE_HINTS.NEWTAB_WALLPAPER_SOURCES,
-      element: hintElement,
-      textId: '',
-      destroy() {},
-      dismiss,
-      isDismissed: () => false,
-      isVisible: () => true,
-      ready: Promise.resolve(true),
-      setVisible() {},
-      updateLanguage() {}
-    }));
-    const { runtime } = await createRuntime({
-      featureHints: { ...LumnoFeatureHints, createFeatureHint },
-      featureHintVisibilityGate
-    });
-    runtime.createControls();
-    await settleTasks(2);
-    expect(createFeatureHint).toHaveBeenCalledTimes(1);
-    const options = createFeatureHint.mock.calls[0][0];
-    expect(options.definition).toBe('newtab-wallpaper-sources');
-    // It keeps its normal Sync dismissal state, and waits for the page's entrance.
-    expect(options.dismissStorage).toBeUndefined();
-    expect(options.visibilityGate).toBe(featureHintVisibilityGate);
-    expect(hintElement.parentNode).toBe(runtime.getControlElement());
-
-    openPanel(runtime);
-    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 });
 

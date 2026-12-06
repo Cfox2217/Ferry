@@ -7,7 +7,6 @@ import * as SEARCH_INPUT_HISTORY from '../../../domain/search/search-input-histo
 import * as SUGGESTION_NAVIGATION from '../../../shared/search/suggestion-navigation';
 import * as NEWTAB_INPUT_FOCUS from '../../input-focus';
 import * as NEWTAB_MODE_COMMANDS from '../../mode-commands';
-import * as NEWTAB_PAGE_NOTICES from '../../page-notices';
 import * as NEWTAB_SEARCH_BOX_CONTROLS from '../../search/search-box-controls';
 import * as NEWTAB_SEARCH_BOX from '../../search/search-box';
 import { createSearchFocusPress } from '../../search/focus-press';
@@ -95,15 +94,8 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   const { bookmarkCards, bookmarkParts } = deps.bookmarkStore;
   const { closeShortcutDialog } = deps.shortcutStore;
   const {
-    closeFeedbackPopover,
-    getFeedbackControl,
-    getFeedbackLinks,
-    getFeedbackWebLocale,
     getOpenDisposition,
-    isFeedbackPopoverOpen,
     navigateToQuery,
-    openCommunityQrDialog,
-    openFeedbackExternalUrl,
     searchEngine
   } = deps.navigation;
   const { closeBookmarkCascadeMenu, isFolderColorPickerOpen } = deps.bookmarkMenus;
@@ -164,7 +156,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     attachFaviconData,
     attachFaviconWithFallbacks,
     getScopedThemeMode,
-    notices,
     preloadIcon,
     refreshThemeAwareFavicons,
     setFaviconSrcWithAnimation,
@@ -174,7 +165,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   const {
     applyNewtabShortcutsVisibility,
     initialNewtabInputAutoFocusReadyTask,
-    newtabEntryAnimationReadyPromise,
     setSuggestionsVisible,
     syncSearchModeMenuResultOffset,
     updateBookmarkSectionPosition,
@@ -183,13 +173,11 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   const { applyNewtabTopContentVisibility } = deps.topContent;
   const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
   const {
-    bottomDock,
     markRecentDataDirty,
     scheduleBookmarkReloadIfVisible,
     scheduleRecentReloadIfVisible
   } = deps.sectionViews;
 
-  const pageSearchParams = new URLSearchParams(window.location.search || '');
   const suggestionItems: SuggestionElement[] = [];
   const imeKeyGuard = LumnoImeKeyGuard.createImeKeyGuard();
   const searchInputHistoryController =
@@ -312,7 +300,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     t,
     warmIconCache,
     setSuggestionsVisible,
-    openCommunityQrDialog
   });
 
   const { submitSearchQuery } = createSearchSubmit({
@@ -336,7 +323,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     getNextThemeMode,
     setVisibleThemeMode,
     webAppearance,
-    openCommunityQrDialog,
     navigateToQuery,
     searchBox,
     appliedTheme
@@ -399,7 +385,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     closeRecentContextMenu,
     closeShortcutDialog,
     closeWallpaperPanel: wallpaperRuntime.closePanel,
-    closeFeedbackPopover,
     hideTopActionTooltip,
     hideShortcutTooltip,
     hideCursorTooltip,
@@ -497,50 +482,18 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   });
 
   const {
-    maybeShowFileAccessNotice,
-    createNewtabGraphicsNoticeController,
-    createNewtabEngagementNoticeController,
-    helpCenterAskHintSettled,
-    dismissHelpCenterAskHint,
-    dismissWebdavFeatureHint
-  } = NEWTAB_PAGE_NOTICES.createPageNotices({
-    openCommunityQrDialog,
-    getFeedbackLinks,
-    notices,
-    searchBox,
-    modeActions,
-    locale,
-    pageSearchParams,
-    bottomDock,
-    t,
-    getOpenDisposition,
-    getFeedbackWebLocale,
-    isFeedbackPopoverOpen,
-    openFeedbackExternalUrl,
-    newtabEntryAnimationReadyPromise,
-    root,
-    siteSearchCatalog
-  });
-
-  const {
     followNewtabActionButtonVisibility
   } = NEWTAB_SEARCH_BOX_CONTROLS.createSearchBoxControls({
     getWallpaperControl: wallpaperRuntime.getControlElement,
-    getFeedbackControl,
-    notices,
     searchBox,
     searchMode,
     settings,
     locale,
-    dismissHelpCenterAskHint,
     rightIcon,
     formatMessage,
-    dismissWebdavFeatureHint,
-    helpCenterAskHintSettled,
     t,
     getOpenDisposition,
     searchInput,
-    closeFeedbackPopover,
     closeWallpaperPanel: wallpaperRuntime.closePanel
   });
 
@@ -614,12 +567,9 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   });
 
   return {
-    createNewtabEngagementNoticeController,
-    createNewtabGraphicsNoticeController,
     followNewtabActionButtonVisibility,
     followPageModes,
     inputParts,
-    maybeShowFileAccessNotice,
     numberShortcutOptions,
     suggestionItems,
     tabKey

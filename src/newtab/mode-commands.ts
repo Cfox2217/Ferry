@@ -33,7 +33,6 @@ interface ModeCommandsDeps {
   closeRecentContextMenu(): void;
   closeShortcutDialog(): void;
   closeWallpaperPanel(): void;
-  closeFeedbackPopover(): void;
   hideTopActionTooltip(): void;
   hideShortcutTooltip(): void;
   hideCursorTooltip(): void;
@@ -68,7 +67,6 @@ function createModeCommands(deps: ModeCommandsDeps) {
     closeRecentContextMenu,
     closeShortcutDialog,
     closeWallpaperPanel,
-    closeFeedbackPopover,
     hideTopActionTooltip,
     hideShortcutTooltip,
     hideCursorTooltip,
@@ -157,7 +155,6 @@ function createModeCommands(deps: ModeCommandsDeps) {
       closeShortcutContextMenu();
       closeShortcutDialog();
       closeWallpaperPanel();
-      closeFeedbackPopover();
       hideTopActionTooltip();
       hideShortcutTooltip();
       hideCursorTooltip();

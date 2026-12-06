@@ -1,6 +1,6 @@
 // The page's theme: the system scheme, the language and theme applied to
 // the page, the tints of cards and tiles, the favicon images and their
-// fallbacks, and the notices redrawn in a new language.
+// fallbacks.
 import * as NEWTAB_APPEARANCE_MODES from '../../appearance-modes';
 import * as NEWTAB_CARD_THEMES from '../../theme/card-themes';
 import { buildFallbackThemeForHost, defaultAccentColor } from '../../../shared/favicon/favicon-theme';
@@ -9,7 +9,6 @@ import { normalizeHost } from '../../../domain/favicon/brand-accents';
 import { getReadableTextColor, mixColor, parseCssColor, rgbToCss, rgbToCssAlpha, rgbToCssParts } from '../../../domain/color';
 import * as NEWTAB_PAGE_FAVICONS from '../../theme/page-favicons';
 import * as NEWTAB_SYSTEM_THEME from '../../theme/system-theme';
-import { PageNoticeControllers } from '../../notice-controllers';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
 import type { BookmarkStorePart } from '../stores/bookmark-store';
@@ -48,7 +47,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     shouldBlockFaviconForHost
   } = deps.shell;
   const { bookmarkParts } = deps.bookmarkStore;
-  const { updateFeedbackLanguageStrings } = deps.navigation;
   const { syncBookmarkTopbarSurfaceAppearance } = deps.bookmarkMenus;
   const {
     buildThemeFromAccent,
@@ -71,8 +69,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
   } = deps.searchCore;
   const { recentPointer } = deps.recentCore;
 
-  // The page's notices and feature hints, mounted by the parts that make them.
-  const notices = new PageNoticeControllers();
   const {
     mediaQuery,
     resolveTheme,
@@ -120,7 +116,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     faviconParts,
     bookmarkParts,
     appliedTheme,
-    notices,
     searchBox,
     modeActions,
     searchResults,
@@ -130,7 +125,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     locale,
     settings,
     t,
-    updateFeedbackLanguageStrings,
     resolveTheme,
     addMediaQueryChangeListener,
     mediaQuery,
@@ -188,7 +182,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     getScopedThemeMode,
     getSelectedThemeMode,
     getThemeScope,
-    notices,
     preloadIcon,
     refreshThemeAwareFavicons,
     scheduleThemeAwareFaviconRescue,

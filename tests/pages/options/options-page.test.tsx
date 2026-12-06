@@ -210,9 +210,7 @@ describe('Options page storage wiring', () => {
       [settings.motionEffectsEnabled.key]: false
     });
     expect(toggle('_x_extension_motion_effects_toggle_2026_unique_').checked).toBe(false);
-    expect(toggle('_x_extension_update_notice_toggle_2026_unique_').checked).toBe(true);
     const synced = chrome.storage.sync.values;
-    expect(synced[settings.updateNoticeEnabled.key]).toBeUndefined();
     expect(synced[settings.simpleModeEnabled.key]).toBeUndefined();
     expect(synced[settings.motionEffectsEnabled.key]).toBe(false);
     // The bookmark sync profile card replaced the WebDAV card.

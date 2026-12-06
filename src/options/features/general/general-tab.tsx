@@ -3,7 +3,6 @@ import {
   newtabOpenInNewTab,
   overlayTabPriority,
   restrictedAction,
-  updateNoticeEnabled
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
 import { overlayOpenInCurrentTab, overlayOpenTabsDefaultVisible, overlayOpenTabsOrder } from '../../../domain/settings/overlay-panel';
@@ -15,7 +14,6 @@ import { GeneralShortcutsSection } from './shortcuts-section';
 
 // Every setting the tab shows, read with the page's other startup reads.
 export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
-  updateNoticeEnabled,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
   overlayOpenTabsOrder,

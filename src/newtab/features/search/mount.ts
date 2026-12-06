@@ -1,6 +1,6 @@
 // Puts the page together once its parts exist: the top content, the search
-// layer, the shortcuts, the notices and results in the document, the
-// wallpaper and feedback controls with their outside presses, the bookmark
+// layer, the shortcuts and results in the document, the wallpaper control
+// with its outside presses, the bookmark
 // bar and the dock, and the window events the parts follow from then on.
 import { isNode } from '../../../shared/dom-guards';
 import { adaptiveToneEvents } from '../../wallpaper/tone-requests';
@@ -30,7 +30,7 @@ interface MountPartDeps {
 }
 
 function createMountPart(ctx: PageContext, deps: MountPartDeps) {
-  const { locale, root } = ctx;
+  const { root } = ctx;
   const searchLayer = ctx.structure.searchLayer;
   const shortcutSection = ctx.structure.shortcut.section;
   const suggestionsContainer = ctx.structure.suggestions.container;
@@ -39,9 +39,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   const topContentContainer = ctx.structure.topContent;
   const { dismissStack } = deps.shell;
   const { bookmarkParts } = deps.bookmarkStore;
-  const { closeFeedbackPopover, createFeedbackControls, isFeedbackPopoverOpen } = deps.navigation;
   const { positionBookmarkCascadeLevels } = deps.bookmarkMenus;
-  const { notices } = deps.theme;
   const {
     applyNewtabTopContentVisibility,
     quoteRuntime,
@@ -51,27 +49,12 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   const { wallpaperRuntime } = deps.wallpaper;
   const { finishBookmarkDrag, finishShortcutDrag } = deps.drags;
   const { bottomDockRuntime, handleRecentVisibilityChange } = deps.sectionViews;
-  const {
-    createNewtabEngagementNoticeController,
-    createNewtabGraphicsNoticeController,
-    inputParts
-  } = deps.searchUi;
+  const { inputParts } = deps.searchUi;
 
   renderNewtabTopContent(!shouldSkipNewtabEntryMotion());
   applyNewtabTopContentVisibility();
 
   wallpaperRuntime.createControls();
-  const feedbackControl = createFeedbackControls();
-  document.addEventListener('pointerdown', function(event) {
-    if (!isFeedbackPopoverOpen()) {
-      return;
-    }
-    const target = isNode(event.target) ? event.target : null;
-    if (target === feedbackControl || feedbackControl.contains(target)) {
-      return;
-    }
-    closeFeedbackPopover();
-  }, true);
   document.addEventListener('pointerdown', function(event) {
     if (!wallpaperRuntime.isPanelOpen()) {
       return;
@@ -96,45 +79,11 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   document.body.insertBefore(topContentContainer, root);
   searchLayer.appendChild(inputParts.container);
   root.appendChild(searchLayer);
-  const newtabUpdateNoticeAnchor = root.nextSibling;
-  document.body.insertBefore(shortcutSection, newtabUpdateNoticeAnchor);
-  const updateNotice = notices.update;
-  if (updateNotice && updateNotice.element) {
-    document.body.insertBefore(updateNotice.element, newtabUpdateNoticeAnchor);
-    if (typeof updateNotice.recordExposure === 'function') {
-      updateNotice.recordExposure();
-    }
-  }
-  document.body.insertBefore(suggestionsSurface, newtabUpdateNoticeAnchor);
-  document.body.insertBefore(suggestionsOutline, newtabUpdateNoticeAnchor);
-  document.body.insertBefore(suggestionsContainer, newtabUpdateNoticeAnchor);
-  // 等首轮语言解析完成后再创建，避免默认文案在新标签页首帧短暂闪现。
-  Promise.all([
-    locale.ready,
-    updateNotice && updateNotice.ready ? updateNotice.ready : Promise.resolve(false)
-  ]).then(() => {
-    if (notices.engagement) {
-      return;
-    }
-    const noticeAnchor = suggestionsSurface.parentNode === document.body
-      ? suggestionsSurface
-      : newtabUpdateNoticeAnchor;
-    const graphicsNotice = createNewtabGraphicsNoticeController();
-    notices.mountGraphics(graphicsNotice);
-    if (graphicsNotice && graphicsNotice.element) {
-      document.body.insertBefore(graphicsNotice.element, noticeAnchor);
-    }
-    const engagementNotice = createNewtabEngagementNoticeController();
-    notices.mountEngagement(engagementNotice);
-    if (!engagementNotice || !engagementNotice.element) {
-      return;
-    }
-    document.body.insertBefore(engagementNotice.element, noticeAnchor);
-    if (String(inputParts.input.value || '').trim() &&
-        typeof engagementNotice.recordMeaningfulUse === 'function') {
-      engagementNotice.recordMeaningfulUse();
-    }
-  });
+  const newtabAnchor = root.nextSibling;
+  document.body.insertBefore(shortcutSection, newtabAnchor);
+  document.body.insertBefore(suggestionsSurface, newtabAnchor);
+  document.body.insertBefore(suggestionsOutline, newtabAnchor);
+  document.body.insertBefore(suggestionsContainer, newtabAnchor);
   if (bookmarkParts.topbar) {
     bookmarkParts.topbar.mount(document.body);
   }
@@ -144,7 +93,6 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   if (wallpaperControl) {
     document.body.appendChild(wallpaperControl);
   }
-  document.body.appendChild(feedbackControl);
 
   window.addEventListener('blur', () => {
     finishShortcutDrag(null, { cancel: true });

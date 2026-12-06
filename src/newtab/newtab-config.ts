@@ -87,7 +87,6 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.newtabSearchWidth.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
   LumnoSettings.newtabQuotePrefs.key,
-  LumnoSettings.newtabFeedbackButtonVisible.key,
   LumnoSettings.newtabAppearanceButtonVisible.key,
   LumnoSettings.newtabGlassStyle.key,
   LumnoSettings.newtabGlassAdaptive.key,

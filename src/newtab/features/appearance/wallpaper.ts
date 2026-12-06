@@ -36,7 +36,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
   const { appliedTheme, beginToast, hideTopActionTooltip, showToast, showTopActionTooltip } = deps.shell;
   const { bookmarkParts } = deps.bookmarkStore;
   const { shortcutGroupHeaders, shortcutTiles } = deps.shortcutStore;
-  const { getFeedbackButton } = deps.navigation;
   const {
     bookmarkTopbarStorageKeys,
     getBookmarkTopbarLayout,
@@ -130,7 +129,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     recentHeader: pageStructureRuntime.recent.header,
     bottomDockParts,
     getEffectiveBookmarkTopbarSurfaceMode,
-    getFeedbackButton
   });
   const {
     wallpaperRuntime,

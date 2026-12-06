@@ -79,7 +79,6 @@ function startNewtab(): void {
     // The wallpaper leads: content enters once its tones are on the controls.
     waitForWallpaperTone: () => appearance.wallpaperRuntime.waitForInitialWallpaperTone(),
     markReady: () => {
-      search.maybeShowFileAccessNotice();
       appearance.markNewtabReady();
     }
   });

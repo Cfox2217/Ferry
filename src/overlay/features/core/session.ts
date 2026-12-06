@@ -8,10 +8,8 @@ import * as LumnoImeKeyGuard from '../../../domain/search/ime-key-guard';
 import * as SUGGESTION_INPUT_PREVIEW from '../../../domain/search/suggestion-input-preview';
 import * as SETTINGS from '../../../domain/settings';
 import * as LumnoOverlayLifecycle from '../../dom/lifecycle';
-import * as OVERLAY_NOTICES from '../../notices';
 import * as PANEL_ENTRY_MOTION from '../../panel/entry-motion';
 import * as PANEL_PAGE_GUARDS from '../../dom/page-guards';
-import { OverlayNotices } from '../../panel/overlay-notices';
 import { LastRender } from '../../panel/last-render';
 import { OverlayThemeMode } from '../../panel/overlay-theme-mode';
 import * as PANEL_TAB_MATCHING from '../../panel/tab-matching';
@@ -25,7 +23,6 @@ function createSessionPart(ctx: OverlayContext) {
 
   const shouldIgnoreTabZoomCompensation = OVERLAY_CONTEXT.isLocalFileLikeUrl(openOptions.currentTabUrl);
   // The session's parts that hold what it shows and lists.
-  const notices = new OverlayNotices();
   // The toast, drawn once the panel mounts its element.
   const overlayToast = new OverlayToast();
   const lastRender = new LastRender();
@@ -50,13 +47,6 @@ function createSessionPart(ctx: OverlayContext) {
     window
   });
 
-  const overlayNoticeLayer = OVERLAY_NOTICES.createNoticeLayer(window, {
-    getUpdateNotice: () => notices.update,
-    getGraphicsNotice: () => notices.graphics,
-    getEngagementNotice: () => notices.engagement,
-    getSizePreset: () => getOverlaySizePreset(settings.get(overlaySizeMode)),
-    decorate: applyNoTranslateDeep
-  });
   const overlayViewportSizeSync = LumnoOverlayLifecycle.createViewportSizeSync(window, {
     getSizePreset: () => getOverlaySizePreset(settings.get(overlaySizeMode)),
     getRequestedTabZoomFactor: () => openOptions.tabZoomFactor,
@@ -114,10 +104,8 @@ function createSessionPart(ctx: OverlayContext) {
     imeKeyGuard,
     isCurrentOverlayTabUrl,
     lastRender,
-    notices,
     overlayFrameTracker,
     overlayMediaQuery,
-    overlayNoticeLayer,
     overlayThemeChoice,
     overlayToast,
     overlayViewportSizeSync,

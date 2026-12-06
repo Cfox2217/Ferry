@@ -77,10 +77,6 @@ function createPagePreferences(deps: PagePreferencesDeps) {
     SettingsStorage.cacheNewtabInputAutoFocusEnabled(value);
   }
 
-  function normalizeNewtabFeedbackButtonVisible(value: unknown) {
-    return SETTINGS.newtabFeedbackButtonVisible.parse(value);
-  }
-
   function normalizeNewtabAppearanceButtonVisible(value: unknown) {
     return SETTINGS.newtabAppearanceButtonVisible.parse(value);
   }
@@ -139,7 +135,6 @@ function createPagePreferences(deps: PagePreferencesDeps) {
     normalizeNewtabShortcutGap,
     inferNewtabShortcutColumnsFromWidth,
     normalizeNewtabInputAutoFocusEnabled,
-    normalizeNewtabFeedbackButtonVisible,
     normalizeNewtabAppearanceButtonVisible,
     setNewtabShortcutsVisible,
     setNewtabShortcutAddVisible,

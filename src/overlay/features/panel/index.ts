@@ -36,9 +36,7 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     clearOverlayEnterAnimationFrames,
     clearOverlayPanelEnterCleanup,
     defaultTheme,
-    notices,
     overlayMediaQuery,
-    overlayNoticeLayer,
     overlayThemeChoice,
     overlayViewportSizeSync,
     pauseOverlayAntiTranslateObserverForScroll,
@@ -113,11 +111,9 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     closeOverlayWithMotion,
     destroyExistingOverlaySession
   } = PANEL_PANEL_SESSION.createPanelSession({
-    notices,
     elements,
     loadingSessionTrackingActive: openOptions.loadingSessionTracked,
     overlayViewportSizeSync,
-    overlayNoticeLayer,
     overlaySessionCleanups,
     settings,
     pauseOverlayAntiTranslateObserverForScroll,

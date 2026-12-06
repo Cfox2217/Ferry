@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseCss, parsePageCss, readRepoFile, readStylesheet, type CssCondition, type ParsedCss } from '../../fakes/css';
+import { parseCss, parsePageCss, readStylesheet, type CssCondition, type ParsedCss } from '../../fakes/css';
 
 // New Tab's entrance as its stylesheets ship it: the page's own layers and
 // controls, the shared search entry it opts into, and its feature hints.
 
 const newtabCss = parsePageCss('newtab.html');
 const searchInputCss = parseCss(readStylesheet('src/shared/search/search-input.css'));
-const featureHintsCss = parseCss(readRepoFile('src/shared/ui/feature-hints.css'));
 
 function expectRule(selector: string, expected: Record<string, string | RegExp>, condition?: CssCondition, sheet: ParsedCss = newtabCss): void {
   const found = sheet.rule(selector, condition);
@@ -98,19 +97,3 @@ describe('the shared search entry on New Tab', () => {
   });
 });
 
-describe('New Tab feature hints during the entrance', () => {
-  it('keep only their fixed positioning transform', () => {
-    [
-      ['.x-lumno-feature-hint--newtab-wallpaper', 'translateY(-50%)'],
-      ['.x-lumno-feature-hint--newtab-ai-quick-jump', 'translateX(-50%)'],
-      ['.x-lumno-feature-hint--newtab-tab-switcher', ''],
-      ['.x-lumno-feature-hint--newtab-webdav-sync', ''],
-      ['.x-lumno-feature-hint--update-notice-newtab', '']
-    ].forEach(([selector, positioning]) => {
-      const found = featureHintsCss.rule(selector, '*');
-      expect(found, selector).not.toBeNull();
-      const transforms = found ? found.names().flatMap((name) => (found.get(name) || '').match(/translate(?:X|Y)?\([^)]*\)/g) || []) : [];
-      expect(transforms, selector).toEqual(positioning ? [positioning] : []);
-    });
-  });
-});

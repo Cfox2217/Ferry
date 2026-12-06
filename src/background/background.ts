@@ -12,7 +12,6 @@ import * as LumnoBookmarkFolderBindings from '../platform/bookmark-folder-bindin
 import '../domain/site-display-name';
 import '../shared/wallpaper-local-store';
 import { createBookmarkSyncService, errorCode as bookmarkSyncErrorCode } from './bookmark-sync/service';
-import * as UPDATE_NOTICE from '../platform/update-notice';
 import { HAN_VARIANT_PAIRS } from '../domain/search/han-variants.generated';
 import { installHanVariantPairs } from '../domain/search/han-variants';
 import '../domain/search/utils/direct-navigation';
@@ -28,7 +27,6 @@ import '../domain/search/utils/navigation-matching';
 import '../domain/search/utils/site-search-providers';
 import '../domain/search/utils/site-search-matching';
 import '../shared/search/site-search-store';
-import '../domain/community-links';
 import '../domain/search/aggregate-search-store';
 import './ai-provider-submit';
 import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
@@ -39,7 +37,6 @@ import '../domain/progress-match';
 import '../domain/progress-history';
 import { startProgressTracking } from './worker-controllers';
 import './overlay-loading-lifecycle';
-import * as DEV_EXTENSION_STARTUP from './dev-extension-startup';
 import { refreshDefaultSearchEngineState, updateDefaultSearchEngineFromUrl } from './search/default-engine';
 import {
   clearPendingSearch,
@@ -77,8 +74,6 @@ import './overlay-loading-service';
 import './overlay-open-service';
 import { registerTabLifecycleEvents } from './tab-lifecycle-events';
 import { EXTENSION_PAGE_MESSAGE_HANDLERS } from './message-handlers/extension-page';
-import { GRAPHICS_MESSAGE_HANDLERS } from './message-handlers/graphics';
-import { refreshGraphicsProbe } from './graphics-probe';
 import { FAVICON_MESSAGE_HANDLERS } from './message-handlers/favicon';
 import { LOCALE_AND_PERMISSION_MESSAGE_HANDLERS } from './message-handlers/locale';
 import { SHORTCUT_MESSAGE_HANDLERS } from './message-handlers/shortcut';
@@ -103,18 +98,6 @@ function migrateStorageIfNeeded(keys: string[]): void {
     return;
   }
   SettingsStorage.migrateLocalSettingsToSync(chrome.storage.local, storageArea, keys);
-}
-
-function publishExtensionUpdateNotice(details: chrome.runtime.InstalledDetails): void {
-  const version = UPDATE_NOTICE.getCurrentVersionTag(chrome);
-  UPDATE_NOTICE.publishUpdateNotice({
-    chromeApi: chrome,
-    settingsStore: workerSettings,
-    fetchImpl: typeof fetch === 'function' ? fetch : null,
-    version,
-    previousVersion: details.previousVersion || '',
-    reason: 'update'
-  }).catch(warnBackgroundFailure('Failed to publish the extension update notice.'));
 }
 
 // The toolbar button opens the New Tab; there is no popup to maintain.
@@ -160,22 +143,8 @@ function restoreLocalStorageContentScriptAccess(): void {
   }
 }
 
-chrome.runtime.onInstalled.addListener((details) => {
+chrome.runtime.onInstalled.addListener(() => {
   restoreLocalStorageContentScriptAccess();
-  void refreshGraphicsProbe();
-  if (!details) {
-      return;
-  }
-  const reason = String(details.reason || '');
-  if (reason === 'install') {
-      return;
-  }
-  if (reason === 'update') {
-    const isSameVersionReload = DEV_EXTENSION_STARTUP.isSameVersionReload(details, chrome.runtime.getManifest().version);
-    if (!isSameVersionReload) {
-      publishExtensionUpdateNotice(details);
-    }
-  }
 });
 
 LumnoSettingsMigration.runSettingsMigrations(chrome)
@@ -228,7 +197,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   SITE_SEARCH_MESSAGE_HANDLERS,
   LOCALE_AND_PERMISSION_MESSAGE_HANDLERS,
   EXTENSION_PAGE_MESSAGE_HANDLERS,
-  GRAPHICS_MESSAGE_HANDLERS,
   FAVICON_MESSAGE_HANDLERS
 );
 
@@ -244,8 +212,7 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
   'runAggregateSearchQuery',
-  'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab',
-  'checkGraphicsRendering', 'openGraphicsSettings', 'getFaviconData'
+  'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab', 'getFaviconData'
 ]);
 
 const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPolicy({

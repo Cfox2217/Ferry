@@ -5,7 +5,6 @@ import type { ThemeMode } from '../domain/settings';
 import type { SiteSearchProvider } from '../domain/search/types';
 import type { Suggestion } from '../shared/react/search/suggestion-list/types';
 import type { BookmarkDisplaySettings } from './bookmarks/bookmark-display-settings';
-import type { FeedbackControlRuntime } from './feedback-control';
 import type { NewtabThemeScope, Translate } from './newtab-types';
 import type { SurfaceLocale } from '../shared/i18n/surface-locale';
 import { localeToHtmlLang } from '../domain/settings/locale';
@@ -19,7 +18,6 @@ import type { SearchResults } from '../shared/search-panel/search-results';
 import type { SearchModeActions } from '../shared/search-panel/mode-actions';
 import { pageColorScheme } from './theme/page-color-scheme';
 import type { SearchBoxParts } from './search/search-box-parts';
-import type { PageNoticeControllers } from './notice-controllers';
 import type { AppliedThemeMode } from './theme/applied-theme-mode';
 import type { BookmarkSectionParts } from './bookmarks/bookmark-section-parts';
 import type { FaviconParts } from './theme/favicon-parts';
@@ -29,7 +27,6 @@ type ResolvedTheme = 'light' | 'dark';
 
 
 interface AppearanceModesDeps extends
-  Pick<FeedbackControlRuntime, 'updateFeedbackLanguageStrings'>,
   Pick<BookmarkDisplaySettings, 'syncBookmarkTopbarSurfaceAppearance'> {
   modeActions: SearchModeActions<SiteSearchProvider>;
   searchResults: SearchResults<Suggestion>;
@@ -45,7 +42,6 @@ interface AppearanceModesDeps extends
   addMediaQueryChangeListener(queryList: MediaQueryList, listener: (event: MediaQueryListEvent) => void): boolean;
   removeMediaQueryChangeListener(queryList: MediaQueryList, listener: (event: MediaQueryListEvent) => void): void;
   searchBox: Pick<SearchBoxParts, 'inputParts' | 'modeController'>;
-  notices: Pick<PageNoticeControllers, 'updateLanguage'>;
   appliedTheme: Pick<AppliedThemeMode, 'firstApplied' | 'markApplied' | 'mode' | 'set'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   faviconParts: Pick<FaviconParts, 'view'>;
@@ -56,14 +52,12 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
     faviconParts,
     bookmarkParts,
     appliedTheme,
-    notices,
     searchBox,
     modeActions,
     searchMode,
     locale,
     settings,
     t,
-    updateFeedbackLanguageStrings,
     resolveTheme,
     syncBookmarkTopbarSurfaceAppearance,
     addMediaQueryChangeListener,
@@ -79,11 +73,9 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
     if (bookmarkParts.topbar) {
       bookmarkParts.topbar.updateLanguage(t('bookmark_view_mode_top', 'Top bookmarks bar'));
     }
-    updateFeedbackLanguageStrings();
     if (searchBox.modeController) {
       searchBox.modeController.refreshModeMenuLanguage();
     }
-    notices.updateLanguage();
     if (searchBox.inputParts && searchBox.inputParts.input) {
       if (!searchMode.site && !searchMode.local) {
         searchBox.inputParts.input.placeholder = t('search_placeholder', 'Search or enter URL…');

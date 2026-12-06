@@ -5,7 +5,6 @@ import { createDock } from '../react/dock';
 import { NEWTAB_MOBILE_FLOW_BREAKPOINT_PX } from '../newtab-config';
 import type { ViewportActivity } from '../viewport-activity';
 import type { SearchBoxParts } from '../search/search-box-parts';
-import type { PageNoticeControllers } from '../notice-controllers';
 import type { BottomDockParts } from './bottom-dock-parts';
 import { getNewtabTopOccupiedInsetPx } from '../dom/top-inset';
 
@@ -20,7 +19,6 @@ interface BottomDockRuntimeDeps {
   searchBox: Pick<SearchBoxParts, 'inputParts'>;
   suggestionsContainer: HTMLElement;
   searchLayer: HTMLElement;
-  notices: Pick<PageNoticeControllers, 'engagement' | 'update'>;
   quoteRuntime: { element: HTMLElement | null };
   shortcutSection: HTMLElement;
   recentSection: HTMLElement;
@@ -44,7 +42,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
     shouldAnimateNewtabLayoutShift,
     applyNewtabWidthMode,
     viewport,
-    notices,
     bottomDockParts
   } = deps;
 
@@ -108,11 +105,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       { key: 'search', element: root },
       { key: 'shortcuts', element: shortcutSection },
       { key: 'quote', element: quoteRuntime.element },
-      { key: 'updateNotice', element: notices.update && notices.update.element },
-      {
-        key: 'engagementNotice',
-        element: notices.engagement && notices.engagement.element
-      },
       { key: 'bookmarks', element: bookmarkSection, mover: bottomDock },
       { key: 'recent', element: recentSection, mover: bottomDock }
     ],

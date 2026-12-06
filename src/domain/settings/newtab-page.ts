@@ -118,14 +118,6 @@ function hidesNewtabPersonalSections(settings: { get<T>(setting: Setting<T>): T 
   return settings.get(newtabZenMode) || settings.get(newtabPresentationMode);
 }
 
-const newtabFeedbackButtonVisible = defineSetting({
-  key: '_x_extension_newtab_feedback_button_visible_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  // The feedback button is not part of the pure New Tab.
-  schema: flag(false)
-});
-
 const newtabAppearanceButtonVisible = defineSetting({
   key: '_x_extension_newtab_appearance_button_visible_2026_unique_',
   area: 'preferences',
@@ -201,7 +193,6 @@ export {
   NEWTAB_SEARCH_WIDTH_MAX,
   NEWTAB_SEARCH_WIDTH_MIN,
   newtabAppearanceButtonVisible,
-  newtabFeedbackButtonVisible,
   newtabGlassAdaptive,
   newtabGlassStyle,
   newtabInputAutoFocusEnabled,

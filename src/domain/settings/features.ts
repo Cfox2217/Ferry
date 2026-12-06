@@ -1,39 +1,6 @@
-// The features the worker and content scripts run, and the state each keeps:
-// the tab switcher, pinned tab recovery, and the update and engagement
-// notices.
+// The worker and content scripts' session state and the release-page marker.
 import { defineSetting, defineSettingFamily } from './define';
-import { custom, flag, isRecord, opaque } from './schema';
-
-// Whether the browser draws with the GPU. 'software' when neither WebGL nor
-// WebGPU reaches a GPU: graphics acceleration is off, or the browser blocks
-// this GPU or driver. Anything the probe cannot be sure of is 'unknown',
-// which suggests nothing.
-type GraphicsRendering = 'hardware' | 'software' | 'unknown';
-
-interface GraphicsProbe {
-  rendering: GraphicsRendering;
-  checkedAt: number;
-}
-
-function normalizeGraphicsRendering(value: unknown): GraphicsRendering {
-  return value === 'hardware' || value === 'software' ? value : 'unknown';
-}
-
-function normalizeGraphicsProbe(value: unknown): GraphicsProbe {
-  const source = isRecord(value) ? value : {};
-  return {
-    rendering: normalizeGraphicsRendering(source.rendering),
-    checkedAt: Math.max(0, Number(source.checkedAt) || 0)
-  };
-}
-
-// The worker's last answer to whether the browser draws with the GPU. It
-// belongs to this computer, so it never syncs.
-const graphicsProbe = defineSetting({
-  key: '_x_lumno_graphics_probe_2026_unique_',
-  area: 'device',
-  schema: custom(normalizeGraphicsProbe)
-});
+import { opaque } from './schema';
 
 // The worker's record of each tab's top frame navigation and of the search
 // overlay loading in it, so a restarted worker can finish what it started.
@@ -58,27 +25,6 @@ const fallbackShortcut = defineSetting({
   schema: opaque()
 });
 
-const updateNoticeEnabled = defineSetting({
-  key: '_x_extension_update_notice_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
-});
-
-// The update the notice announces, and which surfaces have shown it.
-const updateNoticeState = defineSetting({
-  key: '_x_lumno_update_notice_2026_unique_',
-  area: 'preferences',
-  schema: opaque()
-});
-
-// How many times each release's notice was shown, by version.
-const updateNoticeDisplayCount = defineSettingFamily({
-  prefix: '_x_lumno_update_notice_display_count_2026_',
-  area: 'preferences',
-  schema: opaque()
-});
-
 // When the release page last opened after an update.
 const releasePageOpened = defineSetting({
   key: '_x_lumno_release_page_opened_2026_unique_',
@@ -86,48 +32,9 @@ const releasePageOpened = defineSetting({
   schema: opaque()
 });
 
-// When the review and community notice showed and how it was answered.
-const engagementNoticeState = defineSetting({
-  key: '_x_lumno_engagement_notice_state_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
-// Feature hints the user closed, by hint id and version. The first family
-// keeps its old prefix (dismissals written by earlier versions) but now
-// lives on this device: settings no longer sync.
-const featureHintDismissedEverywhere = defineSettingFamily({
-  prefix: '_x_lumno_feature_hint_sync_dismissed_2026_',
-  area: 'device',
-  schema: flag(false)
-});
-
-const featureHintDismissedOnDevice = defineSettingFamily({
-  prefix: '_x_lumno_feature_hint_local_dismissed_2026_',
-  area: 'device',
-  schema: flag(false)
-});
-
-const featureHintDismissedThisSession = defineSettingFamily({
-  prefix: '_x_lumno_feature_hint_session_dismissed_2026_',
-  area: 'session',
-  schema: flag(false)
-});
-
 export {
-  engagementNoticeState,
   fallbackShortcut,
-  featureHintDismissedEverywhere,
-  featureHintDismissedOnDevice,
-  featureHintDismissedThisSession,
-  graphicsProbe,
-  normalizeGraphicsProbe,
-  normalizeGraphicsRendering,
   overlayLoadingRecord,
   overlayNavigationState,
   releasePageOpened,
-  updateNoticeDisplayCount,
-  updateNoticeEnabled,
-  updateNoticeState
 };
-export type { GraphicsProbe, GraphicsRendering };

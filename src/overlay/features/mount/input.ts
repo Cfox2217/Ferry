@@ -12,7 +12,6 @@ import * as SUGGESTION_NAVIGATION from '../../../shared/search/suggestion-naviga
 import * as LumnoCursorTooltip from '../../../shared/ui/cursor-tooltip';
 import * as LumnoTooltip from '../../../shared/ui/tooltip';
 import * as OVERLAY_KEYBOARD from '../../keyboard';
-import * as PANEL_PANEL_NOTICES from '../../panel/panel-notices';
 import * as PANEL_SETTINGS_SYNC from '../../panel/settings-sync';
 import * as PANEL_ROW_ACTIONS from '../../panel/row-actions';
 import * as LumnoMessaging from '../../../platform/messaging';
@@ -50,8 +49,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     defaultTheme,
     filterTabsForOverlay,
     imeKeyGuard,
-    notices,
-    overlayNoticeLayer,
     overlayThemeChoice,
     overlayToast,
     overlayViewportSizeSync,
@@ -78,7 +75,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     faviconRuntime,
     finishOverlayResultActivation,
     getImmediateThemeForSuggestion,
-    getOpenDisposition,
     getOverlayFaviconUrlResolver,
     getOverlayMountHost,
     getPageRenderableProviderIcon,
@@ -230,17 +226,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   }));
   applyOverlayInputExtensionIsolation(inputParts.input);
   const rightIcon = inputParts.rightIcon;
-
-  PANEL_PANEL_NOTICES.createPanelNotices({
-    openOverlayCommunityQrDialog,
-    notices,
-    elements,
-    portals: overlayMount.portals,
-    removeOverlay,
-    t,
-    getOpenDisposition,
-    locale
-  });
 
   PANEL_ROW_ACTIONS.createRowActions({
     rowEvents,
@@ -431,7 +416,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     overlayTabs,
     elements,
     overlayViewportSizeSync,
-    overlayNoticeLayer,
     settings,
     modeActions,
     searchResults,
