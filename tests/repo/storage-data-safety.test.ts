@@ -4,6 +4,7 @@ import { BROWSER_SYNC_KEYS } from '../../src/domain/settings';
 import { planSettingsMigrations } from '../../src/domain/settings/migrations';
 import {
   LANGUAGE_MESSAGES_KEY,
+  LANGUAGE_SETTING_KEY,
   LEGACY_SITE_SEARCH_ICON_KEYS,
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
@@ -63,6 +64,7 @@ describe('stored data safety', () => {
 
     expect(patch.sync.remove.slice().sort()).toEqual([
       LANGUAGE_MESSAGES_KEY,
+      LANGUAGE_SETTING_KEY,
       ...REMOVED_AI_SYNC_KEYS,
       ...REMOVED_BOOKMARK_BAR_KEYS,
       ...REMOVED_OVERLAY_FONT_KEYS,
@@ -81,6 +83,7 @@ describe('stored data safety', () => {
     ].sort());
     expect(patch.local.remove.slice().sort()).toEqual([
       LANGUAGE_MESSAGES_KEY,
+      LANGUAGE_SETTING_KEY,
       ...REMOVED_AI_LOCAL_KEYS,
       ...LEGACY_SITE_SEARCH_ICON_KEYS,
       NEWTAB_GLASS_THEME_KEY,

@@ -112,6 +112,7 @@ describe('settings registry', () => {
       '_x_extension_bookmark_view_mode_2026_unique_',
       '_x_extension_fallback_hotkey_2024_unique_',
       '_x_extension_favicon_request_blacklist_2026_unique_',
+      '_x_extension_language_2024_unique_',
       '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
       '_x_extension_motion_effects_enabled_2026_unique_',
       '_x_extension_newtab_appearance_button_visible_2026_unique_',

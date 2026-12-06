@@ -1,6 +1,5 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { language } from '../../../src/domain/settings';
 import { createBrowserFake } from '../../fakes/browser';
 import { getElement } from '../../fakes/dom';
 import { bootReadyNewtab, settle, waitFor } from './boot';
@@ -17,7 +16,7 @@ class FakeVisualViewport extends EventTarget {
   scale = 1;
 }
 
-const SYNC = { [language.key]: 'en' };
+const SYNC = {};
 
 describe('New Tab and the visual viewport', () => {
   it('moves its top inset with the visual viewport, but not with a pinch zoom', async () => {

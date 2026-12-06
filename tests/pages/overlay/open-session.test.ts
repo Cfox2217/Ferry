@@ -8,7 +8,6 @@ import { required } from '../../fakes/dom';
 
 const OPEN_TABS_VISIBLE_KEY = '_x_extension_overlay_open_tabs_default_visible_2026_unique_';
 const FIRST_OPEN_KEYS = [
-  '_x_extension_language_2024_unique_',
   '_x_extension_theme_mode_2024_unique_',
   '_x_extension_overlay_size_mode_2026_unique_',
   OPEN_TABS_VISIBLE_KEY

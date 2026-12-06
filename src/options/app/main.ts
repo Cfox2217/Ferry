@@ -46,7 +46,7 @@ function createFeedback(portals: PortalHost): PageFeedback {
 // The page's owners and the context every view reads them from.
 function createPage(portals: PortalHost, host: HTMLElement) {
   const settingsStore = getContextSettingsStore(chrome, window);
-  const locale = new SurfaceLocale(settingsStore, loadExtensionLocaleMessages);
+  const locale = new SurfaceLocale(loadExtensionLocaleMessages);
   const feedback = createFeedback(portals);
   const showLoadError = (what: string) => (error: unknown) => {
     console.warn(`[Lumno] Could not load ${what}.`, error);
@@ -81,10 +81,7 @@ function follow(page: OptionsPage, navigation: OptionsNavigation): void {
   const { commands } = page;
   navigation.start();
   page.pageTheme.start();
-  page.locale.follow();
-  page.locale.store.subscribe(() => {
-    document.documentElement.lang = SETTINGS.localeToHtmlLang(page.locale.store.getSnapshot().locale);
-  });
+  document.documentElement.lang = SETTINGS.localeToHtmlLang(page.locale.store.getSnapshot().locale);
   commands.follow(window, document);
   page.bindTooltips();
 }
@@ -98,7 +95,6 @@ function start(host: HTMLElement): void {
   markReadyOnceRead(page.settingsStore.include([
     ...GENERAL_TAB_SETTINGS,
     ...APPEARANCE_TAB_SETTINGS,
-    SETTINGS.language,
     SETTINGS.themeMode
   ]), document, window, startedAt);
 }

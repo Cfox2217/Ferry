@@ -1,7 +1,6 @@
-// The Options page's one React root: the tabs row with the version badge,
-// and the settings panel with every tab, the open one shown. The panel
-// draws in the page theme; the tabs row stays pinned and the panel animates
-// its height once both are drawn.
+// The Options page's one React root: the tabs row and the settings panel with
+// every tab, the open one shown. The panel draws in the page theme; the tabs
+// row stays pinned and the panel animates its height once both are drawn.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useStore } from '../../shared/react/use-store';
 import { followStickyTabs } from '../dom/sticky-tabs';
@@ -27,18 +26,6 @@ const TABS: ReadonlyArray<[SettingsTabKey, () => ReactNode]> = [
   ['account', () => <BookmarkSyncTab />],
   ['appearance', () => <AppearanceTab />]
 ];
-
-// The extension's version.
-function VersionBadge() {
-  return (
-    <span
-      className="_x_extension_settings_version_badge_2024_unique_"
-      id="_x_extension_settings_version_2024_unique_"
-    >
-      {`v${chrome.runtime.getManifest().version || ''}`}
-    </span>
-  );
-}
 
 function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 'page'>) {
   const { pageTheme } = useOptionsPage();
@@ -69,7 +56,6 @@ function OptionsLayout({ navigation, panelMotion, host }: Omit<OptionsAppProps, 
             <SettingsNavigation model={{ activeKey: activeTab, items: getTabItems(getMessage) }} onSelect={(key) => navigation.select(key)} />
           </div>
         </div>
-        <VersionBadge />
         <span aria-hidden="true" className="_x_extension_settings_sticky_line_2026_unique_" />
       </div>
       <div data-theme={resolved} id="_x_extension_settings_panel_2024_unique_" ref={panelRef}>

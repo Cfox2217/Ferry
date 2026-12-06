@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { createViewStore } from '../../shared/react/view-store';
-import { createOptionsTestSettings } from '../../../tests/fakes/options-settings';
 import { createSelectMenuController } from '../react/select-menu';
 import { createBookmarkContextMenu, type BookmarkContextTarget } from './bookmark-context-menu';
 import { createBookmarksRuntime } from './bookmarks-runtime';
@@ -12,7 +11,6 @@ import { createBookmarksRuntime } from './bookmarks-runtime';
 const MENU_RECT = { left: 300, top: 200, right: 460, bottom: 380, width: 160, height: 180 };
 
 function setUp() {
-  const settings = createOptionsTestSettings({ sync: {}, local: {} });
   const controller = createSelectMenuController();
   const contextMenuBookmark = createViewStore<{ id: string | null }>({ id: null });
   let shortcutRowFolderId = '1';
@@ -36,7 +34,7 @@ function setUp() {
     bookmarkContextMenuSelectController: controller,
     bookmarkParts: { cascade: null, contextMenuBookmark },
     dragSessions: { bookmark: null },
-    locale: new SurfaceLocale(settings.store, async () => ({})),
+    locale: new SurfaceLocale(async () => ({})),
     otherContextMenus: []
   });
   return {

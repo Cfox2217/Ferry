@@ -53,21 +53,6 @@
   "newtab_more_settings": {
     "message": "More settings"
   },
-  "settings_global_section_title": {
-    "message": "Global Settings"
-  },
-  "settings_language_title": {
-    "message": "Language"
-  },
-  "settings_language_search_placeholder": {
-    "message": "Search languages"
-  },
-  "settings_language_no_results": {
-    "message": "No matching languages"
-  },
-  "language_system": {
-    "message": "Follow browser language"
-  },
   "settings_newtab_section_title": {
     "message": "New Tab"
   },
@@ -357,7 +342,7 @@
     "message": "Lumno Settings"
   },
   "newtab_page_title": {
-    "message": "New Tab"
+    "message": "LumoTab"
   },
   "bookmarks_heading": {
     "message": "Bookmarks"

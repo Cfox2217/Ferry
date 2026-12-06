@@ -53,7 +53,7 @@ function renderOptionsView(view: ReactNode, options: OptionsViewOptions = {}) {
   const page: OptionsPage = {
     portals: getTestPortals(),
     settingsStore: settings.store,
-    locale: new SurfaceLocale(settings.store, loadExtensionLocaleMessages),
+    locale: new SurfaceLocale(loadExtensionLocaleMessages),
     commands: new BrowserCommands(),
     pageTheme: new PageTheme(settings.store, {
       doc: document,

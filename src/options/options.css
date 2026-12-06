@@ -461,43 +461,6 @@ body[data-theme="dark"] ._x_extension_settings_tabs_row_2024_unique_[data-stuck=
   animation: none;
   opacity: 0;
 }
-._x_extension_settings_version_badge_2024_unique_ {
-  margin-left: auto;
-  cursor: pointer;
-  margin-right: 20px;
-  appearance: none;
-  -webkit-appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 22px;
-  padding: 3px 8px;
-  box-sizing: border-box;
-  border-radius: var(--lumno-radius-pill);
-  font-family: inherit;
-  font-size: var(--lumno-font-size-xs);
-  line-height: 1;
-  font-weight: 500;
-  color: var(--panel-text);
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--lumno-duration-sm) ease;
-}
-._x_extension_settings_version_badge_2024_unique_:hover {
-  background: rgba(255, 255, 255, 0.56);
-}
-body[data-theme="dark"] ._x_extension_settings_version_badge_2024_unique_ {
-  color: #f1f5f9;
-  background: rgba(15, 23, 42, 0.32);
-  border: none;
-}
-body[data-theme="dark"] ._x_extension_settings_version_badge_2024_unique_:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
 body[data-theme="light"] ._x_extension_settings_tabs_frame_2026_unique_ {
   background: rgba(255, 255, 255, 0.25);
   border: 1px solid rgba(146, 161, 114, 0.25);
@@ -1552,9 +1515,6 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   }
   #_x_extension_settings_tabs_2024_unique_ {
     touch-action: pan-x;
-  }
-  ._x_extension_settings_version_badge_2024_unique_ {
-    display: none;
   }
   ._x_extension_theme_gallery_2026_unique_ {
     grid-template-columns: 120px;

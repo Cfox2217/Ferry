@@ -34,13 +34,6 @@ describe('Options page markup', () => {
   it('marks value pickers as toggle-button groups, not tab lists without panels', () => {
     expect(shipped.querySelector('[class*="_x_extension_inline_tabs_2024_unique_"][role="tablist"]')).toBeNull();
   });
-
-  it('marks the version as a plain label', () => {
-    const version = shipped.getElementById('_x_extension_settings_version_2024_unique_');
-    expect(version?.tagName).toBe('SPAN');
-    expect(version?.classList.contains('_x_extension_settings_version_badge_2024_unique_')).toBe(true);
-    expect([version?.getAttribute('data-tooltip'), version?.getAttribute('data-i18n-tooltip')]).toEqual([null, null]);
-  });
 });
 
 describe('Options page styles', () => {
@@ -77,12 +70,5 @@ describe('Options page styles', () => {
   it('hides a conditional setting\'s whole row, not just its control', () => {
     const hidden = rule('._x_extension_setting_row_2024_unique_[hidden]');
     expect([hidden.get('display'), hidden.priority('display')]).toEqual(['none', 'important']);
-  });
-
-  it('shows the version button as clickable, with a hover background in both themes', () => {
-    const badge = '._x_extension_settings_version_badge_2024_unique_';
-    expect(rule(badge).get('cursor')).toBe('pointer');
-    expect(rule(`${badge}:hover`).get('background')).toBe('rgba(255, 255, 255, 0.56)');
-    expect(rule(`body[data-theme="dark"] ${badge}:hover`).get('background')).toBe('rgba(255, 255, 255, 0.12)');
   });
 });

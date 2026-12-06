@@ -62,7 +62,7 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
   let mediaListenerAttached = false;
 
   function applyLanguageStrings(): void {
-    document.title = t('newtab_page_title', 'New Tab');
+    document.title = t('newtab_page_title', 'LumoTab');
     if (searchBox.modeController) {
       searchBox.modeController.refreshModeMenuLanguage();
     }

@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { language, resolveSupportedLocale } from '../../../src/domain/settings';
 import { createBrowserFake } from '../../fakes/browser';
-import { getElementById } from '../../fakes/dom';
 import { bootOptionsPage } from './boot';
 
 describe('Options startup', () => {
@@ -18,10 +16,10 @@ describe('Options startup', () => {
     expect(active?.getAttribute('data-tab')).toBe('general');
   });
 
-  it('follows the browser language for a stored one Lumno no longer ships', async () => {
-    await bootOptionsPage(createBrowserFake({ sync: { [language.key]: 'it' } }));
-    const select = getElementById('_x_extension_language_select_2024_unique_');
-    expect(select instanceof HTMLSelectElement && select.value).toBe('system');
-    expect(resolveSupportedLocale(document.documentElement.lang)).toBeTruthy();
+  it('shows the browser\'s own language', async () => {
+    const browser = createBrowserFake();
+    browser.i18n.getUILanguage = () => 'zh-CN';
+    await bootOptionsPage(browser);
+    expect(document.documentElement.lang).toBe('zh-CN');
   });
 });

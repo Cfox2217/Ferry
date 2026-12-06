@@ -6,7 +6,6 @@ import {
 import type { Setting } from '../../../domain/settings/define';
 import { overlayOpenInCurrentTab, overlayOpenTabsDefaultVisible } from '../../../domain/settings/overlay-panel';
 import { SettingRows } from '../../react/setting-rows';
-import { GeneralGlobalSection } from './global-section';
 import { GeneralNewtabSection } from './newtab-section';
 import { GeneralOverlaySection } from './overlay-section';
 import { GeneralShortcutsSection } from './shortcuts-section';
@@ -23,7 +22,6 @@ export function GeneralTab() {
   return (
     <SettingRows>
       {[
-        <GeneralGlobalSection key="global" />,
         <GeneralOverlaySection key="overlay" />,
         <GeneralNewtabSection key="newtab" />,
         <GeneralShortcutsSection key="shortcuts" />

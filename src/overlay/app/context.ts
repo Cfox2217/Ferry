@@ -28,8 +28,7 @@ interface OverlayContext {
 function createOverlayContext(requestedTabs: unknown, openContext: unknown): OverlayContext {
   const openOptions = readOverlayOpenOptions(openContext, Date.now());
   const settings = createOverlaySettings(chrome);
-  // It follows storage only once the panel mounts.
-  const locale = new SurfaceLocale(settings.store, loadExtensionLocaleMessages);
+  const locale = new SurfaceLocale(loadExtensionLocaleMessages);
   const { t, formatMessage } = locale;
   return {
     openOptions,

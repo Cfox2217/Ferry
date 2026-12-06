@@ -53,21 +53,6 @@
   "newtab_more_settings": {
     "message": "更多设置"
   },
-  "settings_global_section_title": {
-    "message": "全局设置"
-  },
-  "settings_language_title": {
-    "message": "语言"
-  },
-  "settings_language_search_placeholder": {
-    "message": "搜索语言"
-  },
-  "settings_language_no_results": {
-    "message": "没有匹配的语言"
-  },
-  "language_system": {
-    "message": "跟随浏览器语言"
-  },
   "settings_newtab_section_title": {
     "message": "新标签页"
   },
@@ -357,7 +342,7 @@
     "message": "Lumno 设置"
   },
   "newtab_page_title": {
-    "message": "新标签页"
+    "message": "LumoTab"
   },
   "bookmarks_heading": {
     "message": "书签"

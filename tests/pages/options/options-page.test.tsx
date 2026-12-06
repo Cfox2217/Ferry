@@ -244,7 +244,7 @@ describe('Options page storage wiring', () => {
     expect(twelveHour.checked).toBe(true);
   });
 
-  it('applies theme, language and aggregate search changes from other pages', async () => {
+  it('applies theme changes from other pages', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage();
     await act(async () => {
@@ -252,12 +252,6 @@ describe('Options page storage wiring', () => {
     });
     await settle();
     expect(document.body.getAttribute('data-theme')).toBe('dark');
-
-    await act(async () => {
-      chrome.storage.sync.externalSet({ [settings.language.key]: 'zh-CN' });
-    });
-    await settle();
-    expect(document.documentElement.lang).toBe('zh-CN');
   });
 
 

@@ -56,7 +56,6 @@ const NEWTAB_SEARCH_SETTINGS = [
 
 const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.themeMode.key,
-  LumnoSettings.language.key,
   LumnoSettings.newtabSearchWidth.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
   LumnoSettings.newtabGlassStyle.key,

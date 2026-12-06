@@ -14,7 +14,6 @@ const PAGES = [
 const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
   {
     themeMode: 'dark',
-    language: 'en',
     newtabThemeMode: 'dark',
     newtabGlassStyle: 'liquid',
     newtabTopContentMode: 'time',
@@ -31,7 +30,6 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
   },
   {
     themeMode: 'light',
-    language: 'zh_CN',
     newtabGlassStyle: 'frosted',
     newtabShortcutsVisible: true
   }
@@ -109,6 +107,7 @@ describe('extension pages', () => {
         expect(result.enabled, JSON.stringify(result)).toBe(false);
       }
       if (file === 'newtab.html') {
+        expect(await page.evaluate('document.title')).toBe('LumoTab');
         for (const values of rounds) {
           await page.evaluate(`Promise.all([
             chrome.storage.local.set(${JSON.stringify(values)}),

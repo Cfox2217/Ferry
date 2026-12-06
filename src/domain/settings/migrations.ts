@@ -10,6 +10,7 @@ import type { StorageItems } from '../storage-port';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
 import {
   LANGUAGE_MESSAGES_KEY,
+  LANGUAGE_SETTING_KEY,
   LEGACY_SITE_SEARCH_ICON_KEYS,
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
@@ -220,6 +221,13 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
       'the multi-level list view replaced.',
     reads: NO_READS,
     migrate: () => removeKeys({ sync: REMOVED_BOOKMARK_BAR_KEYS, local: REMOVED_BOOKMARK_BAR_KEYS })
+  },
+  {
+    version: 15,
+    summary: 'Drop the UI language choice, which the picker took away: the interface follows the ' +
+      'browser\'s own language.',
+    reads: NO_READS,
+    migrate: () => removeKeys({ sync: [LANGUAGE_SETTING_KEY], local: [LANGUAGE_SETTING_KEY] })
   }
 ]);
 

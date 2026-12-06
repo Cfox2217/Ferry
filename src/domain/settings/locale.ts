@@ -1,6 +1,5 @@
-// The UI language: the languages Lumno ships, and the stored choice.
-import { defineSetting } from './define';
-import { custom } from './schema';
+// The UI language: the languages Lumno ships, resolved from the browser's
+// own UI language.
 
 interface UiLocale {
   // The _locales folder.
@@ -10,8 +9,8 @@ interface UiLocale {
   name: string;
 }
 
-// The UI languages, in the language picker's order. `id` is the _locales
-// folder (a Chrome locale code), `name` is the language in its own words.
+// The UI languages Lumno ships: the _locales folder and the language in its
+// own words.
 const UI_LOCALE_ENTRIES: ReadonlyArray<readonly [string, string]> = [
   ['zh_CN', '简体中文'],
   ['en', 'English']
@@ -23,8 +22,8 @@ const UI_LOCALES: readonly UiLocale[] = Object.freeze(UI_LOCALE_ENTRIES.map(([id
 })));
 const UI_LOCALES_BY_ID: ReadonlyMap<string, UiLocale> = new Map(UI_LOCALES.map((entry) => [entry.id, entry]));
 
-// The _locales folder for a browser or stored language tag, or '' when
-// Lumno has no copy in that language.
+// The _locales folder for a browser language tag, or '' when Lumno has no
+// copy in that language.
 function resolveSupportedLocale(locale: unknown): string {
   const lower = String(locale || '').trim().toLowerCase().replace(/_/g, '-');
   if (!lower) {
@@ -44,7 +43,7 @@ function normalizeLocale(locale: unknown): string {
 function getUiLocale(locale: unknown): UiLocale {
   const id = normalizeLocale(locale);
   const entry = UI_LOCALES_BY_ID.get(id);
-  // normalizeLocale only returns ids of UI_LOCALES.
+  // normalizeLocale only returns ids of the UI locales.
   if (!entry) {
     throw new Error(`Unknown UI locale: ${id}`);
   }
@@ -55,21 +54,8 @@ function localeToHtmlLang(locale: unknown): string {
   return getUiLocale(locale).htmlLang;
 }
 
-// 'system' follows the browser's language; otherwise the chosen language's
-// HTML tag (zh-CN, en, ...).
-const language = defineSetting({
-  key: '_x_extension_language_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value) => {
-    const locale = resolveSupportedLocale(value);
-    return locale ? localeToHtmlLang(locale) : 'system';
-  })
-});
-
 export {
   UI_LOCALES,
-  language,
   localeToHtmlLang,
   normalizeLocale,
   resolveSupportedLocale

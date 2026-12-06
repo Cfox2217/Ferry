@@ -53,9 +53,8 @@ function createPageContext(): { ctx: PageContext; migrateLocalSettings: StartupS
   // The page's sections and the search layer, which the features draw into.
   const structure = createPageStructure({ documentObj: document });
   const localStorageArea = (chrome && chrome.storage && chrome.storage.local) ? chrome.storage.local : storageArea;
-  // The page's language; it follows the stored choice from the first read.
-  const locale = new SurfaceLocale(settings, loadNewtabLocaleMessages);
-  locale.follow();
+  // The page's language, from the browser's UI language.
+  const locale = new SurfaceLocale(loadNewtabLocaleMessages);
   const { t, formatMessage } = locale;
   return {
     ctx: { settings, preview, locale, t, formatMessage, root, structure, providerStorageRuntime, storageArea, localStorageArea },

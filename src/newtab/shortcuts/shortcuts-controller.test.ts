@@ -114,7 +114,7 @@ function createController() {
         return drag.active;
       }
     },
-    locale: { store: createStore<SurfaceLocaleState>({ mode: 'system', locale: 'en', messages: null }) },
+    locale: { store: createStore<SurfaceLocaleState>({ locale: 'en', messages: null }) },
     shortcutFavicons: createShortcutFavicons(),
     shortcutData: createShortcutData(shortcutList),
     openShortcutUrl: vi.fn()

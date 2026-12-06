@@ -4,12 +4,10 @@
 import type { StorageItems } from '../../src/domain/storage-port';
 import { bookmarkCount } from '../../src/domain/settings/bookmarks';
 import { themeMode } from '../../src/domain/settings/appearance';
-import { language } from '../../src/domain/settings/locale';
 import { LEGACY_SITE_SEARCH_ICON_KEYS, REMOVED_OVERLAY_FONT_KEYS } from '../../src/domain/settings/removed';
 
 export const SHARED_SYNC_PREFERENCES: StorageItems = Object.freeze({
   [themeMode.key]: 'dark',
-  [language.key]: 'zh_CN',
   [bookmarkCount.key]: 8
 });
 
