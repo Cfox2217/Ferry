@@ -1,9 +1,7 @@
 'use strict';
 
 // The manifest each build ships, made from manifest.json in the repository
-// (the development manifest for Chrome). The store package drops the
-// development key; the Firefox build starts from the store manifest (see
-// firefox-manifest.js and build-firefox.js).
+// (the development manifest). The store package drops the development key.
 
 const fs = require('fs');
 const path = require('path');

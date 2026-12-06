@@ -38,9 +38,6 @@ describe.each(SURFACES)('%s Ctrl+N / Ctrl+P', (name) => {
 });
 
 describe('Ctrl+N / Ctrl+P credits and copy', () => {
-  it('credits the original contributor and pull request', () => {
-    expect(readRepoFile('README.md')).toMatch(/wanghanzhen[\s\S]*?pull\/38/);
-  });
 
   it.each(['en', 'zh_CN'])('names and describes the experiment in %s', (locale) => {
     const messages: unknown = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));

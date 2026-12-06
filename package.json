@@ -31,8 +31,6 @@
     "smoke": "npm run build && vitest run --config vitest.config.ts --project e2e tests/e2e/surfaces.test.ts",
     "cleanup:browsers": "node scripts/dev/cleanup-test-browsers.js",
     "package:store": "npm run check:locales:strict && npm run build && node scripts/build/package-store.js",
-    "package:firefox": "npm run package:store && node scripts/build/build-firefox.js",
-    "lint:firefox": "npx --yes web-ext@latest lint -s dist/firefox",
     "build:static": "node scripts/build/build-static.js",
     "watch": "node scripts/build/watch.js"
   },
