@@ -7,9 +7,7 @@
 const INJECTED_APP_PATHS = Object.freeze({
   'icon-font-preload': 'build/injected/icon-font-preload.js',
   overlay: 'build/injected/overlay.js',
-  'tab-switcher': 'build/injected/tab-switcher.js',
   'page-shortcut-toast': 'build/injected/page-shortcut-toast.js',
-  'copy-url-listener': 'build/injected/copy-url-listener.js',
   'ai-prompt-submit': 'build/injected/ai-prompt-submit.js'
 });
 
@@ -34,11 +32,6 @@ interface OverlayReply {
   overlayOpen?: boolean;
 }
 
-interface TabSwitcherToggleCommand {
-  type: 'toggle';
-  context: unknown;
-}
-
 interface PageShortcutToastCommand {
   type: 'show';
   message: string;
@@ -61,13 +54,6 @@ function readOverlayCommand(value: unknown): OverlayToggleCommand | null {
     return null;
   }
   return { type: 'toggle', tabs: value.tabs, context: value.context };
-}
-
-function readTabSwitcherCommand(value: unknown): TabSwitcherToggleCommand | null {
-  if (!isRecord(value) || value.type !== 'toggle') {
-    return null;
-  }
-  return { type: 'toggle', context: value.context };
 }
 
 function readPageShortcutToastCommand(value: unknown): PageShortcutToastCommand | null {
@@ -95,7 +81,6 @@ export {
   readOverlayCommand,
   readPageShortcutToastCommand,
   readStartCommand,
-  readTabSwitcherCommand
 };
 export type {
   InjectedAppName,
@@ -103,5 +88,4 @@ export type {
   OverlayToggleCommand,
   PageShortcutToastCommand,
   StartCommand,
-  TabSwitcherToggleCommand
 };

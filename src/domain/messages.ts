@@ -174,7 +174,6 @@ interface BackgroundMessages {
   // removed: the browser's New Tab the person was on was closed.
   swapNewtabForFocus: { request: NoFields; reply: OkReply & { removed?: boolean } };
   switchToTab: { request: { tabId: number; windowId?: number | null }; reply: OkReply & { tabId?: number; windowId?: number | null } };
-  closeTabFromTabSwitcher: { request: { tabId: number }; reply: OkReply };
   notifyOverlayClosed: { request: NoFields; reply: OkReply };
   notifyTopFrameDocumentStarted: {
     request: { documentUrl: string; documentReadyState: string; observedAt: number };
@@ -186,7 +185,6 @@ interface BackgroundMessages {
   closeOtherTabsForOverlay: { request: NoFields; reply: OkReply & { closedCount?: number } };
   getShowSearchShortcut: { request: NoFields; reply: { shortcut: string } };
   getCopyCurrentUrlCommandShortcut: { request: NoFields; reply: { shortcut: string } };
-  copyCurrentPageUrl: { request: NoFields; reply: OkReply };
   triggerShowSearchFromPageHotkey: {
     request: {
       prefillCurrentUrl?: boolean;
@@ -204,7 +202,6 @@ interface BackgroundMessages {
     };
     reply: OkReply & { shortcut: string };
   };
-  notifyTabSwitcherShortcutModifierReleased: { request: { key?: string }; reply: OkReply & { committed: boolean } };
   getShortcutRules: { request: NoFields; reply: { items: ShortcutRule[] } };
   getLocaleMessages: {
     request: { locale?: string; keys?: string[] };
@@ -284,40 +281,6 @@ type BackgroundRequest<A extends BackgroundAction = BackgroundAction> = {
 
 type BackgroundReply<A extends BackgroundAction> = BackgroundMessages[A]['reply'];
 
-// '' when the tab has never been captured.
-type TabSwitcherThumbnailStatus = 'ok' | 'pending' | 'missing' | 'stale' | 'failed' | 'restricted' | '';
-
-// A tab as the tab switcher lists it.
-interface TabSwitcherItem {
-  id: number;
-  windowId: number | null;
-  url: string;
-  title: string;
-  favIconUrl: string;
-  accentRgb: ThemeRgb | null;
-  active: boolean;
-  pinned: boolean;
-  current: boolean;
-  thumbnail: string;
-  thumbnailStatus: TabSwitcherThumbnailStatus;
-  thumbnailReason: string;
-}
-
-// What the tab switcher opens with.
-interface TabSwitcherContext {
-  tabs: TabSwitcherItem[];
-  currentTabId: number;
-  selectedIndex: number;
-  // The page's zoom, which the switcher undoes to keep its size.
-  tabZoomFactor: number;
-  advanceOnExisting: boolean;
-  suppressInitialShortcutAdvance: boolean;
-  shortcut: string;
-  // Opened by the reverse command, on the oldest tab.
-  reverse: boolean;
-  source: string;
-}
-
 // What the search overlay opens with, handed to its toggle in the page.
 interface OverlayOpenContext {
   // The page's zoom, which the overlay undoes to keep its size.
@@ -340,31 +303,16 @@ interface OverlayOpenContext {
   loadingSession: OverlayLoadingSession | null;
 }
 
-interface TabSwitcherThumbnailUpdate {
-  tabId: number;
-  url: string;
-  thumbnail: string;
-  thumbnailStatus: TabSwitcherThumbnailStatus;
-  thumbnailReason: string;
-}
 
 // The request fields (besides `action`) and the reply of every message the
 // background sends to a tab's content scripts or to extension pages.
 interface PageMessages {
   // Another tab takes picture-in-picture over; the owner closes its window.
-  copyCurrentPageUrlFromCommand: { request: NoFields; reply: OkReply };
   // The keys whose release commits the switcher, sent to every tab of the window.
-  armTabSwitcherShortcutRelease: { request: { keys: string[]; commandStartedAt: number }; reply: OkReply };
   // The overlay starts opening on the tab (its top frame holds the keys
   // typed meanwhile), or did not open after all.
   armOverlayTypeAhead: { request: NoFields; reply: OkReply };
   cancelOverlayTypeAhead: { request: NoFields; reply: OkReply };
-  openTabSwitcherFromCommand: { request: { context: TabSwitcherContext }; reply: OkReply };
-  advanceOpenTabSwitcherFromCommand: { request: { offset: number }; reply: OkReply & { advanced?: boolean } };
-  commitOpenTabSwitcherFromShortcutRelease: { request: NoFields; reply: OkReply & { committed: boolean } };
-  setTabSwitcherCaptureVisibility: { request: { hidden: boolean }; reply: OkReply };
-  getOpenTabSwitcherState: { request: NoFields; reply: { ok: boolean; open: boolean } };
-  updateTabSwitcherThumbnail: { request: TabSwitcherThumbnailUpdate; reply: OkReply };
   'lumno:newtab-focus-input': { request: { source: string; tabId: number | null }; reply: OkReply };
   'lumno:newtab-refresh-sections': { request: { section: 'recent' | 'bookmarks' | 'all' | string }; reply: void };
 }
@@ -400,11 +348,7 @@ export type {
   ShortcutRule,
   SiteThemeColor,
   TabRankFields,
-  TabSwitcherContext,
   OverlayOpenContext,
-  TabSwitcherItem,
-  TabSwitcherThumbnailStatus,
-  TabSwitcherThumbnailUpdate,
   WebAppearanceMode,
   WebAppearanceState,
   WebDavOperation,

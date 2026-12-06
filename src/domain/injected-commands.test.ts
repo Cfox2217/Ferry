@@ -3,16 +3,13 @@ import {
   readOverlayCommand,
   readPageShortcutToastCommand,
   readStartCommand,
-  readTabSwitcherCommand
 } from './injected-commands';
 
 describe('injected commands', () => {
   it('reads a toggle with its untrusted tabs and context', () => {
     expect(readOverlayCommand({ type: 'toggle', tabs: [1], context: { x: 1 }, extra: true }))
       .toEqual({ type: 'toggle', tabs: [1], context: { x: 1 } });
-    expect(readTabSwitcherCommand({ type: 'toggle', context: 'raw' })).toEqual({ type: 'toggle', context: 'raw' });
     expect(readOverlayCommand({ type: 'open' })).toBeNull();
-    expect(readTabSwitcherCommand(null)).toBeNull();
   });
 
 

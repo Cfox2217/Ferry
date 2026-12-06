@@ -12,8 +12,7 @@ type SlashCommandType =
   | 'commandSettings'
   | 'modeSwitch'
   | 'webAppearanceSwitch'
-  | 'commandOpenTabs'
-  | 'commandCopyUrl';
+  | 'commandOpenTabs';
 
 interface SlashCommand {
   type: SlashCommandType;
@@ -102,11 +101,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
       type: 'commandOpenTabs',
       primary: '/tabs',
       aliases: ['/tab', '/t']
-    },
-    {
-      type: 'commandCopyUrl',
-      primary: '/copy',
-      aliases: ['/c']
     }
   ];
 
@@ -178,8 +172,6 @@ function createSlashCommands(deps: SlashCommandsDeps) {
       });
     } else if (command.type === 'commandOpenTabs') {
       titleText = t('command_tabs_title', '仅搜索已打开的标签页');
-    } else if (command.type === 'commandCopyUrl') {
-      titleText = t('command_copy_title', '复制当前页面链接');
     } else {
       titleText = t('command_newtab', '新建标签页');
     }

@@ -49,13 +49,9 @@ const ENTRIES = [
   // (src/platform/injection.ts, src/domain/injected-commands.ts)
   { name: 'icon-font-preload', kind: 'injected', source: 'src/shared/icon-font-preload.ts' },
   { name: 'overlay', kind: 'injected', source: 'src/overlay/overlay-app.ts' },
-  { name: 'tab-switcher', kind: 'injected', source: 'src/shared/tab-switcher/tab-switcher-app.ts' },
   { name: 'page-shortcut-toast', kind: 'injected', source: 'src/content/page-shortcut-toast.ts' },
-  { name: 'copy-url-listener', kind: 'injected', source: 'src/content/hotkey-listener.ts' },
   { name: 'ai-prompt-submit', kind: 'injected', source: 'src/content/ai-prompt-submit.ts' },
 
-  // Manifest content scripts
-  { name: 'shortcut-key-observer', kind: 'classic', source: 'src/content/shortcut-key-observer-entry.ts' },
 
   // Registered by the background in the page's main world
 

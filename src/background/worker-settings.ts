@@ -5,11 +5,7 @@ import {
   graphicsProbe,
   pinnedTabRecoveryEnabled,
   pinnedTabSnapshot,
-  releasePageOpened,
-  tabSwitchStats,
-  tabSwitcherCurrentWindowOnly,
-  tabSwitcherEnabled,
-  tabSwitcherThumbnails
+  releasePageOpened
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
@@ -42,10 +38,6 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   restrictedAction,
   restrictedActionAutoBrowserSettingDone,
   graphicsProbe,
-  tabSwitcherEnabled,
-  tabSwitcherCurrentWindowOnly,
-  tabSwitcherThumbnails,
-  tabSwitchStats,
   pinnedTabRecoveryEnabled,
   pinnedTabSnapshot,
   releasePageOpened,

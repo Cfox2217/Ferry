@@ -61,8 +61,6 @@ const RELEASED_BROWSER_SYNC_KEYS: readonly string[] = [
   '_x_extension_simple_mode_enabled_2026_unique_',
   '_x_extension_number_shortcut_instant_enabled_2026_unique_',
   '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
-  '_x_extension_tab_switcher_enabled_2026_unique_',
-  '_x_extension_tab_switcher_current_window_only_2026_unique_',
   '_x_extension_pinned_tab_recovery_enabled_2026_unique_',
   '_x_extension_overlay_tab_priority_2024_unique_',
   '_x_extension_newtab_wordmark_visible_2026_unique_',

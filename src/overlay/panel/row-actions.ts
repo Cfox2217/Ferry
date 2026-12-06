@@ -130,15 +130,6 @@ function createRowActions(deps: RowActionsDeps): void {
       }
       return;
     }
-    if (suggestion.type === 'commandCopyUrl') {
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'copyCurrentPageUrl' });
-      removeOverlay(elements.overlay);
-      return;
-    }
-    if (suggestion.type === 'commandDocumentPip') {
-      removeOverlay(elements.overlay);
-      return;
-    }
     if (suggestion.type === 'siteSearchPrompt' && provider) {
       modeActions.activateSiteSearch(provider);
       if (input) {

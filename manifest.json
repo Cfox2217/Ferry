@@ -12,46 +12,8 @@
         "default": "Ctrl+Shift+K",
         "mac": "Command+Shift+K"
       }
-    },
-    "show-search-prefill": {
-      "description": "__MSG_command_show_search_prefill__",
-      "suggested_key": {
-        "default": "Ctrl+Shift+L",
-        "mac": "Command+Shift+L"
-      }
-    },
-    "show-search-prefill-v": {
-      "description": "__MSG_command_show_search_prefill_v__",
-      "suggested_key": {
-        "default": "Ctrl+Shift+C",
-        "mac": "Command+Shift+C"
-      }
-    },
-    "show-tab-switcher": {
-      "description": "__MSG_command_show_tab_switcher__",
-      "suggested_key": {
-        "default": "Alt+Q",
-        "mac": "Alt+Q"
-      }
-    },
-    "show-tab-switcher-reverse": {
-      "description": "__MSG_command_show_tab_switcher_reverse__"
     }
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "build/shortcut-key-observer.js"
-      ],
-      "run_at": "document_start",
-      "all_frames": true,
-      "match_about_blank": true,
-      "match_origin_as_fallback": true
-    }
-  ],
   "description": "__MSG_ext_description__",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

@@ -9,9 +9,7 @@
 // +C open DevTools, and Zen binds Cmd+Shift+K/L/C (K closes unpinned tabs).
 // MacCtrl+Shift and Alt (as with the tab switcher) are free in both.
 const FIREFOX_COMMAND_KEYS = {
-  'show-search': { default: 'Alt+K', mac: 'MacCtrl+Shift+K' },
-  'show-search-prefill': { default: 'Alt+L', mac: 'MacCtrl+Shift+L' },
-  'show-search-prefill-v': { default: 'Alt+C', mac: 'MacCtrl+Shift+C' }
+  'show-search': { default: 'Alt+K', mac: 'MacCtrl+Shift+K' }
 };
 
 function toFirefoxManifest(chromeManifest, options) {

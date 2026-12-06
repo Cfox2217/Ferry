@@ -49,10 +49,6 @@ describe('page scripts', () => {
     expect(requireRoute([`${entry}.js`])).toContain('chunks/react-runtime.js');
   });
 
-  it('carries the in-page tab switcher view only on the pages that host it', () => {
-    expect(readRoute('newtab')).toContain('overlay-tab-switcher');
-    expect(readRoute('options')).toContain('overlay-tab-switcher');
-  });
 
   // The built scripts are production builds and safe under the extension CSP.
   it('builds production scripts that evaluate no code from strings', () => {

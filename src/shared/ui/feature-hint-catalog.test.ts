@@ -8,13 +8,6 @@ describe('feature hint catalog', () => {
     expect(normalizeDismissStorage('sync')).toBe('sync');
   });
 
-  it('points the tab switcher hint at the New Tab settings icon with the platform shortcut', () => {
-    const hint = required(getFeatureHint('newtab-tab-switcher'), 'tab switcher hint');
-    expect(hint.introducedIn).toBe('0.9.13');
-    expect(hint.placement).toBe('newtab settings icon');
-    expect(hint.className).toBe('x-lumno-feature-hint--newtab-tab-switcher');
-    expect(hint.textFallback).toMatch(/\{shortcut\}[\s\S]*tab switcher/i);
-  });
 
   it('points the bookmark sync hint at the settings button until it is acknowledged', () => {
     const hint = required(getFeatureHint('newtab-webdav-sync'), 'bookmark sync hint');

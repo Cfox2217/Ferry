@@ -428,8 +428,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
           activateOpenTabsSearchMode();
           input.focus();
           return;
-        } else if (commandMatch.command.type === 'commandCopyUrl') {
-          LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'copyCurrentPageUrl' });
         }
         removeOverlay(elements.overlay);
         return;
@@ -482,15 +480,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
             searchQuery.clear();
             activateOpenTabsSearchMode();
             input.focus();
-            return;
-          }
-          if (selectedSuggestion.type === 'commandCopyUrl') {
-            LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'copyCurrentPageUrl' });
-            removeOverlay(elements.overlay);
-            return;
-          }
-          if (selectedSuggestion.type === 'commandDocumentPip') {
-                  removeOverlay(elements.overlay);
             return;
           }
           if (selectedSuggestion.type === 'siteSearchPrompt' && selectedSuggestion.provider) {

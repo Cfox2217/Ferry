@@ -45,11 +45,6 @@ import '../domain/progress-history';
 import { pageShortcutMenuController, startProgressTracking } from './worker-controllers';
 import './overlay-loading-lifecycle';
 import * as DEV_EXTENSION_STARTUP from './dev-extension-startup';
-import { loadFirefoxBrandIcon } from './tab-switcher/appearance';
-import { triggerTabSwitcherForTab } from './tab-switcher/open';
-import { prepareShortcutKeyObserversInOpenTabs } from './tab-switcher/shortcut-release';
-import { ensureTabSwitcherStateLoaded, flushPendingTabSwitcherState } from './tab-switcher/state-store';
-import { registerTabSwitcherExtensionPagePortConnection } from './tab-switcher-extension-page';
 import {
   flushPendingPinnedTabSnapshot,
   restorePinnedTabsFromSnapshotOnStartup,
@@ -69,7 +64,6 @@ import {
   moveTabToSourceGroupContext,
   rememberBrowserNewtabProviderCandidate
 } from './browser-urls-service';
-import { ensureTabSwitchStatsLoaded } from './tab-switch-stats-service';
 import type { BackgroundHandler } from './message-router';
 import {
   SEARCH_MESSAGE_HANDLERS,
@@ -80,10 +74,6 @@ import { siteSearchCustom, siteSearchDisabled } from '../domain/settings';
 import {
   PINYIN_DATA_SCRIPT_PATH,
   SHOW_SEARCH_COMMAND_NAME,
-  SHOW_SEARCH_PREFILL_COMMAND_NAME,
-  SHOW_SEARCH_PREFILL_V_COMMAND_NAME,
-  SHOW_TAB_SWITCHER_COMMAND_NAME,
-  SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME,
   getImportScripts,
   isPrimaryStorageAreaName,
   logHotkeyDebug,
@@ -92,8 +82,7 @@ import {
   warnBackgroundFailure,
   workerSettings
 } from './worker-context';
-import { getRecentPageHotkeyContext } from './command-context';
-import { recoverFromPageHotkeyNewtab, triggerCopyCurrentUrlForTab, triggerShowSearchForTab } from './command-service';
+import { triggerShowSearchForTab } from './command-service';
 import { getBackgroundFaviconCacheRuntime } from './favicon/candidates';
 import { SITE_SEARCH_SHORTCUT_ICON_SETTINGS } from './favicon/site-search-icons';
 import './overlay-loading-service';
@@ -128,8 +117,6 @@ function migrateStorageIfNeeded(keys: string[]): void {
   SettingsStorage.migrateLocalSettingsToSync(chrome.storage.local, storageArea, keys);
 }
 
-loadFirefoxBrandIcon();
-
 function publishExtensionUpdateNotice(details: chrome.runtime.InstalledDetails): void {
   const version = UPDATE_NOTICE.getCurrentVersionTag(chrome);
   UPDATE_NOTICE.publishUpdateNotice({
@@ -150,53 +137,18 @@ if (chrome.action && chrome.action.onClicked) {
 }
 
 chrome.commands.onCommand.addListener(function(command) {
-  if (
-    command !== SHOW_SEARCH_COMMAND_NAME &&
-    command !== SHOW_SEARCH_PREFILL_COMMAND_NAME &&
-    command !== SHOW_SEARCH_PREFILL_V_COMMAND_NAME &&
-    command !== SHOW_TAB_SWITCHER_COMMAND_NAME &&
-    command !== SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME
-  ) {
+  if (command !== SHOW_SEARCH_COMMAND_NAME) {
     return;
   }
-  const isTabSwitcherCommand = command === SHOW_TAB_SWITCHER_COMMAND_NAME ||
-    command === SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME;
-  const commandObservedAt = Date.now();
-  const source = command === SHOW_SEARCH_COMMAND_NAME
-    ? 'commands'
-    : (command === SHOW_SEARCH_PREFILL_COMMAND_NAME
-      ? 'commands-prefill'
-      : (command === SHOW_SEARCH_PREFILL_V_COMMAND_NAME ? 'commands-copy-url' : 'commands-tab-switcher'));
-  logHotkeyDebug('received', { command: command, source: source });
+  logHotkeyDebug('received', { command: command, source: 'commands' });
   chrome.tabs.query({active: true, currentWindow: true}, function(activeTabs) {
-    if (command === SHOW_SEARCH_PREFILL_V_COMMAND_NAME) {
-      triggerCopyCurrentUrlForTab(activeTabs[0], source);
-      return;
-    }
-    if (isTabSwitcherCommand) {
-      triggerTabSwitcherForTab(activeTabs[0], source, commandObservedAt,
-        command === SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME ? -1 : 1);
-      return;
-    }
-    triggerShowSearchForTab(activeTabs[0], source);
+    triggerShowSearchForTab(activeTabs[0], 'commands');
   });
 });
-
-if (chrome && chrome.runtime && chrome.runtime.onConnect) {
-  chrome.runtime.onConnect.addListener(registerTabSwitcherExtensionPagePortConnection);
-}
 
 chrome.tabs.onCreated.addListener((tab) => {
   rememberBrowserNewtabProviderCandidate(tab);
   maybeAutoSelectRestrictedBrowserSetting(tab, 'created');
-  const recentContext = getRecentPageHotkeyContext(tab && typeof tab.windowId === 'number' ? tab.windowId : null);
-  if (!recentContext || !tab || typeof tab.id !== 'number') {
-    schedulePersistPinnedTabSnapshot();
-    return;
-  }
-  setTimeout(() => {
-    recoverFromPageHotkeyNewtab(tab.id, recentContext.windowId);
-  }, 120);
   schedulePersistPinnedTabSnapshot();
 });
 
@@ -224,10 +176,6 @@ function restoreLocalStorageContentScriptAccess(): void {
 chrome.runtime.onInstalled.addListener((details) => {
   restoreLocalStorageContentScriptAccess();
   void refreshGraphicsProbe();
-  // Static manifest content scripts only apply to future document loads. A
-  // development-extension reload keeps existing tabs alive, so install the
-  // shortcut observer there now instead of waiting for the next shortcut.
-  prepareShortcutKeyObserversInOpenTabs();
   if (!details) {
     schedulePersistPinnedTabSnapshot();
     return;
@@ -267,16 +215,11 @@ if (chrome && chrome.runtime && chrome.runtime.onStartup) {
     void refreshGraphicsProbe();
   });
 }
-// Both loaders settle even when storage is unreadable; the catch only keeps
-// an unforeseen rejection from surfacing as unhandled during startup.
-ensureTabSwitchStatsLoaded().catch(() => {});
-ensureTabSwitcherStateLoaded().catch(() => {});
 // Chrome keeps a worker alive for its short debounce timers, but Firefox's
 // event page can be unloaded with one pending; write it out first.
 if (chrome && chrome.runtime && chrome.runtime.onSuspend) {
   chrome.runtime.onSuspend.addListener(() => {
     flushPendingPinnedTabSnapshot();
-    flushPendingTabSwitcherState();
   });
 }
 LumnoSettingsMigration.runSettingsMigrations(chrome)
@@ -346,7 +289,7 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
 const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'switchToTab', 'closeTabFromTabSwitcher', 'notifyOverlayClosed', 'notifyTopFrameDocumentStarted',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'closeOtherTabsForOverlay',
-  'getShowSearchShortcut', 'copyCurrentPageUrl', 'triggerShowSearchFromPageHotkey',
+  'getShowSearchShortcut', 'triggerShowSearchFromPageHotkey',
   'getWebAppearance', 'setWebAppearance',
   'notifyTabSwitcherShortcutModifierReleased', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',

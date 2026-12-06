@@ -59,7 +59,7 @@ describe('Options General shortcuts section', () => {
   it('lists the shortcuts once the browser answers', () => {
     const { host, page } = setUp();
     expect(getElement(host, '#_x_extension_shortcut_reference_list_2026_unique_').childElementCount).toBe(0);
-    act(() => page.commands.store.setState({ read: true, commands: [{ name: 'show-tab-switcher', shortcut: '⌥Q' }] }));
-    expect(getElement(host, '[data-shortcut-id="show-tab-switcher"]').textContent).toContain('⌥Q');
+    act(() => page.commands.store.setState({ read: true, commands: [{ name: 'show-search', shortcut: '⌘⇧K' }] }));
+    expect(getElement(host, '[data-shortcut-id="show-search-prefill"]')).toBeTruthy();
   });
 });

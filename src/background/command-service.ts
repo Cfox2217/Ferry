@@ -1,10 +1,8 @@
-// The keyboard commands' targets: show search (with or without the page URL
-// prefilled) and copy the page URL, and the fallback and copy-URL shortcuts.
+// The keyboard command's target: show search, and the fallback shortcut.
 import * as OVERLAY_LOADING_LIFECYCLE from './overlay-loading-lifecycle';
 import { openNewtabFallback } from './newtab-fallback';
 import {
   SHOW_SEARCH_COMMAND_NAME,
-  SHOW_SEARCH_PREFILL_V_COMMAND_NAME,
   logHotkeyDebug
 } from './worker-context';
 import {
@@ -14,10 +12,7 @@ import {
   isLumnoNewtabUrl
 } from './browser-urls-service';
 import { openOverlayOnTab } from './overlay-open-service';
-import * as LumnoMessaging from '../platform/messaging';
 import type { TargetTab } from './overlay-types';
-import { createInjectedAppRun } from '../platform/injection';
-import type { StartCommand } from '../domain/injected-commands';
 import { OVERLAY_NAVIGATION_STATE_TTL_MS, clearOverlayNavigationState, getOverlayNavigationState, overlayNavigationStateByTabId, shouldDeferRestrictedOverlayNavigation } from './overlay-loading-records';
 import { clearRecentPageHotkeyContext, getRecentPageHotkeyContext } from './command-context';
 
@@ -215,99 +210,12 @@ function normalizeShortcutFromCommandsValue(value: unknown): string {
   return modifiers.every((token) => COMMAND_MODIFIERS.has(token.toLowerCase())) ? text : '';
 }
 
-function getConfiguredCopyUrlCommandShortcut(callback: (shortcut: string) => void): void {
-  if (!chrome || !chrome.commands || typeof chrome.commands.getAll !== 'function') {
-    callback('');
-    return;
-  }
-  chrome.commands.getAll((commands) => {
-    if (chrome.runtime && chrome.runtime.lastError) {
-      callback('');
-      return;
-    }
-    const items = Array.isArray(commands) ? commands : [];
-    const command = items.find((item) => item && item.name === SHOW_SEARCH_PREFILL_V_COMMAND_NAME);
-    const shortcut = command && typeof command.shortcut === 'string'
-      ? normalizeShortcutFromCommandsValue(command.shortcut)
-      : '';
-    callback(shortcut || '');
-  });
-}
-
-// The copy-URL listener is injected into a tab the first time the command
-// runs there instead of being a content script of every page: most tabs
-// never copy their URL.
-const COPY_URL_LISTENER_START: StartCommand = Object.freeze({ type: 'start' });
-
-function sendCopyCurrentUrlCommand(tabId: number, callback: (error: string, response?: { ok?: boolean }) => void): void {
-  LumnoMessaging.sendTabMessage(chrome.tabs, tabId, { action: 'copyCurrentPageUrlFromCommand' }, (response) => {
-    const lastError = chrome.runtime && chrome.runtime.lastError;
-    const error = lastError ? lastError.message || 'unknown' : '';
-    callback(error, response);
-  });
-}
-
-function triggerCopyCurrentUrlForTab(
-  activeTab: TargetTab | null | undefined,
-  source: string,
-  callback?: (copied: boolean) => void
-): void {
-  const finish = typeof callback === 'function' ? callback : function() {};
-  if (!activeTab || typeof activeTab.id !== 'number') {
-    logHotkeyDebug('copy-url-no-active-tab', { source: source || '' });
-    finish(false);
-    return;
-  }
-  const tabId = activeTab.id;
-  const report = (error: string, response?: { ok?: boolean }): void => {
-    if (error) {
-      logHotkeyDebug('copy-url-send-message-failed', {
-        tabId,
-        source: source || '',
-        error
-      });
-      finish(false);
-      return;
-    }
-    logHotkeyDebug('copy-url-triggered', {
-      tabId,
-      source: source || '',
-      ok: Boolean(response && response.ok)
-    });
-    finish(Boolean(response && response.ok));
-  };
-  sendCopyCurrentUrlCommand(tabId, (error, response) => {
-    if (!error) {
-      report('', response);
-      return;
-    }
-    // No listener in the page yet: install it and ask again.
-    chrome.scripting.executeScript(createInjectedAppRun(
-      chrome.runtime,
-      { tabId },
-      ['copy-url-listener'],
-      COPY_URL_LISTENER_START
-    ), () => {
-      const injectError = chrome.runtime && chrome.runtime.lastError;
-      if (injectError) {
-        report(injectError.message || 'unknown');
-        return;
-      }
-      sendCopyCurrentUrlCommand(tabId, report);
-    });
-  });
-}
-
 export {
-  COPY_URL_LISTENER_START,
-  getConfiguredCopyUrlCommandShortcut,
   getConfiguredFallbackShortcut,
   getDefaultFallbackShortcut,
   getDefaultFallbackShortcutByPlatform,
   normalizeShortcutFromCommandsValue,
   recoverFromPageHotkeyNewtab,
-  sendCopyCurrentUrlCommand,
-  triggerCopyCurrentUrlForTab,
   triggerShowSearchForResolvedTab,
   triggerShowSearchForTab
 };

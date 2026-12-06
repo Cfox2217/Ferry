@@ -67,11 +67,6 @@ describe('Icon font preload', () => {
     const manifest: unknown = JSON.parse(readRepoFile('manifest.json'));
     const scripts = typeof manifest === 'object' && manifest !== null && 'content_scripts' in manifest &&
       Array.isArray(manifest.content_scripts) ? manifest.content_scripts : [];
-    const startup = scripts.find((entry: unknown) => typeof entry === 'object' && entry !== null &&
-      'matches' in entry && Array.isArray(entry.matches) && entry.matches.includes('<all_urls>') &&
-      'run_at' in entry && entry.run_at === 'document_start');
-    const files: unknown = typeof startup === 'object' && startup !== null && 'js' in startup ? startup.js : [];
-    expect(files).toContain('build/shortcut-key-observer.js');
     expect(JSON.stringify(scripts)).not.toContain('icon-font-preload');
   });
 });

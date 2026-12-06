@@ -1,6 +1,5 @@
 // What the page says about the keyboard shortcuts, from the browser's
-// commands: the search shortcut's chip, the shortcut list, and the tab
-// switcher row's link to the Ctrl+Tab guide.
+// commands: the search shortcut's chip and the shortcut list.
 import * as ShortcutDisplay from '../../../domain/shortcut-display';
 import * as LumnoShortcutReference from '../../../domain/shortcut-reference';
 import type { ShortcutReferenceGroup } from '../../../domain/shortcut-reference';
@@ -8,13 +7,6 @@ import { formatTemplate } from '../../format-template';
 import type { GetMessage } from '../../options-types';
 import type { ShortcutReferenceRenderModel } from '../../react/shortcut-reference';
 import type { BrowserCommandsState } from './browser-commands';
-
-interface CtrlTabLink {
-  href: string;
-  label: string;
-  // Ctrl+Tab already opens the tab switcher; the link then explains it.
-  bound: boolean;
-}
 
 function platformOf(isMac: boolean): 'mac' | 'windows' {
   return isMac ? 'mac' : 'windows';
@@ -88,29 +80,4 @@ function buildShortcutReference(state: BrowserCommandsState, isMac: boolean, t: 
   };
 }
 
-function isCtrlTabShortcut(shortcut: string | undefined): boolean {
-  const value = String(shortcut || '').replace(/\s+/g, '').toLowerCase();
-  return value === '⌃⇥' || value === 'ctrl+tab' || value === 'macctrl+tab';
-}
-
-// The browser's shortcuts page cannot take Ctrl+Tab, so the tab switcher row
-// links to the help center's console snippet; once bound, it links there as
-// the place to read how to change it back. Null until the commands are read.
-function getCtrlTabLink(state: BrowserCommandsState, isMac: boolean, t: GetMessage, helpUrl: string): CtrlTabLink | null {
-  if (!state.read) {
-    return null;
-  }
-  const item = getShortcutGroups(state, isMac)
-    .flatMap((group) => group.items)
-    .find((entry) => entry.commandName === 'show-tab-switcher');
-  const bound = isCtrlTabShortcut(item && item.shortcut);
-  const label = formatTemplate(bound
-    ? t('settings_tab_switcher_ctrl_tab_guide', 'Arc 式 {shortcut} 切换说明')
-    : t('settings_tab_switcher_ctrl_tab_link', '像 Arc 一样用 {shortcut} 切换'), {
-    shortcut: isMac ? '⌃Tab' : 'Ctrl+Tab'
-  });
-  return { href: helpUrl, label, bound };
-}
-
-export { buildShortcutReference, formatShortcut, getCtrlTabLink, getSearchShortcutLabel };
-export type { CtrlTabLink };
+export { buildShortcutReference, formatShortcut, getSearchShortcutLabel };

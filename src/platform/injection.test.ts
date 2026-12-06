@@ -7,7 +7,7 @@ const runtime = { getURL: (path: string) => `chrome-extension://lumno-test/${pat
 describe('createInjectedAppRun', () => {
   it('imports the apps by their extension URLs and sends the command to the last one', () => {
     const command = { type: 'toggle', context: { tabs: [] } };
-    const injection = createInjectedAppRun(runtime, { tabId: 7 }, ['icon-font-preload', 'tab-switcher'], command, {
+    const injection = createInjectedAppRun(runtime, { tabId: 7 }, ['icon-font-preload', 'overlay'], command, {
       injectImmediately: true
     });
 
@@ -17,7 +17,7 @@ describe('createInjectedAppRun', () => {
     expect('args' in injection ? injection.args : null).toEqual([
       [
         `chrome-extension://lumno-test/${INJECTED_APP_PATHS['icon-font-preload']}`,
-        `chrome-extension://lumno-test/${INJECTED_APP_PATHS['tab-switcher']}`
+        `chrome-extension://lumno-test/${INJECTED_APP_PATHS.overlay}`
       ],
       command
     ]);

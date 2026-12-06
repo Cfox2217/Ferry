@@ -8,7 +8,7 @@ import { getElement, required } from '../../fakes/dom';
 const COMMAND_TYPE = /^(command|modeSwitch|zenSwitch|webAppearanceSwitch)/;
 const DOCUMENT_PIP_KEY = '_x_extension_document_pip_enabled_2026_unique_';
 const THEME_KEY = '_x_extension_theme_mode_2024_unique_';
-const COMMANDS = ['commandNewTab', 'commandSettings', 'modeSwitch', 'commandOpenTabs', 'commandCopyUrl'];
+const COMMANDS = ['commandNewTab', 'commandSettings', 'modeSwitch', 'commandOpenTabs'];
 
 const opened: OverlayPage[] = [];
 
@@ -51,7 +51,6 @@ describe('Overlay slash commands', () => {
     expect(await rowsFor(page, '/')).toEqual(COMMANDS);
     expect(await rowsFor(page, '/m')).toEqual(['modeSwitch']);
     expect(await rowsFor(page, '/set')).toEqual(['commandSettings']);
-    expect(await rowsFor(page, '/c')).toEqual(['commandCopyUrl']);
     expect(await rowsFor(page, '/t')).toEqual(['commandOpenTabs']);
     for (const input of ['/continue', '/test', '/copycat', '/tabs-extra']) {
       expect(await rowsFor(page, input)).toEqual([]);
@@ -86,14 +85,6 @@ describe('Overlay slash commands', () => {
     expect(await rowsFor(page, 'example.com')).toContain('directUrl');
   });
 
-  it('copies the page address with /copy', async () => {
-    const { page } = await openOverlay();
-    await rowsFor(page, '/copy');
-
-    page.press('Enter');
-    await settle(100);
-    expect(actions(page)).toContain('copyCurrentPageUrl');
-  });
 
   it('switches to searching open tabs with /tabs', async () => {
     const { page, root } = await openOverlay();

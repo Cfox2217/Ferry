@@ -1,22 +1,14 @@
-// Tab actions from the overlay and the tab switcher.
+// Tab actions from the overlay.
 import { swapNewtabForFocus } from '../newtab-fallback';
-import { focusWindowAndActivateTab } from '../tab-switcher/open';
 import { markPendingSearchTab } from '../search/pending-search';
 import { getResolvedTabUrl, isLumnoSearchFallbackUrl } from '../browser-urls-service';
-import {
-  createOverlayTabPayload,
-  ensureTabSwitchStatsLoaded,
-  recordTabSwitchEvent,
-  sortTabsForOverlay,
-  syncTabSwitchStatsFromTabList
-} from '../tab-switch-stats-service';
 import { nextTabOverlayFetchSeq } from '../overlay-open-service';
 import type { HandlersFor } from '../message-router';
 import { clearOverlayLoadingRecord } from '../overlay-loading-records';
 import { recoverOverlayAfterTopFrameDocumentStart, updateOverlayLoadingSessionFromMessage } from '../overlay-loading-service';
 
 type TabAction =
-  | 'swapNewtabForFocus' | 'switchToTab' | 'closeTabFromTabSwitcher' | 'notifyOverlayClosed'
+  | 'swapNewtabForFocus' | 'switchToTab' | 'notifyOverlayClosed'
   | 'notifyTopFrameDocumentStarted' | 'updateOverlayLoadingSession' | 'getTabsForOverlay' | 'trackSearchTab'
   | 'closeOtherTabsForOverlay';
 
@@ -34,39 +26,20 @@ const TAB_MESSAGE_HANDLERS: HandlersFor<TabAction> = Object.freeze({
       sendResponse({ ok: false, reason: 'invalid-tab' });
       return;
     }
-    recordTabSwitchEvent(tabId);
-    focusWindowAndActivateTab(
-      tabId,
-      typeof request.windowId === 'number' ? request.windowId : null,
-      (result) => {
-        sendResponse(result || { ok: false });
-      }
-    );
-    return true;
-  },
-  closeTabFromTabSwitcher(request, sender, sendResponse) {
-    const tabId = request ? request.tabId : null;
-    if (typeof tabId !== 'number') {
-      sendResponse({ ok: false, reason: 'invalid-tab' });
-      return;
-    }
-    chrome.tabs.get(tabId, (tab) => {
-      if (chrome.runtime.lastError || !tab) {
-        sendResponse({ ok: false, reason: 'tab-missing' });
+    chrome.tabs.update(tabId, { active: true }, () => {
+      const lastError = chrome.runtime.lastError;
+      if (lastError) {
+        sendResponse({ ok: false, reason: lastError.message || 'tab-activate-failed' });
         return;
       }
-      // The switcher never lists incognito tabs, so it never closes one.
-      if (tab.incognito === true) {
-        sendResponse({ ok: false, reason: 'tab-not-allowed' });
-        return;
-      }
-      chrome.tabs.remove(tabId, () => {
-        const lastError = chrome.runtime.lastError;
-        if (lastError) {
-          sendResponse({ ok: false, reason: lastError.message || 'remove-failed' });
-          return;
-        }
+      const windowId = typeof request.windowId === 'number' ? request.windowId : null;
+      if (windowId === null) {
         sendResponse({ ok: true });
+        return;
+      }
+      chrome.windows.update(windowId, { focused: true }, () => {
+        const windowError = chrome.runtime.lastError;
+        sendResponse(windowError ? { ok: false, reason: windowError.message || 'window-focus-failed' } : { ok: true });
       });
     });
     return true;
@@ -89,36 +62,44 @@ const TAB_MESSAGE_HANDLERS: HandlersFor<TabAction> = Object.freeze({
     return true;
   },
   getTabsForOverlay(request, sender, sendResponse) {
-    ensureTabSwitchStatsLoaded()
-      .catch(() => {}) // Settles even when storage fails; list tabs regardless.
-      .finally(() => {
-        const requestedCurrentTabId = Number.isFinite(Number(request && request.currentTabId))
-          ? Number(request.currentTabId)
-          : null;
-        const currentTabId = sender && sender.tab && typeof sender.tab.id === 'number'
-          ? sender.tab.id
-          : requestedCurrentTabId;
-        chrome.tabs.query({}, (tabs) => {
-          const normalizedTabs = (Array.isArray(tabs) ? tabs : [])
-            .filter((tab): tab is chrome.tabs.Tab & { id: number } => Boolean(tab) && tab.incognito !== true && typeof tab.id === 'number')
-            .map((tab) => {
-              const resolvedUrl = getResolvedTabUrl(tab);
-              return {
-                id: tab.id,
-                title: typeof tab.title === 'string' ? tab.title : '',
-                url: resolvedUrl || '',
-                favIconUrl: typeof tab.favIconUrl === 'string' ? tab.favIconUrl : '',
-                lastAccessed: Number(tab.lastAccessed) || 0
-              };
-            })
-            .filter((tab) => !isLumnoSearchFallbackUrl(tab.url));
-          syncTabSwitchStatsFromTabList(normalizedTabs);
-          const sortedTabs = sortTabsForOverlay(normalizedTabs, request.sortByRecency === true);
-          const fetchSeq = nextTabOverlayFetchSeq();
-          const withSeq = sortedTabs.map((tab) => createOverlayTabPayload(tab, fetchSeq));
-          sendResponse({ tabs: withSeq, currentTabId: currentTabId });
-        });
-      });
+    const requestedCurrentTabId = Number.isFinite(Number(request && request.currentTabId))
+      ? Number(request.currentTabId)
+      : null;
+    const currentTabId = sender && sender.tab && typeof sender.tab.id === 'number'
+      ? sender.tab.id
+      : requestedCurrentTabId;
+    chrome.tabs.query({}, (tabs) => {
+      const normalizedTabs = (Array.isArray(tabs) ? tabs : [])
+        .filter((tab): tab is chrome.tabs.Tab & { id: number } => Boolean(tab) && tab.incognito !== true && typeof tab.id === 'number')
+        .map((tab) => {
+          const resolvedUrl = getResolvedTabUrl(tab);
+          return {
+            id: tab.id,
+            title: typeof tab.title === 'string' ? tab.title : '',
+            url: resolvedUrl || '',
+            favIconUrl: typeof tab.favIconUrl === 'string' ? tab.favIconUrl : '',
+            lastAccessed: Number(tab.lastAccessed) || 0
+          };
+        })
+        .filter((tab) => !isLumnoSearchFallbackUrl(tab.url));
+      const sortedTabs = request.sortByRecency === true
+        ? normalizedTabs.slice().sort((left, right) => right.lastAccessed - left.lastAccessed)
+        : normalizedTabs;
+      const fetchSeq = nextTabOverlayFetchSeq();
+      const withSeq = sortedTabs.map((tab) => ({
+        ...tab,
+        _xTabFetchSeq: fetchSeq,
+        _xTabRankScore: 0,
+        _xTabSwitchCount30m: 0,
+        _xTabSwitchCount24h: 0,
+        _xTabDebugEventTotal: 0,
+        _xTabLastAccessedRaw: tab.lastAccessed,
+        _xTabSortAt: Date.now(),
+        _xTabRankHighFreq: false,
+        _xTabRankHint: ''
+      }));
+      sendResponse({ tabs: withSeq, currentTabId: currentTabId });
+    });
     return true;
   },
   trackSearchTab(request, sender, sendResponse) {

@@ -66,12 +66,6 @@ afterEach(() => {
 });
 
 describe('feature hints', () => {
-  it('writes the tab switcher shortcut the way each platform does', () => {
-    const mac = createHint({ definition: 'newtab-tab-switcher', dismissStorage: 'none', navigatorLike: { userAgentData: { platform: 'macOS' } } });
-    const windows = createHint({ definition: 'newtab-tab-switcher', dismissStorage: 'none', navigatorLike: { userAgentData: { platform: 'Windows' } } });
-    expect(getElement(mac.element, '.x-lumno-feature-hint__text').textContent).toMatch(/⌥Q/);
-    expect(getElement(windows.element, '.x-lumno-feature-hint__text').textContent).toMatch(/Alt\+Q/);
-  });
 
   it('shows once storage loads, remembers the showing in sync and hides on dismiss', async () => {
     const chromeApi = createBrowserFake();

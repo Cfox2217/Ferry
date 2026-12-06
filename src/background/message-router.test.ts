@@ -109,11 +109,10 @@ describe('the sender policy', () => {
 // keep reaching a background handler.
 const EXPECTED_BACKGROUND_ACTIONS = [
   'bookmarkSync',
-  'switchToTab', 'closeTabFromTabSwitcher', 'notifyTopFrameDocumentStarted', 'notifyOverlayClosed',
+  'switchToTab', 'notifyTopFrameDocumentStarted', 'notifyOverlayClosed',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'trackSearchTab', 'closeOtherTabsForOverlay',
   'swapNewtabForFocus',
-  'getShowSearchShortcut', 'getCopyCurrentUrlCommandShortcut', 'copyCurrentPageUrl',
-  'triggerShowSearchFromPageHotkey', 'notifyTabSwitcherShortcutModifierReleased', 'getShortcutRules',
+  'getShowSearchShortcut', 'triggerShowSearchFromPageHotkey', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
@@ -131,7 +130,7 @@ describe("the worker's message routes", () => {
   const webPageSender = { tab: senderTab, url: senderTab.url };
   const bootRoutes = () => bootWorker({
     tabs: [{ id: 5, windowId: 1, index: 0, active: true, url: 'https://example.com/', title: 'Example' }],
-    commands: [{ name: 'show-search', shortcut: '⌘⇧K' }, { name: 'show-tab-switcher', shortcut: 'Alt+Q' }]
+    commands: [{ name: 'show-search', shortcut: '⌘⇧K' }]
   });
 
   it('routes exactly the known actions, through their handlers', async () => {
@@ -141,18 +140,8 @@ describe("the worker's message routes", () => {
     expect(backgroundMessageRouter.actions().sort()).toEqual(EXPECTED_BACKGROUND_ACTIONS.slice().sort());
     expect(await fake.sendMessage({ action: 'definitelyNotAnAction' })).toEqual({ ok: false });
     expect(await fake.sendMessage({ action: 'getShowSearchShortcut' })).toMatchObject({ shortcut: expect.stringMatching(/.+/) });
-    expect(await fake.sendMessage({ action: 'notifyTabSwitcherShortcutModifierReleased', key: 'Alt' }, { tab: senderTab }))
-      .toMatchObject({ ok: true, committed: false });
   });
 
-  it('copies the current page URL in the sender tab for the slash command', async () => {
-    const fake = await bootRoutes();
-    const copy = fake.sendMessage({ action: 'copyCurrentPageUrl' }, { tab: senderTab });
-
-    await vi.waitFor(() => expect(fake.chrome.tabs.sendMessage.mock.calls)
-      .toContainEqual([5, { action: 'copyCurrentPageUrlFromCommand' }, expect.any(Function)]));
-    await copy;
-  });
 
   it("keeps Chromium's website appearance unsupported and takes only Firefox's three values", async () => {
     const fake = await bootRoutes();

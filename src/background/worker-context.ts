@@ -26,10 +26,6 @@ import type { StorageAreaFacade } from '../platform/settings-storage';
 const PINYIN_DATA_SCRIPT_PATH = 'build/pinyin-data.js';
 
 const SHOW_SEARCH_COMMAND_NAME = 'show-search';
-const SHOW_SEARCH_PREFILL_COMMAND_NAME = 'show-search-prefill';
-const SHOW_SEARCH_PREFILL_V_COMMAND_NAME = 'show-search-prefill-v';
-const SHOW_TAB_SWITCHER_COMMAND_NAME = 'show-tab-switcher';
-const SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME = 'show-tab-switcher-reverse';
 
 const providerStorageRuntime = ProviderStorage.createProviderStorageRuntime(chrome);
 // The area settings are read from and written to: browser sync, or local when
@@ -227,10 +223,6 @@ function waitForTabComplete(tabId: number, timeoutMs?: number): Promise<chrome.t
 export {
   PINYIN_DATA_SCRIPT_PATH,
   SHOW_SEARCH_COMMAND_NAME,
-  SHOW_SEARCH_PREFILL_COMMAND_NAME,
-  SHOW_SEARCH_PREFILL_V_COMMAND_NAME,
-  SHOW_TAB_SWITCHER_COMMAND_NAME,
-  SHOW_TAB_SWITCHER_REVERSE_COMMAND_NAME,
   areBackgroundSettingsLoaded,
   getImportScripts,
   getRestrictedAction,

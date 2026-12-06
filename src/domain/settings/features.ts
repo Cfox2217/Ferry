@@ -35,35 +35,6 @@ const graphicsProbe = defineSetting({
   schema: custom(normalizeGraphicsProbe)
 });
 
-const tabSwitcherEnabled = defineSetting({
-  key: '_x_extension_tab_switcher_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
-});
-
-const tabSwitcherCurrentWindowOnly = defineSetting({
-  key: '_x_extension_tab_switcher_current_window_only_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-// The switcher's tab thumbnails, and how often each tab was switched to.
-const tabSwitcherThumbnails = defineSetting({
-  key: '_x_extension_tab_switcher_state_2026_unique_',
-  area: 'session',
-  schema: opaque()
-});
-
-// One thumbnail per tab, so a switch rewrites only the thumbnails that
-// changed; tabSwitcherThumbnails lists which tabs have one.
-const tabSwitcherThumbnail = defineSettingFamily({
-  prefix: '_x_extension_tab_switcher_thumbnail_2026_unique_:',
-  area: 'session',
-  schema: opaque()
-});
-
 // The worker's record of each tab's top frame navigation and of the search
 // overlay loading in it, so a restarted worker can finish what it started.
 const overlayNavigationState = defineSettingFamily({
@@ -74,12 +45,6 @@ const overlayNavigationState = defineSettingFamily({
 
 const overlayLoadingRecord = defineSettingFamily({
   prefix: '_x_extension_overlay_loading_record_2026_unique_:',
-  area: 'session',
-  schema: opaque()
-});
-
-const tabSwitchStats = defineSetting({
-  key: '_x_extension_tab_switch_stats_2026_unique_',
   area: 'session',
   schema: opaque()
 });
@@ -177,11 +142,6 @@ export {
   pinnedTabRecoveryEnabled,
   pinnedTabSnapshot,
   releasePageOpened,
-  tabSwitchStats,
-  tabSwitcherCurrentWindowOnly,
-  tabSwitcherEnabled,
-  tabSwitcherThumbnail,
-  tabSwitcherThumbnails,
   updateNoticeDisplayCount,
   updateNoticeEnabled,
   updateNoticeState
