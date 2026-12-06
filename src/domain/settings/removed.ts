@@ -25,12 +25,24 @@ const LEGACY_SITE_SEARCH_ICON_KEYS: readonly string[] = Object.freeze([
 // material. The New Tab theme and the glass adaptive switch replaced it.
 const NEWTAB_GLASS_THEME_KEY = '_x_extension_newtab_glass_theme_2026_unique_';
 
+// The recent sites feature, removed with its section: its list mode and row
+// count, the pinned and hidden sites, and episode progress tracking.
+const REMOVED_RECENT_SITES_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_recent_mode_2024_unique_',
+  '_x_extension_recent_count_2024_unique_',
+  '_x_extension_newtab_pinned_recent_sites_2026_unique_',
+  '_x_extension_newtab_hidden_recent_sites_2026_unique_',
+  '_x_extension_newtab_progress_history_2026_unique_',
+  '_x_extension_progress_tracking_enabled_2026_unique_'
+]);
+
 const REMOVED_KEYS: readonly string[] = Object.freeze([
   LANGUAGE_MESSAGES_KEY,
   ...REMOVED_AI_SYNC_KEYS,
   ...REMOVED_AI_LOCAL_KEYS,
   ...LEGACY_SITE_SEARCH_ICON_KEYS,
-  NEWTAB_GLASS_THEME_KEY
+  NEWTAB_GLASS_THEME_KEY,
+  ...REMOVED_RECENT_SITES_KEYS
 ]);
 
-export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_KEYS };
+export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_KEYS, REMOVED_RECENT_SITES_KEYS };

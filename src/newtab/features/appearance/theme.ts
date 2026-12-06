@@ -15,7 +15,6 @@ import type { BookmarkStorePart } from '../stores/bookmark-store';
 import type { NavigationPart } from '../shell/navigation';
 import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { SearchCorePart } from '../sources/search-core';
-import type { RecentCorePart } from '../sources/recent-core';
 
 interface ThemePartDeps {
   shell: ServicesPart;
@@ -23,7 +22,6 @@ interface ThemePartDeps {
   navigation: NavigationPart;
   bookmarkMenus: BookmarkMenusPart;
   searchCore: SearchCorePart;
-  recentCore: RecentCorePart;
 }
 
 function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
@@ -67,7 +65,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     themeColorCache,
     themeHostCache
   } = deps.searchCore;
-  const { recentPointer } = deps.recentCore;
 
   const {
     mediaQuery,
@@ -77,10 +74,8 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
   } = NEWTAB_SYSTEM_THEME.createSystemTheme(window);
 
   const {
-    applyRecentCardTheme,
     applyBookmarkCardTheme,
-    applyShortcutTileTheme,
-    shouldDelayBookmarkHoverFromRecent
+    applyShortcutTileTheme
   } = NEWTAB_CARD_THEMES.createCardThemes({
     buildFallbackThemeForHost,
     defaultTheme,
@@ -95,8 +90,7 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     getReadableTextColor,
     getThemeSource,
     normalizeThemeConfidence,
-    isLowConfidenceTheme,
-    recentPointer
+    isLowConfidenceTheme
   });
 
   const {
@@ -172,7 +166,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     applyFallbackIcon,
     applyFaviconOpticalAlignment,
     applyFaviconOpticalShift,
-    applyRecentCardTheme,
     applyShortcutTileTheme,
     applyThemeMode,
     attachFaviconData,
@@ -189,7 +182,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     setThemeMode,
     setThemeScope,
     setVisibleThemeMode,
-    shouldDelayBookmarkHoverFromRecent,
     syncSystemThemeMode,
     warmIconCache
   };

@@ -120,17 +120,6 @@ export interface BookmarkSettingsState {
   topbarSurfaceSelect: PanelSelectModel;
 }
 
-// The site card section's settings in the panel.
-export interface RecentSettingsState {
-  title: string;
-  enabled: boolean;
-  expanded: boolean;
-  modeLabel: string;
-  mode: SegmentState<'latest' | 'most'>;
-  rowsLabel: string;
-  rows: SegmentState<'1' | '2'>;
-}
-
 export interface SectionSettingsActions {
   toggleBookmarkExpanded(): void;
   setBookmarkVisible(visible: boolean): void;
@@ -138,16 +127,11 @@ export interface SectionSettingsActions {
   setBookmarkColumns(columns: number, change: SliderChange): void;
   setBookmarkFolderIconsVisible(visible: boolean): void;
   setBookmarkTopbarLayout(layout: 'docked' | 'floating'): void;
-  toggleRecentExpanded(): void;
-  setRecentVisible(visible: boolean): void;
-  setRecentMode(mode: 'latest' | 'most'): void;
-  setRecentRows(rows: '1' | '2'): void;
 }
 
-// What the bookmark and site card runtime hands the panel.
+// What the bookmark section runtime hands the panel.
 export interface SectionSettingsModel {
   bookmark: BookmarkSettingsState;
-  recent: RecentSettingsState;
   actions: SectionSettingsActions;
 }
 

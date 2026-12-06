@@ -27,14 +27,12 @@ afterEach(() => {
 describe('New Tab bottom dock React island', () => {
   it('owns the dock shell while preserving external sections and layout adapters', () => {
     const bookmarkSection = document.createElement('section');
-    const recentSection = document.createElement('section');
     const holder: { value: DockRuntime | null } = { value: null };
     act(() => {
       holder.value = createDock({
         bookmarkSection,
         constants: { mobileFlowBreakpointPx: 900 },
         documentObj: document,
-        recentSection,
         windowObj: window
       });
       holder.value.mount(document.body);
@@ -48,15 +46,11 @@ describe('New Tab bottom dock React island', () => {
     expect(runtime.element.id).toBe(DOCK_IDS.bottomDock);
     expect(runtime.element.dataset.reactIsland).toBe('newtab-bottom-dock');
     expect(runtime.scroller.id).toBe(DOCK_IDS.scroller);
-    expect(Array.from(runtime.scroller.children)).toEqual([
-      bookmarkSection,
-      runtime.sectionSafeCorridor,
-      recentSection
-    ]);
+    expect(Array.from(runtime.scroller.children)).toEqual([bookmarkSection]);
     expect(createLayoutController).toHaveBeenCalledWith(
       expect.objectContaining({
         bottomDock: runtime.element,
-        sectionSafeCorridor: runtime.sectionSafeCorridor
+        bottomDockScroller: runtime.scroller
       })
     );
 
@@ -71,7 +65,6 @@ describe('New Tab bottom dock React island', () => {
       holder.value = createDock({
         bookmarkSection: document.createElement('section'),
         documentObj: document,
-        recentSection: document.createElement('section'),
         windowObj: window
       });
     });

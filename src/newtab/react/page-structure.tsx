@@ -2,10 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { createViewHost } from '../dom/view-hosts';
 import type { ReactNode } from 'react';
 import { createViewStore } from '../../shared/react/view-store';
-import { useStore } from '../../shared/react/use-store';
-import type { Store } from '../../shared/state/store';
 import { BookmarkHeader, type BookmarkHeaderElements, type BookmarkHeaderModel, type BookmarkHeaderStore } from './bookmark-header';
-import { RecentModeSwitch, type RecentModeSwitchModel } from './recent-mode-switch';
 import { newtabShortcutsLegacy } from '../../domain/settings/newtab-shortcuts';
 import { getPagePortals } from '../app/portals';
 
@@ -17,18 +14,11 @@ export const PAGE_STRUCTURE_IDS = Object.freeze({
   shortcutSection: newtabShortcutsLegacy.key,
   bookmarkSection: '_x_extension_newtab_bookmarks_2024_unique_',
   bookmarkGrid: '_x_extension_newtab_bookmarks_grid_2024_unique_',
-  recentSection: '_x_extension_newtab_recent_sites_2024_unique_',
-  recentGrid: '_x_extension_newtab_recent_sites_grid_2024_unique_',
   searchLayer: '_x_extension_newtab_search_layer_2024_unique_'
 });
 
 interface ShortcutElements {
   grid: HTMLDivElement;
-}
-
-interface RecentElements {
-  grid: HTMLDivElement;
-  header: HTMLDivElement;
 }
 
 function ShortcutStructure({
@@ -43,41 +33,6 @@ function ShortcutStructure({
     }
   }, [register]);
   return <div className="x-nt-shortcuts-grid" ref={gridRef} />;
-}
-
-// The recent section's heading: the current mode's name, which the mode
-// switch stands in for once the section has one.
-export interface RecentHeaderModel {
-  heading: string;
-  modeSwitch: RecentModeSwitchModel | null;
-}
-
-function RecentStructure({
-  register,
-  store
-}: {
-  register(elements: RecentElements): void;
-  store: Store<RecentHeaderModel>;
-}) {
-  const header = useStore(store);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (gridRef.current && headerRef.current) {
-      register({ grid: gridRef.current, header: headerRef.current });
-    }
-  }, [register]);
-  return (
-    <>
-      <div className="x-nt-recent-header-bar" ref={headerRef}>
-        <div className="x-nt-recent-heading" hidden={Boolean(header.modeSwitch)}>
-          {header.heading}
-        </div>
-        {header.modeSwitch ? <RecentModeSwitch model={header.modeSwitch} /> : null}
-      </div>
-      <div id={PAGE_STRUCTURE_IDS.recentGrid} ref={gridRef} />
-    </>
-  );
 }
 
 function createHost<K extends keyof HTMLElementTagNameMap>(
@@ -121,10 +76,6 @@ export interface PageStructureRuntime {
     headerStore: BookmarkHeaderStore;
   };
   destroy(): void;
-  recent: RecentElements & {
-    section: HTMLElement;
-    headerStore: Store<RecentHeaderModel>;
-  };
   searchLayer: HTMLDivElement;
   shortcut: ShortcutElements & { section: HTMLElement };
   // The wordmark or clock above the search box; its controller draws into it.
@@ -166,17 +117,6 @@ export function createPageStructure(config: {
     (register) => <BookmarkHeader register={register} store={bookmarkHeaderStore} />
   );
 
-  const recentSection = createHost(documentObj, 'section', {
-    id: PAGE_STRUCTURE_IDS.recentSection,
-    island: 'newtab-recent-section',
-    visible: false
-  });
-  const recentHeaderStore = createViewStore<RecentHeaderModel>({ heading: '', modeSwitch: null });
-  const recentRender = renderStatic<RecentElements>(
-    recentSection,
-    (register) => <RecentStructure register={register} store={recentHeaderStore} />
-  );
-
   const suggestionsContainer = createHost(documentObj, 'div', {
     id: PAGE_STRUCTURE_IDS.suggestionsContainer,
     island: 'newtab-suggestions-shell',
@@ -211,12 +151,7 @@ export function createPageStructure(config: {
         return;
       }
       destroyed = true;
-      [shortcutSection, bookmarkSection, recentSection].forEach((section) => getPagePortals().remove(section));
-    },
-    recent: {
-      ...recentRender,
-      section: recentSection,
-      headerStore: recentHeaderStore
+      [shortcutSection, bookmarkSection].forEach((section) => getPagePortals().remove(section));
     },
     searchLayer,
     shortcut: {

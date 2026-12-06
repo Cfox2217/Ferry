@@ -1,8 +1,7 @@
 // The shortcut tiles and the drags across the page: the tiles drawn from
-// the shortcuts, and the shortcut, bookmark and recent card drags with the
-// moves they make.
+// the shortcuts, and the shortcut and bookmark drags with the moves they
+// make.
 import * as NEWTAB_BOOKMARK_DRAG_CONTROLLER from '../../bookmarks/bookmark-drag-controller';
-import * as NEWTAB_RECENT_CARD_DRAG from '../../recent/recent-card-drag';
 import * as NEWTAB_SHORTCUT_DRAG from '../../shortcuts/shortcut-drag';
 import * as NEWTAB_SHORTCUTS_CONTROLLER from '../../shortcuts/shortcuts-controller';
 import type { PageContext } from '../../app/context';
@@ -14,7 +13,6 @@ import type { NavigationPart } from '../shell/navigation';
 import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { ShortcutMenusPart } from '../menus/shortcut-menus';
 import type { SearchCorePart } from '../sources/search-core';
-import type { RecentCorePart } from '../sources/recent-core';
 import type { ThemePart } from '../appearance/theme';
 import type { LayoutPart } from '../appearance/layout';
 import type { HeadersPart } from './headers';
@@ -28,7 +26,6 @@ interface DragsPartDeps {
   bookmarkMenus: BookmarkMenusPart;
   shortcutMenus: ShortcutMenusPart;
   searchCore: SearchCorePart;
-  recentCore: RecentCorePart;
   theme: ThemePart;
   layout: LayoutPart;
   sections: HeadersPart;
@@ -46,7 +43,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     hideCursorTooltip,
     hideShortcutTooltip,
     hideToast,
-    hideTopActionTooltip,
     historyLock,
     showToast
   } = deps.shell;
@@ -111,7 +107,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     getTileThemeOnSiteChange,
     queueThemeForTarget
   } = deps.searchCore;
-  const { closeRecentContextMenu } = deps.recentCore;
   const { applyShortcutTileTheme, attachFaviconWithFallbacks } = deps.theme;
   const {
     applyNewtabShortcutLayoutPreferences,
@@ -186,7 +181,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     getExternalBookmarkSurfacePoint,
     isValidExternalBookmarkDropTarget,
     getShortcutFolderDropTargetAt,
-    getShortcutInsertionDropTarget,
     getExternalBookmarkDropTarget,
     isPointOverShortcutDropSurface,
     clearDragDropTarget,
@@ -293,53 +287,12 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     fitShortcutGroupColumns
   });
 
-  const recentCardDrag = NEWTAB_RECENT_CARD_DRAG.createRecentCardDrag({
-    settings,
-    dragSessions,
-    historyLock,
-    bookmarkGrid: pageStructureRuntime.bookmark.grid,
-    bookmarkParts,
-    shortcutList,
-    getShortcutStoreOptions,
-    getShortcutFolderId,
-    persistShortcuts,
-    bookmarkMoveHistory,
-    bookmarksRuntime,
-    getExternalBookmarkSurfacePoint,
-    getExternalBookmarkDropTarget,
-    getShortcutFolderDropTargetAt,
-    getShortcutInsertionDropTarget,
-    isPointOverShortcutDropSurface,
-    isValidExternalBookmarkDropTarget,
-    shortcutAreaScroll,
-    setDragDropTarget,
-    clearDragDropTarget,
-    getBookmarkDragPageSwitchDirection,
-    scheduleBookmarkDragPageSwitch,
-    clearBookmarkDragPageSwitch,
-    scheduleBookmarkDragFolderSwitch,
-    clearBookmarkDragFolderSwitch,
-    applyBookmarkShortcutTransfer,
-    bookmarkLayoutAnimation,
-    isEmptyBookmarkRootHidden,
-    renderCurrentBookmarkPage,
-    closeBookmarkCascadeMenu,
-    closeRecentContextMenu,
-    hideCursorTooltip,
-    hideTopActionTooltip,
-    resetShortcutDockHover,
-    showToast,
-    t,
-    formatMessage
-  });
-
   return {
     finishBookmarkDrag,
     finishShortcutDrag,
     followNewtabShortcutPreferences,
     handleBookmarkCascadeItemPointerDown,
-    handleBookmarkDragPointerDown,
-    recentCardDrag
+    handleBookmarkDragPointerDown
   };
 }
 

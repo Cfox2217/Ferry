@@ -381,8 +381,8 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     return valid ? target : { kind: 'blocked', surface: 'folder' };
   }
 
-  // Where a drag from the shortcuts or the recent sites would drop on the
-  // bookmarks: the open cascade menu, a folder, or a line in the grid.
+  // Where a drag from the shortcuts would drop on the bookmarks: the open
+  // cascade menu, a folder, or a line in the grid.
   function getExternalBookmarkDropTarget(pointerX: number, pointerY: number, state: SurfaceDragState | null): DragDropTarget | null {
     if (bookmarkParts.cascade && bookmarkParts.cascade.isOpen()) {
       const cascadeTarget = bookmarkParts.cascade.updateDragPointer({ clientX: pointerX, clientY: pointerY });

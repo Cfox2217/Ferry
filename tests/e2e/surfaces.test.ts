@@ -28,7 +28,6 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
     bookmarkCount: 12,
     bookmarkColumns: 3,
     bookmarkFolderIconsVisible: false,
-    recentCount: 12,
     newtabAppearanceButtonVisible: false,
     newtabZenMode: true,
     searchResultDisplayLimit: 6,

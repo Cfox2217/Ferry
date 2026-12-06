@@ -1,6 +1,6 @@
 // The rows of the New Tab layout in the Appearance tab, from their values:
 // whether the search box takes focus, the shortcuts and their size, the
-// bookmark rows, the recent site cards and the page buttons.
+// bookmark rows and the page buttons.
 import {
   newtabInputAutoFocusEnabled,
   newtabShortcutsVisible,

@@ -36,7 +36,7 @@ function useFormResets(enhancedFetch: boolean) {
 }
 
 export function BlacklistTab() {
-  const { settingsStore, showToast, notifyNewtab, bindTooltips } = useOptionsPage();
+  const { settingsStore, showToast, bindTooltips } = useOptionsPage();
   const t = useMessages();
   const searchItems = useRules(searchBlacklist);
   const faviconItems = useRules(faviconRequestBlacklist);
@@ -49,9 +49,7 @@ export function BlacklistTab() {
     const failure = (): string => t('toast_error', '操作失败，请重试。');
     const save = (setting: Setting<unknown>, items: BlacklistRule[]): Promise<void> =>
       settingsStore.set(setting, blacklistModel.normalizeItems(items)).catch(() => {});
-    // Open New Tab pages redraw the sites the search rules hide.
     const saveSearch = (items: BlacklistRule[], message: string): Promise<void> => save(searchBlacklist, items).then(() => {
-      notifyNewtab('recent');
       showToast(message, false);
     });
     const saveFavicon = (items: BlacklistRule[], message: string): Promise<void> =>
@@ -107,7 +105,7 @@ export function BlacklistTab() {
         saveSetting(settingsStore, faviconEnhancedFetchEnabled, checked);
       }
     };
-  }, [settingsStore, showToast, notifyNewtab, t, searchItems, faviconItems, setSearch, setFavicon]);
+  }, [settingsStore, showToast, t, searchItems, faviconItems, setSearch, setFavicon]);
 
   return (
     <BlacklistTabView

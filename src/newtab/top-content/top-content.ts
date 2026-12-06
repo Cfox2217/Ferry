@@ -29,12 +29,7 @@ import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { AppliedThemeMode } from '../theme/applied-theme-mode';
 
 
-// A card's place on screen before a layout change.
-type LayoutPosition = { left: number; top: number };
-
-
 interface TopContentDeps {
-  recentCards: readonly HTMLElement[];
   updateSearchEntryLayout(): void;
   updateSuggestionsFloatingLayout(): void;
   settings: Pick<SettingsStore, 'get' | 'include' | 'subscribe'>;
@@ -48,7 +43,6 @@ interface TopContentDeps {
 function createTopContentRuntime(deps: TopContentDeps) {
   const {
     topContentContainer,
-    recentCards,
     updateSearchEntryLayout,
     updateSuggestionsFloatingLayout,
     settings,
@@ -74,15 +68,12 @@ function createTopContentRuntime(deps: TopContentDeps) {
   // What the clock area last drew with.
   let shown = readTopContentSettings();
 
-  const recentResizeLayoutAnimations = new Set<Animation>();
   let wordmarkEntryTransitionTimer = 0;
   const WORDMARK_ENTRY_ANIMATION_TOTAL_MS = 260;
   const WORDMARK_WALLPAPER_COVER_OPACITY = 0.32;
   const WORDMARK_WALLPAPER_SOLID_OPACITY = 0.6;
   const WORDMARK_LIGHT_SRC = '../../assets/images/lumno-wordmark.svg';
   const WORDMARK_DARK_SRC = '../../assets/images/lumno-wordmark-dark.svg';
-  const RECENT_RESIZE_LAYOUT_TRANSITION_MS = 260;
-  const RECENT_RESIZE_LAYOUT_TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
   // The area fits the wordmark and the default 54px clock; a larger clock
   // gets the same headroom for its size.
   const TOP_CONTENT_MAX_HEIGHT_PX = 74;
@@ -97,27 +88,6 @@ function createTopContentRuntime(deps: TopContentDeps) {
       TOP_CONTENT_MAX_HEIGHT_PX,
       Math.ceil((fontSize * TOP_CONTENT_MAX_HEIGHT_PX) / TOP_CONTENT_DEFAULT_TIME_FONT_SIZE)
     );
-  }
-
-  function captureRecentCardLayout(): Map<HTMLElement, LayoutPosition> {
-    const positions = new Map<HTMLElement, LayoutPosition>();
-    recentCards.forEach((card) => {
-      if (!card || !card.isConnected || typeof card.getBoundingClientRect !== 'function') {
-        return;
-      }
-      const rect = card.getBoundingClientRect();
-      if (!rect || !Number.isFinite(rect.left) || !Number.isFinite(rect.top) ||
-          (rect.width <= 0 && rect.height <= 0)) {
-        return;
-      }
-      positions.set(card, { left: rect.left, top: rect.top });
-    });
-    return positions;
-  }
-
-  function cancelRecentResizeLayoutAnimations(): void {
-    recentResizeLayoutAnimations.forEach((animation) => animation.cancel());
-    recentResizeLayoutAnimations.clear();
   }
 
   function prefersSystemReducedMotion(): boolean {
@@ -147,50 +117,6 @@ function createTopContentRuntime(deps: TopContentDeps) {
       body.getAttribute('data-nt-suggestions-open') !== 'true' &&
       !prefersSystemReducedMotion()
     );
-  }
-
-  function animateLayoutShift(
-    fromPositions: ReadonlyMap<Element, LayoutPosition> | null | undefined,
-    animations: Set<Animation>
-  ): void {
-    if (!fromPositions || fromPositions.size === 0) {
-      return;
-    }
-    fromPositions.forEach((fromPosition, element) => {
-      if (!element || !element.isConnected || typeof element.animate !== 'function') {
-        return;
-      }
-      const rect = element.getBoundingClientRect();
-      const deltaX = fromPosition.left - rect.left;
-      const deltaY = fromPosition.top - rect.top;
-      if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY) ||
-          (Math.abs(deltaX) < 0.5 && Math.abs(deltaY) < 0.5)) {
-        return;
-      }
-      const animation = element.animate(
-        [
-          { translate: `${deltaX}px ${deltaY}px` },
-          { translate: '0 0' }
-        ],
-        {
-          duration: RECENT_RESIZE_LAYOUT_TRANSITION_MS,
-          easing: RECENT_RESIZE_LAYOUT_TRANSITION_EASING,
-          fill: 'both'
-        }
-      );
-      animations.add(animation);
-      animation.oncancel = () => {
-        animations.delete(animation);
-      };
-      animation.onfinish = () => {
-        animations.delete(animation);
-        animation.cancel();
-      };
-    });
-  }
-
-  function animateRecentResizeLayout(fromPositions: ReadonlyMap<Element, LayoutPosition> | null | undefined): void {
-    animateLayoutShift(fromPositions, recentResizeLayoutAnimations);
   }
 
   function applyNewtabTopContentVisibility(options?: { contentChanged?: boolean } | null): void {
@@ -467,11 +393,8 @@ function createTopContentRuntime(deps: TopContentDeps) {
     }
   });
   return {
-    captureRecentCardLayout,
-    cancelRecentResizeLayoutAnimations,
     shouldSkipNewtabEntryMotion,
     shouldAnimateNewtabLayoutShift,
-    animateRecentResizeLayout,
     applyNewtabTopContentVisibility,
     finishWordmarkEntryAnimation,
     applyWordmarkThemeAppearance,

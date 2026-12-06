@@ -15,7 +15,6 @@ import { builtModules, readRepoText, repoPath } from './repository';
 // a permanent one.
 const STYLESHEETS = [
   'src/newtab/newtab.css',
-  'src/newtab/recent/recent-history-dialog.css',
   'src/newtab/shortcuts/shortcut-dialog.css',
   'src/newtab/bookmarks/folder-color-picker.css',
   'src/newtab/remote-content.css',

@@ -107,11 +107,7 @@ function createSectionActions(): Record<keyof SectionSettingsActions, Mock> {
     setBookmarkRows: vi.fn(),
     setBookmarkColumns: vi.fn(),
     setBookmarkFolderIconsVisible: vi.fn(),
-    setBookmarkTopbarLayout: vi.fn(),
-    toggleRecentExpanded: vi.fn(),
-    setRecentVisible: vi.fn(),
-    setRecentMode: vi.fn(),
-    setRecentRows: vi.fn()
+    setBookmarkTopbarLayout: vi.fn()
   };
 }
 
@@ -268,7 +264,6 @@ describe('New Tab React wallpaper view', () => {
       'searchSectionTrigger',
       'shortcutsAccordionTrigger',
       'bookmarkSettingsTrigger',
-      'recentSettingsTrigger',
       'quoteAccordionTrigger',
       'wallpaperAccordionTrigger',
       'faviconSectionTrigger'
@@ -905,7 +900,7 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.toggleUrlForm).toHaveBeenCalled();
   });
 
-  it('draws the bookmark and site card sections once their runtime hands them over', () => {
+  it('draws the bookmark section once its runtime hands it over', () => {
     const { state } = createState();
     mount(state);
     expect(refs().bookmarkSettingsSection).toBeUndefined();
@@ -916,40 +911,31 @@ describe('New Tab React wallpaper view', () => {
     const actions = createSectionActions();
     showSectionSettings(controller, createSectionSettingsModel(actions));
     expect(shortcutsSection?.nextElementSibling?.nextElementSibling).toBe(refs().bookmarkSettingsSection);
-    expect(refs().bookmarkSettingsSection.nextElementSibling?.nextElementSibling).toBe(refs().recentSettingsSection);
-    expect(refs().recentSettingsSection.nextElementSibling).toBe(refs().quoteDivider);
-    [
-      [refs().bookmarkSettingsTrigger, refs().bookmarkSettingsBody, refs().bookmarkSettingsToggle],
-      [refs().recentSettingsTrigger, refs().recentSettingsBody, refs().recentSettingsToggle]
-    ].forEach(([trigger, body, toggle]) => {
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.getAttribute('aria-controls')).toBe(body.id);
-      expect(body.hidden).toBe(true);
-      expect(toggle.getAttribute('role')).toBe('switch');
-    });
+    expect(refs().bookmarkSettingsSection.nextElementSibling).toBe(refs().quoteDivider);
+    const [trigger, body, toggle] = [
+      refs().bookmarkSettingsTrigger,
+      refs().bookmarkSettingsBody,
+      refs().bookmarkSettingsToggle
+    ];
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.getAttribute('aria-controls')).toBe(body.id);
+    expect(body.hidden).toBe(true);
+    expect(toggle.getAttribute('role')).toBe('switch');
     const rows = expectTag(refs().bookmarkRowsSlider, 'input');
     expect([rows.min, rows.max, rows.value]).toEqual(['1', '8', '2']);
-    expect(Array.from(refs().recentRowsTabs.querySelectorAll('button'), (button) => button.textContent))
-      .toEqual(['1', '2']);
     expect(refs().bookmarkTopbarSettings.hidden).toBe(true);
 
     act(() => refs().bookmarkSettingsTrigger.click());
-    act(() => getTag(refs().recentRowsTabs, '[data-recent-rows="2"]', 'button').click());
-    act(() => expectTag(refs().recentSettingsToggle, 'input').click());
     expect(actions.toggleBookmarkExpanded).toHaveBeenCalledTimes(1);
-    expect(actions.setRecentRows).toHaveBeenCalledWith('2');
-    expect(actions.setRecentVisible).toHaveBeenCalledWith(false);
 
     showSectionSettings(controller, createSectionSettingsModel(actions, (model) => {
       model.bookmark.expanded = true;
       model.bookmark.topbarMode = true;
-      model.recent.enabled = false;
     }));
     expect(refs().bookmarkSettingsTrigger.getAttribute('aria-expanded')).toBe('true');
     expect(refs().bookmarkSettingsBody.hidden).toBe(false);
     expect(refs().bookmarkGridSettings.hidden).toBe(true);
     expect(refs().bookmarkTopbarSettings.hidden).toBe(false);
-    expect(expectTag(refs().recentSettingsTrigger, 'button').disabled).toBe(true);
     act(() => getTag(refs().bookmarkTopbarLayoutTabs, '[data-bookmark-topbar-layout="floating"]', 'button').click());
     expect(actions.setBookmarkTopbarLayout).toHaveBeenCalledWith('floating');
     // A panel re-render keeps the sections as their runtime last drew them.

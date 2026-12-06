@@ -298,7 +298,7 @@ interface PageMessages {
   armOverlayTypeAhead: { request: NoFields; reply: OkReply };
   cancelOverlayTypeAhead: { request: NoFields; reply: OkReply };
   'lumno:newtab-focus-input': { request: { source: string; tabId: number | null }; reply: OkReply };
-  'lumno:newtab-refresh-sections': { request: { section: 'recent' | 'bookmarks' | 'all' | string }; reply: void };
+  'lumno:newtab-refresh-sections': { request: { section: 'bookmarks' | 'all' | string }; reply: void };
 }
 
 type PageAction = keyof PageMessages;

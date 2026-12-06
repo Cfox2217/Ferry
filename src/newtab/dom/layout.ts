@@ -38,8 +38,8 @@ interface LayoutControllerOptions {
   quoteSection?: ElementSource;
   bottomDock?: ElementSource;
   bookmarkSection?: ElementSource;
-  recentSection?: ElementSource;
-  sectionSafeCorridor?: ElementSource;
+  // The dock's scroller, whose scrollbar the sections sit inside.
+  bottomDockScroller?: ElementSource;
   suggestionsContainer?: ElementSource;
   suggestionsSurface?: ElementSource;
   suggestionsOutline?: ElementSource;
@@ -57,7 +57,6 @@ interface BottomDockLayoutOptions {
   preserveSearchEntryLayout?: boolean;
   // Holds the dock at its denser density until a live change settles.
   stabilizeDockDensity?: boolean;
-  onRecentHidden?(): void;
 }
 
 interface WidthModeConfig {
@@ -314,12 +313,8 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     return resolveElement(options.bookmarkSection);
   }
 
-  function getRecentSection(): HTMLElement | null {
-    return resolveElement(options.recentSection);
-  }
-
-  function getSectionSafeCorridor(): HTMLElement | null {
-    return resolveElement(options.sectionSafeCorridor);
+  function getBottomDockScroller(): HTMLElement | null {
+    return resolveElement(options.bottomDockScroller);
   }
 
   function getSuggestionsContainer(): HTMLElement | null {
@@ -799,8 +794,8 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
         dockSurface ? Number(dockSurface.getBoundingClientRect().top) || viewportHeight : viewportHeight
       );
       // The dock keeps what its content needs, up to the usual floor: on
-      // short screens recent cards alone need less, and that room is
-      // where a last row of shortcuts or the add tile fits.
+      // short screens that room is where a last row of shortcuts or the
+      // add tile fits.
       const dockOverflow = dockSurface
         ? Math.max(0, (Number(dockSurface.scrollHeight) || 0) - (Number(dockSurface.clientHeight) || 0))
         : 0;
@@ -896,14 +891,12 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     const searchBlockHeight = topContentOuterHeight +
       getElementOuterHeight(getTopQuoteSection()) + getSearchEntryBlockHeight();
     const bookmarkSection = getBookmarkSection();
-    const recentSection = getRecentSection();
     const bookmarkVisible = isSectionVisible(bookmarkSection);
-    const recentVisible = isSectionVisible(recentSection);
     const viewportWidth = Math.max(0, windowObj.innerWidth || 0);
     const minimumTopGap = shortViewportMaxHeightPx > 0 && viewportHeight <= shortViewportMaxHeightPx
       ? Math.max(minTopPx, shortMinTopPx)
       : minTopPx;
-    const extraUpshift = (!bookmarkVisible && !recentVisible)
+    const extraUpshift = !bookmarkVisible
       ? emptySectionsExtraUpshiftPx
       : contentSectionsExtraUpshiftPx;
     const upwardOffset = Math.min(
@@ -998,10 +991,9 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
   function layoutBottomDockPass(callbacks?: BottomDockLayoutOptions): boolean {
     const body = documentObj.body;
     const bookmarkSection = getBookmarkSection();
-    const recentSection = getRecentSection();
     const bottomDock = getBottomDock();
-    const sectionSafeCorridor = getSectionSafeCorridor();
-    if (!body || !bookmarkSection || !recentSection || !bottomDock || !sectionSafeCorridor) {
+    const bottomDockScroller = getBottomDockScroller();
+    if (!body || !bookmarkSection || !bottomDock || !bottomDockScroller) {
       return false;
     }
     const viewportHeight = Math.max(0, windowObj.innerHeight || 0);
@@ -1009,10 +1001,6 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     const bottomDockTopReserve = getBottomDockTopReserve(viewportHeight);
     const bottomDockMaxHeight = Math.max(0, viewportHeight - bottomDockTopReserve);
     const bookmarkVisible = isSectionVisible(bookmarkSection);
-    const recentVisible = isSectionVisible(recentSection);
-    if (!recentVisible && callbacks && typeof callbacks.onRecentHidden === 'function') {
-      callbacks.onRecentHidden();
-    }
     body.classList.remove('x-nt-stack-layout');
     body.classList.add('x-nt-bottom-layout');
     body.classList.toggle('x-nt-mobile-flow', mobileFlow);
@@ -1029,14 +1017,13 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     });
     body.setAttribute('data-nt-bottom-dock-density', dockDensity);
     bottomDock.setAttribute('data-density', dockDensity);
-    sectionSafeCorridor.style.setProperty('display', (bookmarkVisible && recentVisible) ? 'block' : 'none', 'important');
     if (mobileFlow) {
       bottomDock.style.removeProperty('max-height');
     } else {
       bottomDock.style.setProperty('max-height', `${bottomDockMaxHeight}px`, 'important');
     }
-    bottomDock.style.setProperty('display', (bookmarkVisible || recentVisible) ? 'flex' : 'none', 'important');
-    updateBottomDockScrollbarInsets(sectionSafeCorridor.parentElement, mobileFlow);
+    bottomDock.style.setProperty('display', bookmarkVisible ? 'flex' : 'none', 'important');
+    updateBottomDockScrollbarInsets(bottomDockScroller, mobileFlow);
     const previousSearchEntryTop = body.style.getPropertyValue('padding-top');
     positionSearchEntry({
       preserveCurrentTop: Boolean(callbacks && callbacks.preserveSearchEntryLayout)

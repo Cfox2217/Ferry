@@ -52,7 +52,6 @@ export interface BookmarkCardElement extends HTMLDivElement {
     active: boolean,
     options?: VisualOptions
   ) => void;
-  _xDisposeBookmarkCard?: () => void;
 }
 
 interface ThemeSuggestion {
@@ -132,8 +131,6 @@ export interface BookmarksViewOptions {
     theme: ThemeValue,
     host: string
   ) => void;
-  shouldDelayHoverFromRecent?: (pointerType: string) => boolean;
-  hoverDelayFromRecentMs?: number;
   shouldSuppressHover?: (
     card: BookmarkCardElement,
     event?: Event
@@ -209,10 +206,6 @@ interface NormalizedBookmarksOptions {
     BookmarksViewOptions['queueThemeForTarget']
   >;
   applyCardTheme: NonNullable<BookmarksViewOptions['applyCardTheme']>;
-  shouldDelayHoverFromRecent: NonNullable<
-    BookmarksViewOptions['shouldDelayHoverFromRecent']
-  >;
-  hoverDelayFromRecentMs: number;
   shouldSuppressHover: NonNullable<
     BookmarksViewOptions['shouldSuppressHover']
   >;
@@ -369,14 +362,6 @@ function normalizeOptions(
       typeof rawOptions.applyCardTheme === 'function'
         ? rawOptions.applyCardTheme
         : () => {},
-    shouldDelayHoverFromRecent:
-      typeof rawOptions.shouldDelayHoverFromRecent === 'function'
-        ? rawOptions.shouldDelayHoverFromRecent
-        : () => false,
-    hoverDelayFromRecentMs:
-      Number.isFinite(rawOptions.hoverDelayFromRecentMs)
-        ? Number(rawOptions.hoverDelayFromRecentMs)
-        : 180,
     shouldSuppressHover:
       typeof rawOptions.shouldSuppressHover === 'function'
         ? rawOptions.shouldSuppressHover
@@ -489,7 +474,6 @@ function BookmarkCard({
   const iconRef = useRef<HTMLElement>(null);
   const faviconRef = useRef<HTMLImageElement>(null);
   const previewFaviconRefs = useRef<Array<HTMLImageElement | null>>([]);
-  const hoverIntentTimerRef = useRef(0);
   const hoverVisualActiveRef = useRef(false);
   const menuVisualLockedRef = useRef(false);
   const folderExpandedRef = useRef(false);
@@ -571,14 +555,6 @@ function BookmarkCard({
         .filter((entry) => entry.url)
     : []), [isFolder, isTopbarMode, item.id, options, previewUrls]);
 
-  function clearHoverIntentTimer(): void {
-    if (!hoverIntentTimerRef.current) {
-      return;
-    }
-    options.windowObj.clearTimeout(hoverIntentTimerRef.current);
-    hoverIntentTimerRef.current = 0;
-  }
-
   function shouldKeepMenuVisualActive(): boolean {
     return Boolean(isFolder && menuMode && menuVisualLockedRef.current);
   }
@@ -642,7 +618,6 @@ function BookmarkCard({
     }
     menuVisualLockedRef.current = nextActive;
     commitVisual();
-    clearHoverIntentTimer();
     setHoverVisualActive(nextActive, visualOptions);
     if (nextActive) {
       setFolderExpanded(true, visualOptions);
@@ -650,7 +625,6 @@ function BookmarkCard({
   }
 
   function deactivateBookmarkHoverVisual(): void {
-    clearHoverIntentTimer();
     if (shouldKeepMenuVisualActive()) {
       setHoverVisualActive(true);
       return;
@@ -660,17 +634,12 @@ function BookmarkCard({
 
   // Back to rest, except that a card whose folder menu is open stays lit.
   function resetInteractionState(): void {
-    clearHoverIntentTimer();
     menuVisualLockedRef.current = shouldKeepMenuVisualActive();
     hoverVisualActiveRef.current = menuVisualLockedRef.current;
     copyActionFocusedRef.current = false;
     copyActionVisibleRef.current = false;
     commitVisual();
     syncFolderExpandedState();
-  }
-
-  function dispose(): void {
-    clearHoverIntentTimer();
   }
 
   function setCopyActionVisible(visible: boolean): void {
@@ -686,23 +655,12 @@ function BookmarkCard({
       return;
     }
     if (options.shouldSuppressHover(card, event.nativeEvent)) {
-      clearHoverIntentTimer();
       if (!shouldKeepMenuVisualActive()) {
         setHoverVisualActive(false);
       }
       return;
     }
-    const pointerType = String(event.pointerType || '');
-    if (!options.shouldDelayHoverFromRecent(pointerType)) {
-      clearHoverIntentTimer();
-      setHoverVisualActive(true);
-      return;
-    }
-    clearHoverIntentTimer();
-    hoverIntentTimerRef.current = options.windowObj.setTimeout(() => {
-      hoverIntentTimerRef.current = 0;
-      setHoverVisualActive(true);
-    }, options.hoverDelayFromRecentMs);
+    setHoverVisualActive(true);
   }
 
   function openBookmarkUrl(event: ActivationEvent): void {
@@ -747,16 +705,14 @@ function BookmarkCard({
     deactivateBookmarkHoverVisual,
     syncFolderExpandedState,
     resetInteractionState,
-    setMenuVisualLocked,
-    dispose
+    setMenuVisualLocked
   });
   useLayoutEffect(() => {
     cardHelpersRef.current = {
       deactivateBookmarkHoverVisual,
       syncFolderExpandedState,
       resetInteractionState,
-      setMenuVisualLocked,
-      dispose
+      setMenuVisualLocked
     };
   });
 
@@ -767,7 +723,6 @@ function BookmarkCard({
     if (!card) {
       return;
     }
-    const disposeCard = () => cardHelpersRef.current.dispose();
     applyBookmarkCardMetadata(card, item, index);
     card._xTitleText = titleText;
     card._xNoThemeTint = isFolder;
@@ -783,7 +738,6 @@ function BookmarkCard({
       ? (active, visualOptions) =>
         flushSync(() => cardHelpersRef.current.setMenuVisualLocked(active, visualOptions))
       : undefined;
-    card._xDisposeBookmarkCard = disposeCard;
 
     if (isFolder && icon) {
       options.initFolderPathMorph(icon);
@@ -831,7 +785,6 @@ function BookmarkCard({
         }
       }
     );
-    return disposeCard;
   }, [
     host,
     index,
@@ -900,7 +853,6 @@ function BookmarkCard({
         if (event.target !== event.currentTarget) {
           return;
         }
-        clearHoverIntentTimer();
         setHoverVisualActive(true);
       }}
       onBlur={(event: ReactFocusEvent<BookmarkCardElement>) => {
@@ -909,7 +861,6 @@ function BookmarkCard({
         }
       }}
       onPointerDown={(event) => {
-        clearHoverIntentTimer();
         if (
           cardRef.current &&
           options.shouldSuppressHover(

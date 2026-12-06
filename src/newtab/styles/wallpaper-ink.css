@@ -34,7 +34,6 @@ body[data-nt-ready="1"][data-wallpaper-active="true"]
 }
 body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap,
 body[data-wallpaper-active="true"] .x-nt-bookmarks-pager,
-body[data-wallpaper-active="true"] .x-nt-recent-header-bar,
 body[data-wallpaper-active="true"] .x-nt-feedback-button:not([data-wallpaper-overlay-cover="true"]),
 body[data-wallpaper-active="true"] .x-nt-bookmark-cascade-debug-button:not([data-wallpaper-overlay-cover="true"]),
 body[data-wallpaper-active="true"] .x-nt-wallpaper-button:not([data-wallpaper-overlay-cover="true"]) {
@@ -45,8 +44,6 @@ body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap .x-nt-bookmarks-he
 body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
 body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap .x-nt-bookmarks-crumb[aria-current="page"],
 body[data-wallpaper-active="true"] .x-nt-bookmarks-pager .x-nt-bookmarks-pager-btn,
-body[data-wallpaper-active="true"] .x-nt-recent-heading,
-body[data-wallpaper-active="true"] .x-nt-recent-mode-switch,
 body[data-wallpaper-active="true"] .x-nt-feedback-button:not([data-wallpaper-overlay-cover="true"]),
 body[data-wallpaper-active="true"] .x-nt-bookmark-cascade-debug-button:not([data-wallpaper-overlay-cover="true"]),
 body[data-wallpaper-active="true"] .x-nt-wallpaper-button:not([data-wallpaper-overlay-cover="true"]) {
@@ -119,26 +116,6 @@ body[data-wallpaper-active="true"] .x-nt-wallpaper-button[data-wallpaper-icon-bg
   box-shadow: none;
   color: var(--x-nt-wallpaper-icon-solid-ink-hover);
   filter: none;
-  text-shadow: none;
-}
-/* On the wallpaper the expanded recent mode switch is frosted glass rather than a sampled
-   solid: a dark veil with a light pill over dark wallpapers, a white veil with a white pill
-   over light ones. The header's drop-shadow filter would hide the glass's backdrop, and the
-   track already keeps the text legible, so both shadows go while it is open. */
-body[data-wallpaper-active="true"] .x-nt-recent-mode-switch {
-  --x-nt-recent-mode-track-bg: var(--x-nt-wallpaper-glass-bg);
-  --x-nt-recent-mode-track-border: var(--x-nt-wallpaper-glass-border);
-  --x-nt-recent-mode-track-blur: blur(14px) saturate(1.4);
-  --x-nt-recent-mode-pill-bg: var(--x-nt-wallpaper-glass-pill-bg);
-  --x-nt-recent-mode-pill-shadow: var(--x-nt-wallpaper-glass-pill-shadow);
-  --x-nt-recent-mode-expanded-ink: var(--x-nt-wallpaper-glass-ink);
-  --x-nt-recent-mode-muted-opacity: 0.6;
-}
-body[data-wallpaper-active="true"] .x-nt-recent-header-bar:has(.x-nt-recent-mode-switch[data-expanded="true"]) {
-  filter: none;
-}
-body[data-wallpaper-active="true"] .x-nt-recent-mode-switch[data-expanded="true"] {
-  color: var(--x-nt-recent-mode-expanded-ink);
   text-shadow: none;
 }
 /* Text controls on the wallpaper fill like the wallpaper and feedback buttons while pointed

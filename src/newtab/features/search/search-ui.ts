@@ -35,7 +35,6 @@ import type { NavigationPart } from '../shell/navigation';
 import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { ShortcutMenusPart } from '../menus/shortcut-menus';
 import type { SearchCorePart } from '../sources/search-core';
-import type { RecentCorePart } from '../sources/recent-core';
 import type { ThemePart } from '../appearance/theme';
 import type { LayoutPart } from '../appearance/layout';
 import type { TopContentPart } from '../appearance/top-content';
@@ -50,7 +49,6 @@ interface SearchUiPartDeps {
   bookmarkMenus: BookmarkMenusPart;
   shortcutMenus: ShortcutMenusPart;
   searchCore: SearchCorePart;
-  recentCore: RecentCorePart;
   theme: ThemePart;
   layout: LayoutPart;
   topContent: TopContentPart;
@@ -61,7 +59,6 @@ interface SearchUiPartDeps {
 function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   const { formatMessage, locale, preview, root, settings, t } = ctx;
   const bookmarkSection = ctx.structure.bookmark.section;
-  const recentSection = ctx.structure.recent.section;
   const searchLayer = ctx.structure.searchLayer;
   const suggestionsContainer = ctx.structure.suggestions.container;
   const {
@@ -147,7 +144,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     suggestionSource,
     urlHighlightTheme
   } = deps.searchCore;
-  const { closeRecentContextMenu } = deps.recentCore;
   const {
     applyFallbackIcon,
     applyFaviconOpticalAlignment,
@@ -173,9 +169,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   const { applyNewtabTopContentVisibility } = deps.topContent;
   const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
   const {
-    markRecentDataDirty,
-    scheduleBookmarkReloadIfVisible,
-    scheduleRecentReloadIfVisible
+    scheduleBookmarkReloadIfVisible
   } = deps.sectionViews;
 
   const suggestionItems: SuggestionElement[] = [];
@@ -378,11 +372,9 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     applyNewtabTopContentVisibility,
     applyNewtabShortcutsVisibility,
     bookmarkSection,
-    recentSection,
     bookmarkCards,
     closeBookmarkCascadeMenu,
     closeShortcutContextMenu,
-    closeRecentContextMenu,
     closeShortcutDialog,
     closeWallpaperPanel: wallpaperRuntime.closePanel,
     hideTopActionTooltip,
@@ -559,8 +551,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     searchEngine,
     renderSuggestions,
     requestSuggestions,
-    markRecentDataDirty,
-    scheduleRecentReloadIfVisible,
     scheduleBookmarkReloadIfVisible,
     refreshThemeAwareFavicons,
     getImmediateThemeForSuggestion

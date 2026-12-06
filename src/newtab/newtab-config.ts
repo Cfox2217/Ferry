@@ -3,7 +3,7 @@
 // it moves into browser sync.
 import * as LumnoSettings from '../domain/settings';
 import * as SearchSettings from '../domain/settings/search';
-import { CONTENT_MAX_WIDTH_PX, STANDARD_SEARCH_MAX_WIDTH_PX, getGridContentWidthForColumns } from './dom/layout';
+import { CONTENT_MAX_WIDTH_PX, STANDARD_SEARCH_MAX_WIDTH_PX } from './dom/layout';
 import { SHORTCUT_STORAGE_KEYS } from '../domain/shortcuts/constants';
 
 // What a site's own name is shown as, given its brand host.
@@ -17,7 +17,6 @@ interface SiteDisplayNameOptions {
 interface NewtabWidthModeConfig {
   searchMaxWidth: number;
   contentMaxWidth: number;
-  recentMaxColumns: number;
 }
 
 
@@ -28,7 +27,6 @@ const NEWTAB_GLASS_ADAPTIVE_SELECTOR = [
   '.x-nt-shortcut-icon',
   '.x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not(.x-nt-bookmark-card-drag-preview)' +
     ':not([data-bookmark-page-outgoing] .x-nt-bookmark-card)',
-  '.x-nt-recent-card-visual',
   '.x-nt-wallpaper-button',
   '.x-nt-feedback-button',
   '.x-nt-bookmarks-pager-btn:not(.x-nt-bookmarks-topbar *)',
@@ -38,25 +36,22 @@ const NEWTAB_GLASS_ADAPTIVE_SELECTOR = [
 
 // How long a favicon waits for the icon caches on the first render.
 const FAVICON_CACHE_BOOT_WAIT_MS = 120;
-const MAX_PINNED_RECENT_SITES = 3;
 
 const WORDMARK_ENTRY_ANIMATION_NAME = '_x_nt_wordmark_enter_2026_unique_';
-const RECENT_CARD_TARGET_WIDTH_PX = 248;
-const RECENT_GRID_GAP_PX = 12;
+// Wide mode keeps a wider content column than standard, which the bookmark
+// grid sizes its columns from.
+const WIDE_CONTENT_MAX_WIDTH_PX = 1548;
 // Narrower than this, the page flows as one column, as on a phone.
 const NEWTAB_MOBILE_FLOW_BREAKPOINT_PX = 640;
-const RECENT_WIDE_MAX_COLUMNS = 6;
 const NEWTAB_WIDTH_MODE_CONFIGS: Readonly<Record<LumnoSettings.NewtabWidthMode, Readonly<NewtabWidthModeConfig>>> =
   Object.freeze({
     standard: Object.freeze({
       searchMaxWidth: STANDARD_SEARCH_MAX_WIDTH_PX,
-      contentMaxWidth: CONTENT_MAX_WIDTH_PX,
-      recentMaxColumns: 4
+      contentMaxWidth: CONTENT_MAX_WIDTH_PX
     }),
     wide: Object.freeze({
       searchMaxWidth: 920,
-      contentMaxWidth: getGridContentWidthForColumns(RECENT_WIDE_MAX_COLUMNS, RECENT_CARD_TARGET_WIDTH_PX, RECENT_GRID_GAP_PX),
-      recentMaxColumns: RECENT_WIDE_MAX_COLUMNS
+      contentMaxWidth: WIDE_CONTENT_MAX_WIDTH_PX
     })
   });
 
@@ -81,8 +76,6 @@ const NEWTAB_SEARCH_SETTINGS = [
 const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.themeMode.key,
   LumnoSettings.language.key,
-  LumnoSettings.recentMode.key,
-  LumnoSettings.recentCount.key,
   LumnoSettings.newtabWidthMode.key,
   LumnoSettings.newtabSearchWidth.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
@@ -121,8 +114,6 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.searchBlacklist.key,
   LumnoSettings.faviconRequestBlacklist.key,
   LumnoSettings.faviconEnhancedFetchEnabled.key,
-  LumnoSettings.pinnedRecentSites.key,
-  LumnoSettings.hiddenRecentSites.key,
   ...SHORTCUT_STORAGE_KEYS,
   LumnoSettings.newtabShortcutsVisible.key,
   LumnoSettings.newtabShortcutAddVisible.key,
@@ -151,13 +142,9 @@ function createSiteDisplayNameOptions(t: Translate): Readonly<SiteDisplayNameOpt
 export {
   NEWTAB_SEARCH_SETTINGS,
   FAVICON_CACHE_BOOT_WAIT_MS,
-  MAX_PINNED_RECENT_SITES,
   NEWTAB_GLASS_ADAPTIVE_SELECTOR,
   NEWTAB_MOBILE_FLOW_BREAKPOINT_PX,
   NEWTAB_WIDTH_MODE_CONFIGS,
-  RECENT_CARD_TARGET_WIDTH_PX,
-  RECENT_GRID_GAP_PX,
-  RECENT_WIDE_MAX_COLUMNS,
   SYNCED_PAGE_STORAGE_KEYS,
   WORDMARK_ENTRY_ANIMATION_NAME,
   createSiteDisplayNameOptions

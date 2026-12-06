@@ -1,5 +1,5 @@
 // Resolves per-site accent themes from favicons and brand colors, caches them,
-// and applies them to suggestion rows, shortcut tiles and bookmark/recent cards.
+// and applies them to suggestion rows, shortcut tiles and bookmark cards.
 import type { ShortcutFavicons } from '../shortcuts/shortcut-favicons';
 import type { SiteThemeEntry } from '../../domain/favicon/favicon-cache';
 import type { SiteSearchProvider } from '../../domain/search/types';

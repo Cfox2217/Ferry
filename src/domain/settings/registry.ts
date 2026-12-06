@@ -12,7 +12,6 @@ import * as NewtabTime from './newtab-time';
 import * as NewtabWallpaper from './newtab-wallpaper';
 import * as Overlay from './overlay-panel';
 import * as PageCache from './page-cache';
-import * as RecentSites from './recent-sites';
 import * as Search from './search';
 import * as SyncState from './sync-state';
 
@@ -24,7 +23,6 @@ const AREA_MODULES: readonly object[] = [
   NewtabTime,
   NewtabWallpaper,
   Bookmarks,
-  RecentSites,
   Search,
   Overlay,
   Features,

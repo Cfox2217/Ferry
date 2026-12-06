@@ -57,9 +57,6 @@ describe('the New Tab entrance', () => {
     expectRule('body[data-nt-enter="run"] .x-nt-shortcuts-section[data-visible="true"] .x-nt-shortcut-tile', {
       animation: /calc\(20ms \+ \(var\(--x-nt-shortcut-enter-index\) \* 10ms\)\) both$/
     });
-    expectRule('body[data-nt-enter="run"] #_x_extension_newtab_recent_sites_2024_unique_[data-visible="true"]', {
-      animation: /40ms both$/
-    });
   });
 
   it('raises a visible appearance-button hint above the feedback button', () => {

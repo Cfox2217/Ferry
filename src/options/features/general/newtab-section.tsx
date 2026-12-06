@@ -1,6 +1,5 @@
-// The General tab's New Tab section: progress tracking for pinned series
-// and which New Tab surfaces open their links in a new tab. Both are shown
-// as stored; Options never rewrites them on its own.
+// The General tab's New Tab section: which New Tab surfaces open their links
+// in a new tab. It is shown as stored; Options never rewrites it on its own.
 import { useMemo } from 'react';
 import { newtabOpenInNewTab } from '../../../domain/settings';
 import type { NewtabOpenInNewTabSurface } from '../../../domain/settings/newtab-page';
@@ -14,8 +13,7 @@ import { SettingsRows, type SettingsRowsHandlers } from '../../react/settings-ro
 const OPEN_IN_NEW_TAB_SURFACES: ReadonlyArray<{ surface: NewtabOpenInNewTabSurface; id: string; labelKey: string }> = [
   { surface: 'search', id: '_x_extension_newtab_open_in_new_tab_search_2026_unique_', labelKey: 'settings_newtab_open_in_new_tab_search' },
   { surface: 'shortcuts', id: '_x_extension_newtab_open_in_new_tab_shortcuts_2026_unique_', labelKey: 'settings_newtab_open_in_new_tab_shortcuts' },
-  { surface: 'bookmarks', id: '_x_extension_newtab_open_in_new_tab_bookmarks_2026_unique_', labelKey: 'settings_newtab_open_in_new_tab_bookmarks' },
-  { surface: 'recentSites', id: '_x_extension_newtab_open_in_new_tab_recent_sites_2026_unique_', labelKey: 'settings_newtab_open_in_new_tab_recent_sites' }
+  { surface: 'bookmarks', id: '_x_extension_newtab_open_in_new_tab_bookmarks_2026_unique_', labelKey: 'settings_newtab_open_in_new_tab_bookmarks' }
 ];
 
 function surfaceTitle(t: GetMessage, surface: NewtabOpenInNewTabSurface): string {
@@ -26,8 +24,6 @@ function surfaceTitle(t: GetMessage, surface: NewtabOpenInNewTabSurface): string
       return t('settings_newtab_open_in_new_tab_shortcuts', '快捷方式');
     case 'bookmarks':
       return t('settings_newtab_open_in_new_tab_bookmarks', '书签');
-    default:
-      return t('settings_newtab_open_in_new_tab_recent_sites', '站点卡片');
   }
 }
 

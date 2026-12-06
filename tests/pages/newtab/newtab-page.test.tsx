@@ -7,8 +7,8 @@ import { getElementById, getElements, getTag } from '../../fakes/dom';
 
 // Boots the real New Tab (its markup and the entries it loads, in order)
 // against an in-memory browser, and checks the page by what it shows and
-// writes: it gets ready, draws the stored shortcuts, the bookmarks bar and
-// the recent sites, follows a setting changed elsewhere and searches.
+// writes: it gets ready, draws the stored shortcuts and the bookmarks bar,
+// follows a setting changed elsewhere and searches.
 
 const SHORTCUTS_SECTION_ID = '_x_extension_newtab_shortcuts_2026_unique_';
 const SEARCH_INPUT_ID = '_x_extension_newtab_search_input_2024_unique_';
@@ -32,7 +32,6 @@ describe('New Tab page', () => {
 
     expect(getElements(document, '[data-shortcut-id]').map((tile) => tile.dataset.shortcutId)).toEqual(['s1']);
     expect(getElements(document, '.x-nt-bookmark-card').map((card) => card.dataset.bookmarkId)).toEqual(['10']);
-    expect(getElements(document, '.x-nt-recent-card')).toHaveLength(0);
     expect(getElementById(SHORTCUTS_SECTION_ID).dataset.visible).toBe('true');
   });
 

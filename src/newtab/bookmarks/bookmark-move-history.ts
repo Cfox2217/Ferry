@@ -341,8 +341,8 @@ function createShortcutDeleteRecord(options: ShortcutDeleteInput | null | undefi
   });
 }
 
-// Adding a site as a shortcut, e.g. by dragging a recent-site card onto
-// the shortcuts; undo removes it again.
+// Adding a site as a shortcut, e.g. by dragging a search result onto the
+// shortcuts; undo removes it again.
 function createShortcutAddRecord(options: ShortcutDeleteInput | null | undefined): Readonly<ShortcutAddRecord> | null {
   const record = createShortcutDeleteRecord(options);
   return record && Object.freeze({ ...record, kind: 'shortcut-add' });
@@ -350,7 +350,7 @@ function createShortcutAddRecord(options: ShortcutDeleteInput | null | undefined
 
 // Moves a site between a bookmark and a shortcut. Without either shortcut
 // it only creates (`to`) or removes (`from`) a website bookmark, as when a
-// recent-site card is dropped onto the bookmarks.
+// search result is dropped onto the bookmarks.
 function createTransferRecord(options: {
   bookmarkId?: unknown;
   snapshot?: SnapshotInput;

@@ -21,7 +21,7 @@ interface FixtureOptions {
   shortcutBox?: Partial<Box> | (() => Box);
   shortcutVisible?: boolean;
   topInsetPx?: number;
-  // The dock's scroller, which holds the section corridor.
+  // The dock's scroller, which holds the sections.
   scroller?: HTMLElement;
   cornerControls?: HTMLElement[];
   constants?: LayoutConstants;
@@ -58,11 +58,7 @@ function createFixture(layout: Layout, options: FixtureOptions = {}) {
   layout.place(shortcutSection, typeof shortcutBox === 'function' ? shortcutBox : { ...box(420, 270, 240, 72), ...shortcutBox });
   shortcutSection.setAttribute('data-visible', options.shortcutVisible ? 'true' : 'false');
   const bookmarkSection = element();
-  const recentSection = element();
   bookmarkSection.setAttribute('data-visible', 'true');
-  recentSection.setAttribute('data-visible', 'true');
-  const sectionSafeCorridor = element();
-  if (options.scroller) options.scroller.append(sectionSafeCorridor);
   (options.cornerControls || []).forEach((control) => {
     control.classList.add('x-nt-wallpaper-control');
     document.body.append(control);
@@ -80,8 +76,7 @@ function createFixture(layout: Layout, options: FixtureOptions = {}) {
     shortcutSection,
     bottomDock,
     bookmarkSection,
-    recentSection,
-    sectionSafeCorridor,
+    bottomDockScroller: options.scroller || bottomDock,
     suggestionsContainer,
     suggestionsSurface,
     suggestionsOutline,
@@ -522,10 +517,9 @@ describe('widths and grid columns', () => {
     expect([1600, 1000, 390].map((viewportWidth) => getAdaptiveGridColumnCount({ ...config, viewportWidth }))).toEqual([7, 5, 2]);
   });
 
-  it('lets wide recent grids reach their maximum columns', () => {
+  it('works out the content width from its columns and gaps', () => {
     expect(getGridContentWidthForColumns(6, 248, 12)).toBe(1548);
-    const config = { compactBreakpointPx: 860, compactColumns: 2, contentMaxWidth: 1548, targetColumnWidth: 248, gap: 12, minColumns: 4, maxColumns: 6 };
-    expect(getAdaptiveGridColumnCount({ ...config, viewportWidth: 1920 })).toBe(6);
-    expect(getAdaptiveGridColumnCount({ ...config, viewportWidth: 1280 })).toBe(4);
+    expect(getGridContentWidthForColumns(1, 200, 10)).toBe(200);
+    expect(getGridContentWidthForColumns(4, 154, 12)).toBe(652);
   });
 });

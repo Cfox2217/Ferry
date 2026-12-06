@@ -4,13 +4,11 @@ import * as NEWTAB_TOP_CONTENT_RUNTIME from '../../top-content/top-content';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
 import type { NavigationPart } from '../shell/navigation';
-import type { RecentCorePart } from '../sources/recent-core';
 import type { LayoutPart } from './layout';
 
 interface TopContentPartDeps {
   shell: ServicesPart;
   navigation: NavigationPart;
-  recentCore: RecentCorePart;
   layout: LayoutPart;
 }
 
@@ -19,15 +17,11 @@ function createTopContentPart(ctx: PageContext, deps: TopContentPartDeps) {
   const topContentContainer = ctx.structure.topContent;
   const { appliedTheme } = deps.shell;
   const { openExternalNewTabUrl } = deps.navigation;
-  const { recentCards } = deps.recentCore;
   const { updateSearchEntryLayout, updateSuggestionsFloatingLayout } = deps.layout;
 
   const {
-    captureRecentCardLayout,
-    cancelRecentResizeLayoutAnimations,
     shouldSkipNewtabEntryMotion,
     shouldAnimateNewtabLayoutShift,
-    animateRecentResizeLayout,
     applyNewtabTopContentVisibility,
     finishWordmarkEntryAnimation,
     renderNewtabTopContent,
@@ -37,7 +31,6 @@ function createTopContentPart(ctx: PageContext, deps: TopContentPartDeps) {
     locale,
     topContentContainer,
     openExternalNewTabUrl,
-    recentCards,
     updateSearchEntryLayout,
     updateSuggestionsFloatingLayout,
     settings,
@@ -48,10 +41,7 @@ function createTopContentPart(ctx: PageContext, deps: TopContentPartDeps) {
   const initialTimeFontReadyTask = followTopContentSettings();
 
   return {
-    animateRecentResizeLayout,
     applyNewtabTopContentVisibility,
-    cancelRecentResizeLayoutAnimations,
-    captureRecentCardLayout,
     finishWordmarkEntryAnimation,
     initialTimeFontReadyTask,
     renderNewtabTopContent,

@@ -1,5 +1,5 @@
-// Headings, mode menus, pager labels and breadcrumbs for the bookmark and
-// recent-site sections.
+// Headings, mode menus, pager labels and breadcrumbs for the bookmark
+// section.
 import type { SelectMenuOption } from '../shared/react/select-menu/menu-options';
 import type { BookmarkCascadeActions } from './bookmarks/bookmark-cascade-actions';
 import type { Translate } from './newtab-types';

@@ -50,7 +50,7 @@ export function resolveLumnoTokens(css: string): string {
 export const SPLIT_STYLESHEETS: Readonly<Record<string, readonly string[]>> = {
   'src/newtab/newtab.css': [
     'page', 'shortcuts', 'top-content', 'dock-and-entry', 'sections', 'bookmarks-topbar',
-    'bookmark-cascade', 'recent-cards', 'notices-and-suggestions', 'corner-controls',
+    'bookmark-cascade', 'notices-and-suggestions', 'corner-controls',
     'wallpaper-ink', 'appearance-panel', 'appearance-options', 'suggestions', 'page-overrides'
   ].map((name) => `src/newtab/styles/${name}.css`),
   'src/onboarding/onboarding.css': [

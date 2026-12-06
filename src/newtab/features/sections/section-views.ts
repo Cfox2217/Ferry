@@ -1,9 +1,6 @@
-// The sections' views and data: the bookmark and recent sections, the bottom
-// dock, loading what the sections show and loading it again when tabs,
-// history or bookmarks change, and the startup preferences that wait for
-// the first pass.
+// The bookmark section's view, the bottom dock, its data loading, reloads,
+// and the startup preferences that wait for the first pass.
 import * as NEWTAB_BOOKMARK_SECTION from '../../bookmarks/bookmark-section';
-import * as NEWTAB_RECENT_SECTION from '../../recent/recent-section';
 import * as NEWTAB_SECTION_LOADERS from './section-loaders';
 import * as NEWTAB_SECTION_RELOAD from './section-reload';
 import * as NEWTAB_BOTTOM_DOCK_RUNTIME from '../../shortcuts/bottom-dock-runtime';
@@ -17,7 +14,6 @@ import type { ShortcutStorePart } from '../stores/shortcut-store';
 import type { NavigationPart } from '../shell/navigation';
 import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { SearchCorePart } from '../sources/search-core';
-import type { RecentCorePart } from '../sources/recent-core';
 import type { ThemePart } from '../appearance/theme';
 import type { LayoutPart } from '../appearance/layout';
 import type { TopContentPart } from '../appearance/top-content';
@@ -31,7 +27,6 @@ interface SectionViewsPartDeps {
   navigation: NavigationPart;
   bookmarkMenus: BookmarkMenusPart;
   searchCore: SearchCorePart;
-  recentCore: RecentCorePart;
   theme: ThemePart;
   layout: LayoutPart;
   topContent: TopContentPart;
@@ -40,10 +35,9 @@ interface SectionViewsPartDeps {
 }
 
 function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
-  const { formatMessage, locale, preview, root, settings, t } = ctx;
+  const { formatMessage, preview, root, settings, t } = ctx;
   const bookmarkSection = ctx.structure.bookmark.section;
   const pageStructureRuntime = ctx.structure;
-  const recentSection = ctx.structure.recent.section;
   const searchLayer = ctx.structure.searchLayer;
   const shortcutSection = ctx.structure.shortcut.section;
   const suggestionsContainer = ctx.structure.suggestions.container;
@@ -60,7 +54,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     dragSessions,
     getBrowserPageFaviconUrl,
     getChromeFaviconUrl,
-    getOwnExtensionPageDisplay,
     getSiteDisplayName,
     getUrlDisplay,
     hideCursorTooltip,
@@ -68,9 +61,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     isLocalNetworkHost,
     sanitizeDisplayText,
     searchBox,
-    shouldExcludeFromRecentSites,
-    showToast,
-    showTopActionTooltip,
     waitForFaviconRenderCaches
   } = deps.shell;
   const {
@@ -93,46 +83,20 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     syncBookmarkTopbarSurfaceAppearance
   } = deps.bookmarkMenus;
   const {
-    getCanonicalPageUrlForFavicon,
     getHostFromUrl,
     getImmediateThemeForSuggestion,
     queueThemeForTarget
   } = deps.searchCore;
   const {
-    getHiddenRecentSites,
-    getPinnedRecentSites,
-    getRecentProgressState,
-    getRecentSiteUrlKey,
-    getRecentSites,
-    handleRecentCardContextMenu,
-    isRecentSiteHidden,
-    isRecentSitePinned,
-    mergeRecentSitesWithPinned,
-    normalizeRecentSiteRecord,
-    recentCards,
-    recentPointer,
-    recentShown,
-    recentSourceReads,
-    togglePinnedRecentSite,
-    toggleRecentProgressTracking,
-    writeHiddenRecentSites
-  } = deps.recentCore;
-  const {
     applyBookmarkCardTheme,
-    applyRecentCardTheme,
     attachFaviconWithFallbacks,
-    followTheme,
-    shouldDelayBookmarkHoverFromRecent
+    followTheme
   } = deps.theme;
   const {
     applyBookmarkGridColumns,
     applyNewtabWidthMode,
-    applyRecentGridColumns,
-    beginSearchEntryRestoreLayoutLock,
     bottomDockParts,
     getBookmarkLimit,
-    getRecentLimit,
-    getRecentSourceLimit,
     isCardActivationSuppressed,
     keepBookmarkPageAnchorAfterLimitChange,
     setContentSectionVisible,
@@ -182,7 +146,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     getImmediateThemeForSuggestion,
     queueThemeForTarget,
     applyBookmarkCardTheme,
-    shouldDelayBookmarkHoverFromRecent,
     bindCursorTooltip,
     hideCursorTooltip,
     openBookmarkCascadeMenu,
@@ -203,51 +166,11 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     syncBookmarkSurfaceMode
   });
 
-  NEWTAB_RECENT_SECTION.createRecentSection({
-    locale,
-    getPinnedRecentSites,
-    settings,
-    setContentSectionVisible,
-    hideTopActionTooltip,
-    pageStructureRuntime,
-    t,
-    applyRecentGridColumns,
-    recentCards,
-    formatMessage,
-    sanitizeDisplayText,
-    getOwnExtensionPageDisplay,
-    getHostFromUrl,
-    getCanonicalPageUrlForFavicon,
-    getSiteDisplayName,
-    getUrlDisplay,
-    attachFaviconWithFallbacks,
-    getBrowserPageFaviconUrl,
-    getImmediateThemeForSuggestion,
-    queueThemeForTarget,
-    applyRecentCardTheme,
-    getRecentLimit,
-    isRecentSitePinned,
-    showToast,
-    showTopActionTooltip,
-    navigateToUrl,
-    bindCursorTooltip,
-    hideCursorTooltip,
-    openUrlFromNewtabCard,
-    togglePinnedRecentSite,
-    handleRecentCardContextMenu,
-    isCardActivationSuppressed,
-    getRecentProgressState,
-    toggleRecentProgressTracking,
-    recentPointer,
-    recentShown
-  });
-
   const {
     bottomDockRuntime,
     bottomDock
   } = NEWTAB_BOTTOM_DOCK_RUNTIME.createBottomDockRuntime({
     topContentContainer,
-    recentSection,
     bottomDockParts,
     shortcutSection,
     searchLayer,
@@ -264,38 +187,19 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
 
   const {
     startSectionDataPass,
-    renderRecentSites,
     markBookmarkDataDirty,
     markBookmarkTreeDirty,
-    markRecentDataDirty,
     loadBookmarks,
-    loadRecentSites,
-    handleRecentVisibilityChange
+    handleVisibilityChange
   } = NEWTAB_SECTION_LOADERS.createSectionLoaders({
-    locale,
-    dragSessions,
-    bookmarkGrid: pageStructureRuntime.bookmark.grid,
     bookmarkParts,
     bookmarksShown,
-    recentShown,
-    shortcutList,
     appliedTheme,
-    getHiddenRecentSites,
-    settings,
     preview,
     setBookmarkSurfaceVisible,
     updateBookmarkGridHeightLock,
     updateBookmarkSectionPosition,
     updateBookmarkPagerState,
-    normalizeRecentSiteRecord,
-    getRecentSiteUrlKey,
-    writeHiddenRecentSites,
-    shouldExcludeFromRecentSites,
-    isRecentSiteHidden,
-    mergeRecentSitesWithPinned,
-    getRecentLimit,
-    setContentSectionVisible,
-    recentSection,
     bookmarksRuntime,
     closeBookmarkCascadeMenu,
     followTheme,
@@ -306,23 +210,16 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     getBookmarkPageCount,
     updateBookmarkHeader,
     renderCurrentBookmarkPage,
-    getRecentSourceLimit,
-    getRecentSites,
-    beginSearchEntryRestoreLayoutLock
+    setContentSectionVisible
   });
 
   NEWTAB_STARTUP_PREFERENCES.createStartupPreferences({
     bookmarkParts,
     bookmarksShown,
-    recentShown,
     preview,
     settings,
-    renderRecentSites,
-    markRecentDataDirty,
-    loadRecentSites,
     getBookmarkLimit,
     applyNewtabWidthMode,
-    applyRecentGridColumns,
     applyBookmarkGridColumns,
     keepBookmarkPageAnchorAfterLimitChange,
     renderCurrentBookmarkPage,
@@ -332,16 +229,10 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     loadBookmarks
   });
 
-  const {
-    scheduleRecentReloadIfVisible,
-    scheduleBookmarkReloadIfVisible
-  } = NEWTAB_SECTION_RELOAD.createSectionReload({
+  const { scheduleBookmarkReloadIfVisible } = NEWTAB_SECTION_RELOAD.createSectionReload({
     bookmarkParts,
     shortcutList,
-    loadRecentSites,
     loadBookmarks,
-    recentSourceReads,
-    markRecentDataDirty,
     bookmarksRuntime,
     refreshShortcutFolderReferences,
     scheduleFolderColorSync,
@@ -352,11 +243,8 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   return {
     bottomDock,
     bottomDockRuntime,
-    handleRecentVisibilityChange,
-    markRecentDataDirty,
-    renderRecentSites,
+    handleVisibilityChange,
     scheduleBookmarkReloadIfVisible,
-    scheduleRecentReloadIfVisible,
     startSectionDataPass
   };
 }

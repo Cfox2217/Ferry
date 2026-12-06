@@ -8,7 +8,7 @@ import { openDragPage } from './drag-page';
 // with the page's own tooltips (no native title), unavailable pages marked
 // with aria-disabled so the buttons stay hoverable, and the display mode
 // menu after them. In top bar mode the bar holds the manager button and the
-// mode menu. The recent sites heading is its mode switch.
+// mode menu.
 
 const MODE_KEY = '_x_extension_bookmark_view_mode_2026_unique_';
 const MODE_MENU_ID = '_x_extension_newtab_bookmark_mode_2026_unique_';
@@ -41,12 +41,6 @@ describe('the bookmarks pager', () => {
     expect(newtab.browser.runtime.sendMessage.mock.calls.some((call) => JSON.stringify(call[0]).includes('"openBookmarkManager"'))).toBe(true);
   });
 
-  it('gives way to the recent sites mode switch for their heading', async () => {
-    await openDragPage({ unplaced: true, bookmarks: BAR });
-    expect(getElement(document, '.x-nt-recent-heading').hidden).toBe(true);
-    expect(document.querySelector('.x-nt-recent-header-bar .x-nt-recent-mode-switch')).not.toBeNull();
-  });
-
   it('moves the manager button and mode menu to the top bar, and back when leaving top bar mode', async () => {
     const newtab = await openDragPage({ unplaced: true, bookmarks: BAR, sync: { [MODE_KEY]: 'top' } });
     const actions = getElement(document, '.x-nt-bookmarks-topbar-actions');
@@ -77,10 +71,5 @@ describe('the bookmarks pager look', () => {
   it('lets mode menu icons take the colour around them, on the top bar and over a wallpaper', () => {
     expect(css.rule('.x-nt-bookmarks-topbar .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_ ._x_extension_select_icon_2024_unique_')?.get('color')).toBe('inherit');
     expect(css.rule('body[data-wallpaper-active="true"] .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_ ._x_extension_select_icon_2024_unique_')?.get('color')).toBe('inherit');
-  });
-
-  it('collapses the recent mode switch to the current mode, at the start of its row', () => {
-    expect(css.rule('.x-nt-recent-mode-switch[data-expanded="false"] .x-nt-recent-mode-switch-option[aria-checked="false"]')?.get('width')).toBe('0');
-    expect(css.rule('.x-nt-recent-header-bar .x-nt-recent-mode-switch')?.get('margin-left')).not.toBe('auto');
   });
 });

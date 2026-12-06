@@ -96,29 +96,21 @@ describe('New Tab bookmarks and suggestions', () => {
 describe('the bottom dock densities', () => {
   it('defines card sizes per density', () => {
     [
-      [DOCK, '51px', '104px'],
-      [`${DOCK}[data-density="compact"]`, '44px', '86px'],
-      [`${DOCK}[data-density="tiny"]`, '40px', '72px']
-    ].forEach(([selector, cardHeight, recentHeight]) => {
-      expectRule(selector, { '--x-nt-dock-bookmark-card-height': cardHeight, '--x-nt-dock-recent-inner-height': recentHeight });
+      [DOCK, '51px'],
+      [`${DOCK}[data-density="compact"]`, '44px'],
+      [`${DOCK}[data-density="tiny"]`, '40px']
+    ].forEach(([selector, cardHeight]) => {
+      expectRule(selector, { '--x-nt-dock-bookmark-card-height': cardHeight });
     });
     expectRule(`${DOCK}[data-density="mobile"]`, {
-      '--x-nt-dock-bookmark-card-height': '44px',
-      '--x-nt-dock-recent-card-padding': '6px 6px 8px',
-      '--x-nt-dock-recent-card-gap': '6px',
-      '--x-nt-dock-recent-inner-height': '82px',
-      '--x-nt-dock-recent-inner-hover-height': '82px'
+      '--x-nt-dock-bookmark-card-height': '44px'
     });
   });
 
-  it('sizes bookmark and recent cards from those tokens', () => {
+  it('sizes bookmark cards from those tokens', () => {
     expectRule('.x-nt-bookmark-card', {
       height: 'var(--x-nt-dock-bookmark-card-height, 51px)',
       padding: 'var(--x-nt-dock-bookmark-card-padding, 13px 15px)'
-    });
-    expectRule('.x-nt-recent-inner', {
-      padding: 'var(--x-nt-dock-recent-inner-padding, 13px 13px 14px 15px)',
-      height: 'var(--x-nt-dock-recent-inner-height, 104px)'
     });
   });
 
@@ -146,9 +138,7 @@ describe('the bottom dock densities', () => {
 
 describe('the mobile flow', () => {
   it('does not force wide content sections on phones', () => {
-    ['#_x_extension_newtab_bookmarks_2024_unique_', '#_x_extension_newtab_recent_sites_2024_unique_'].forEach((section) => {
-      expectRule(section, { 'min-width': '0', width: 'min(96vw, var(--x-nt-content-max-width, 1040px))' }, /max-width:\s*520px/);
-    });
+    expectRule('#_x_extension_newtab_bookmarks_2024_unique_', { 'min-width': '0', width: 'min(96vw, var(--x-nt-content-max-width, 1040px))' }, /max-width:\s*520px/);
   });
 
   it('scrolls the document, respecting the safe areas and an occupied top surface', () => {
@@ -166,9 +156,7 @@ describe('the mobile flow', () => {
   });
 
   it('shows two columns on narrow viewports', () => {
-    ['#_x_extension_newtab_bookmarks_grid_2024_unique_', '#_x_extension_newtab_recent_sites_grid_2024_unique_'].forEach((grid) => {
-      expectRule(grid, { 'grid-template-columns': 'repeat(2, minmax(0, 1fr))' }, /max-width:\s*860px/);
-    });
+    expectRule('#_x_extension_newtab_bookmarks_grid_2024_unique_', { 'grid-template-columns': 'repeat(2, minmax(0, 1fr))' }, /max-width:\s*860px/);
   });
 
   it('uses the compact vertical spacing budget and touch-safe shortcuts', () => {
@@ -207,18 +195,6 @@ describe('the corner controls', () => {
       'border-color': 'var(--tab-border)',
       'backdrop-filter': 'blur(16px)'
     }, PHONE);
-  });
-});
-
-describe('touch input', () => {
-  it('keeps recent cards still instead of the hover lift and expansion', () => {
-    expectRule('.x-nt-recent-card:hover', { transform: 'none' }, TOUCH);
-    expectRule('.x-nt-recent-card:hover .x-nt-recent-card-visual', { transform: 'none', 'box-shadow': 'var(--x-nt-recent-card-shadow)' }, TOUCH);
-    expectRule('.x-nt-recent-card:hover .x-nt-recent-inner', {
-      height: 'var(--x-nt-dock-recent-inner-height, 104px)',
-      transform: 'none',
-      'margin-bottom': '0'
-    }, TOUCH);
   });
 });
 

@@ -14,8 +14,7 @@ import { getElement, getElementById, getTag, required } from '../../fakes/dom';
 import { bootOptionsPage, settle } from './boot';
 
 // Settings' rows for the New Tab page: the clock's options under the top
-// content choice, input auto-focus, the page button switches and progress
-// tracking.
+// content choice, input auto-focus and the page button switches.
 const TOP_CONTENT_TABS = '_x_extension_newtab_top_content_tabs_wrap_2026_unique_';
 const AUTO_FOCUS_TOGGLE = '_x_extension_newtab_input_auto_focus_toggle_2026_unique_';
 const TIME_SUBROWS = '_x_extension_newtab_time_subrows_2026_unique_';

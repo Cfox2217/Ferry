@@ -1,8 +1,7 @@
-// Page geometry: bookmark and recent grid column counts, the width modes
-// and search width, shortcut grid sizing, which content sections show, and
-// the search entry's vertical position as the viewport changes.
+// Page geometry: bookmark grid column counts, the width modes and search
+// width, shortcut grid sizing, which content sections show, and the search
+// entry's vertical position as the viewport changes.
 import type { SearchEntryLayoutOptions, WidthModeConfig } from './dom/layout';
-import type { RecentSitesController } from './recent/recent-sites-controller';
 import type { SuggestionsLayout } from './search/suggestions-layout';
 import type { ShortcutContextMenu } from './shortcuts/shortcut-context-menu';
 import type { ShortcutDock } from './dom/shortcut-dock';
@@ -14,13 +13,11 @@ import { newtabShortcutAddVisible, newtabShortcutColumns, newtabShortcutGap, new
 import type { SettingPreview } from './setting-preview';
 import { newtabSearchWidth, newtabWidthMode } from '../domain/settings/newtab-page';
 import { bookmarkColumns, bookmarkCount } from '../domain/settings/bookmarks';
-import { recentCount } from '../domain/settings/recent-sites';
 import * as NEWTAB_LAYOUT from './dom/layout';
-import { NEWTAB_MOBILE_FLOW_BREAKPOINT_PX, NEWTAB_WIDTH_MODE_CONFIGS, RECENT_CARD_TARGET_WIDTH_PX, RECENT_GRID_GAP_PX } from './newtab-config';
+import { NEWTAB_MOBILE_FLOW_BREAKPOINT_PX, NEWTAB_WIDTH_MODE_CONFIGS } from './newtab-config';
 import { DEFAULT_MAX_SHORTCUTS } from '../domain/shortcuts/constants';
 import { SEARCH_WIDTH_CONFIG } from './dom/layout';
 import type { ViewportActivity } from './viewport-activity';
-import type { RecentPointer } from './recent/recent-pointer';
 import type { ShortcutList } from './shortcuts/shortcut-list';
 import type { BottomDockParts } from './shortcuts/bottom-dock-parts';
 import type { BookmarksShown } from './bookmarks/bookmarks-shown';
@@ -30,7 +27,6 @@ import { normalizeNewtabSearchWidth } from '../domain/settings/newtab-page';
 interface NewtabWidthModeConfig extends WidthModeConfig {
   searchMaxWidth: number;
   contentMaxWidth: number;
-  recentMaxColumns: number;
 }
 
 interface ViewportSnapshot {
@@ -41,7 +37,6 @@ interface ViewportSnapshot {
 
 interface PageLayoutDeps extends
   Pick<SuggestionsLayout, 'updateSuggestionsFloatingLayout'>,
-  Pick<RecentSitesController, 'closeRecentContextMenu'>,
   Pick<ShortcutData, 'getVisibleShortcuts'>,
   Pick<ShortcutDock, 'resetShortcutDockHover'>,
   Pick<ShortcutContextMenu, 'closeShortcutContextMenu'>,
@@ -49,13 +44,10 @@ interface PageLayoutDeps extends
   preview: Pick<SettingPreview, 'get' | 'show' | 'store'>;
   settings: Pick<SettingsStore, 'get' | 'set' | 'subscribe'>;
   viewport: Pick<ViewportActivity, 'locked'>;
-  recentPointer: Pick<RecentPointer, 'reset'>;
   shortcutList: Pick<ShortcutList, 'items'>;
   shortcutSection: HTMLElement;
   shortcutGrid: HTMLElement;
   bottomDockParts: Pick<BottomDockParts, 'layoutController' | 'layoutMotion'>;
-  recentGrid: HTMLElement;
-  recentSection: HTMLElement;
   bookmarksShown: Pick<BookmarksShown, 'currentPage' | 'showPage'>;
   bookmarkGrid: HTMLElement;
 }
@@ -64,8 +56,6 @@ function createPageLayout(deps: PageLayoutDeps) {
   const {
     bookmarkGrid,
     bookmarksShown,
-    recentSection,
-    recentGrid,
     bottomDockParts,
     shortcutGrid,
     shortcutSection,
@@ -73,13 +63,11 @@ function createPageLayout(deps: PageLayoutDeps) {
     preview,
     settings,
     updateSuggestionsFloatingLayout,
-    closeRecentContextMenu,
     getVisibleShortcuts,
     resetShortcutDockHover,
     closeShortcutContextMenu,
     closeShortcutDialog,
-    viewport,
-    recentPointer
+    viewport
   } = deps;
 
 
@@ -89,7 +77,6 @@ function createPageLayout(deps: PageLayoutDeps) {
   let searchEntryLastVisibleViewportHeight = Math.max(0, window.innerHeight || 0);
   const BOOKMARK_CARD_TARGET_WIDTH_PX = 154;
   const BOOKMARK_GRID_GAP_PX = 12;
-  let currentRecentGridColumns = 4;
 
   // The columns the bookmark grid shows at this width, for the column
   // setting or another one.
@@ -133,43 +120,6 @@ function createPageLayout(deps: PageLayoutDeps) {
     return { ...getNewtabWidthModeBaseConfig(), searchMaxWidth: getEffectiveNewtabSearchWidth() };
   }
 
-  function getRecentGridColumnCount(): number {
-    const config = getNewtabWidthModeConfig();
-    const maxColumns = Math.max(4, Number(config.recentMaxColumns || 4));
-    return NEWTAB_LAYOUT.getAdaptiveGridColumnCount({
-      viewportWidth: window.innerWidth,
-      mobileBreakpointPx: NEWTAB_MOBILE_FLOW_BREAKPOINT_PX,
-      mobileColumns: 2,
-      compactBreakpointPx: 860,
-      compactColumns: 2,
-      contentMaxWidth: Number(config.contentMaxWidth || NEWTAB_LAYOUT.CONTENT_MAX_WIDTH_PX),
-      targetColumnWidth: RECENT_CARD_TARGET_WIDTH_PX,
-      gap: RECENT_GRID_GAP_PX,
-      minColumns: 4,
-      maxColumns
-    });
-  }
-
-  function getRecentLimit(): number {
-    const normalized = preview.get(recentCount);
-    if (normalized <= 0) {
-      return 0;
-    }
-    const rows = Math.max(1, Math.round(normalized / 4));
-    return rows * Math.max(1, getRecentGridColumnCount());
-  }
-
-  function getRecentSourceLimit(): number {
-    const normalized = preview.get(recentCount);
-    if (normalized <= 0) {
-      return 0;
-    }
-    const rows = Math.max(1, Math.round(normalized / 4));
-    const config = getNewtabWidthModeConfig();
-    const maxColumns = Math.max(4, Number(config.recentMaxColumns || 4));
-    return rows * maxColumns;
-  }
-
   // Reports whether the column count changed.
   function applyBookmarkGridColumns(): boolean {
     if (!bookmarkGrid) {
@@ -186,18 +136,6 @@ function createPageLayout(deps: PageLayoutDeps) {
     const next = Math.max(1, getBookmarkLimit());
     const firstVisibleIndex = Math.max(0, bookmarksShown.currentPage * prev);
     bookmarksShown.showPage(Math.floor(firstVisibleIndex / next));
-  }
-
-  // Reports whether the column count changed.
-  function applyRecentGridColumns(): boolean {
-    if (!recentGrid) {
-      return false;
-    }
-    const columns = getRecentGridColumnCount();
-    const changed = currentRecentGridColumns !== columns;
-    currentRecentGridColumns = columns;
-    recentGrid.style.setProperty('--x-nt-recent-columns', String(columns));
-    return changed;
   }
 
   function applyNewtabWidthMode(): void {
@@ -226,7 +164,7 @@ function createPageLayout(deps: PageLayoutDeps) {
     return changed;
   }
 
-  // Zen hides every section, presentation mode only recent sites and bookmarks.
+  // Zen hides every section, presentation mode only the bookmarks.
   function isSectionHiddenByPageMode(section: HTMLElement): boolean {
     return section === shortcutSection ? settings.get(newtabZenMode) : hidesNewtabPersonalSections(settings);
   }
@@ -238,9 +176,6 @@ function createPageLayout(deps: PageLayoutDeps) {
     const hidden = isSectionHiddenByPageMode(section);
     section.setAttribute('data-content-visible', visible ? 'true' : 'false');
     section.setAttribute('data-visible', visible && !hidden ? 'true' : 'false');
-    if (section === recentSection && (!visible || hidden)) {
-      closeRecentContextMenu();
-    }
     adaptiveToneEvents.emit('stale', {});
   }
 
@@ -390,8 +325,7 @@ function createPageLayout(deps: PageLayoutDeps) {
           viewport.locked ||
           shouldPreserveSearchEntryLayout(),
         // A live resize holds the dock's density until the resize settles.
-        stabilizeDockDensity: Boolean(layoutOptions.stabilizeDockDensity) || viewport.locked,
-        onRecentHidden: () => recentPointer.reset()
+        stabilizeDockDensity: Boolean(layoutOptions.stabilizeDockDensity) || viewport.locked
       });
     }
     if (bottomDockParts.layoutMotion) {
@@ -441,11 +375,8 @@ function createPageLayout(deps: PageLayoutDeps) {
     followShortcutGridLayout,
     getBookmarkGridColumnCount,
     getEffectiveNewtabSearchWidth,
-    getRecentLimit,
-    getRecentSourceLimit,
     applyBookmarkGridColumns,
     keepBookmarkPageAnchorAfterLimitChange,
-    applyRecentGridColumns,
     applyNewtabWidthMode,
     updateNewtabSearchWidthLayout,
     setNewtabSearchWidth,

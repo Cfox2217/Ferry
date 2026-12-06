@@ -1,8 +1,8 @@
 // The surfaces whose text and glass follow the wallpaper's tone: the
-// shortcut icons and group headers, the top content and quote, the bookmark
-// bar, headings and pager, the recent heading, the feedback button, the
-// dock's scrollbar, and under a glass style every plate, panel and dialog,
-// each with the part of the page its tone is sampled from.
+// shortcut icons and group headers, the top content, the bookmark bar,
+// headings and pager, the dock's scrollbar, and under a glass style every
+// plate, panel and dialog, each with the part of the page its tone is
+// sampled from.
 import { queryHtmlElement, queryHtmlElements } from '../../shared/dom-lookup';
 import { getFixedTimeInk, newtabTimeInk, newtabTopContentMode } from '../../domain/settings/newtab-time';
 import { bookmarkViewMode } from '../../domain/settings/bookmarks';
@@ -25,7 +25,6 @@ interface AdaptiveToneTargetsDeps {
   bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   bookmarkTitleWrap: HTMLElement;
   bookmarkPagerPrevButton: HTMLElement;
-  recentHeader: HTMLElement;
   bottomDockParts: Pick<BottomDockParts, 'scroller'>;
   getEffectiveBookmarkTopbarSurfaceMode(): string;
 }
@@ -41,7 +40,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     bookmarkParts,
     bookmarkTitleWrap,
     bookmarkPagerPrevButton,
-    recentHeader,
     bottomDockParts,
     getEffectiveBookmarkTopbarSurfaceMode,
   } = deps;
@@ -129,15 +127,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
         minHeight: 42,
         iconButton: true
       },
-      // The recent mode switch is the heading's text, so it takes the header's tone,
-      // including the solid fill it shows while pointed at or open.
-      {
-        element: recentHeader,
-        sampleElement: recentHeader,
-        minWidth: 112,
-        minHeight: 44,
-        iconButton: true
-      },
       // The dock's scrollbar sits on the wallpaper beside the cards; sample
       // only its track so a thin thumb follows the tone right under it.
       {
@@ -161,9 +150,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     const groupOf = (element: Element): string => {
       if (element.closest('.x-nt-shortcuts-section')) {
         return 'shortcuts';
-      }
-      if (element.closest('#_x_extension_newtab_recent_sites_2024_unique_')) {
-        return 'recent';
       }
       if (element.closest('#_x_extension_newtab_bookmarks_2024_unique_')) {
         return element.matches('.x-nt-bookmark-card') ? 'bookmarks' : 'bookmarks-header';
@@ -229,11 +215,11 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     // A dialog samples the wallpaper under itself and sets its ink on its backdrop layer, which hands
     // it down to the dialog and its controls; the WeChat group dialog's card is in its shadow root.
     queryHtmlElements(document,
-      '.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-backdrop, #_x_extension_community_qr_dialog_2026_unique_'
+      '.x-nt-shortcut-dialog-backdrop, #_x_extension_community_qr_dialog_2026_unique_'
     ).forEach((element) => {
       const dialog = element.shadowRoot
         ? element.shadowRoot.querySelector('.card')
-        : element.querySelector('.x-nt-shortcut-dialog, .x-nt-recent-history-dialog');
+        : element.querySelector('.x-nt-shortcut-dialog');
       if (dialog) {
         targets.push({ element, sampleElement: dialog, glass: true, paletteSwap: true, floating: true });
       }

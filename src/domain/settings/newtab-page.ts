@@ -16,7 +16,7 @@ type NewtabThemeMode = 'global' | 'light' | 'dark';
 // Whether the New Tab theme applies to the home page only or everywhere.
 type NewtabThemeScope = 'home' | 'global';
 
-type NewtabOpenInNewTabSurface = 'search' | 'shortcuts' | 'bookmarks' | 'recentSites';
+type NewtabOpenInNewTabSurface = 'search' | 'shortcuts' | 'bookmarks';
 
 // Which New Tab surfaces open a plain click in a new foreground tab.
 type NewtabOpenInNewTab = Record<NewtabOpenInNewTabSurface, boolean>;
@@ -31,7 +31,7 @@ interface SearchWidthOptions {
 
 const NEWTAB_GLASS_STYLES: readonly NewtabGlassStyle[] = Object.freeze(['none', 'frosted', 'liquid']);
 const NEWTAB_OPEN_IN_NEW_TAB_SURFACES: readonly NewtabOpenInNewTabSurface[] =
-  Object.freeze(['search', 'shortcuts', 'bookmarks', 'recentSites']);
+  Object.freeze(['search', 'shortcuts', 'bookmarks']);
 const NEWTAB_SEARCH_WIDTH_MIN = 640;
 const NEWTAB_SEARCH_WIDTH_MAX = 1040;
 const NEWTAB_SEARCH_WIDTH_DEFAULT = 920;
@@ -103,8 +103,8 @@ const newtabZenMode = defineSetting({
   schema: flag(false)
 });
 
-// Presentation mode keeps what is personal off a shared screen: recent
-// sites, bookmarks, and frequent sites, bookmarks and history in search.
+// Presentation mode keeps what is personal off a shared screen: the
+// bookmarks, and frequent sites, bookmarks and history in search.
 const newtabPresentationMode = defineSetting({
   key: '_x_extension_newtab_presentation_mode_2026_unique_',
   area: 'preferences',
@@ -112,8 +112,8 @@ const newtabPresentationMode = defineSetting({
   schema: flag(false)
 });
 
-// Whether New Tab hides its recent sites and bookmarks: in zen mode, and in
-// presentation mode.
+// Whether New Tab hides its bookmarks: in zen mode, and in presentation
+// mode.
 function hidesNewtabPersonalSections(settings: { get<T>(setting: Setting<T>): T }): boolean {
   return settings.get(newtabZenMode) || settings.get(newtabPresentationMode);
 }
@@ -173,8 +173,7 @@ const newtabOpenInNewTab = defineSetting({
     return {
       search: source.search === true,
       shortcuts: source.shortcuts === true,
-      bookmarks: source.bookmarks === true,
-      recentSites: source.recentSites === true
+      bookmarks: source.bookmarks === true
     };
   })
 });

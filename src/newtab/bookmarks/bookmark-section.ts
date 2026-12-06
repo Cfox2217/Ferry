@@ -59,7 +59,6 @@ interface BookmarkSectionDeps {
   getImmediateThemeForSuggestion: ViewOption<'getImmediateThemeForSuggestion'>;
   queueThemeForTarget: ViewOption<'queueThemeForTarget'>;
   applyBookmarkCardTheme: ViewOption<'applyCardTheme'>;
-  shouldDelayBookmarkHoverFromRecent: ViewOption<'shouldDelayHoverFromRecent'>;
   bindCursorTooltip: BindCursorTooltip;
   hideCursorTooltip(): void;
   openBookmarkCascadeMenu: ViewOption<'openFolderMenu'>;
@@ -113,7 +112,6 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     getImmediateThemeForSuggestion,
     queueThemeForTarget,
     applyBookmarkCardTheme,
-    shouldDelayBookmarkHoverFromRecent,
     bindCursorTooltip,
     hideCursorTooltip,
     openBookmarkCascadeMenu,
@@ -140,7 +138,6 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
 
 
   const bookmarkCardElementCache = new Map<string, BookmarkCardElement>();
-  const BOOKMARK_HOVER_DELAY_FROM_RECENT_MS = 56;
 
   setContentSectionVisible(bookmarkSection, false);
   const bookmarkGrid = pageStructureRuntime.bookmark.grid;
@@ -173,8 +170,6 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     getImmediateThemeForSuggestion,
     queueThemeForTarget,
     applyCardTheme: applyBookmarkCardTheme,
-    shouldDelayHoverFromRecent: shouldDelayBookmarkHoverFromRecent,
-    hoverDelayFromRecentMs: BOOKMARK_HOVER_DELAY_FROM_RECENT_MS,
     shouldSuppressHover: (target) => isBookmarkHoverSuppressed(dragSessions, target),
     bindCursorTooltip,
     hideCursorTooltip,

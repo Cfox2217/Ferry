@@ -146,8 +146,7 @@ body[data-glass-style="liquid"] {
   --x-nt-glass-float-contrast: 0.92;
   --x-nt-glass-float-brightness: 1.06;
   /* The tint opacity the user set for the theme (Appearance → Style; the page sets both factors on
-     the body), scaling every plate's tint. Below 1x the veil, the bevel and the recent cards' inner
-     sheet thin out with it, so at 0 only the blur, the rim and the shadow are left, wherever the
+     the body), scaling every plate's tint. Below 1x the veil and the bevel thin out with it, so at 0 only the blur, the rim and the shadow are left, wherever the
      plate's text still reads without a tint (below). */
   --x-nt-glass-tint-k: var(--x-nt-glass-tint-k-light, 1);
 }
@@ -168,7 +167,6 @@ body[data-glass-style] :is(
   #_x_extension_newtab_root_2024_unique_,
   .x-nt-shortcut-icon,
   .x-nt-bookmark-card,
-  .x-nt-recent-card-visual,
   .x-nt-wallpaper-button,
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
@@ -206,7 +204,6 @@ body[data-glass-style="liquid"][data-nt-ready="1"] :is(
   #_x_extension_newtab_root_2024_unique_,
   .x-nt-shortcut-icon,
   .x-nt-bookmark-card,
-  .x-nt-recent-card-visual,
   .x-nt-wallpaper-button,
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
@@ -268,7 +265,6 @@ body[data-glass-style]:not([data-theme="dark"]) :is(
     #_x_extension_newtab_suggestions_container_2024_unique_,
     .x-nt-shortcut-icon,
     .x-nt-bookmark-card,
-    .x-nt-recent-card-visual,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
@@ -561,7 +557,6 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
    too small for its bands, keep the catch alone. */
 body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
   .x-nt-bookmark-card,
-  .x-nt-recent-card-visual,
   .x-nt-shortcut-icon,
   ._x_extension_menu_surface_2024_unique_,
   .x-nt-wallpaper-panel,
@@ -577,7 +572,6 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
 }
 body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
   .x-nt-bookmark-card,
-  .x-nt-recent-card-visual,
   ._x_extension_menu_surface_2024_unique_,
   .x-nt-wallpaper-panel,
   .x-nt-feedback-popover
@@ -607,7 +601,6 @@ body[data-glass-style="liquid"][data-theme="dark"] :is(
   #_x_extension_newtab_root_2024_unique_,
   #_x_extension_newtab_suggestions_surface_2026_unique_,
   .x-nt-bookmark-card,
-  .x-nt-recent-card-visual,
   ._x_extension_menu_surface_2024_unique_,
   .x-nt-wallpaper-panel,
   .x-nt-feedback-popover
@@ -629,7 +622,7 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
 }
 /* The dock's cards bend their rim as far as the search stack does. In every theme: a lens follows
    the surface's size, not the theme, so a strength set per theme would hold until the next resize. */
-body[data-glass-style="liquid"] :is(.x-nt-bookmark-card, .x-nt-recent-card-visual) {
+body[data-glass-style="liquid"] .x-nt-bookmark-card {
   --x-nt-glass-refraction-strength: 1.2;
 }
 /* The bookmarks bar's clear glass follows the page's liquid material: a small saturation boost,
@@ -654,10 +647,6 @@ body[data-glass-style="frosted"]:not([data-theme="dark"]) #_x_extension_newtab_r
 body[data-glass-style="frosted"]:not([data-theme="dark"]) .x-nt-bookmarks-topbar[data-surface-mode="frosted"][data-glass-ink="dark"] {
   --x-nt-glass-tint-thin: 0.52;
   --x-nt-glass-tint-dense: 0.76;
-}
-body[data-glass-style="liquid"]:not([data-theme="dark"]) .x-nt-recent-card-visual[data-glass-ink="dark"] {
-  /* The recent card's inner sheet is a lighter layer of the clear plate. */
-  --x-nt-glass-inset: rgba(255, 255, 255, 0.5);
 }
 body[data-glass-style="liquid"]:not([data-theme="dark"]) .x-nt-shortcut-icon[data-glass-ink="dark"] {
   --x-nt-glass-tint-thin: 0.48;
@@ -1013,14 +1002,14 @@ body[data-glass-style] .x-lumno-toast:not([data-tone="error"]) {
 /* Dialogs are a thick glass: a whole form reads on them, so the scene behind is blurred until no
    shape shows through and the tint is near solid; the wallpaper's colors still show. The tint is the
    floating one, flipped to dark glass on the dialog's backdrop layer where the wallpaper is dark. */
-body[data-glass-style] :is(.x-nt-shortcut-dialog, .x-nt-recent-history-dialog) {
+body[data-glass-style] .x-nt-shortcut-dialog {
   background: rgb(var(--x-nt-glass-float-rgb) / var(--x-nt-glass-modal-alpha));
   box-shadow: var(--x-nt-glass-edge), var(--x-nt-glass-float-shadow);
   backdrop-filter: var(--x-nt-glass-modal-filter);
   -webkit-backdrop-filter: var(--x-nt-glass-modal-filter);
 }
 /* The tint and filter resolve on the backdrop layer, where the sample sets the density. */
-body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-backdrop, #_x_extension_community_qr_dialog_2026_unique_) {
+body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, #_x_extension_community_qr_dialog_2026_unique_) {
   --x-nt-glass-modal-alpha: calc(0.74 + 0.12 * var(--x-nt-glass-density, 0.35));
   --x-nt-glass-modal-filter: blur(40px) saturate(150%) brightness(var(--x-nt-glass-backdrop-brightness, 1));
 }
@@ -1031,13 +1020,13 @@ body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-
    move to a layer behind the dialog that fades on its own, the dialog fades itself as before, and
    the dim is lighter, so the glass still shows the wallpaper's colors. The backdrop layer is where
    the wallpaper sample sets the dialog's ink (newtab.js). */
-body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-backdrop) {
+body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop) {
   background: none;
   opacity: 1;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-backdrop)::before {
+body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1049,10 +1038,10 @@ body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-
   pointer-events: none;
   transition: opacity var(--lumno-duration-sm) ease;
 }
-body[data-glass-style][data-theme="dark"] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-backdrop)::before {
+body[data-glass-style][data-theme="dark"] :is(.x-nt-shortcut-dialog-backdrop)::before {
   background: rgba(0, 0, 0, 0.3);
 }
-body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop, .x-nt-recent-history-backdrop)[data-open="true"]::before {
+body[data-glass-style] :is(.x-nt-shortcut-dialog-backdrop)[data-open="true"]::before {
   opacity: 1;
 }
 /* Fields, selects and the icon tile are recessed in the glass; set on every element in the
@@ -1080,7 +1069,7 @@ body[data-glass-style] .x-nt-folder-color-actions {
   border-top-color: var(--x-nt-glass-divider);
 }
 /* Secondary buttons on floating glass are lifted, lit layers of it, like a segmented tab's pill. */
-body[data-glass-style] :is(.x-nt-shortcut-dialog, .x-nt-recent-history-dialog, .x-nt-wallpaper-panel) .x-lumno-action-button--secondary {
+body[data-glass-style] :is(.x-nt-shortcut-dialog, .x-nt-wallpaper-panel) .x-lumno-action-button--secondary {
   --x-lumno-action-border-color: transparent;
   --x-lumno-action-bg: var(--x-nt-glass-raised);
   --x-lumno-action-color: var(--x-nt-text);
@@ -1118,7 +1107,6 @@ body[data-glass-style]:not([data-theme="dark"]) :is(
     #_x_extension_newtab_suggestions_container_2024_unique_,
     .x-nt-shortcut-icon,
     .x-nt-bookmark-card,
-    .x-nt-recent-card-visual,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
@@ -1137,7 +1125,6 @@ body[data-glass-style]:not([data-theme="dark"]) :is(
     0 0 0 0.5px rgba(0, 0, 0, 0.3);
   --x-nt-text: #f5f5f7;
   --x-nt-subtext: rgba(235, 235, 245, 0.62);
-  --x-nt-recent-title: rgba(255, 255, 255, 0.86);
   --x-ext-input-text: #f5f5f7;
 }
 body[data-glass-style="frosted"]:not([data-theme="dark"]) :is(
@@ -1148,7 +1135,6 @@ body[data-glass-style="frosted"]:not([data-theme="dark"]) :is(
     #_x_extension_newtab_suggestions_container_2024_unique_,
     .x-nt-shortcut-icon,
     .x-nt-bookmark-card,
-    .x-nt-recent-card-visual,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
@@ -1170,7 +1156,6 @@ body[data-glass-style="frosted"][data-nt-ready="1"]:not([data-theme="dark"]) :is
     #_x_extension_newtab_suggestions_container_2024_unique_,
     .x-nt-shortcut-icon,
     .x-nt-bookmark-card,
-    .x-nt-recent-card-visual,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
@@ -1186,7 +1171,6 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
     #_x_extension_newtab_suggestions_container_2024_unique_,
     .x-nt-shortcut-icon,
     .x-nt-bookmark-card,
-    .x-nt-recent-card-visual,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
@@ -1209,18 +1193,10 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
 /* Vibrancy: text on a plate blends with the glass under it, the way system materials draw labels.
    Light glass multiplies (Chromium has no plus-darker), dark glass adds light; titles stay near
    solid for reading and the secondary lines carry most of the color they pick up. */
-body[data-glass-style] :is(
-  .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card) .x-nt-bookmark-title,
-  .x-nt-recent-name
-) {
+body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card) .x-nt-bookmark-title {
   color: var(--x-nt-glass-ink);
   mix-blend-mode: var(--x-nt-glass-ink-blend);
 }
-body[data-glass-style] :is(.x-nt-recent-url-text, .x-nt-recent-action) {
-  color: var(--x-nt-glass-ink-secondary);
-  mix-blend-mode: var(--x-nt-glass-ink-blend);
-}
-
 /* Bookmark cards; the bookmarks bar keeps its own plain rows. Hover brightens the tint instead of
    lifting a shadow. */
 body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not(.x-nt-bookmark-card-drag-preview) {
@@ -1241,58 +1217,6 @@ body[data-glass-style] .x-nt-bookmark-icon {
 body[data-glass-style] .x-nt-folder-preview-favicon {
   background: var(--x-nt-glass-inset);
   border-color: transparent;
-}
-
-/* Lensed cards keep off layers of their own: Chrome 155 can draw a lens on a will-change layer as
-   its map when a tooltip appears. They still animate; a running transition promotes them only
-   while it runs. */
-body[data-glass-style="liquid"] .x-nt-recent-card-visual {
-  will-change: auto;
-}
-
-/* Recent cards: one plate with a lighter inset for the content, like a grouped list. The glass sits
-   on the card itself: moved to a pseudo-element, Chrome drew no backdrop for it once the cards sit
-   in the bottom dock's scroll container (the bookmarks bar layout), leaving the bare wallpaper. */
-body[data-glass-style] .x-nt-recent-card-visual,
-body[data-glass-style] .x-nt-recent-card:hover .x-nt-recent-card-visual,
-body[data-glass-style] .x-nt-recent-card[data-recent-context-menu-open="true"] .x-nt-recent-card-visual {
-  background: var(--x-nt-glass-fill);
-  border-color: transparent;
-  box-shadow: var(--x-nt-glass-edge);
-  backdrop-filter: var(--x-nt-glass-filter) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1)) var(--x-nt-glass-refraction,);
-  -webkit-backdrop-filter: var(--x-nt-glass-filter) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1)) var(--x-nt-glass-refraction,);
-}
-body[data-glass-style] .x-nt-recent-inner {
-  background: none;
-  background-color: var(--x-nt-glass-inset);
-  border-color: transparent;
-  box-shadow: var(--x-nt-glass-inset-edge);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transition: height var(--lumno-duration-xl) ease, transform var(--lumno-duration-xl) ease,
-    margin-bottom var(--lumno-duration-xl) ease, background-color var(--lumno-duration-xl) ease;
-}
-/* On hover the inset rises out of the card like a sheet. It becomes a dense, frosted pane of the
-   same glass, near solid under its text: inside the card it blurs the card's glass hard, whatever
-   blur the plates use, and past the card's edge, where it can see nothing (the card is its backdrop
-   root), the dense tint keeps it from reading as a ghost. */
-body[data-glass-style] .x-nt-recent-card:hover .x-nt-recent-inner,
-body[data-glass-style] .x-nt-recent-card[data-recent-context-menu-open="true"] .x-nt-recent-inner {
-  background-color: rgb(var(--x-nt-glass-tint-rgb) / min(0.9, calc(var(--x-nt-glass-tint-dense) + 0.24)));
-  box-shadow: var(--x-nt-glass-edge);
-  backdrop-filter: blur(24px) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1));
-  -webkit-backdrop-filter: blur(24px) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1));
-}
-body[data-glass-style] .x-nt-recent-card.x-nt-recent-card--rollback:hover .x-nt-recent-inner {
-  background-color: var(--x-nt-glass-inset);
-}
-/* Under liquid glass the resting inset thins with the tint opacity below 1x. */
-body[data-glass-style="liquid"] .x-nt-recent-inner {
-  background-color: color-mix(in srgb, var(--x-nt-glass-inset) calc(var(--x-nt-glass-veil-k) * 100%), transparent);
-}
-/* Dark mode draws its own gradient rim on the inset; the material's edge replaces it. */
-body[data-glass-style][data-theme="dark"] .x-nt-recent-inner::before {
-  display: none;
 }
 
 /* Shortcut backplates keep the default shape: its border-radius and smoothing mask. The rim is an
@@ -1351,26 +1275,10 @@ body[data-glass-style][data-nt-ready="1"] :is(
 ):not([data-wallpaper-overlay-cover="true"]):not(.x-nt-bookmarks-topbar *):hover {
   background: var(--x-nt-glass-fill-hover);
 }
-/* A card's own actions (pin, progress tracking) are secondary labels in the card's ink. */
-body[data-glass-style] :is(.x-nt-recent-pin, .x-nt-recent-track) {
-  color: var(--x-nt-glass-ink-secondary);
-}
-body[data-glass-style] :is(.x-nt-recent-pin, .x-nt-recent-track):is(:hover, :focus-visible) {
-  background: var(--x-nt-glass-chip);
-  color: var(--x-nt-glass-ink);
-}
-body[data-glass-style] :is(.x-nt-recent-pin, .x-nt-recent-track):is(.x-nt-recent-pin--active, .x-nt-recent-track--active) {
-  background: var(--x-nt-glass-chip);
-  color: rgb(var(--lumno-color-accent-rgb));
-}
-
 /* Entry. A fading ancestor becomes the backdrop root for everything inside it, so glass under a
    fading section shows no blur until the fade ends and then snaps to frosted. Fade each glass
    surface (and the loose text beside it) instead, on the same timing. */
-body[data-glass-style][data-nt-enter="run"] :is(
-  #_x_extension_newtab_bookmarks_2024_unique_,
-  #_x_extension_newtab_recent_sites_2024_unique_
-)[data-visible="true"],
+body[data-glass-style][data-nt-enter="run"] #_x_extension_newtab_bookmarks_2024_unique_[data-visible="true"],
 body[data-glass-style][data-nt-enter="run"] .x-nt-shortcuts-section[data-visible="true"] .x-nt-shortcut-tile,
 body[data-glass-style][data-nt-enter="run"] :is(
   .x-nt-wallpaper-control,
@@ -1379,19 +1287,13 @@ body[data-glass-style][data-nt-enter="run"] :is(
 ) {
   animation: none;
 }
-body[data-glass-style][data-nt-enter="run"] :is(
-  #_x_extension_newtab_bookmarks_2024_unique_,
-  #_x_extension_newtab_recent_sites_2024_unique_
-)[data-visible="true"] :is(
+body[data-glass-style][data-nt-enter="run"] #_x_extension_newtab_bookmarks_2024_unique_[data-visible="true"] :is(
   .x-nt-bookmark-card,
-  .x-nt-recent-card-visual,
   .x-nt-bookmarks-heading,
   .x-nt-bookmarks-crumb,
   .x-nt-bookmarks-crumb-sep,
   .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
-  .x-nt-recent-heading,
-  .x-nt-recent-mode-switch
+  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_
 ) {
   animation: _x_nt_content_section_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
@@ -1409,14 +1311,11 @@ body[data-glass-style][data-nt-enter="run"] :is(
 @media (prefers-reduced-motion: reduce) {
   body[data-glass-style][data-nt-enter] :is(
     .x-nt-bookmark-card,
-    .x-nt-recent-card-visual,
     .x-nt-bookmarks-heading,
     .x-nt-bookmarks-crumb,
     .x-nt-bookmarks-crumb-sep,
     .x-nt-bookmarks-pager-btn,
     .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
-    .x-nt-recent-heading,
-    .x-nt-recent-mode-switch,
     .x-nt-shortcut-icon,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,

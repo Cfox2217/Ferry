@@ -459,8 +459,7 @@ for (const viewport of [{ width: 1330, height: 934 }, { width: 1280, height: 720
 }
 
 // On a 13-inch screen two full rows push the add tile onto a row of its own.
-// A dock holding only the recent cards needs less than its usual floor, so
-// that row fits whole instead of scrolling out under the area's edge.
+// The row fits whole instead of scrolling out under the area's edge.
 check('the add tile on its own row shows whole on a short screen', { width: 1180, height: 650 }, async (page) => {
   await page.load();
   const folderIds = await page.evaluate(`(async () => {
@@ -491,10 +490,9 @@ async function addTileShowsWholeOnShortScreen(page) {
     if (!add) return { missing: true };
     const r = add.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return { clipped: Math.round(Math.max(0, r.bottom - area.bottom)), clickable: add.contains(hit),
-      dock: Boolean(document.querySelector('#_x_extension_newtab_recent_sites_2024_unique_:not([hidden])')) };
+    return { clipped: Math.round(Math.max(0, r.bottom - area.bottom)), clickable: add.contains(hit) };
   })()`);
-  return state.missing || state.clipped > 0 || !state.clickable || !state.dock
+  return state.missing || state.clipped > 0 || !state.clickable
     ? [{ key: `add tile ${JSON.stringify(state)}`, dx: 0, dy: 0 }]
     : [];
 }
@@ -506,7 +504,7 @@ check('the add tile offers a site, a group or hiding it', WIDE, async (page) => 
   const menu = () => page.evaluate(`(() => {
     const control = document.querySelector('.x-nt-shortcut-context-menu');
     if (!control || control.getAttribute('data-open') !== 'true') return [];
-    return Array.from(document.querySelectorAll('.x-nt-shortcut-context-menu-portal:not(.x-nt-bookmark-context-menu-portal):not(.x-nt-recent-context-menu-portal) [data-value]'))
+    return Array.from(document.querySelectorAll('.x-nt-shortcut-context-menu-portal:not(.x-nt-bookmark-context-menu-portal) [data-value]'))
       .map((option) => option.getAttribute('data-value'));
   })()`);
   const problems = [];

@@ -65,16 +65,10 @@ function startNewtab(): void {
       language: languageReady,
       sectionPolicy: sectionPolicyReady,
       shortcuts: shortcutsReady,
-      recentSites: sources.recentSitesReadyTask,
       fonts: fontsReady,
       timeFont: appearance.initialTimeFontReadyTask
     },
-    loadData: () => {
-      const { recent, bookmarks } = sections.startSectionDataPass();
-      const releaseSourceReads = () => sources.recentSourceReads.release();
-      recent.then(releaseSourceReads, releaseSourceReads);
-      return Promise.all([recent, bookmarks]);
-    },
+    loadData: () => sections.startSectionDataPass().bookmarks,
     // The wallpaper leads: content enters once its tones are on the controls.
     waitForWallpaperTone: () => appearance.wallpaperRuntime.waitForInitialWallpaperTone(),
     markReady: () => {

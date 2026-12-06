@@ -28,7 +28,6 @@ const overlayShell = readOverlayShellCss();
 
 const OVERLAY = ':is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_)';
 const PANEL = '#_x_extension_overlay_2024_unique_';
-const DOCK = '#_x_extension_newtab_bottom_dock_2024_unique_';
 
 // The declarations every selector of a list ends up with at the top level.
 function declared(css: ParsedCss, selectors: string[], name: string): Array<string | null> {
@@ -81,8 +80,7 @@ describe('interaction cursors', () => {
         '.x-nt-bookmark-card',
         '.x-nt-bookmark-card[data-bookmark-draggable="true"]',
         '.x-nt-bookmark-cascade-item[data-bookmark-draggable="true"]',
-        '.x-nt-shortcut-tile[data-shortcut-draggable="true"]',
-        '.x-nt-recent-card'
+        '.x-nt-shortcut-tile[data-shortcut-draggable="true"]'
       ], 'cursor', 'pointer');
     });
 
@@ -102,26 +100,16 @@ describe('interaction cursors', () => {
     it('keep hovered hit boxes stationary', () => {
       expectStableHoverTarget(newtab, [
         '.x-nt-bookmark-card.x-nt-bookmark-card--hover',
-        '.x-nt-recent-card:hover',
         '.x-nt-feedback-action:hover',
         '.x-nt-suggestion-action-button[data-visible="true"]:hover',
         '.x-nt-suggestion-utility-button[data-hover="true"]'
       ]);
     });
 
-    it('rotate the recent card visual instead of its hit box, less as the dock gets denser', () => {
-      expectDeclared(newtab, ['.x-nt-recent-card:hover .x-nt-recent-card-visual'], 'transform',
-        /^var\(--x-nt-dock-recent-card-hover-transform, rotate\(-3deg\) scale\(1\.01, 1\.005\)\)$/);
-      expectDeclared(newtab, [DOCK], '--x-nt-dock-recent-card-hover-transform', /^rotate\(-3deg\) scale\(1\.01, 1\.005\)$/);
-      expectDeclared(newtab, [`${DOCK}[data-density="compact"]`], '--x-nt-dock-recent-card-hover-transform', /^rotate\(-1\.5deg\) scale\(1\.006\)$/);
-      expectDeclared(newtab, [`${DOCK}[data-density="tiny"]`], '--x-nt-dock-recent-card-hover-transform', /^scale\(1\.004\)$/);
-    });
-
     it('keep animated visuals out of the hit target', () => {
       expectDecorative(newtab, [
         '.x-nt-shortcut-icon',
         '.x-nt-bookmark-card > :not(button)',
-        '.x-nt-recent-card-visual',
         '.x-nt-wallpaper-tile > :not(button)'
       ]);
     });

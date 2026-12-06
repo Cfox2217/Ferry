@@ -95,7 +95,7 @@ function createPageNavigation(deps: PageNavigationDeps) {
   }
 
   function isOpenInNewTabSurface(surface: string | undefined): surface is NewtabOpenInNewTabSurface {
-    return surface === 'search' || surface === 'shortcuts' || surface === 'bookmarks' || surface === 'recentSites';
+    return surface === 'search' || surface === 'shortcuts' || surface === 'bookmarks';
   }
 
   // Returns where the URL went, so a card can tell whether the New Tab is

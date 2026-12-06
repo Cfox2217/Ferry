@@ -1,5 +1,5 @@
-// What dragging between the bookmarks, the shortcuts and the recent sites
-// shares: insertion slots and gaps, and the shortcut lists a drop makes.
+// What dragging between the bookmarks and the shortcuts shares: insertion
+// slots and gaps, and the shortcut lists a drop makes.
 import type { BookmarkNode } from './bookmarks/bookmarks-store';
 import { isShortcutFolder } from '../domain/shortcuts/normalize';
 import type { ShortcutItem } from '../domain/shortcuts/types';

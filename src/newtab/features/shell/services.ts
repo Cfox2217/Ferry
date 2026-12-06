@@ -48,9 +48,9 @@ function createServicesPart(ctx: PageContext) {
   const firefoxBrowserIcons = LumnoBrowserProfile.isFirefoxExtensionRuntime()
     ? FaviconBrowserIconIndex.createBrowserIconIndex()
     : null;
-  const firefoxBrowserIconsReady = firefoxBrowserIcons
-    ? LumnoBrowserIcons.loadBrowserIcons(firefoxBrowserIcons, chrome).catch(() => {})
-    : Promise.resolve();
+  if (firefoxBrowserIcons) {
+    void LumnoBrowserIcons.loadBrowserIcons(firefoxBrowserIcons, chrome).catch(() => {});
+  }
   followNewtabVisualViewportInsets();
 
   // Escape closes only the top open layer (menus, popovers, panels, drags).
@@ -63,7 +63,6 @@ function createServicesPart(ctx: PageContext) {
     getPageFaviconUrlResolver,
     logFaviconDecision,
     getUrlDisplay,
-    isBrowserPageRecentUrl,
     isOwnExtensionUrl,
     getOwnExtensionPageDisplay,
     getExtensionFaviconUrl,
@@ -80,7 +79,6 @@ function createServicesPart(ctx: PageContext) {
     isNewtabEnhancedFaviconFetchEnabled,
     filterBlacklistedSuggestions,
     limitSuggestionsForDisplay,
-    shouldExcludeFromRecentSites
   } = NEWTAB_URL_POLICY.createUrlPolicy({
     settings,
     t,
@@ -110,18 +108,13 @@ function createServicesPart(ctx: PageContext) {
       SITE_DISPLAY_NAME_OPTIONS
     );
   }
-  // The select menus the shortcut, bookmark and recent site context menus open in.
+  // The select menus the shortcut and bookmark context menus open in.
   const shortcutContextMenuSelectController = createSelectMenuController({
     documentObj: document,
     windowObj: window,
     getViewportTopInset: getNewtabViewportTopPaddingPx
   });
   const bookmarkContextMenuSelectController = createSelectMenuController({
-    documentObj: document,
-    windowObj: window,
-    getViewportTopInset: getNewtabViewportTopPaddingPx
-  });
-  const recentContextMenuSelectController = createSelectMenuController({
     documentObj: document,
     windowObj: window,
     getViewportTopInset: getNewtabViewportTopPaddingPx
@@ -150,7 +143,6 @@ function createServicesPart(ctx: PageContext) {
   } = NEWTAB_TOOLTIP_BINDINGS.createTooltipBindings({
     shortcutContextMenuSelectController,
     bookmarkContextMenuSelectController,
-    recentContextMenuSelectController,
     dragSessions,
     shortcutGrid,
     searchBox,
@@ -193,7 +185,6 @@ function createServicesPart(ctx: PageContext) {
     faviconParts,
     filterBlacklistedSuggestions,
     firefoxBrowserIcons,
-    firefoxBrowserIconsReady,
     getBrowserPageFaviconUrl,
     getChromeFaviconUrl,
     getExtensionFaviconUrl,
@@ -216,14 +207,12 @@ function createServicesPart(ctx: PageContext) {
     hideTopActionTooltip,
     historyLock,
     isBlockedLocalFaviconUrl,
-    isBrowserPageRecentUrl,
     isHostFaviconVisitDirty,
     isLocalNetworkHost,
     isNewtabEnhancedFaviconFetchEnabled,
     isOwnExtensionUrl,
     limitSuggestionsForDisplay,
     logFaviconDecision,
-    recentContextMenuSelectController,
     sanitizeDisplayText,
     searchBox,
     setPersistedFaviconData,
@@ -231,7 +220,6 @@ function createServicesPart(ctx: PageContext) {
     shortcutContextMenuSelectController,
     shouldAvoidDirectFaviconForHost,
     shouldBlockFaviconForHost,
-    shouldExcludeFromRecentSites,
     showToast,
     showTopActionTooltip,
     topActionTooltipController,

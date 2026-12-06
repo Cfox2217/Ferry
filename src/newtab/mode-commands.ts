@@ -26,11 +26,9 @@ interface ModeCommandsDeps {
   applyNewtabTopContentVisibility(): void;
   applyNewtabShortcutsVisibility(): void;
   bookmarkSection: HTMLElement | null;
-  recentSection: HTMLElement | null;
   bookmarkCards: readonly HTMLElement[];
   closeBookmarkCascadeMenu(): void;
   closeShortcutContextMenu(): void;
-  closeRecentContextMenu(): void;
   closeShortcutDialog(): void;
   closeWallpaperPanel(): void;
   hideTopActionTooltip(): void;
@@ -60,11 +58,9 @@ function createModeCommands(deps: ModeCommandsDeps) {
     applyNewtabTopContentVisibility,
     applyNewtabShortcutsVisibility,
     bookmarkSection,
-    recentSection,
     bookmarkCards,
     closeBookmarkCascadeMenu,
     closeShortcutContextMenu,
-    closeRecentContextMenu,
     closeShortcutDialog,
     closeWallpaperPanel,
     hideTopActionTooltip,
@@ -141,7 +137,6 @@ function createModeCommands(deps: ModeCommandsDeps) {
     applyNewtabTopContentVisibility();
     applyNewtabShortcutsVisibility();
     syncSectionPageModeVisibility(bookmarkSection);
-    syncSectionPageModeVisibility(recentSection);
     if (bookmarkParts.topbar && settings.get(bookmarkViewMode) === 'top') {
       bookmarkParts.topbar.setVisible(
         !hidesNewtabPersonalSections(settings) && bookmarkCards.length > 0 && preview.get(bookmarkCount) > 0
@@ -149,7 +144,6 @@ function createModeCommands(deps: ModeCommandsDeps) {
     }
     if (hidesNewtabPersonalSections(settings)) {
       closeBookmarkCascadeMenu();
-      closeRecentContextMenu();
     }
     if (settings.get(newtabZenMode)) {
       closeShortcutContextMenu();

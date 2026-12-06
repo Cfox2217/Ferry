@@ -71,25 +71,8 @@ function createBookmarkTree(folderCount, bookmarksPerFolder) {
   }];
 }
 
-function createRecentSiteData(historyCount, tabCount) {
-  return {
-    historyItems: Array.from({ length: historyCount }, (_, index) => ({
-      title: `History ${index}`,
-      url: `https://history-${index}.example/page`,
-      lastVisitTime: historyCount - index,
-      visitCount: (index % 20) + 1
-    })),
-    tabs: Array.from({ length: tabCount }, (_, index) => ({
-      title: `Tab ${index}`,
-      url: `https://tab-${index}.example/page`,
-      lastAccessed: tabCount - index
-    }))
-  };
-}
-
 async function run() {
   const bookmarkStore = await importSource('src/newtab/bookmarks/bookmarks-store.ts');
-  const recentStore = await importSource('src/domain/recent-sites-merge.ts');
   const bookmarkFolders = 250;
   const bookmarksPerFolder = 199;
   const bookmarkNodeCount = 2 + bookmarkFolders * (bookmarksPerFolder + 1);
@@ -106,19 +89,6 @@ async function run() {
   );
   assert.strictEqual(lazyBookmarkProfile.latestResult.nodeMap.size, bookmarkNodeCount);
   assert.strictEqual(lazyBookmarkProfile.latestResult.folderItemsCache.size, 1);
-
-  const historyCount = 50_000;
-  const tabCount = 5_000;
-  const recentData = createRecentSiteData(historyCount, tabCount);
-  const recentProfile = measureSync(() => recentStore.mergeRecentSiteSources({
-    ...recentData,
-    candidateLimit: 10_000,
-    hidden: [],
-    limit: 8,
-    mode: 'latest',
-    pinned: []
-  }), { runs: 6, warmups: 1 });
-  assert.strictEqual(recentProfile.latestResult.length, 8);
 
   const memory = process.memoryUsage();
   console.log(JSON.stringify({
@@ -141,13 +111,6 @@ async function run() {
         folders: bookmarkFolders,
         nodes: bookmarkNodeCount,
         ...lazyBookmarkProfile.summary
-      },
-      recentSites: {
-        candidateLimit: 10_000,
-        historyItems: historyCount,
-        outputItems: 8,
-        tabs: tabCount,
-        ...recentProfile.summary
       }
     },
     processMemoryBytes: {

@@ -6,7 +6,6 @@ import {
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
 import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
-import { pinnedRecentSites, progressTrackingEnabled } from '../domain/settings/recent-sites';
 import {
   SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
   aggregateSearchAutoGroupEnabled,
@@ -36,8 +35,6 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   releasePageOpened,
   language,
   themeMode,
-  pinnedRecentSites,
-  progressTrackingEnabled,
   defaultSearchEngine,
   siteSearchCustom,
   siteSearchDisabled,

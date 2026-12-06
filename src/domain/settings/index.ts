@@ -11,7 +11,6 @@ export * from './newtab-time';
 export * from './newtab-wallpaper';
 export * from './overlay-panel';
 export * from './page-cache';
-export * from './recent-sites';
 export * from './registry';
 export * from './search';
 export * from './sync-state';

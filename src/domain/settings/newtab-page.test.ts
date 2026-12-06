@@ -38,7 +38,7 @@ describe('New Tab page settings', () => {
   });
 
   it('reads which sections open in a new tab from booleans only', () => {
-    const none = { search: false, shortcuts: false, bookmarks: false, recentSites: false };
+    const none = { search: false, shortcuts: false, bookmarks: false };
     expect(newtabOpenInNewTab.parse(undefined)).toEqual(none);
     expect(newtabOpenInNewTab.parse({ search: true, bookmarks: 'true', extra: true })).toEqual({ ...none, search: true });
     expect(newtabOpenInNewTab.parse(['search'])).toEqual(none);

@@ -58,7 +58,6 @@ function createOptions(
     applyCardTheme: (card) => {
       card.dataset.themed = 'true';
     },
-    shouldDelayHoverFromRecent: () => false,
     shouldSuppressHover: () => false,
     bindCursorTooltip: () => null,
     hideCursorTooltip: () => {},

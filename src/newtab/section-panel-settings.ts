@@ -1,4 +1,4 @@
-// The appearance panel's bookmark and site-card sections, as a model the panel draws.
+// The appearance panel's bookmark section, as a model the panel draws.
 // The page owns the values and stores them under the same keys as the Options page and
 // the sections' own menus, so the model reads through getters, its actions write through
 // setters, and it is drawn again whenever one of those keys changes elsewhere.
@@ -26,7 +26,6 @@ const BOOKMARK_COLUMNS_MAX = 8;
 const SLIDER_SAVE_DELAY_MS = 140;
 // Turning a section back on restores its last row count, or the stored defaults.
 const BOOKMARK_COUNT_DEFAULT = 8;
-const RECENT_COUNT_DEFAULT = 4;
 
 // The page's section values, read through getters and changed through setters.
 interface SectionPanelSettingsOptions {
@@ -55,10 +54,6 @@ interface SectionPanelSettingsOptions {
   getBookmarkTopbarSurfaceMode?(): string;
   setBookmarkTopbarSurfaceMode?(mode: PanelBookmarkTopbarSurfaceMode): void;
   pickBookmarkTopbarSurfaceColor?(): void;
-  getRecentMode?(): string;
-  setRecentMode?(mode: string): void;
-  getRecentCount?(): number;
-  setRecentCount?: PersistedSetter<number>;
 }
 
 
@@ -79,9 +74,7 @@ function createRuntime(options: SectionPanelSettingsOptions) {
   const settingsState = createViewStore<SectionSettingsSlot>({ model: null });
   let bound = false;
   let bookmarkExpanded = false;
-  let recentExpanded = false;
   let lastBookmarkCount = 0;
-  let lastRecentCount = 0;
   let updateTimer = 0;
   let unsubscribe: (() => void) | null = null;
   // A slider being dragged keeps its thumb, whatever the page reads meanwhile,
@@ -89,13 +82,10 @@ function createRuntime(options: SectionPanelSettingsOptions) {
   const drags = new Map<'rows' | 'columns', { value: number; timer: number }>();
 
   const getBookmarkCount = () => Number(config.getBookmarkCount?.()) || 0;
-  const getRecentCount = () => Number(config.getRecentCount?.()) || 0;
 
   function rememberCounts(): void {
     const bookmarkCount = getBookmarkCount();
-    const recentCount = getRecentCount();
     if (bookmarkCount > 0) lastBookmarkCount = bookmarkCount;
-    if (recentCount > 0) lastRecentCount = recentCount;
   }
 
   function getViewModeSelect(viewMode: BookmarkViewMode): PanelSelectModel {
@@ -216,23 +206,6 @@ function createRuntime(options: SectionPanelSettingsOptions) {
     setBookmarkTopbarLayout(layout) {
       config.setBookmarkTopbarLayout?.(layout);
       update();
-    },
-    toggleRecentExpanded() {
-      if (getRecentCount() <= 0) return;
-      recentExpanded = !recentExpanded;
-      update();
-    },
-    setRecentVisible(visible) {
-      setSectionVisible(visible, () => { recentExpanded = true; }, () => lastRecentCount,
-        RECENT_COUNT_DEFAULT, config.setRecentCount);
-    },
-    setRecentMode(mode) {
-      config.setRecentMode?.(mode);
-      update();
-    },
-    setRecentRows(rows) {
-      config.setRecentCount?.(Number(rows) * ITEMS_PER_ROW, { persist: true });
-      update();
     }
   };
 
@@ -246,10 +219,7 @@ function createRuntime(options: SectionPanelSettingsOptions) {
     const bookmarkRows = Math.round((bookmarkCount || lastBookmarkCount || BOOKMARK_COUNT_DEFAULT) / ITEMS_PER_ROW);
     const folderIconsLabel = t('settings_bookmark_folder_icons_visible_title', 'Show icons inside bookmark folders');
     const topbarLayoutLabel = t('bookmark_topbar_layout_title', 'Bar style');
-    const recentCount = getRecentCount();
-    const recentRows = Math.round((recentCount || lastRecentCount || RECENT_COUNT_DEFAULT) / ITEMS_PER_ROW);
     const displayModeLabel = t('display_mode_title', 'Display mode');
-    const recentRowsLabel = t('newtab_recent_rows_title', 'Site card rows');
     return {
       bookmark: {
         title: t('bookmarks_heading', 'Bookmarks'),
@@ -283,29 +253,6 @@ function createRuntime(options: SectionPanelSettingsOptions) {
         },
         topbarSurfaceLabel: t('bookmark_topbar_surface_title', 'Bar background'),
         topbarSurfaceSelect: getSurfaceSelect(surfaceMode)
-      },
-      recent: {
-        title: t('settings_recent_sites_title', 'Site cards'),
-        enabled: recentCount > 0,
-        expanded: recentExpanded,
-        modeLabel: displayModeLabel,
-        mode: {
-          active: config.getRecentMode?.() === 'most' ? 'most' : 'latest',
-          label: displayModeLabel,
-          options: [
-            { value: 'latest', label: t('recent_mode_latest', 'Recent') },
-            { value: 'most', label: t('recent_mode_most', 'Most visited') }
-          ]
-        },
-        rowsLabel: recentRowsLabel,
-        rows: {
-          active: recentRows === 2 ? '2' : '1',
-          label: recentRowsLabel,
-          options: [
-            { value: '1', label: '1' },
-            { value: '2', label: '2' }
-          ]
-        }
       },
       actions
     };

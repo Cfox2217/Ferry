@@ -5,7 +5,7 @@ import { parseCss } from '../../fakes/css';
 import { expectElement, getElement } from '../../fakes/dom';
 
 // The New Tab markup as shipped: the paint gate that hides the page until
-// its focus route and wallpaper are settled, the old path, and stylesheets.
+// its focus route and wallpaper are settled, and the old path.
 const page = new DOMParser().parseFromString(newtabHtml, 'text/html');
 
 describe('New Tab markup', () => {
@@ -35,9 +35,5 @@ describe('New Tab markup', () => {
     const legacy = new DOMParser().parseFromString(legacyNewtabHtml, 'text/html');
 
     expect(legacy.querySelector('script[src="../../build/newtab-route-redirect.js"]')).not.toBeNull();
-  });
-
-  it('styles the progress history dialog', () => {
-    expect(page.querySelector('link[rel="stylesheet"][href$="recent-history-dialog.css"]')).not.toBeNull();
   });
 });

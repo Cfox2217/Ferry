@@ -106,7 +106,12 @@ describe('settings registry', () => {
 
   it('keeps every key browser sync carried in the last release unless it is removed', () => {
     expect(RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))).toEqual([
-      '_x_extension_newtab_glass_theme_2026_unique_'
+      '_x_extension_recent_mode_2024_unique_',
+      '_x_extension_recent_count_2024_unique_',
+      '_x_extension_newtab_pinned_recent_sites_2026_unique_',
+      '_x_extension_newtab_hidden_recent_sites_2026_unique_',
+      '_x_extension_newtab_glass_theme_2026_unique_',
+      '_x_extension_progress_tracking_enabled_2026_unique_'
     ]);
     RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))
       .forEach((key) => expect(REMOVED_KEYS).toContain(key));

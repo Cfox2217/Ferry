@@ -20,12 +20,11 @@ interface TooltipBindingsDeps {
   bookmarkCursorTooltipController: CursorTooltipController;
   searchBox: Pick<SearchBoxParts, 'inputParts'>;
   shortcutGrid: HTMLElement;
-  dragSessions: Pick<DragSessions, 'bookmark' | 'bookmarkDragging' | 'recentCardDragging' | 'shortcutDragging'>;
+  dragSessions: Pick<DragSessions, 'bookmark' | 'bookmarkDragging' | 'shortcutDragging'>;
   // The context menus' select menus: tooltips hide as one opens, and tiles
   // show none while the shortcut menu is open.
   shortcutContextMenuSelectController: Pick<SelectMenuController, 'events' | 'isAnyOpen'>;
   bookmarkContextMenuSelectController: Pick<SelectMenuController, 'events'>;
-  recentContextMenuSelectController: Pick<SelectMenuController, 'events'>;
 }
 
 function createTooltipBindings(deps: TooltipBindingsDeps) {
@@ -41,8 +40,7 @@ function createTooltipBindings(deps: TooltipBindingsDeps) {
     bookmarkCursorTooltipController,
     dragSessions,
     shortcutContextMenuSelectController,
-    bookmarkContextMenuSelectController,
-    recentContextMenuSelectController
+    bookmarkContextMenuSelectController
   } = deps;
 
   function showTopActionTooltip(
@@ -126,7 +124,7 @@ function createTooltipBindings(deps: TooltipBindingsDeps) {
   function isShortcutTooltipSuppressed(): boolean {
     return Boolean(
       dragSessions.shortcutDragging ||
-      (dragSessions.bookmarkDragging || dragSessions.recentCardDragging) ||
+      dragSessions.bookmarkDragging ||
       (shortcutGrid && shortcutGrid.getAttribute('data-shortcut-dragging') === 'true') ||
       shortcutContextMenuSelectController.isAnyOpen()
     );
@@ -192,7 +190,7 @@ function createTooltipBindings(deps: TooltipBindingsDeps) {
     hideShortcutTooltip();
     hideTopActionTooltip();
   });
-  [bookmarkContextMenuSelectController, recentContextMenuSelectController].forEach((controller) => {
+  [bookmarkContextMenuSelectController].forEach((controller) => {
     controller.events.on('opening', () => {
       hideCursorTooltip();
       hideTopActionTooltip();

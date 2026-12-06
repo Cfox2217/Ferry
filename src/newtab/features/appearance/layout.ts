@@ -13,20 +13,17 @@ import type { ServicesPart } from '../shell/services';
 import type { BookmarkStorePart } from '../stores/bookmark-store';
 import type { ShortcutStorePart } from '../stores/shortcut-store';
 import type { ShortcutMenusPart } from '../menus/shortcut-menus';
-import type { RecentCorePart } from '../sources/recent-core';
 
 interface LayoutPartDeps {
   shell: ServicesPart;
   bookmarkStore: BookmarkStorePart;
   shortcutStore: ShortcutStorePart;
   shortcutMenus: ShortcutMenusPart;
-  recentCore: RecentCorePart;
 }
 
 function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
   const { preview, settings } = ctx;
   const pageStructureRuntime = ctx.structure;
-  const recentSection = ctx.structure.recent.section;
   const shortcutGrid = ctx.structure.shortcut.grid;
   const shortcutSection = ctx.structure.shortcut.section;
   const suggestionsContainer = ctx.structure.suggestions.container;
@@ -34,7 +31,6 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
   const { bookmarksShown } = deps.bookmarkStore;
   const { closeShortcutDialog, getVisibleShortcuts, shortcutList } = deps.shortcutStore;
   const { closeShortcutContextMenu, resetShortcutDockHover } = deps.shortcutMenus;
-  const { closeRecentContextMenu, recentPointer } = deps.recentCore;
 
   // The bottom dock's parts and the layout it drives, mounted with the dock.
   const bottomDockParts = new BottomDockParts();
@@ -62,11 +58,8 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
     getBookmarkLimit,
     getBookmarkGridColumnCount,
     getEffectiveNewtabSearchWidth,
-    getRecentLimit,
-    getRecentSourceLimit,
     applyBookmarkGridColumns,
     keepBookmarkPageAnchorAfterLimitChange,
-    applyRecentGridColumns,
     applyNewtabWidthMode,
     setNewtabSearchWidth,
     setContentSectionVisible,
@@ -85,8 +78,6 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
   } = NEWTAB_PAGE_LAYOUT.createPageLayout({
     bookmarkGrid: pageStructureRuntime.bookmark.grid,
     bookmarksShown,
-    recentSection,
-    recentGrid: pageStructureRuntime.recent.grid,
     bottomDockParts,
     shortcutGrid,
     shortcutSection,
@@ -94,13 +85,11 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
     preview,
     settings,
     updateSuggestionsFloatingLayout,
-    closeRecentContextMenu,
     getVisibleShortcuts,
     resetShortcutDockHover,
     closeShortcutContextMenu,
     closeShortcutDialog,
-    viewport: viewportActivity,
-    recentPointer
+    viewport: viewportActivity
   });
 
   const {
@@ -123,7 +112,6 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
     applyNewtabShortcutLayoutPreferences,
     applyNewtabShortcutsVisibility,
     applyNewtabWidthMode,
-    applyRecentGridColumns,
     beginSearchEntryRestoreLayoutLock,
     bottomDockParts,
     finishEntryAnimationWait,
@@ -132,8 +120,6 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
     getBookmarkGridColumnCount,
     getBookmarkLimit,
     getEffectiveNewtabSearchWidth,
-    getRecentLimit,
-    getRecentSourceLimit,
     getSearchEntryViewportSnapshot,
     hasSearchEntryViewportChanged,
     inferNewtabShortcutColumnsFromWidth,

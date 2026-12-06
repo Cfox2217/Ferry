@@ -320,7 +320,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
   };
 }
 
-// The bookmark and site card sections' model as their runtime would hand it over.
+// The bookmark section's model as its runtime would hand it over.
 export function createSectionSettingsModel(
   actions: SectionSettingsActions,
   edit?: (model: SectionSettingsModel) => void
@@ -351,19 +351,6 @@ export function createSectionSettingsModel(
       },
       topbarSurfaceLabel: 'Bar background',
       topbarSurfaceSelect: select('Bar background', ['adaptive', 'transparent', 'custom'], 'adaptive')
-    },
-    recent: {
-      title: 'Site cards',
-      enabled: true,
-      expanded: false,
-      modeLabel: 'Display mode',
-      mode: {
-        active: 'latest',
-        label: 'Display mode',
-        options: [{ value: 'latest', label: 'Recent' }, { value: 'most', label: 'Most visited' }]
-      },
-      rowsLabel: 'Site card rows',
-      rows: { active: '1', label: 'Site card rows', options: [{ value: '1', label: '1' }, { value: '2', label: '2' }] }
     },
     actions
   };

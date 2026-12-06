@@ -83,7 +83,6 @@ describe('New Tab glass style', () => {
     // The search stack and the dock's cards bend; menus and the panel, on layers of their own,
     // sometimes show their lens's map in Chrome 155. The bookmarks bar keeps its own glass.
     expect(surfaces.selector).toContain('#_x_extension_newtab_suggestions_surface_2026_unique_');
-    expect(surfaces.selector).toContain('.x-nt-recent-card-visual');
     expect(surfaces.selector).toContain(':not(.x-nt-bookmarks-topbar .x-nt-bookmark-card)');
     expect(surfaces.selector).not.toContain('_x_extension_menu_surface_2024_unique_');
     await page.change('liquid');
@@ -151,7 +150,7 @@ describe('New Tab glass stylesheet', () => {
       selector.includes('#_x_extension_newtab_root_2024_unique_:has(') && selector.includes('.x-lumno-search-input__popconfirm[data-open="true"]')))).toBe(true);
   });
 
-  it('scales the liquid tint, its veil, its bevel and the recent cards\' inner sheet by the theme\'s opacity, down to what the ink needs', () => {
+  it('scales the liquid tint, its veil and its bevel by the theme\'s opacity, down to what the ink needs', () => {
     // The declaration of `name` in a rule for `selector`.
     const declared = (selector: string, name: string) => glass.entries
       .find((entry) => entry.selectors.includes(selector) && entry.style.getPropertyValue(name) !== '')?.style.getPropertyValue(name);
@@ -169,13 +168,12 @@ describe('New Tab glass stylesheet', () => {
     expect(filter).toContain('blur(var(--x-nt-glass-blur))');
     expect(filter).toContain('contrast(calc(1 + (var(--x-nt-glass-contrast) - 1) * var(--x-nt-glass-veil-k)))');
     expect(filter).toContain('brightness(calc(1 + (var(--x-nt-glass-brightness) - 1) * var(--x-nt-glass-veil-k)))');
-    expect(declared('body[data-glass-style="liquid"] .x-nt-recent-inner', 'background-color')).toContain('var(--x-nt-glass-veil-k)');
   });
 
   it('lights the rim of the liquid plates from inside, in both themes, and not the small controls', () => {
     const edgeRules = glass.entries.filter((entry) => entry.style.getPropertyValue('--x-nt-glass-edge').includes('var(--x-nt-glass-bevel)'));
     const selectors = edgeRules.flatMap((entry) => entry.selectors).join(' ');
-    ['#_x_extension_newtab_suggestions_surface_2026_unique_', '.x-nt-bookmark-card', '.x-nt-recent-card-visual', '._x_extension_menu_surface_2024_unique_']
+    ['#_x_extension_newtab_suggestions_surface_2026_unique_', '.x-nt-bookmark-card', '._x_extension_menu_surface_2024_unique_']
       .forEach((plate) => expect(selectors).toContain(plate));
     expect(selectors).toContain('[data-theme="dark"]');
     expect(selectors).not.toContain('.x-nt-shortcut-icon');

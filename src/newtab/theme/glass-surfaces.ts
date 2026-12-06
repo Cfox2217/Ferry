@@ -58,7 +58,6 @@ function createGlassSurfaces(deps: GlassSurfacesDeps) {
   ].join(',');
   const NEWTAB_LIQUID_SURFACE_SELECTOR = [
     NEWTAB_LIQUID_SEARCH_SELECTOR,
-    '.x-nt-recent-card-visual',
     '.x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not(.x-nt-bookmark-card-drag-preview)'
   ].join(',');
   let newtabLiquidSurfaces: ReturnType<typeof createLiquidSurfaces> | null = null;

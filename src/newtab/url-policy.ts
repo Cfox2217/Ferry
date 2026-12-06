@@ -1,5 +1,5 @@
 // URL classification, favicon source policy and the search/favicon blacklists
-// used by New Tab suggestions, recent sites and favicons.
+// used by New Tab suggestions and favicons.
 import * as LumnoUrlGuards from '../platform/url-guards';
 import type { Translate } from './newtab-types';
 import * as FaviconCanonical from '../domain/favicon/canonical';
@@ -63,20 +63,6 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
   function isBrowserExtensionProtocol(protocol: unknown): boolean {
     const guards = LumnoUrlGuards;
     return guards.isBrowserExtensionProtocol(protocol);
-  }
-
-  function isBrowserNewtabUrl(url: unknown): boolean {
-    const guards = LumnoUrlGuards;
-    return guards.isBrowserNewtabUrl(url);
-  }
-
-  function isBrowserInternalUrl(url: unknown): boolean {
-    const guards = LumnoUrlGuards;
-    return guards.isBrowserInternalUrl(url);
-  }
-
-  function isBrowserPageRecentUrl(url: string | null | undefined): boolean {
-    return Boolean(url && isBrowserInternalUrl(url) && !isBrowserNewtabUrl(url));
   }
 
   function isOwnExtensionUrl(url: string | null | undefined): boolean {
@@ -284,30 +270,11 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
     });
   }
 
-  function shouldExcludeFromRecentSites(url: string | null | undefined): boolean {
-    if (!url) {
-      return true;
-    }
-    if (isBrowserNewtabUrl(url)) {
-      return true;
-    }
-    try {
-      const parsed = new URL(url);
-      if (isBrowserExtensionProtocol(parsed.protocol)) {
-        return true;
-      }
-      return isUrlBlockedBySearchBlacklist(parsed.toString());
-    } catch {
-      return true;
-    }
-  }
-
   return {
     getPageFaviconUrlResolver,
     logFaviconDecision,
     isEnglishQuery,
     getUrlDisplay,
-    isBrowserPageRecentUrl,
     isOwnExtensionUrl,
     getOwnExtensionPageDisplay,
     getExtensionFaviconUrl,
@@ -324,7 +291,6 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
     isNewtabEnhancedFaviconFetchEnabled,
     filterBlacklistedSuggestions,
     limitSuggestionsForDisplay,
-    shouldExcludeFromRecentSites
   };
 }
 

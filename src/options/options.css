@@ -1711,13 +1711,6 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   justify-content: flex-end;
   gap: 10px;
 }
-._x_extension_recent_select_group_2024_unique_ {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-}
 #_x_extension_bookmark_rows_control_2026_unique_,
 #_x_extension_bookmark_columns_control_2026_unique_,
 #_x_extension_newtab_time_font_weight_control_2026_unique_,
@@ -1726,7 +1719,6 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
 #_x_extension_newtab_shortcut_columns_control_2026_unique_,
 #_x_extension_newtab_shortcut_size_control_2026_unique_,
 #_x_extension_newtab_shortcut_gap_control_2026_unique_,
-#_x_extension_recent_count_control_2026_unique_,
 #_x_extension_search_result_display_limit_control_2026_unique_ {
   width: 210px;
   min-width: 170px;
@@ -2920,7 +2912,6 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   #_x_extension_newtab_shortcut_columns_control_2026_unique_,
   #_x_extension_newtab_shortcut_size_control_2026_unique_,
   #_x_extension_newtab_shortcut_gap_control_2026_unique_,
-  #_x_extension_recent_count_control_2026_unique_,
   #_x_extension_search_result_display_limit_control_2026_unique_ {
     min-width: 0;
     width: 100%;
@@ -2963,7 +2954,6 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
     ._x_extension_select_wrap_2024_unique_,
     ._x_extension_inline_tabs_2024_unique_,
     ._x_extension_checkbox_group_2026_unique_,
-    ._x_extension_recent_select_group_2024_unique_,
     ._x_extension_theme_gallery_2026_unique_,
     ._x_extension_sync_actions_2024_unique_:not(._x_extension_shortcuts_actions_2024_unique_)
   )),
@@ -2976,7 +2966,6 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
     ._x_extension_select_wrap_2024_unique_,
     ._x_extension_inline_tabs_2024_unique_,
     ._x_extension_checkbox_group_2026_unique_,
-    ._x_extension_recent_select_group_2024_unique_,
     ._x_extension_theme_gallery_2026_unique_,
     ._x_extension_sync_actions_2024_unique_:not(._x_extension_shortcuts_actions_2024_unique_)
   ) {
@@ -2998,13 +2987,7 @@ body[data-theme="dark"] ._x_extension_shortcut_secondary_2024_unique_ {
   ) {
     min-width: 0;
   }
-  ._x_extension_recent_select_group_2024_unique_ > ._x_extension_inline_tabs_2024_unique_ {
-    flex: 1 1 100%;
-  }
-  ._x_extension_setting_row_2024_unique_ > :is(
-    ._x_extension_inline_tabs_2024_unique_,
-    ._x_extension_recent_select_group_2024_unique_
-  ) ._x_extension_theme_option_2024_unique_ {
+  ._x_extension_setting_row_2024_unique_ > ._x_extension_inline_tabs_2024_unique_ ._x_extension_theme_option_2024_unique_ {
     flex: 1 1 auto;
     justify-content: center;
     min-width: 0;

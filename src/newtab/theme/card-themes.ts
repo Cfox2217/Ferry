@@ -1,11 +1,10 @@
-// Accent colors for recent cards, bookmark cards and shortcut icons.
+// Accent colors for bookmark cards and shortcut icons.
 import type * as Color from '../../domain/color';
 import type * as FaviconTheme from '../../shared/favicon/favicon-theme';
 import type { ThemeVariant } from '../../shared/favicon/favicon-theme';
 import type { BookmarkCardElement } from '../react/bookmarks';
 import type { SiteThemeResolver } from './site-theme-resolver';
 import type { ThemeRgb } from '../../domain/favicon/types';
-import type { RecentPointer } from '../recent/recent-pointer';
 import { adaptiveToneEvents } from '../wallpaper/tone-requests';
 
 // A theme as a card or tile holds it; parts may be missing.
@@ -26,7 +25,6 @@ interface CardThemesDeps {
   getThemeSource: SiteThemeResolver['getThemeSource'];
   normalizeThemeConfidence: SiteThemeResolver['normalizeThemeConfidence'];
   isLowConfidenceTheme: SiteThemeResolver['isLowConfidenceTheme'];
-  recentPointer: Pick<RecentPointer, 'wasInsideWithin'>;
 }
 
 function createCardThemes(deps: CardThemesDeps) {
@@ -44,46 +42,15 @@ function createCardThemes(deps: CardThemesDeps) {
     getReadableTextColor,
     getThemeSource,
     normalizeThemeConfidence,
-    isLowConfidenceTheme,
-    recentPointer
+    isLowConfidenceTheme
   } = deps;
 
-
-  const BOOKMARK_HOVER_RECENT_TRANSFER_WINDOW_MS = 220;
 
   // The tinted colors of a card or tile from the site's accent.
   function getAccentRgb(theme: CardTheme, host: string): ThemeRgb {
     const fallbackTheme = theme || buildFallbackThemeForHost(host) || defaultTheme;
     const resolvedTheme = getThemeForMode(fallbackTheme);
     return resolvedTheme.accentRgb || parseCssColor(resolvedTheme.accent) || defaultAccentColor;
-  }
-
-  function getRecentCardColors(theme: CardTheme, host: string) {
-    const accentRgb = getAccentRgb(theme, host);
-    const isDark = document.body && document.body.getAttribute('data-theme') === 'dark';
-    const accentEmphasis = mixColor(accentRgb, [0, 0, 0], isDark ? 0.1 : 0.18);
-    const baseTarget = isDark ? [22, 22, 22] : [255, 255, 255];
-    const base = mixColor(accentRgb, baseTarget, isDark ? 0.72 : 0.82);
-    const border = mixColor(base, isDark ? [255, 255, 255] : [0, 0, 0], isDark ? 0.12 : 0.1);
-    const innerTint = mixColor(accentRgb, [255, 255, 255], 0.82);
-    return {
-      base: rgbToCss(base),
-      border: rgbToCss(border),
-      innerTint: rgbToCssParts(innerTint),
-      accent: rgbToCss(accentEmphasis),
-      accentSoft: rgbToCssAlpha(accentRgb, isDark ? 0.14 : 0.12),
-      accentBorder: rgbToCssAlpha(accentRgb, isDark ? 0.24 : 0.18)
-    };
-  }
-
-  function applyRecentCardTheme(card: HTMLElement, theme: CardTheme, host: string): void {
-    const colors = getRecentCardColors(theme, host);
-    card.style.setProperty('--x-nt-recent-card-color', colors.base);
-    card.style.setProperty('--x-nt-recent-card-border-color', colors.border);
-    card.style.setProperty('--x-nt-recent-inner-tint-rgb', colors.innerTint);
-    card.style.setProperty('--x-nt-recent-accent-color', colors.accent);
-    card.style.setProperty('--x-nt-recent-accent-soft', colors.accentSoft);
-    card.style.setProperty('--x-nt-recent-accent-border', colors.accentBorder);
   }
 
   function getBookmarkCardColors(theme: CardTheme, host: string) {
@@ -166,18 +133,9 @@ function createCardThemes(deps: CardThemesDeps) {
     adaptiveToneEvents.emit('stale', {});
   }
 
-  function shouldDelayBookmarkHoverFromRecent(pointerType?: string): boolean {
-    if (pointerType && pointerType !== 'mouse') {
-      return false;
-    }
-    return recentPointer.wasInsideWithin(BOOKMARK_HOVER_RECENT_TRANSFER_WINDOW_MS);
-  }
-
   return {
-    applyRecentCardTheme,
     applyBookmarkCardTheme,
-    applyShortcutTileTheme,
-    shouldDelayBookmarkHoverFromRecent
+    applyShortcutTileTheme
   };
 }
 

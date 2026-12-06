@@ -1,5 +1,5 @@
-// Types the shortcut modules share with the bookmark and recent-site
-// surfaces that drop sites onto the shortcuts.
+// Types the shortcut modules share with the bookmark surface that drops
+// sites onto the shortcuts.
 import type { LayoutRect, MarkerPosition } from '../cross-surface-drag';
 import type { ShortcutGroup, ShortcutItem } from '../../domain/shortcuts/types';
 

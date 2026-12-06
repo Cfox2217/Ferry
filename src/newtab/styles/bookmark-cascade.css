@@ -161,7 +161,7 @@
 /* Chrome ignores ::-webkit-scrollbar rules once scrollbar-width/color are set,
    which drops the track inset and lets the bar collide with the rounded corners.
    The bottom dock shares the thin bar so Windows and always-on macOS scrollbars
-   don't draw the system's wide one beside the bookmarks and recent cards. */
+   don't draw the system's wide one beside the bookmarks. */
 @supports not selector(::-webkit-scrollbar) {
   .x-nt-bookmark-cascade-content,
   #_x_extension_newtab_bottom_dock_scroller_2024_unique_ {

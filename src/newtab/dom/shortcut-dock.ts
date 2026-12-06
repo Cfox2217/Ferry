@@ -42,7 +42,7 @@ interface ShortcutDockDeps {
   settings: Pick<SettingsStore, 'subscribe'>;
   preview: Pick<SettingPreview, 'get'>;
   shortcutGrid: HTMLElement;
-  dragSessions: Pick<DragSessions, 'bookmarkDragging' | 'recentCardDragging' | 'shortcutDragging'>;
+  dragSessions: Pick<DragSessions, 'bookmarkDragging' | 'shortcutDragging'>;
 }
 
 function createShortcutDock(deps: ShortcutDockDeps) {
@@ -237,7 +237,7 @@ function createShortcutDock(deps: ShortcutDockDeps) {
     const pendingPointerX = shortcutDockPendingPointerX;
     shortcutDockPendingTile = null;
     shortcutDockPendingPointerX = Number.NaN;
-    if (dragSessions.shortcutDragging || (dragSessions.bookmarkDragging || dragSessions.recentCardDragging)) {
+    if (dragSessions.shortcutDragging || dragSessions.bookmarkDragging) {
       shortcutDockLastFrameTime = 0;
       return;
     }
@@ -427,7 +427,7 @@ function createShortcutDock(deps: ShortcutDockDeps) {
   }
 
   function handleShortcutDockPointerOver(event: PointerEvent): void {
-    if (dragSessions.shortcutDragging || (dragSessions.bookmarkDragging || dragSessions.recentCardDragging)) {
+    if (dragSessions.shortcutDragging || dragSessions.bookmarkDragging) {
       return;
     }
     const tile = getShortcutTileFromNode(shortcutGrid, event.target);
@@ -444,7 +444,7 @@ function createShortcutDock(deps: ShortcutDockDeps) {
   }
 
   function handleShortcutDockPointerMove(event: PointerEvent): void {
-    if (dragSessions.shortcutDragging || (dragSessions.bookmarkDragging || dragSessions.recentCardDragging)) {
+    if (dragSessions.shortcutDragging || dragSessions.bookmarkDragging) {
       return;
     }
     // In the gap between two tiles the pointer is over the grid itself; the

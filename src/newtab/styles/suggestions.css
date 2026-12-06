@@ -700,19 +700,6 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   vertical-align: baseline;
   flex-shrink: 0;
 }
-.x-nt-recent-card:hover .x-nt-recent-action,
-.x-nt-recent-card:has(:focus-visible) .x-nt-recent-action,
-.x-nt-recent-card[data-recent-context-menu-open="true"] .x-nt-recent-action {
-  max-width: 64px;
-  padding-left: 6px;
-  opacity: 1;
-}
-.x-nt-recent-card.x-nt-recent-card--rollback .x-nt-recent-action,
-.x-nt-recent-card.x-nt-recent-card--rollback:hover .x-nt-recent-action {
-  max-width: 0;
-  padding-left: 0;
-  opacity: 0;
-}
 .x-nt-bookmark-empty__art,
 .x-nt-bookmark-empty__art > svg {
   display: block;

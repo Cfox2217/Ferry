@@ -47,7 +47,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   } = deps.topContent;
   const { wallpaperRuntime } = deps.wallpaper;
   const { finishBookmarkDrag, finishShortcutDrag } = deps.drags;
-  const { bottomDockRuntime, handleRecentVisibilityChange } = deps.sectionViews;
+  const { bottomDockRuntime, handleVisibilityChange } = deps.sectionViews;
   const { inputParts } = deps.searchUi;
 
   renderNewtabTopContent(!shouldSkipNewtabEntryMotion());
@@ -96,7 +96,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
     finishShortcutDrag(null, { cancel: true });
     finishBookmarkDrag(null, { canceled: true });
   });
-  window.addEventListener('visibilitychange', handleRecentVisibilityChange);
+  window.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('resize', () => adaptiveToneEvents.emit('stale', {}), { passive: true });
   // An open folder menu follows its anchor once per frame while the page
   // scrolls; scroll events run before that frame's animation callbacks, so

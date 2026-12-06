@@ -36,7 +36,6 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
     getBrowserPageFaviconUrl,
     hideCursorTooltip,
     hideShortcutDialogTooltip,
-    recentContextMenuSelectController,
     shortcutContextMenuSelectController,
     showToast
   } = deps.shell;
@@ -106,7 +105,7 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
     closeBookmarkContextMenu,
     handleBookmarkItemContextMenu
   } = NEWTAB_BOOKMARK_CONTEXT_MENU.createBookmarkContextMenu({
-    otherContextMenus: [shortcutContextMenuSelectController, recentContextMenuSelectController],
+    otherContextMenus: [shortcutContextMenuSelectController],
     dragSessions,
     bookmarkParts,
     locale,

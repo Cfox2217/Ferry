@@ -1,6 +1,6 @@
-// The section headers and the bookmark pager: the recent and bookmark
-// headings, the bookmark view mode and folder navigation, and turning the
-// bookmark pages by the pager, a swipe or the wheel.
+// The section headers and the bookmark pager: the bookmark heading and
+// view mode, folder navigation, and turning the bookmark pages by the
+// pager, a swipe or the wheel.
 import * as NEWTAB_BOOKMARK_PAGER from '../../bookmarks/bookmark-pager';
 import * as NEWTAB_SECTION_HEADERS from '../../section-headers';
 import * as LumnoMessaging from '../../../platform/messaging';

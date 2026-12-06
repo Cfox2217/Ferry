@@ -17,7 +17,7 @@ function setUp() {
 afterEach(cleanUpOptionsViews);
 
 describe('Options General New Tab section', () => {
-  it('shows both settings as stored and never rewrites them on its own', async () => {
+  it('shows the setting as stored and never rewrites it on its own', async () => {
     const { settings } = setUp();
     await settings.settle();
     expect(settings.writes).toEqual([]);
@@ -29,11 +29,11 @@ describe('Options General New Tab section', () => {
     await store(Settings.newtabOpenInNewTab, { search: true });
     const group = getTag(host, '#_x_extension_newtab_open_in_new_tab_2026_unique_', 'div');
     const boxes = getTags(group, 'input', 'input');
-    expect(boxes.map((input) => input.checked)).toEqual([true, false, false, false]);
-    expect(getTags(group, 'label', 'label').map((label) => label.textContent)).toEqual(['搜索结果', '快捷方式', '书签', '站点卡片']);
+    expect(boxes.map((input) => input.checked)).toEqual([true, false, false]);
+    expect(getTags(group, 'label', 'label').map((label) => label.textContent)).toEqual(['搜索结果', '快捷方式', '书签']);
     act(() => getTag(host, '#_x_extension_newtab_open_in_new_tab_bookmarks_2026_unique_', 'input').click());
     await settings.settle();
-    expect(writes).toEqual([{ [OPEN_KEY]: { search: true, shortcuts: false, bookmarks: true, recentSites: false } }]);
+    expect(writes).toEqual([{ [OPEN_KEY]: { search: true, shortcuts: false, bookmarks: true } }]);
   });
 
   it('lets every surface open in the current tab', async () => {
@@ -41,6 +41,6 @@ describe('Options General New Tab section', () => {
     await store(Settings.newtabOpenInNewTab, { search: true });
     act(() => getTag(host, '#_x_extension_newtab_open_in_new_tab_search_2026_unique_', 'input').click());
     await settings.settle();
-    expect(writes).toEqual([{ [OPEN_KEY]: { search: false, shortcuts: false, bookmarks: false, recentSites: false } }]);
+    expect(writes).toEqual([{ [OPEN_KEY]: { search: false, shortcuts: false, bookmarks: false } }]);
   });
 });

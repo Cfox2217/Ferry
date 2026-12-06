@@ -22,8 +22,8 @@ interface SearchFeatureDeps {
 
 function createSearchFeature(ctx: PageContext, deps: SearchFeatureDeps) {
   const { shell, stores, sources, menus, appearance, sections } = deps;
-  const searchUi = createSearchUiPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, navigation: shell, bookmarkMenus: menus, shortcutMenus: menus, searchCore: sources, recentCore: sources, theme: appearance, layout: appearance, topContent: appearance, wallpaper: appearance, sectionViews: sections });
-  const page = createPagePart(ctx, { shell, bookmarkStore: stores, transfers: stores, bookmarkMenus: menus, searchCore: sources, recentCore: sources, theme: appearance, layout: appearance, topContent: appearance, sections, drags: sections, sectionViews: sections, searchUi });
+  const searchUi = createSearchUiPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, navigation: shell, bookmarkMenus: menus, shortcutMenus: menus, searchCore: sources, theme: appearance, layout: appearance, topContent: appearance, wallpaper: appearance, sectionViews: sections });
+  const page = createPagePart(ctx, { shell, bookmarkStore: stores, transfers: stores, bookmarkMenus: menus, searchCore: sources, theme: appearance, layout: appearance, sections, drags: sections, searchUi });
   const mount = createMountPart(ctx, { shell, bookmarkStore: stores, navigation: shell, bookmarkMenus: menus, theme: appearance, topContent: appearance, wallpaper: appearance, drags: sections, sectionViews: sections, searchUi });
   return { ...searchUi, ...page, ...mount };
 }

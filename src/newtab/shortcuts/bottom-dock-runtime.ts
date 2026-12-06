@@ -20,7 +20,6 @@ interface BottomDockRuntimeDeps {
   suggestionsContainer: HTMLElement;
   searchLayer: HTMLElement;
   shortcutSection: HTMLElement;
-  recentSection: HTMLElement;
   topContentContainer: HTMLElement;
   bottomDockParts: Pick<BottomDockParts, 'mount'>;
 }
@@ -28,7 +27,6 @@ interface BottomDockRuntimeDeps {
 function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
   const {
     topContentContainer,
-    recentSection,
     shortcutSection,
     searchLayer,
     suggestionsContainer,
@@ -70,7 +68,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
     topContentContainer: () => topContentContainer,
     shortcutSection: () => shortcutSection,
     bookmarkSection,
-    recentSection,
     suggestionsContainer: suggestionsContainer,
     suggestionsSurface,
     suggestionsOutline,
@@ -102,7 +99,6 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       { key: 'search', element: root },
       { key: 'shortcuts', element: shortcutSection },
       { key: 'bookmarks', element: bookmarkSection, mover: bottomDock },
-      { key: 'recent', element: recentSection, mover: bottomDock }
     ],
     canAnimate: () => shouldAnimateNewtabLayoutShift() &&
       !viewport.locked &&

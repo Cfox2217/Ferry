@@ -35,8 +35,6 @@ interface SearchSettingsSyncDeps {
   searchEngine: Pick<DefaultSearchEngine, 'store'>;
   renderSuggestions: RenderSuggestions;
   requestSuggestions: RequestSuggestions;
-  markRecentDataDirty(): void;
-  scheduleRecentReloadIfVisible(): void;
   scheduleBookmarkReloadIfVisible(): void;
   refreshThemeAwareFavicons?(): void;
   getImmediateThemeForSuggestion(suggestion: { provider: SiteSearchProvider }): InputModeTheme;
@@ -56,8 +54,6 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
     searchEngine,
     renderSuggestions,
     requestSuggestions,
-    markRecentDataDirty,
-    scheduleRecentReloadIfVisible,
     scheduleBookmarkReloadIfVisible,
     refreshThemeAwareFavicons,
     getImmediateThemeForSuggestion
@@ -87,13 +83,7 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
   settings.subscribe(numberShortcutInstantEnabled, () => {
     SuggestionNavigation.cancelNumberShortcuts(suggestionsContainer);
   });
-  settings.subscribe(searchBlacklist, () => {
-    markRecentDataDirty();
-    scheduleRecentReloadIfVisible();
-  });
   settings.subscribe([faviconRequestBlacklist, faviconEnhancedFetchEnabled], () => {
-    markRecentDataDirty();
-    scheduleRecentReloadIfVisible();
     scheduleBookmarkReloadIfVisible();
     if (refreshThemeAwareFavicons) {
       refreshThemeAwareFavicons();

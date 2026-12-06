@@ -12,9 +12,7 @@ import { createLayoutController } from '../dom/layout';
 
 export const DOCK_IDS = Object.freeze({
   bottomDock: '_x_extension_newtab_bottom_dock_2024_unique_',
-  scroller: '_x_extension_newtab_bottom_dock_scroller_2024_unique_',
-  sectionSafeCorridor:
-    '_x_extension_newtab_section_safe_corridor_2026_unique_'
+  scroller: '_x_extension_newtab_bottom_dock_scroller_2024_unique_'
 });
 
 export const DEFAULT_DOCK_LAYOUT_CONSTANTS = Object.freeze({
@@ -27,7 +25,6 @@ export const DEFAULT_DOCK_LAYOUT_CONSTANTS = Object.freeze({
 
 interface DockElements {
   scroller: HTMLDivElement;
-  sectionSafeCorridor: HTMLDivElement;
 }
 
 function Dock({
@@ -36,20 +33,12 @@ function Dock({
   register(elements: DockElements): void;
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const corridorRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (scrollerRef.current && corridorRef.current) {
-      register({
-        scroller: scrollerRef.current,
-        sectionSafeCorridor: corridorRef.current
-      });
+    if (scrollerRef.current) {
+      register({ scroller: scrollerRef.current });
     }
   }, [register]);
-  return (
-    <div id={DOCK_IDS.scroller} ref={scrollerRef}>
-      <div id={DOCK_IDS.sectionSafeCorridor} ref={corridorRef} />
-    </div>
-  );
+  return <div id={DOCK_IDS.scroller} ref={scrollerRef} />;
 }
 
 export interface BottomDockRuntimeConfig {
@@ -62,7 +51,6 @@ export interface BottomDockRuntimeConfig {
   shortcutSection?: ElementSource;
   quoteSection?: ElementSource;
   bookmarkSection: HTMLElement;
-  recentSection: HTMLElement;
   suggestionsContainer?: ElementSource;
   suggestionsSurface?: ElementSource;
   suggestionsOutline?: ElementSource;
@@ -81,7 +69,6 @@ export interface DockRuntime {
     options?: AddEventListenerOptions | boolean
   ): DockRuntime;
   scroller: HTMLDivElement;
-  sectionSafeCorridor: HTMLDivElement;
   updateLayout(options?: BottomDockLayoutOptions): void;
 }
 
@@ -99,7 +86,7 @@ export function createDock(
   if (!mounted.elements) {
     throw new Error('Lumno New Tab React dock did not mount.');
   }
-  const { scroller, sectionSafeCorridor } = mounted.elements;
+  const { scroller } = mounted.elements;
   const layoutController = createLayoutController({
     documentObj,
     windowObj,
@@ -111,8 +98,7 @@ export function createDock(
     quoteSection: config.quoteSection,
     bottomDock,
     bookmarkSection: config.bookmarkSection,
-    recentSection: config.recentSection,
-    sectionSafeCorridor,
+    bottomDockScroller: scroller,
     suggestionsContainer: config.suggestionsContainer,
     suggestionsSurface: config.suggestionsSurface,
     suggestionsOutline: config.suggestionsOutline,
@@ -126,8 +112,6 @@ export function createDock(
   const runtime: DockRuntime = {
     appendSections() {
       scroller.appendChild(config.bookmarkSection);
-      scroller.appendChild(sectionSafeCorridor);
-      scroller.appendChild(config.recentSection);
       return runtime;
     },
     destroy() {
@@ -149,7 +133,6 @@ export function createDock(
       return runtime;
     },
     scroller,
-    sectionSafeCorridor,
     updateLayout(options) {
       layoutController.updateBottomDockLayout(options);
     }

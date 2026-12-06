@@ -20,7 +20,7 @@ describe('background search focus', () => {
     backgroundTargets.forEach((target) => expect(shouldFocusSearchFromPointer(pointerEvent(target), backgroundTargets)).toBe(true));
   });
 
-  it.each(['bookmark card', 'bookmark breadcrumb', 'bookmark pager', 'bookmark cascade menu', 'recent site card',
+  it.each(['bookmark card', 'bookmark breadcrumb', 'bookmark pager', 'bookmark cascade menu',
     'shortcut tile', 'mode menu', 'wallpaper control', 'feedback control', 'dialog'])('leaves focus alone on a %s', (name) => {
     const component = document.createElement('div');
     component.title = name;

@@ -1,9 +1,8 @@
 // New Tab laid out for drag tests: booted (boot.ts) over a bookmarks tree
-// that changes (tests/fakes/bookmarks.ts), with the shortcut row, the
-// bookmark grid and the recent sites row given boxes (tests/fakes/layout.ts)
-// that follow their current order, so a test drags between them through New
-// Tab's own pointer handling. Timers are fake once the page is up; `advance`
-// runs them.
+// that changes (tests/fakes/bookmarks.ts), with the shortcut row and the
+// bookmark grid given boxes (tests/fakes/layout.ts) that follow their current
+// order, so a test drags between them through New Tab's own pointer handling.
+// Timers are fake once the page is up; `advance` runs them.
 //
 //   const newtab = await openDragPage({ shortcuts, bookmarks });
 //   await newtab.dragTo(newtab.card('link'), newtab.shortcutSlot(1));
@@ -11,9 +10,8 @@
 import { act } from 'react';
 import { onTestFinished, vi } from 'vitest';
 import { motionEffectsEnabled } from '../../../src/domain/settings/appearance';
-import { recentCount, recentMode } from '../../../src/domain/settings/recent-sites';
 import { shortcutFolderId } from '../../../src/domain/settings/newtab-shortcuts';
-import { createBrowserFake, type BrowserFake, type FakeHistoryItem } from '../../fakes/browser';
+import { createBrowserFake, type BrowserFake } from '../../fakes/browser';
 import { createBookmarksFake, type BookmarkInput, type BookmarksFake } from '../../fakes/bookmarks';
 import { createLayout, type Layout, type Row } from '../../fakes/layout';
 import { expectElement, getElementById, getElements } from '../../fakes/dom';
@@ -21,12 +19,10 @@ import { bootNewtab, waitFor } from './boot';
 
 const BOOKMARKS_SECTION_ID = '_x_extension_newtab_bookmarks_2024_unique_';
 const BOOKMARK_GRID_ID = '_x_extension_newtab_bookmarks_grid_2024_unique_';
-const RECENT_SECTION_ID = '_x_extension_newtab_recent_sites_2024_unique_';
 const TOAST_ID = '_x_extension_toast_2024_unique_';
 
 const SHORTCUT_ROW: Row = { left: 300, top: 400, width: 64, height: 64, gap: 8 };
 const BOOKMARK_ROW: Row = { left: 100, top: 100, width: 188, height: 51, gap: 12 };
-const RECENT_ROW: Row = { left: 100, top: 560, width: 120, height: 80, gap: 10 };
 
 type Point = [number, number];
 
@@ -38,8 +34,6 @@ interface DragPageOptions {
   sync?: Record<string, unknown>;
   local?: Record<string, unknown>;
   // A WebDAV backup covers the shortcuts, so bookmarks move instead of being copied.
-  // History entries shown as recent sites.
-  recent?: FakeHistoryItem[];
   // Leaves the rows without boxes, for a test that lays the page out itself.
   unplaced?: boolean;
   // The window's size from the start.
@@ -176,7 +170,6 @@ function shortcutFolderBookmarks(shortcuts: object[], sources: BookmarkInput[]):
 function storagePayload(options: DragPageOptions): { sync: Record<string, unknown>; local: Record<string, unknown> } {
   const sync: Record<string, unknown> = {
     [motionEffectsEnabled.key]: false,
-    ...(options.recent ? { [recentCount.key]: 8, [recentMode.key]: 'latest' } : {}),
     ...options.sync
   };
   const local: Record<string, unknown> = {
@@ -197,12 +190,6 @@ function layOut(layout: Layout): void {
     layout.place(shortcutGrid, { left: 300, top: 400, width: 600, height: 80 });
     layout.flow(shortcutGrid, '.x-nt-shortcut-tile', SHORTCUT_ROW);
   }
-  const recentSection = document.getElementById(RECENT_SECTION_ID);
-  const recentCard = document.querySelector('.x-nt-recent-card');
-  if (recentSection && recentCard && recentCard.parentElement) {
-    layout.place(recentSection, { left: 80, top: 540, width: 700, height: 120 });
-    layout.flow(recentCard.parentElement, '.x-nt-recent-card', RECENT_ROW);
-  }
 }
 
 async function openDragPage(options: DragPageOptions = {}) {
@@ -211,7 +198,6 @@ async function openDragPage(options: DragPageOptions = {}) {
   const base = createBrowserFake({
     sync,
     local,
-    history: options.recent,
     tabs: [{ id: 1, windowId: 1, index: 0, url: 'chrome://newtab/', title: 'New Tab', active: true, pinned: false }]
   });
   const other = options.shortcuts
@@ -259,7 +245,6 @@ async function openDragPage(options: DragPageOptions = {}) {
     tile: (title: string) => find(tiles(), title, 'the shortcut'),
     shortcuts: () => tiles().map(label),
     card: (id: string) => expectElement(grid().querySelector(`.x-nt-bookmark-card[data-bookmark-id="${id}"]`), `the bookmark card ${id}`),
-    recentCard: (title: string) => find(getElements(document, '.x-nt-recent-card'), title, 'the recent site'),
     // The titles on the bookmarks bar.
     bar: () => bookmarks.titles('1'),
     // The Toast's text while it shows, else ''.

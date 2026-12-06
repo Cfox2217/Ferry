@@ -5,7 +5,7 @@ import {
   createPageStructure,
   type PageStructureRuntime
 } from './page-structure';
-import { getElement, getTag, getTags } from '../../../tests/fakes/dom';
+import { getElement, getTags } from '../../../tests/fakes/dom';
 
 let runtime: PageStructureRuntime | null = null;
 
@@ -24,7 +24,7 @@ function mount(): PageStructureRuntime {
   if (!runtime) {
     throw new Error('Expected page structure runtime');
   }
-  document.body.append(runtime.bookmark.section, runtime.recent.section);
+  document.body.append(runtime.bookmark.section);
   return runtime;
 }
 
@@ -37,7 +37,6 @@ describe('New Tab React page structure', () => {
     expect(page.bookmark.titleWrap.parentElement?.className).toBe('x-nt-bookmarks-header');
     expect(page.bookmark.previousButton.parentElement).toBe(page.bookmark.pager);
     expect(page.bookmark.grid.parentElement).toBe(page.bookmark.section);
-    expect(page.recent.grid.parentElement).toBe(page.recent.section);
     expect(page.suggestions.container.dataset.visible).toBe('false');
     expect(page.searchLayer.dataset.reactIsland).toBe('newtab-search-layer');
   });
@@ -117,25 +116,5 @@ describe('New Tab React page structure', () => {
     expect(document.activeElement).not.toBe(next);
     expect(next.tabIndex).toBe(-1);
     expect(model.hideTooltip).toHaveBeenCalled();
-  });
-
-  it('draws the recent heading, or the mode switch in its place', () => {
-    const page = mount();
-    act(() => page.recent.headerStore.setState({ heading: 'Recent visits', modeSwitch: null }));
-    const heading = getElement(page.recent.header, '.x-nt-recent-heading');
-    expect(heading.textContent).toBe('Recent visits');
-    expect(heading.hidden).toBe(false);
-
-    act(() => page.recent.headerStore.setState({
-      heading: 'Recent visits',
-      modeSwitch: {
-        title: 'Display mode',
-        value: 'latest',
-        options: [{ value: 'latest', label: 'Recent visits' }, { value: 'most', label: 'Most visited' }],
-        onChange: vi.fn()
-      }
-    }));
-    expect(heading.hidden).toBe(true);
-    expect(getTag(page.recent.header, '.x-nt-recent-mode-switch', 'div').getAttribute('role')).toBe('radiogroup');
   });
 });

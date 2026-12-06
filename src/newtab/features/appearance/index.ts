@@ -19,9 +19,9 @@ interface AppearanceFeatureDeps {
 
 function createAppearanceFeature(ctx: PageContext, deps: AppearanceFeatureDeps) {
   const { shell, stores, sources, menus } = deps;
-  const theme = createThemePart(ctx, { shell, bookmarkStore: stores, navigation: shell, bookmarkMenus: menus, searchCore: sources, recentCore: sources });
-  const layout = createLayoutPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, shortcutMenus: menus, recentCore: sources });
-  const topContent = createTopContentPart(ctx, { shell, navigation: shell, recentCore: sources, layout });
+  const theme = createThemePart(ctx, { shell, bookmarkStore: stores, navigation: shell, bookmarkMenus: menus, searchCore: sources });
+  const layout = createLayoutPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, shortcutMenus: menus });
+  const topContent = createTopContentPart(ctx, { shell, navigation: shell, layout });
   const wallpaper = createWallpaperPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, navigation: shell, bookmarkMenus: menus, theme, layout, topContent });
   return { ...theme, ...layout, ...topContent, ...wallpaper };
 }

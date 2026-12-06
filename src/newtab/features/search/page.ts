@@ -10,13 +10,10 @@ import type { BookmarkStorePart } from '../stores/bookmark-store';
 import type { TransfersPart } from '../stores/transfers';
 import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { SearchCorePart } from '../sources/search-core';
-import type { RecentCorePart } from '../sources/recent-core';
 import type { ThemePart } from '../appearance/theme';
 import type { LayoutPart } from '../appearance/layout';
-import type { TopContentPart } from '../appearance/top-content';
 import type { HeadersPart } from '../sections/headers';
 import type { DragsPart } from '../sections/drags';
-import type { SectionViewsPart } from '../sections/section-views';
 import type { SearchUiPart } from './search-ui';
 
 interface PagePartDeps {
@@ -25,13 +22,10 @@ interface PagePartDeps {
   transfers: TransfersPart;
   bookmarkMenus: BookmarkMenusPart;
   searchCore: SearchCorePart;
-  recentCore: RecentCorePart;
   theme: ThemePart;
   layout: LayoutPart;
-  topContent: TopContentPart;
   sections: HeadersPart;
   drags: DragsPart;
-  sectionViews: SectionViewsPart;
   searchUi: SearchUiPart;
 }
 
@@ -47,13 +41,11 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
     syncBookmarkTopbarSurfaceAppearance
   } = deps.bookmarkMenus;
   const { modeActions, scheduleThemeResolutionFlush, suggestionModifiers } = deps.searchCore;
-  const { recentShown } = deps.recentCore;
   const { refreshThemeAwareFavicons, scheduleThemeAwareFaviconRescue, syncSystemThemeMode } = deps.theme;
   const {
     applyBookmarkGridColumns,
     applyNewtabShortcutColumns,
     applyNewtabWidthMode,
-    applyRecentGridColumns,
     getBookmarkLimit,
     keepBookmarkPageAnchorAfterLimitChange,
     rememberSearchEntryViewport,
@@ -61,15 +53,8 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
     updateSuggestionsFloatingLayout,
     viewportActivity
   } = deps.layout;
-  const {
-    animateRecentResizeLayout,
-    cancelRecentResizeLayoutAnimations,
-    captureRecentCardLayout,
-    shouldAnimateNewtabLayoutShift
-  } = deps.topContent;
   const { renderCurrentBookmarkPage, updateBookmarkGridHeightLock } = deps.sections;
-  const { finishBookmarkDrag, finishShortcutDrag, recentCardDrag } = deps.drags;
-  const { renderRecentSites } = deps.sectionViews;
+  const { finishBookmarkDrag, finishShortcutDrag } = deps.drags;
   const { numberShortcutOptions, suggestionItems, tabKey } = deps.searchUi;
 
   document.addEventListener('visibilitychange', () => {
@@ -110,14 +95,10 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
 
   NEWTAB_PAGE_RESIZE.createPageResize({
     bookmarksShown,
-    recentShown,
     modeActions,
     getBookmarkLimit,
     applyNewtabWidthMode,
     applyNewtabShortcutColumns,
-    shouldAnimateNewtabLayoutShift,
-    captureRecentCardLayout,
-    applyRecentGridColumns,
     applyBookmarkGridColumns,
     keepBookmarkPageAnchorAfterLimitChange,
     renderCurrentBookmarkPage,
@@ -125,15 +106,11 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
     updateBookmarkSectionPosition,
     positionBookmarkCascadeLevels,
     updateSuggestionsFloatingLayout,
-    cancelRecentResizeLayoutAnimations,
-    renderRecentSites,
-    animateRecentResizeLayout,
     viewport: viewportActivity
   });
 
   NEWTAB_PAGE_KEYBOARD.createPageKeyboard({
     isFolderColorPickerOpen,
-    finishRecentCardDrag: recentCardDrag.finishRecentCardDrag,
     dragSessions,
     suggestionsContainer,
     searchBox,

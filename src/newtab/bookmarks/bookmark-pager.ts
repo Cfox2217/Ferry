@@ -22,7 +22,7 @@ interface BookmarkPagerDeps {
   bookmarkGrid: HTMLElement;
   settings: Pick<SettingsStore, 'get'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'view'>;
-  dragSessions: Pick<DragSessions, 'bookmark' | 'recentCardDragging' | 'shortcutDragging'>;
+  dragSessions: Pick<DragSessions, 'bookmark' | 'shortcutDragging'>;
   shortcutSection: HTMLElement;
   setBookmarkSurfaceVisible(visible: boolean): void;
 }
@@ -337,7 +337,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
 
   function isDragActive(): boolean {
     return Boolean((dragSessions.bookmark && dragSessions.bookmark.isDragging) ||
-      dragSessions.shortcutDragging || dragSessions.recentCardDragging);
+      dragSessions.shortcutDragging);
   }
 
   function getShortcutAreaLimit(): string {
@@ -375,7 +375,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
       isAtRoot &&
       normalizedItems.length === 0 &&
       ((dragSessions.bookmark && dragSessions.bookmark.isDragging) ||
-        dragSessions.shortcutDragging || dragSessions.recentCardDragging)
+        dragSessions.shortcutDragging)
     );
     if (bookmarkGrid) {
       if (keepEmptyRootVisibleForDrag) {

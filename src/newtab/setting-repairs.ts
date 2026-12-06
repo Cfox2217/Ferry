@@ -3,7 +3,7 @@
 // a missing one gets its default unless this device still has a local copy
 // waiting to move into sync. Some settings are only repaired when invalid,
 // so a missing one keeps following the default.
-import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, newtabShortcutColumns, newtabWidthMode, recentCount, recentMode } from '../domain/settings';
+import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, newtabShortcutColumns, newtabWidthMode } from '../domain/settings';
 import { newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
 import { newtabTimeFont, newtabTimeFontWeight, newtabTimeSecondsVisible, newtabTopContentMode } from '../domain/settings/newtab-time';
 import { newtabAppearanceButtonVisible } from '../domain/settings/newtab-page';
@@ -58,8 +58,6 @@ const NEWTAB_SETTING_REPAIRS: RepairLists = {
     newtabShortcutSize,
     newtabShortcutGap,
     newtabWidthMode,
-    recentCount,
-    recentMode,
     bookmarkCount,
     bookmarkColumns,
     bookmarkFolderIconsVisible

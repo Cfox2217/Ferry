@@ -90,7 +90,7 @@ describe('shortcut tile themes', () => {
     const { resolver, persistedThemes } = createResolver();
     persistedThemes.set('legacy.example', { accentRgb: GLOBE_GRAY, source: 'favicon', neutral: false, confidence: 'neutral', updatedAt: Date.now() });
 
-    expect(resolver.getImmediateThemeForSuggestion({ type: 'recent', url: 'https://legacy.example/' })).toBe(defaultTheme);
+    expect(resolver.getImmediateThemeForSuggestion({ type: 'bookmark', url: 'https://legacy.example/' })).toBe(defaultTheme);
   });
 
   it('tints a tile from its own snapshot over a gray host theme from elsewhere, from the first paint', async () => {

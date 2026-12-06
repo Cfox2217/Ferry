@@ -1,14 +1,9 @@
 // Window resizes: re-measures the layout once per frame, and once more
 // after the resize settles, without animating the blocks.
-import type { SectionLoaders } from './features/sections/section-loaders';
 import type { SearchModeActions } from '../shared/search-panel/mode-actions';
 import type { SiteSearchProvider } from '../domain/search/types';
 import type { ViewportActivity } from './viewport-activity';
-import type { RecentSitesShown } from './recent/recent-sites-shown';
 import type { BookmarksShown } from './bookmarks/bookmarks-shown';
-
-// A card's place on screen before a layout change.
-type CardLayout = Map<HTMLElement, { left: number; top: number }>;
 
 
 interface PageResizeDeps {
@@ -16,10 +11,7 @@ interface PageResizeDeps {
   getBookmarkLimit(): number;
   applyNewtabWidthMode(): void;
   applyNewtabShortcutColumns(): void;
-  shouldAnimateNewtabLayoutShift(): boolean;
-  captureRecentCardLayout(): CardLayout;
   // Each returns whether the grid's column count changed.
-  applyRecentGridColumns(): boolean;
   applyBookmarkGridColumns(): boolean;
   keepBookmarkPageAnchorAfterLimitChange(previousLimit: number): void;
   renderCurrentBookmarkPage(): void;
@@ -27,25 +19,17 @@ interface PageResizeDeps {
   updateBookmarkSectionPosition(options?: { preserveSearchEntryLayout?: boolean; stabilizeDockDensity?: boolean }): void;
   positionBookmarkCascadeLevels(): void;
   updateSuggestionsFloatingLayout(): void;
-  cancelRecentResizeLayoutAnimations(): void;
-  renderRecentSites: SectionLoaders['renderRecentSites'];
-  animateRecentResizeLayout(fromPositions: CardLayout | null): void;
   viewport: Pick<ViewportActivity, 'revision' | 'locked' | 'store'>;
-  recentShown: Pick<RecentSitesShown, 'items' | 'loadedOnce'>;
   bookmarksShown: Pick<BookmarksShown, 'loadedOnce'>;
 }
 
 function createPageResize(deps: PageResizeDeps): void {
   const {
     bookmarksShown,
-    recentShown,
     modeActions,
     getBookmarkLimit,
     applyNewtabWidthMode,
     applyNewtabShortcutColumns,
-    shouldAnimateNewtabLayoutShift,
-    captureRecentCardLayout,
-    applyRecentGridColumns,
     applyBookmarkGridColumns,
     keepBookmarkPageAnchorAfterLimitChange,
     renderCurrentBookmarkPage,
@@ -53,9 +37,6 @@ function createPageResize(deps: PageResizeDeps): void {
     updateBookmarkSectionPosition,
     positionBookmarkCascadeLevels,
     updateSuggestionsFloatingLayout,
-    cancelRecentResizeLayoutAnimations,
-    renderRecentSites,
-    animateRecentResizeLayout,
     viewport
   } = deps;
 
@@ -66,10 +47,6 @@ function createPageResize(deps: PageResizeDeps): void {
     const previousBookmarkLimit = getBookmarkLimit();
     applyNewtabWidthMode();
     applyNewtabShortcutColumns();
-    const recentLayoutBefore = recentShown.loadedOnce && shouldAnimateNewtabLayoutShift()
-      ? captureRecentCardLayout()
-      : null;
-    const recentColumnsChanged = applyRecentGridColumns();
     const bookmarkColumnsChanged = applyBookmarkGridColumns();
     modeActions.updateSiteSearchPrefixLayout();
     if (bookmarkColumnsChanged && bookmarksShown.loadedOnce) {
@@ -83,11 +60,6 @@ function createPageResize(deps: PageResizeDeps): void {
     });
     positionBookmarkCascadeLevels();
     updateSuggestionsFloatingLayout();
-    if (recentColumnsChanged && recentShown.loadedOnce) {
-      cancelRecentResizeLayoutAnimations();
-      renderRecentSites(recentShown.items);
-      animateRecentResizeLayout(recentLayoutBefore);
-    }
   }
 
   let last = viewport.store.getSnapshot();

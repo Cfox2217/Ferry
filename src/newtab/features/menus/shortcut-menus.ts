@@ -26,7 +26,6 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     bookmarkContextMenuSelectController,
     dragSessions,
     hideShortcutTooltip,
-    recentContextMenuSelectController,
     shortcutContextMenuSelectController,
     showToast
   } = deps.shell;
@@ -99,7 +98,7 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     openShortcutGroupMenu
   } = NEWTAB_SHORTCUT_CONTEXT_MENU.createShortcutContextMenu({
     shortcutGrid,
-    otherContextMenus: [bookmarkContextMenuSelectController, recentContextMenuSelectController],
+    otherContextMenus: [bookmarkContextMenuSelectController],
     locale,
     settings,
     showToast,

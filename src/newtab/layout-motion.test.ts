@@ -4,8 +4,8 @@ import { FakeAnimation } from '../../tests/fakes/animation';
 import { createLayout } from '../../tests/fakes/layout';
 
 // The page's blocks as boxes the test moves: the search entry, and the
-// bookmarks and recent sites inside the bottom dock, which moves them. A
-// played animation draws its block at its first frame until it is canceled.
+// bookmarks inside the bottom dock, which moves them. A played animation
+// draws its block at its first frame until it is canceled.
 
 interface Played {
   element: Element;
@@ -61,12 +61,10 @@ function createFixture(options: { hidden?: string[] } = {}) {
   const search = block(156, document.body);
   const dock = block(400, document.body);
   const bookmarks = block(408, dock.element);
-  const recent = block(650, dock.element);
   let allowed = true;
   const targets = (): LayoutMotionTarget[] => [
     { key: 'search', element: search.element },
-    { key: 'bookmarks', element: bookmarks.element, mover: dock.element },
-    { key: 'recent', element: recent.element, mover: dock.element }
+    { key: 'bookmarks', element: bookmarks.element, mover: dock.element }
   ];
   const motion = createLayoutMotion({
     documentObj: document,
@@ -80,7 +78,6 @@ function createFixture(options: { hidden?: string[] } = {}) {
     search,
     dock,
     bookmarks,
-    recent,
     setAllowed(value: boolean) {
       allowed = value;
     }
@@ -119,27 +116,16 @@ describe('layout motion', () => {
     expect(played[1].keyframes[0]).toEqual({ translate: '0px 57px' });
   });
 
-  it('moves the dock once when its sections slide together', () => {
+  it('moves the dock once when its section slides', () => {
     const fixture = createFixture();
     fixture.motion.commit();
     fixture.bookmarks.top = 678;
-    fixture.recent.top = 920;
 
     fixture.motion.commit();
 
     expect(played).toHaveLength(1);
     expect(played[0].element).toBe(fixture.dock.element);
     expect(played[0].keyframes[0]).toEqual({ translate: '0px -270px' });
-  });
-
-  it('leaves the dock in place when its sections shift apart', () => {
-    const fixture = createFixture();
-    fixture.motion.commit();
-    fixture.bookmarks.top = 338;
-
-    fixture.motion.commit();
-
-    expect(played).toHaveLength(0);
   });
 
   it('does not take scrolling the dock for a move', () => {

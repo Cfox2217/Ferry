@@ -30,8 +30,6 @@ import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
 import './newtab-fallback';
 import '../platform/browser-profile';
 import './shortcut-rules';
-import '../domain/progress-match';
-import '../domain/progress-history';
 import './overlay-loading-lifecycle';
 import { refreshDefaultSearchEngineState, updateDefaultSearchEngineFromUrl } from './search/default-engine';
 import {

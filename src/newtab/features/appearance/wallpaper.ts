@@ -5,7 +5,7 @@ import { createAdaptiveToneTargets } from '../../dom/adaptive-tone-targets';
 import * as NEWTAB_ENTRY_MOTION from '../../entry-motion';
 import * as LumnoNewtabSectionPanelSettings from '../../section-panel-settings';
 import * as NEWTAB_WALLPAPER_PAGE from '../../wallpaper/wallpaper-page';
-import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, recentCount, recentMode } from '../../../domain/settings';
+import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode } from '../../../domain/settings';
 import { BOOKMARK_TOPBAR_LAYOUT_ACTION, BOOKMARK_TOPBAR_PICK_COLOR_ACTION, BOOKMARK_TOPBAR_SURFACE_MODE_ACTION } from '../../menu-values';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
@@ -80,8 +80,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
       bookmarkCount.key,
       bookmarkColumns.key,
       bookmarkFolderIconsVisible.key,
-      recentMode.key,
-      recentCount.key,
       ...bookmarkTopbarStorageKeys
     ],
     getBookmarkViewMode: () => settings.get(bookmarkViewMode),
@@ -105,13 +103,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     setBookmarkTopbarSurfaceMode: (mode) => handleBookmarkModeMenuAction(
       `${BOOKMARK_TOPBAR_SURFACE_MODE_ACTION}:${mode}`
     ),
-    pickBookmarkTopbarSurfaceColor: () => handleBookmarkModeMenuAction(BOOKMARK_TOPBAR_PICK_COLOR_ACTION),
-    getRecentMode: () => settings.get(recentMode),
-    setRecentMode: (mode) => void settings.set(recentMode, recentMode.parse(mode)).catch(() => {}),
-    getRecentCount: () => preview.get(recentCount),
-    setRecentCount: (value, options) => {
-      preview.set(recentCount, value, options);
-    }
+    pickBookmarkTopbarSurfaceColor: () => handleBookmarkModeMenuAction(BOOKMARK_TOPBAR_PICK_COLOR_ACTION)
   });
 
   // The surfaces that follow the wallpaper's tone, collected when it is applied.
@@ -125,7 +117,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     bookmarkParts,
     bookmarkTitleWrap: pageStructureRuntime.bookmark.titleWrap,
     bookmarkPagerPrevButton: pageStructureRuntime.bookmark.previousButton,
-    recentHeader: pageStructureRuntime.recent.header,
     bottomDockParts,
     getEffectiveBookmarkTopbarSurfaceMode,
   });

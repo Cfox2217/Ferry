@@ -18,7 +18,6 @@ import { StyleSection } from './wallpaper-panel/style-section';
 import { SearchSection } from './wallpaper-panel/search-section';
 import { ShortcutsSection } from './wallpaper-panel/shortcuts-section';
 import { BookmarkSettingsSection } from './wallpaper-panel/bookmark-settings-section';
-import { RecentSettingsSection } from './wallpaper-panel/recent-settings-section';
 import { WallpaperSection } from './wallpaper-panel/wallpaper-section';
 import { FaviconSection } from './wallpaper-panel/favicon-section';
 import { QuoteSection } from './wallpaper-panel/quote-section';
@@ -84,8 +83,6 @@ function WallpaperPanel(props: WallpaperPanelProps) {
             <>
               <div className="x-nt-panel-divider" />
               <BookmarkSettingsSection panel={panel} settings={panel.sectionSettings} />
-              <div className="x-nt-panel-divider" />
-              <RecentSettingsSection settings={panel.sectionSettings} />
             </>
           ) : null}
                     {panel.quoteSettings ? (

@@ -29,17 +29,14 @@ async function settle(): Promise<void> {
 
 function setUp() {
   const toasts: Array<[string, boolean]> = [];
-  const refreshed: string[] = [];
   const view = renderOptionsView(<BlacklistTab />, {
     page: {
-      showToast: (message, isError) => toasts.push([message, Boolean(isError)]),
-      notifyNewtab: (name) => refreshed.push(name)
+      showToast: (message, isError) => toasts.push([message, Boolean(isError)])
     }
   });
   return {
     ...view,
     toasts,
-    refreshed,
     // The page now shows these messages in another language.
     setLanguage(messages: string[]) {
       act(() => view.page.locale.store.setState({
@@ -90,8 +87,8 @@ describe('Options Blacklist tab', () => {
     expect(writes).toEqual([]);
   });
 
-  it('adds a search rule, asks New Tab pages to redraw and says so', async () => {
-    const { host, writes, toasts, refreshed, settings } = setUp();
+  it('adds a search rule and says so', async () => {
+    const { host, writes, toasts, settings } = setUp();
     const form = getElement(host, '#_x_extension_blacklist_form_2026_unique_');
     act(() => getTag(form, '._x_extension_shortcut_form_trigger_2024_unique_ button', 'button').click());
     typeInto(getTag(form, 'input:not([type="checkbox"])', 'input'), 'example.com');
@@ -102,7 +99,6 @@ describe('Options Blacklist tab', () => {
     await settle();
     await settings.settle();
     expect(writes).toEqual([{ [SEARCH_KEY]: [{ pattern: 'example.com', matchModes: ['suffix'] }] }]);
-    expect(refreshed).toEqual(['recent']);
     expect(toasts).toEqual([['已保存', false]]);
     expect(form.dataset.expanded).toBe('false');
     expect(host.textContent).toContain('example.com');
@@ -139,7 +135,7 @@ describe('Options Blacklist tab', () => {
   });
 
   it('clears a list and closes its form', async () => {
-    const { host, writes, toasts, refreshed, settings } = setUp();
+    const { host, writes, toasts, settings } = setUp();
     await settings.change(Settings.searchBlacklist, [{ pattern: 'a.com', matchModes: ['suffix'] }]);
     const form = getElement(host, '#_x_extension_blacklist_form_2026_unique_');
     act(() => getTag(form, '._x_extension_shortcut_form_trigger_2024_unique_ button', 'button').click());
@@ -147,7 +143,6 @@ describe('Options Blacklist tab', () => {
     await confirmClear(host, SEARCH_CLEAR);
     await settings.settle();
     expect(writes).toEqual([{ [SEARCH_KEY]: [] }]);
-    expect(refreshed).toEqual(['recent']);
     expect(toasts).toEqual([['已清空', false]]);
     expect(form.dataset.expanded).toBe('false');
     expect(getTag(host, `#${SEARCH_CLEAR}`, 'button').disabled).toBe(true);
