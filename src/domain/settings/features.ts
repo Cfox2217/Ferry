@@ -165,20 +165,6 @@ const pinnedTabSnapshot = defineSetting({
   schema: opaque()
 });
 
-const linkPreviewEnabled = defineSetting({
-  key: '_x_extension_link_preview_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
-});
-
-// Open link previews, so a restarted worker can still answer them.
-const linkPreviewSessions = defineSetting({
-  key: '_x_extension_link_preview_sessions_2026_unique_',
-  area: 'session',
-  schema: opaque()
-});
-
 const selectionQuickActionsEnabled = defineSetting({
   key: '_x_extension_selection_quick_actions_enabled_2026_unique_',
   area: 'preferences',
@@ -279,8 +265,6 @@ export {
   featureHintDismissedThisSession,
   globalPipOwner,
   graphicsProbe,
-  linkPreviewEnabled,
-  linkPreviewSessions,
   normalizeGraphicsProbe,
   normalizeGraphicsRendering,
   overlayLoadingRecord,

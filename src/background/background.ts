@@ -105,8 +105,6 @@ import { getRecentPageHotkeyContext } from './command-context';
 import { recoverFromPageHotkeyNewtab, triggerCopyCurrentUrlForTab, triggerShowSearchForTab } from './command-service';
 import { getBackgroundFaviconCacheRuntime } from './favicon/candidates';
 import { SITE_SEARCH_SHORTCUT_ICON_SETTINGS } from './favicon/site-search-icons';
-import * as FrameRules from './link-preview/frame-rules';
-import * as Service from './link-preview/service';
 import './overlay-loading-service';
 import './overlay-open-service';
 import { registerTabLifecycleEvents } from './tab-lifecycle-events';
@@ -344,10 +342,6 @@ const handleBookmarkSyncMessage: BackgroundHandler<'bookmarkSync'> = (message, s
 // The page context menu item that adds the page to the New Tab shortcuts.
 if (pageShortcutMenuController) pageShortcutMenuController.start();
 
-// Link preview: Shift+click opens a link in a small window over the page.
-const linkPreviewService = Service.createLinkPreviewService({ chromeApi: chrome, settingsStore: workerSettings });
-linkPreviewService.attach();
-
 // Firefox's website appearance setting, behind the /appearance command.
 const webAppearance = LumnoWebAppearance.create();
 
@@ -363,7 +357,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   SEARCH_MESSAGE_HANDLERS,
   SITE_SEARCH_MESSAGE_HANDLERS,
   SELECTION_QUICK_ACTION_MESSAGE_HANDLERS,
-  linkPreviewService.messageHandlers,
   webAppearance.messageHandlers,
   LOCALE_AND_PERMISSION_MESSAGE_HANDLERS,
   EXTENSION_PAGE_MESSAGE_HANDLERS,
@@ -387,8 +380,6 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
   'runAggregateSearchQuery', 'runSelectionQuickAction',
-  'linkPreviewPrepare', 'linkPreviewOpen', 'linkPreviewCancel', 'linkPreviewClose', 'linkPreviewOpenInTab',
-  'linkPreviewFrameBind', 'linkPreviewFrameNavigating', 'linkPreviewFrameCommitted', 'linkPreviewFrameRefused',
   'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab',
   'checkGraphicsRendering', 'openGraphicsSettings', 'getFaviconData'
 ]);
@@ -403,10 +394,6 @@ const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPoli
       request.url,
       chrome.runtime.getURL('')
     ),
-    linkPreviewPrepare: (request) => FrameRules.isPreviewableUrl(request.url),
-    linkPreviewOpen: (request) => FrameRules.isPreviewableUrl(request.url),
-    linkPreviewOpenInTab: (request) => FrameRules.isPreviewableUrl(request.url),
-    linkPreviewFrameNavigating: (request) => FrameRules.isPreviewableUrl(request.url),
     setWebAppearance: (request) => Boolean(LumnoWebAppearance.normalizeMode(request.mode)),
     runSiteSearchProviderQuery: (request) => {
       const entryUrl = getSiteSearchProviderEntryUrl(readSiteSearchProvider(request.provider), request.query);

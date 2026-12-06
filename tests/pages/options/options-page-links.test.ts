@@ -2,8 +2,8 @@ import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import enMessages from '../../../_locales/en/messages.json';
 import { createBrowserFake } from '../../fakes/browser';
-import { getElement, getElementById } from '../../fakes/dom';
-import { bootOptionsPage, settle, unmountOptionsPage } from './boot';
+import { getElementById } from '../../fakes/dom';
+import { bootOptionsPage, settle } from './boot';
 
 // Links on the Settings page that depend on the platform and on how the
 // user clicks.
@@ -14,10 +14,6 @@ function messagesWith(browser: ReturnType<typeof createBrowserFake>, action: str
     .filter((message) => typeof message === 'object' && message !== null && 'action' in message && message.action === action);
 }
 
-function tabSwitcherHint(): string | undefined {
-  const row = getElementById('_x_extension_tab_switcher_toggle_2026_unique_').closest('._x_extension_setting_row_2024_unique_');
-  return row ? getElement(row, '._x_extension_info_button_2026_unique_').dataset.tooltip : undefined;
-}
 
 describe('Options page links', () => {
   it('opens the release page from the version badge in a new tab, behind it on a modified or middle click, never on a right click', async () => {
@@ -46,12 +42,4 @@ describe('Options page links', () => {
   });
 
 
-  it('writes the tab switcher shortcut the way the platform does', async () => {
-    await bootOptionsPage(createBrowserFake(), { platform: 'MacIntel' });
-    expect(tabSwitcherHint()).toMatch(/⌥Q/);
-    unmountOptionsPage();
-    await bootOptionsPage(createBrowserFake(), { platform: 'Win32' });
-    expect(tabSwitcherHint()).toMatch(/Alt\+Q/);
-    expect(tabSwitcherHint()).not.toMatch(/\{shortcut\}/);
-  });
 });

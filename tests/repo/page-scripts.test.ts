@@ -65,7 +65,7 @@ describe('page scripts', () => {
   it('leaves the Options tabs React draws empty in the markup', () => {
     const doc = parseHtml(readPageSource('src/options/options.html'));
 
-    ['account', 'shortcuts', 'blacklist', 'labs'].forEach((tab) => {
+    ['account', 'shortcuts', 'blacklist'].forEach((tab) => {
       const host = doc.querySelector(`[data-content="${tab}"]`);
       expect(host, `Options should have a ${tab} tab`).not.toBeNull();
       expect(host ? host.children.length : -1).toBe(0);

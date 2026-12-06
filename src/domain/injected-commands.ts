@@ -8,7 +8,6 @@ const INJECTED_APP_PATHS = Object.freeze({
   'icon-font-preload': 'build/injected/icon-font-preload.js',
   overlay: 'build/injected/overlay.js',
   'tab-switcher': 'build/injected/tab-switcher.js',
-  'link-preview': 'build/injected/link-preview.js',
   'pip-picker': 'build/injected/pip-picker.js',
   'page-shortcut-toast': 'build/injected/page-shortcut-toast.js',
   'copy-url-listener': 'build/injected/copy-url-listener.js',

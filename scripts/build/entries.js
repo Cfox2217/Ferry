@@ -50,7 +50,6 @@ const ENTRIES = [
   { name: 'icon-font-preload', kind: 'injected', source: 'src/shared/icon-font-preload.ts' },
   { name: 'overlay', kind: 'injected', source: 'src/overlay/overlay-app.ts' },
   { name: 'tab-switcher', kind: 'injected', source: 'src/shared/tab-switcher/tab-switcher-app.ts' },
-  { name: 'link-preview', kind: 'injected', source: 'src/content/link-preview.ts' },
   { name: 'pip-picker', kind: 'injected', source: 'src/content/document-pip-picker.ts' },
   { name: 'page-shortcut-toast', kind: 'injected', source: 'src/content/page-shortcut-toast.ts' },
   { name: 'copy-url-listener', kind: 'injected', source: 'src/content/hotkey-listener.ts' },

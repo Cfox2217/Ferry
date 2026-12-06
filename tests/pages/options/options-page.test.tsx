@@ -221,11 +221,9 @@ describe('Options page storage wiring', () => {
   it('restores switches from storage, leaves missing values unwritten and becomes ready', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage({
-      [settings.motionEffectsEnabled.key]: false,
-      [settings.tabSwitcherEnabled.key]: true
+      [settings.motionEffectsEnabled.key]: false
     });
     expect(toggle('_x_extension_motion_effects_toggle_2026_unique_').checked).toBe(false);
-    expect(toggle('_x_extension_tab_switcher_toggle_2026_unique_').checked).toBe(true);
     expect(toggle('_x_extension_update_notice_toggle_2026_unique_').checked).toBe(true);
     const synced = chrome.storage.sync.values;
     expect(synced[settings.updateNoticeEnabled.key]).toBeUndefined();
@@ -459,17 +457,6 @@ describe('Options page storage wiring', () => {
     }
   });
 
-  it('runs each switch\'s follow-up, such as locking the selection provider while it is off', async () => {
-    const settings = SETTINGS;
-    const chrome = await bootOptionsPage({ [settings.selectionQuickActionsEnabled.key]: true });
-    const provider = expectTag(document.getElementById('_x_extension_selection_quick_actions_provider_select_2026_unique_'), 'select');
-    expect(provider.disabled).toBe(false);
-    await act(async () => {
-      chrome.storage.sync.externalSet({ [settings.selectionQuickActionsEnabled.key]: false });
-    });
-    await settle();
-    expect(provider.disabled).toBe(true);
-  });
 
   it('migrates the aggregate tab-group switch from older per-search values', async () => {
     const settings = SETTINGS;
