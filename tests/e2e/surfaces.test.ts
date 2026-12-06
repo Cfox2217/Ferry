@@ -107,7 +107,7 @@ describe('extension pages', () => {
         expect(result.enabled, JSON.stringify(result)).toBe(false);
       }
       if (file === 'newtab.html') {
-        expect(await page.evaluate('document.title')).toBe('LumoTab');
+        expect(await page.evaluate('document.title')).toBe('LumnoTab');
         for (const values of rounds) {
           await page.evaluate(`Promise.all([
             chrome.storage.local.set(${JSON.stringify(values)}),
