@@ -149,7 +149,6 @@ async function openNewtab(options: SurfaceOptions): Promise<Backend> {
   const browser = createBrowserFake({
     sync: {
       _x_extension_language_2024_unique_: 'en',
-      _x_extension_motion_effects_enabled_2026_unique_: false,
       ...(options.settings || {})
     },
     local: options.local

@@ -12,7 +12,6 @@ import type {
 } from './search-types';
 import * as SearchSuggestionSlate from '../../domain/search/utils/suggestion-slate';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
-import { simpleModeEnabled } from '../../domain/settings/appearance';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
@@ -90,7 +89,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     searchMode,
     searchAutocomplete,
     searchQuery,
-    settings,
     searchEngine,
     getPageFaviconCandidateUrl,
     shouldSwitchMatchedTabSuggestion,
@@ -260,11 +258,9 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
         ? null
         : {
           type: 'newtab',
-          title: settings.get(simpleModeEnabled)
-            ? query
-            : formatMessage('search_query', '搜索 "{query}"', {
-                query: query
-              }),
+          title: formatMessage('search_query', '搜索 "{query}"', {
+            query: query
+          }),
           url: searchEngine.searchUrl(query),
           favicon: getPageFaviconCandidateUrl(searchEngine.themeUrl()),
           searchQuery: query,

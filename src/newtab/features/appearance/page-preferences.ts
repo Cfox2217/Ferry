@@ -1,5 +1,5 @@
 // New Tab display preferences: normalizing, loading and applying the shortcut,
-// auto-focus, simple mode and search result settings.
+// auto-focus and search result settings.
 import type * as LumnoSettings from '../../../domain/settings';
 import * as SettingsStorage from '../../../platform/settings-storage';
 import { newtabInputAutoFocusEnabled } from '../../../domain/settings/newtab-page';
@@ -24,10 +24,6 @@ function createPagePreferences(deps: PagePreferencesDeps) {
     preview
   } = deps;
 
-
-  function normalizeNewtabWidthMode(value: unknown) {
-    return SETTINGS.newtabWidthMode.parse(value);
-  }
 
   function normalizeNewtabSearchWidth(
     value: unknown,
@@ -77,10 +73,6 @@ function createPagePreferences(deps: PagePreferencesDeps) {
     SettingsStorage.cacheNewtabInputAutoFocusEnabled(value);
   }
 
-  function normalizeNewtabAppearanceButtonVisible(value: unknown) {
-    return SETTINGS.newtabAppearanceButtonVisible.parse(value);
-  }
-
   function setNewtabShortcutsVisible(enabled: unknown, options?: PersistOptions): boolean {
     return preview.set(newtabShortcutsVisible, enabled, options);
   }
@@ -118,14 +110,9 @@ function createPagePreferences(deps: PagePreferencesDeps) {
 
   const initialNewtabInputAutoFocusReadyTask = followNewtabInputAutoFocus();
 
-  function normalizeZenModeEnabled(value: unknown) {
-    return value === true;
-  }
-
   // The bookmarks one page holds; `columns` asks what it would be with
   // another column setting.
   return {
-    normalizeNewtabWidthMode,
     normalizeNewtabSearchWidth,
     normalizeNewtabShortcutsVisible,
     normalizeNewtabShortcutAddVisible,
@@ -135,15 +122,13 @@ function createPagePreferences(deps: PagePreferencesDeps) {
     normalizeNewtabShortcutGap,
     inferNewtabShortcutColumnsFromWidth,
     normalizeNewtabInputAutoFocusEnabled,
-    normalizeNewtabAppearanceButtonVisible,
     setNewtabShortcutsVisible,
     setNewtabShortcutAddVisible,
     setNewtabShortcutDockMagnificationEnabled,
     setNewtabShortcutColumns,
     setNewtabShortcutSize,
     setNewtabShortcutGap,
-    initialNewtabInputAutoFocusReadyTask,
-    normalizeZenModeEnabled
+    initialNewtabInputAutoFocusReadyTask
   };
 }
 

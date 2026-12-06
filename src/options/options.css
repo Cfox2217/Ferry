@@ -586,9 +586,7 @@ body[data-theme="dark"] ._x_extension_tabs_indicator_2024_unique_ {
   border: none;
   background: transparent;
 }
-._x_extension_setting_row_2024_unique_[hidden],
-html[data-options-theme-mode="light"] #_x_extension_overlay_page_theme_adaptation_row_2026_unique_,
-html[data-options-theme-mode="dark"] #_x_extension_overlay_page_theme_adaptation_row_2026_unique_ {
+._x_extension_setting_row_2024_unique_[hidden] {
   display: none !important;
 }
 #_x_extension_settings_panel_2024_unique_[data-theme="dark"] ._x_extension_setting_row_2024_unique_ {

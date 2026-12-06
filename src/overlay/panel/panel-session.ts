@@ -10,7 +10,6 @@ import { removeOverlayPageStyles } from '../dom/overlay-styles';
 import { setOverlayOpenState } from '../../platform/content-registry';
 import { destroySearchInput } from '../../shared/react/search-input';
 import * as SettingsStorage from '../../platform/settings-storage';
-import { motionEffectsEnabled } from '../../domain/settings/appearance';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayPanelElements } from './panel-elements';
 
@@ -351,7 +350,7 @@ function createPanelSession(deps: PanelSessionDeps) {
   // setting and the system's reduced-motion preference.
   function closeOverlayWithMotion(overlayElement: HTMLElement | null): void {
     if (!overlayElement || !overlayElement.isConnected ||
-        SettingsStorage.shouldSkipEntryMotion(window, settings.get(motionEffectsEnabled)) ||
+        SettingsStorage.shouldSkipEntryMotion(window) ||
         overlayElement.getAttribute('data-lumno-overlay-entry') !== 'done') {
       removeOverlay(overlayElement);
       return;

@@ -1,9 +1,9 @@
 // The runtime instances every New Tab feature takes: the settings store and
 // the dragged sliders' preview, the language, the page's root and sections,
 // and the storage the settings live in.
-import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, newtabSearchWidth, newtabShortcutColumns } from '../../domain/settings';
+import { bookmarkColumns, bookmarkCount, newtabSearchWidth, newtabShortcutColumns } from '../../domain/settings';
 import { newtabShortcutGap, newtabShortcutSize } from '../../domain/settings/newtab-shortcuts';
-import { newtabTimeFontSize, newtabTimeOpacity } from '../../domain/settings/newtab-time';
+import { newtabTimeFontSize } from '../../domain/settings/newtab-time';
 import { newtabLiquidGlassTintDark, newtabLiquidGlassTintLight } from '../../domain/settings/newtab-page';
 import { getContextSettingsStore } from '../../platform/settings-store';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -39,8 +39,8 @@ function createPageContext(): { ctx: PageContext; migrateLocalSettings: StartupS
   // A dragged slider's value until it is saved.
   const preview = new SettingPreview(settings);
   preview.follow([
-    newtabTimeFontSize, newtabTimeOpacity, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap, newtabSearchWidth,
-    bookmarkCount, bookmarkColumns, bookmarkFolderIconsVisible,
+    newtabTimeFontSize, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap, newtabSearchWidth,
+    bookmarkCount, bookmarkColumns,
     newtabLiquidGlassTintLight, newtabLiquidGlassTintDark
   ]);
   const root = getPageRoot(document);

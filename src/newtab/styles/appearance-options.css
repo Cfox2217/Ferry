@@ -127,64 +127,6 @@
   border-radius: inherit;
   transition: filter var(--lumno-duration-xs) ease;
 }
-.x-nt-favicon-group {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.x-nt-favicon-group > .x-nt-panel-collapsible {
-  --x-nt-collapsible-gap: 12px;
-}
-.x-nt-favicon-title {
-  color: var(--x-nt-text, #111827);
-}
-.x-nt-favicon-options {
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: var(--x-nt-panel-grid-gap);
-  padding: 2px 2px 0;
-  box-sizing: border-box;
-}
-.x-nt-favicon-option {
-  width: calc((100% - (var(--x-nt-panel-grid-gap) * 3)) / 4);
-  flex: 0 0 calc((100% - (var(--x-nt-panel-grid-gap) * 3)) / 4);
-}
-.x-nt-favicon-thumb {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--x-nt-favicon-thumb-bg);
-  border: none;
-}
-.x-nt-favicon-thumb .x-nt-favicon-image {
-  width: 40px;
-  height: 40px;
-  max-width: 62%;
-  max-height: 62%;
-  object-fit: contain;
-  border-radius: var(--lumno-radius-lg);
-}
-.x-nt-favicon-svg-preview {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #000000;
-  --x-nt-favicon-shadow-opacity: 0.2;
-  --x-nt-favicon-main-opacity: 0.5;
-}
-.x-nt-favicon-svg-preview svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.x-nt-favicon-option[data-selected="true"] .x-nt-favicon-thumb::after {
-  inset: 0;
-  border-radius: inherit;
-}
 .x-nt-wallpaper-tile:hover .x-nt-wallpaper-thumb img,
 .x-nt-wallpaper-tile:focus-visible .x-nt-wallpaper-thumb img,
 .x-nt-wallpaper-tile[data-context-menu-open="true"] .x-nt-wallpaper-thumb img {
@@ -298,13 +240,6 @@
   opacity: 1;
   transform: scale(1);
   pointer-events: auto;
-}
-body[data-theme="dark"] .x-nt-favicon-svg-preview,
-body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-favicon-svg-preview,
-body[data-glass-style] .x-nt-favicon-svg-preview[data-glass-ink-theme="dark"] {
-  color: #f1f3f4;
-  --x-nt-favicon-shadow-opacity: 0.34;
-  --x-nt-favicon-main-opacity: 0.72;
 }
 body[data-theme="dark"] .x-nt-wallpaper-check,
 body[data-theme="dark"] .x-nt-appearance-check,

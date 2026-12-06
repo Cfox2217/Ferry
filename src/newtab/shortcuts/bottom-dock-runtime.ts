@@ -102,8 +102,7 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
     ],
     canAnimate: () => shouldAnimateNewtabLayoutShift() &&
       !viewport.locked &&
-      document.visibilityState === 'visible' &&
-      document.documentElement.getAttribute('data-lumno-motion-effects') !== 'off'
+      document.visibilityState === 'visible'
   });
   bottomDockParts.mount({
     scroller: bottomDockRuntime.scroller,

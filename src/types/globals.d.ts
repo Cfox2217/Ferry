@@ -31,8 +31,6 @@ declare global {
     // The last New Tab's locale messages, fetched by
     // src/newtab/newtab-storage-prefetch.ts before the page's scripts load.
     localePrefetch?: { locale: string; messages: Promise<unknown> };
-    // Whether motion effects are on, as first read by src/shared/motion-preload.ts.
-    motionPreferenceReady?: Promise<boolean>;
     // Set by src/newtab/wallpaper/wallpaper-preload.ts when it painted a
     // wallpaper, and by wallpaper-effect-preload.ts when it started the effect.
     wallpaperPreload?: WallpaperPreloadState;

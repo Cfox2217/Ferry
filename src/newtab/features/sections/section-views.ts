@@ -123,7 +123,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     bookmarkParts,
     bookmarksShown,
     settings,
-    preview,
     setContentSectionVisible,
     bookmarkSection,
     pageStructureRuntime,
@@ -214,7 +213,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   });
 
   NEWTAB_STARTUP_PREFERENCES.createStartupPreferences({
-    bookmarkParts,
     bookmarksShown,
     preview,
     settings,

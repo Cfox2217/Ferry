@@ -2,7 +2,6 @@
 // features in the order they read each other, puts the page together and
 // runs the startup.
 import { NEWTAB_SEARCH_SETTINGS, SYNCED_PAGE_STORAGE_KEYS } from '../newtab-config';
-import { readBootValue } from '../../platform/boot-handoff';
 import { NEWTAB_SETTING_REPAIRS, repairStoredSettings } from '../setting-repairs';
 import { createPageContext } from './context';
 import { createShellFeature } from '../features/shell';
@@ -30,7 +29,6 @@ function startNewtab(): void {
   const search = createSearchFeature(ctx, { shell, stores, sources, menus, appearance, sections });
 
   const { settings, storageArea } = ctx;
-  const actionButtonVisibilityReady = search.followNewtabActionButtonVisibility();
   const glassStyleReady = search.followNewtabGlassStyle();
   const shortcutPreferencesReady = sections.followNewtabShortcutPreferences();
   appearance.followShortcutGridLayout();
@@ -48,7 +46,6 @@ function startNewtab(): void {
   // The page keeps the stored copy of its settings normalized.
   void repairStoredSettings(settings, storageArea, NEWTAB_SETTING_REPAIRS);
   const languageReady = appearance.followLanguage();
-  const motionPreferenceReady = readBootValue('motionPreferenceReady');
   const fontsReady = document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function'
     ? document.fonts.ready.catch(() => true)
     : Promise.resolve(true);
@@ -57,9 +54,7 @@ function startNewtab(): void {
       appearance: appearance.initialAppearanceReadyTask,
       bookmarkTopbar: menus.initialBookmarkTopbarLayoutReady,
       bookmarkViewMode: sections.followBookmarkViewMode(),
-      actionButtonVisibility: actionButtonVisibilityReady,
       glassStyle: glassStyleReady,
-      motionPreference: motionPreferenceReady,
       language: languageReady,
       sectionPolicy: sectionPolicyReady,
       shortcuts: shortcutsReady,

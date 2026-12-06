@@ -7,17 +7,17 @@ describe('boot handoff', () => {
   });
 
   it('reads nothing before a preload publishes', () => {
-    expect(readBootValue('motionPreferenceReady')).toBeUndefined();
+    expect(readBootValue('localePrefetch')).toBeUndefined();
     expect(takeBootValue('localePrefetch')).toBeUndefined();
     expect(globalThis.__lumnoBoot).toBeUndefined();
   });
 
   it('hands a published value to later readers', () => {
-    const ready = Promise.resolve(true);
-    publishBootValue('motionPreferenceReady', ready);
+    const prefetch = { locale: 'en', messages: Promise.resolve({}) };
+    publishBootValue('localePrefetch', prefetch);
 
-    expect(readBootValue('motionPreferenceReady')).toBe(ready);
-    expect(readBootValue('motionPreferenceReady')).toBe(ready);
+    expect(readBootValue('localePrefetch')).toBe(prefetch);
+    expect(readBootValue('localePrefetch')).toBe(prefetch);
   });
 
   it('lets a value be taken once', () => {
@@ -30,8 +30,8 @@ describe('boot handoff', () => {
 
   it('keeps values from different preloads side by side', () => {
     publishBootValue('focusResumeTransition', null);
-    publishBootValue('motionPreferenceReady', Promise.resolve(false));
+    publishBootValue('localePrefetch', { locale: 'en', messages: Promise.resolve({}) });
 
-    expect(Object.keys(globalThis.__lumnoBoot || {}).sort()).toEqual(['focusResumeTransition', 'motionPreferenceReady']);
+    expect(Object.keys(globalThis.__lumnoBoot || {}).sort()).toEqual(['focusResumeTransition', 'localePrefetch']);
   });
 });

@@ -3,10 +3,9 @@
 // a missing one gets its default unless this device still has a local copy
 // waiting to move into sync. Some settings are only repaired when invalid,
 // so a missing one keeps following the default.
-import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode, newtabShortcutColumns, newtabWidthMode } from '../domain/settings';
+import { bookmarkColumns, bookmarkCount, bookmarkViewMode, newtabShortcutColumns } from '../domain/settings';
 import { newtabShortcutAddVisible, newtabShortcutDockMagnificationEnabled, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
-import { newtabTimeFont, newtabTimeFontWeight, newtabTimeSecondsVisible, newtabTopContentMode } from '../domain/settings/newtab-time';
-import { newtabAppearanceButtonVisible } from '../domain/settings/newtab-page';
+import { newtabTimeFont, newtabTimeSecondsVisible, newtabTopContentMode } from '../domain/settings/newtab-time';
 import * as SearchSettings from '../domain/settings/search';
 import type { Setting } from '../domain/settings/define';
 import type { StorageAreaLike, StorageItems } from '../domain/storage-port';
@@ -48,18 +47,14 @@ function repairStoredSettings(
 const NEWTAB_SETTING_REPAIRS: RepairLists = {
   saved: [
     newtabTopContentMode,
-    newtabTimeFontWeight,
     newtabTimeSecondsVisible,
-    newtabAppearanceButtonVisible,
     newtabShortcutsVisible,
     newtabShortcutAddVisible,
     newtabShortcutDockMagnificationEnabled,
     newtabShortcutSize,
     newtabShortcutGap,
-    newtabWidthMode,
     bookmarkCount,
-    bookmarkColumns,
-    bookmarkFolderIconsVisible
+    bookmarkColumns
   ],
   // A missing column count is worked out from the older width setting.
   invalidOnly: [

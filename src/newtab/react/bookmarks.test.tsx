@@ -35,7 +35,6 @@ function createOptions(
     grid,
     cards: [],
     cardElementCache: new Map(),
-    folderIconsVisible: true,
     t: (_key, fallback) => fallback,
     formatMessage: (_key, fallback, values) =>
       fallback.replace('{title}', values.title),
@@ -222,7 +221,7 @@ describe('Bookmarks React island', () => {
     expect(view.controller.getCards()[0]).toBe(initialCards[1]);
   });
 
-  it('keeps folder hover, menu locking, and live icon visibility hooks', () => {
+  it('keeps folder hover and menu locking', () => {
     const morphStates: boolean[] = [];
     let suppressHover = false;
     const openedFolders: Array<{
@@ -268,15 +267,6 @@ describe('Bookmarks React island', () => {
     expect(card.dataset.bookmarkViewMode).toBe('grid');
 
     act(() => {
-      view.controller.setFolderIconsVisible(false);
-    });
-    expect(
-      card.classList.contains(
-        'x-nt-bookmark-card--folder-expanded'
-      )
-    ).toBe(false);
-
-    act(() => {
       card.click();
       suppressHover = true;
       card.dispatchEvent(new PointerEvent('pointerdown', {
@@ -302,7 +292,7 @@ describe('Bookmarks React island', () => {
     expect(card.classList.contains('x-nt-bookmark-card--hover')).toBe(
       false
     );
-    expect(morphStates).toEqual([true, false, true, false]);
+    expect(morphStates).toEqual([true, false]);
   });
 
   it('keeps an open folder and its animated SVG through rename and reorder refreshes', () => {

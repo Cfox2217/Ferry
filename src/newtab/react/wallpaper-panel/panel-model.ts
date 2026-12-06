@@ -8,7 +8,6 @@ import type {
   SliderState
 } from './panel-primitives';
 import type { SelectMenuOption } from '../../../shared/react/select-menu/menu-options';
-import type { SvgNode } from '../../../shared/ui/svg-tree';
 
 // The appearance panel renders from two inputs: a static model (asset URLs, icons,
 // slider marks) given once, and the state the wallpaper runtime rebuilds whenever a
@@ -20,7 +19,6 @@ export type WallpaperSourceTab = 'built-in' | 'local';
 export type WallpaperMode = 'light' | 'dark';
 export type ThemeScope = 'global' | 'home';
 export type TopContentMode = 'brand' | 'time' | 'off';
-export type TimeInk = 'auto' | 'light' | 'dark';
 // The theme a liquid glass tint slider sets.
 export type LiquidGlassTintTheme = 'light' | 'dark';
 export type EffectSliderKey =
@@ -48,17 +46,10 @@ type WallpaperItem = {
   thumbnailUrl: string;
 };
 
-export type FaviconItem = {
-  id: string;
-  inlineSvg?: SvgNode;
-  previewUrl?: string;
-};
-
 export interface WallpaperPanelModel {
   appearanceOptions?: Array<{ mode: string }>;
-  favicons?: FaviconItem[];
   /** Notches (0-100) drawn on each slider's track. */
-  marks?: Partial<Record<'searchWidth' | 'shortcutColumns' | 'shortcutSize' | 'shortcutGap' | 'timeWeight' | 'timeSize', number[]>>;
+  marks?: Partial<Record<'searchWidth' | 'shortcutColumns' | 'shortcutSize' | 'shortcutGap' | 'timeSize', number[]>>;
   wallpapers?: WallpaperItem[];
 }
 
@@ -89,8 +80,6 @@ export interface BookmarkSettingsState {
   topbarMode: boolean;
   rows: SliderState;
   columns: SliderState;
-  folderIconsTitle: string;
-  folderIcons: ToggleState;
   topbarLayoutLabel: string;
   topbarLayout: SegmentState<'docked' | 'floating'>;
   topbarSurfaceLabel: string;
@@ -102,7 +91,6 @@ export interface SectionSettingsActions {
   setBookmarkVisible(visible: boolean): void;
   setBookmarkRows(rows: number, change: SliderChange): void;
   setBookmarkColumns(columns: number, change: SliderChange): void;
-  setBookmarkFolderIconsVisible(visible: boolean): void;
   setBookmarkTopbarLayout(layout: 'docked' | 'floating'): void;
 }
 
@@ -119,16 +107,12 @@ export interface WallpaperPanelActions extends TooltipActions {
   resetLiquidGlassTint(theme: LiquidGlassTintTheme): void;
   resetShortcutGap(): void;
   resetShortcutSize(): void;
-  resetTimeFontWeight(): void;
   resetTimeFontSize(): void;
-  resetTimeOpacity(): void;
   selectEffect(type: string): void;
-  selectFavicon(id: string): void;
   selectInkTone(tone: string): void;
   selectSourceTab(tab: WallpaperSourceTab): void;
   selectThemeMode(mode: string): void;
   selectThemeScope(scope: ThemeScope): void;
-  selectTimeInk(ink: TimeInk): void;
   selectTopContent(mode: TopContentMode): void;
   selectWallpaper(id: string): void;
   selectWallpaperMode(mode: WallpaperMode): void;
@@ -146,9 +130,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   setShortcutGap(value: number, change: SliderChange): void;
   setShortcutSize(value: number, change: SliderChange): void;
   setShortcutsVisible(visible: boolean): void;
-  setTimeFontWeight(value: number, change: SliderChange): void;
   setTimeFontSize(value: number, change: SliderChange): void;
-  setTimeOpacity(value: number, change: SliderChange): void;
   setTimeFont(value: string): void;
   setTimeSecondsVisible(visible: boolean): void;
   setTime12Hour(enabled: boolean): void;
@@ -161,14 +143,7 @@ export interface WallpaperPanelActions extends TooltipActions {
 export interface WallpaperPanelState {
   actions: WallpaperPanelActions;
   button: { active: boolean; label: string };
-  favicon: {
-    options: Array<{ id: string; label: string; selected: boolean }>;
-    title: string;
-  };
   header: {
-    helpPrompt: string;
-    helpText: string;
-    helpUrl: string;
     moreSettingsLabel: string;
     moreSettingsUrl: string;
     title: string;
@@ -197,10 +172,7 @@ export interface WallpaperPanelState {
     seconds: { title: string; toggle: ToggleState; visible: boolean };
     twelveHour: { title: string; toggle: ToggleState; visible: boolean };
     timeFont: { ariaLabel: string; options: SelectMenuOption[]; title: string; value: string; visible: boolean };
-    timeWeight: SliderState & { resetLabel: string; resetVisible: boolean; visible: boolean };
     timeSize: SliderState & { resetLabel: string; resetVisible: boolean; visible: boolean };
-    timeOpacity: SliderState & { resetLabel: string; resetVisible: boolean; visible: boolean };
-    timeInk: { tabs: SegmentState<TimeInk>; title: string; visible: boolean };
     title: string;
     topContent: { title: string; tabs: SegmentState<TopContentMode> };
     width: SliderState;

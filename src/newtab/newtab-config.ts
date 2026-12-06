@@ -3,7 +3,6 @@
 // it moves into browser sync.
 import * as LumnoSettings from '../domain/settings';
 import * as SearchSettings from '../domain/settings/search';
-import { CONTENT_MAX_WIDTH_PX, STANDARD_SEARCH_MAX_WIDTH_PX } from './dom/layout';
 
 // What a site's own name is shown as, given its brand host.
 type Translate = (key: string, fallback: string) => string;
@@ -12,8 +11,8 @@ interface SiteDisplayNameOptions {
   getBrandName(brandHost: string, fallback: string): string;
 }
 
-// How wide the page lays out in each width mode.
-interface NewtabWidthModeConfig {
+// How wide the page lays out.
+interface NewtabContentWidthConfig {
   searchMaxWidth: number;
   contentMaxWidth: number;
 }
@@ -37,22 +36,15 @@ const NEWTAB_GLASS_ADAPTIVE_SELECTOR = [
 const FAVICON_CACHE_BOOT_WAIT_MS = 120;
 
 const WORDMARK_ENTRY_ANIMATION_NAME = '_x_nt_wordmark_enter_2026_unique_';
-// Wide mode keeps a wider content column than standard, which the bookmark
-// grid sizes its columns from.
+// The page keeps a wide content column, which the bookmark grid sizes its
+// columns from.
 const WIDE_CONTENT_MAX_WIDTH_PX = 1548;
 // Narrower than this, the page flows as one column, as on a phone.
 const NEWTAB_MOBILE_FLOW_BREAKPOINT_PX = 640;
-const NEWTAB_WIDTH_MODE_CONFIGS: Readonly<Record<LumnoSettings.NewtabWidthMode, Readonly<NewtabWidthModeConfig>>> =
-  Object.freeze({
-    standard: Object.freeze({
-      searchMaxWidth: STANDARD_SEARCH_MAX_WIDTH_PX,
-      contentMaxWidth: CONTENT_MAX_WIDTH_PX
-    }),
-    wide: Object.freeze({
-      searchMaxWidth: 920,
-      contentMaxWidth: WIDE_CONTENT_MAX_WIDTH_PX
-    })
-  });
+const NEWTAB_CONTENT_WIDTH_CONFIG: Readonly<NewtabContentWidthConfig> = Object.freeze({
+  searchMaxWidth: 920,
+  contentMaxWidth: WIDE_CONTENT_MAX_WIDTH_PX
+});
 
 // Preferences an older version kept in local storage, moved into browser
 // sync when that is where settings live.
@@ -60,24 +52,18 @@ const NEWTAB_WIDTH_MODE_CONFIGS: Readonly<Record<LumnoSettings.NewtabWidthMode, 
 const NEWTAB_SEARCH_SETTINGS = [
   SearchSettings.faviconEnhancedFetchEnabled,
   LumnoSettings.overlayTabPriority,
-  LumnoSettings.simpleModeEnabled,
   LumnoSettings.newtabOpenInNewTab
 ];
 
 const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.themeMode.key,
   LumnoSettings.language.key,
-  LumnoSettings.newtabWidthMode.key,
   LumnoSettings.newtabSearchWidth.key,
   LumnoSettings.newtabInputAutoFocusEnabled.key,
-  LumnoSettings.newtabAppearanceButtonVisible.key,
   LumnoSettings.newtabGlassStyle.key,
   LumnoSettings.newtabGlassAdaptive.key,
   LumnoSettings.newtabTopContentMode.key,
-  LumnoSettings.newtabTimeFontWeight.key,
   LumnoSettings.newtabTimeFontSize.key,
-  LumnoSettings.newtabTimeOpacity.key,
-  LumnoSettings.newtabTimeInk.key,
   LumnoSettings.newtabTimeFont.key,
   LumnoSettings.newtabTimeSecondsVisible.key,
   LumnoSettings.newtabTime12Hour.key,
@@ -86,11 +72,9 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.newtabWallpaper.key,
   LumnoSettings.newtabWallpaperOverlay.key,
   LumnoSettings.newtabWallpaperEffect.key,
-  LumnoSettings.newtabFavicon.key,
   LumnoSettings.bookmarkCount.key,
   LumnoSettings.bookmarkColumns.key,
   LumnoSettings.bookmarkViewMode.key,
-  LumnoSettings.bookmarkFolderIconsVisible.key,
   LumnoSettings.bookmarkCascadeDebug.key,
   LumnoSettings.defaultSearchEngine.key,
   LumnoSettings.faviconEnhancedFetchEnabled.key,
@@ -122,10 +106,10 @@ export {
   NEWTAB_SEARCH_SETTINGS,
   FAVICON_CACHE_BOOT_WAIT_MS,
   NEWTAB_GLASS_ADAPTIVE_SELECTOR,
+  NEWTAB_CONTENT_WIDTH_CONFIG,
   NEWTAB_MOBILE_FLOW_BREAKPOINT_PX,
-  NEWTAB_WIDTH_MODE_CONFIGS,
   SYNCED_PAGE_STORAGE_KEYS,
   WORDMARK_ENTRY_ANIMATION_NAME,
   createSiteDisplayNameOptions
 };
-export type { NewtabWidthModeConfig, SiteDisplayNameOptions };
+export type { NewtabContentWidthConfig, SiteDisplayNameOptions };

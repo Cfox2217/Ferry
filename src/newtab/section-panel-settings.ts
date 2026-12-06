@@ -47,8 +47,6 @@ interface SectionPanelSettingsOptions {
   setBookmarkCount?: PersistedSetter<number>;
   getBookmarkColumns?(): number;
   setBookmarkColumns?: PersistedSetter<number>;
-  getBookmarkFolderIconsVisible?(): boolean;
-  setBookmarkFolderIconsVisible?: PersistedSetter<boolean>;
   getBookmarkTopbarLayout?(): string;
   setBookmarkTopbarLayout?(layout: string): void;
   getBookmarkTopbarSurfaceMode?(): string;
@@ -199,10 +197,6 @@ function createRuntime(options: SectionPanelSettingsOptions) {
     setBookmarkColumns(columns, change) {
       setCountFromSlider('columns', config.setBookmarkColumns, columns, (value) => value, change);
     },
-    setBookmarkFolderIconsVisible(visible) {
-      config.setBookmarkFolderIconsVisible?.(visible, { persist: true });
-      update();
-    },
     setBookmarkTopbarLayout(layout) {
       config.setBookmarkTopbarLayout?.(layout);
       update();
@@ -217,7 +211,6 @@ function createRuntime(options: SectionPanelSettingsOptions) {
     const storedSurfaceMode = config.getBookmarkTopbarSurfaceMode?.();
     const surfaceMode = isBookmarkTopbarSurfaceMode(storedSurfaceMode) ? storedSurfaceMode : 'adaptive';
     const bookmarkRows = Math.round((bookmarkCount || lastBookmarkCount || BOOKMARK_COUNT_DEFAULT) / ITEMS_PER_ROW);
-    const folderIconsLabel = t('settings_bookmark_folder_icons_visible_title', 'Show icons inside bookmark folders');
     const topbarLayoutLabel = t('bookmark_topbar_layout_title', 'Bar style');
     const displayModeLabel = t('display_mode_title', 'Display mode');
     return {
@@ -240,8 +233,6 @@ function createRuntime(options: SectionPanelSettingsOptions) {
           max: BOOKMARK_COLUMNS_MAX,
           value: drags.get('columns')?.value ?? (Number(config.getBookmarkColumns?.()) || 6)
         },
-        folderIconsTitle: folderIconsLabel,
-        folderIcons: { checked: config.getBookmarkFolderIconsVisible?.() !== false, label: folderIconsLabel },
         topbarLayoutLabel,
         topbarLayout: {
           active: config.getBookmarkTopbarLayout?.() === 'floating' ? 'floating' : 'docked',

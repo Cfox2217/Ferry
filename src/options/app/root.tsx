@@ -3,8 +3,6 @@
 // draws in the page theme; the tabs row stays pinned and the panel animates
 // its height once both are drawn.
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import * as NAVIGATION_DISPOSITION from '../../domain/navigation-disposition';
-import * as LumnoMessaging from '../../platform/messaging';
 import { useStore } from '../../shared/react/use-store';
 import { followStickyTabs } from '../dom/sticky-tabs';
 import { markBrowserUnsupportedSettings } from '../dom/unsupported-settings';
@@ -31,36 +29,15 @@ const TABS: ReadonlyArray<[SettingsTabKey, () => ReactNode]> = [
   ['appearance', () => <AppearanceTab />]
 ];
 
-// The extension's version; it opens the release notes.
+// The extension's version.
 function VersionBadge() {
-  const t = useMessages();
-  const tooltip = t('settings_version_tooltip', '查看更新日志');
-  const open = (event: { button: number; preventDefault(): void; stopPropagation(): void; altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
-    event.preventDefault();
-    event.stopPropagation();
-    LumnoMessaging.sendBackgroundMessage(chrome.runtime, {
-      action: 'openReleasePage',
-      reason: 'options-version',
-      disposition: NAVIGATION_DISPOSITION.getDisposition(event, 'newTab')
-    }, () => {
-      // An unanswered message leaves runtime.lastError set; nothing else to do.
-      void chrome.runtime.lastError;
-    });
-  };
   return (
-    <button
-      aria-label={tooltip}
-      className="_x_extension_settings_version_badge_2024_unique_ _x_extension_tooltip_host_2026_unique_"
-      data-tooltip={tooltip}
+    <span
+      className="_x_extension_settings_version_badge_2024_unique_"
       id="_x_extension_settings_version_2024_unique_"
-      onAuxClick={(event) => {
-        if (event.button === 1) open(event);
-      }}
-      onClick={open}
-      type="button"
     >
       {`v${chrome.runtime.getManifest().version || ''}`}
-    </button>
+    </span>
   );
 }
 

@@ -1,11 +1,11 @@
 // Opening the extension's own pages, bookmark folders and new tabs.
-import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage, openReleasePage } from '../extension-pages';
+import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage } from '../extension-pages';
 import { createTabWithSourceGroup, openSearchResultTab } from '../browser-urls-service';
 import type { HandlersFor } from '../message-router';
 import { readDisposition, readString } from './readers';
 
 type ExtensionPageAction =
-  | 'openOptionsPage' | 'openReleasePage'
+  | 'openOptionsPage'
   | 'openExtensionShortcutsPage' | 'openBookmarkManager'
   | 'createTab' | 'openNewTab' | 'openExtensionDetailsPage';
 
@@ -13,13 +13,6 @@ type ExtensionPageAction =
 const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object.freeze({
   openOptionsPage(request, sender, sendResponse) {
     openExtensionOptionsPage({ disposition: readDisposition(request.disposition), hash: readString(request.hash) }, (ok) => {
-      sendResponse({ ok: ok !== false });
-    });
-    return true;
-  },
-  openReleasePage(request, sender, sendResponse) {
-    const reason = typeof request.reason === 'string' ? request.reason : 'manual';
-    openReleasePage({ reason, disposition: readDisposition(request.disposition) }, (ok) => {
       sendResponse({ ok: ok !== false });
     });
     return true;

@@ -16,8 +16,14 @@ import {
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
   REMOVED_AI_SYNC_KEYS,
+  REMOVED_APPEARANCE_KEYS,
   REMOVED_BLACKLIST_KEYS,
   REMOVED_BING_CACHE_KEYS,
+  REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
+  REMOVED_NEWTAB_FAVICON_KEYS,
+  REMOVED_NEWTAB_LAYOUT_KEYS,
+  REMOVED_OVERLAY_TUNING_KEYS,
+  REMOVED_RELEASE_PAGE_KEYS,
   REMOVED_SEARCH_HOTKEY_DEVICE_KEYS,
   REMOVED_SEARCH_HOTKEY_SYNC_KEYS,
   REMOVED_SHORTCUT_ICON_KEYS,
@@ -174,6 +180,25 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
       sync: REMOVED_SEARCH_HOTKEY_SYNC_KEYS,
       local: REMOVED_SEARCH_HOTKEY_SYNC_KEYS.concat(REMOVED_SEARCH_HOTKEY_DEVICE_KEYS)
     })
+  },
+  {
+    version: 11,
+    summary: 'Drop the removed motion-effects and simple-mode switches, the New Tab width mode, ' +
+      'appearance button and bookmark folder icons, the clock weight, opacity and ink, the ' +
+      'overlay width, entry animation and page theme adaptation, the New Tab favicon choice, ' +
+      'and the release-page marker.',
+    reads: NO_READS,
+    migrate: () => {
+      const removed = [
+        ...REMOVED_APPEARANCE_KEYS,
+        ...REMOVED_NEWTAB_LAYOUT_KEYS,
+        ...REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
+        ...REMOVED_OVERLAY_TUNING_KEYS,
+        ...REMOVED_NEWTAB_FAVICON_KEYS,
+        ...REMOVED_RELEASE_PAGE_KEYS
+      ];
+      return removeKeys({ sync: removed, local: removed });
+    }
   }
 ]);
 

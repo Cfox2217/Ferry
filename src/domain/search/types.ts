@@ -179,19 +179,6 @@ interface SearchTextMatcherOptions extends SearchTextIndexOptions {
   maxEntries?: number;
 }
 
-// A site a search prefix or tab hint names, as the surfaces hand it around.
-// Site search itself is gone; the shape stays for the local scope's tag and
-// hint, which read key and name.
-interface SiteSearchProvider {
-  key: string;
-  id?: string;
-  aliases?: string[];
-  name?: string;
-  template?: string;
-  icon?: string;
-  iconUrl?: string;
-}
-
 // The browser's default search engine, as the background detects it.
 interface SearchEngineState {
   id?: string;
@@ -260,6 +247,5 @@ export type {
   SearchTextMatcher,
   SearchTextMatcherOptions,
   SearchUnitKind,
-  SiteSearchProvider,
   SuggestionLike
 };

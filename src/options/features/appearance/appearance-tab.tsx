@@ -4,9 +4,6 @@ import { Fragment } from 'react';
 import {
   bookmarkColumns,
   bookmarkCount,
-  bookmarkFolderIconsVisible,
-  motionEffectsEnabled,
-  newtabAppearanceButtonVisible,
   newtabGlassAdaptive,
   newtabGlassStyle,
   newtabInputAutoFocusEnabled,
@@ -22,23 +19,15 @@ import {
   newtabTime12Hour,
   newtabTimeFont,
   newtabTimeFontSize,
-  newtabTimeFontWeight,
-  newtabTimeInk,
-  newtabTimeOpacity,
   newtabTimeSecondsVisible,
-  newtabTopContentMode,
-  newtabWidthMode,
-  simpleModeEnabled
+  newtabTopContentMode
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
 import {
-  overlayEnterAnimation,
   overlayFontFallback,
   overlayFontFamily,
   overlayFontLabels,
-  overlayPageThemeAdaptationEnabled,
-  overlaySizeMode,
-  overlayWidth
+  overlaySizeMode
 } from '../../../domain/settings/overlay-panel';
 import { SettingRows } from '../../react/setting-rows';
 import { AppearanceGlobalSection } from './global-section';
@@ -48,12 +37,7 @@ import { AppearanceOverlaySection } from './overlay-section';
 
 // Every setting the tab shows, read with the page's other startup reads.
 export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
-  motionEffectsEnabled,
-  simpleModeEnabled,
   overlaySizeMode,
-  overlayWidth,
-  overlayEnterAnimation,
-  overlayPageThemeAdaptationEnabled,
   overlayFontFamily,
   overlayFontFallback,
   overlayFontLabels,
@@ -61,13 +45,9 @@ export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
   newtabGlassAdaptive,
   newtabLiquidGlassTintLight,
   newtabLiquidGlassTintDark,
-  newtabWidthMode,
   newtabTopContentMode,
   newtabTimeFont,
-  newtabTimeFontWeight,
   newtabTimeFontSize,
-  newtabTimeOpacity,
-  newtabTimeInk,
   newtabTimeSecondsVisible,
   newtabTime12Hour,
   newtabInputAutoFocusEnabled,
@@ -79,9 +59,7 @@ export const APPEARANCE_TAB_SETTINGS: readonly Setting<unknown>[] = [
   newtabShortcutSize,
   newtabShortcutGap,
   bookmarkCount,
-  bookmarkColumns,
-  bookmarkFolderIconsVisible,
-  newtabAppearanceButtonVisible
+  bookmarkColumns
 ];
 
 export function AppearanceTab() {

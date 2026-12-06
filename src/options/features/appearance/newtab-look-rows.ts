@@ -1,7 +1,6 @@
 // The rows of the New Tab look in the Appearance tab, from their values:
-// the material, whether it adapts to the wallpaper and the liquid tint, the content width, what sits
-// above the search box, and the clock's face, weight, size, opacity, color
-// and format.
+// the material, whether it adapts to the wallpaper and the liquid tint, what
+// sits above the search box, and the clock's face, size and format.
 import {
   NEWTAB_LIQUID_GLASS_TINT_DEFAULT,
   NEWTAB_LIQUID_GLASS_TINT_MAX,
@@ -10,10 +9,6 @@ import {
   NEWTAB_TIME_FONT_SIZE_DEFAULT,
   NEWTAB_TIME_FONT_SIZE_MAX,
   NEWTAB_TIME_FONT_SIZE_MIN,
-  NEWTAB_TIME_OPACITY_DEFAULT,
-  NEWTAB_TIME_OPACITY_MAX,
-  NEWTAB_TIME_OPACITY_MIN,
-  getNewtabTimeFont,
   newtabGlassAdaptive,
   newtabGlassStyle,
   newtabLiquidGlassTintDark,
@@ -21,16 +16,11 @@ import {
   newtabTime12Hour,
   newtabTimeFont,
   newtabTimeFontSize,
-  newtabTimeFontWeight,
-  newtabTimeInk,
-  newtabTimeOpacity,
   newtabTimeSecondsVisible,
-  newtabTopContentMode,
-  newtabWidthMode,
-  resolveNewtabTimeFontWeight
+  newtabTopContentMode
 } from '../../../domain/settings';
-import type { NewtabGlassStyle, NewtabWidthMode } from '../../../domain/settings/newtab-page';
-import type { NewtabTimeInk, NewtabTopContentMode } from '../../../domain/settings/newtab-time';
+import type { NewtabGlassStyle } from '../../../domain/settings/newtab-page';
+import type { NewtabTopContentMode } from '../../../domain/settings/newtab-time';
 import type { GetMessage } from '../../options-types';
 import type { SegmentedControlItemModel } from '../../react/segmented-control';
 import type { SelectControlItemModel } from '../../react/select-control';
@@ -41,13 +31,9 @@ interface NewtabLookValues {
   glassAdaptive: boolean;
   liquidTintLight: number;
   liquidTintDark: number;
-  widthMode: NewtabWidthMode;
   topContent: NewtabTopContentMode;
   timeFont: string;
-  timeFontWeight: number | null;
   timeFontSize: number;
-  timeOpacity: number;
-  timeInk: NewtabTimeInk;
   timeSeconds: boolean;
   time12Hour: boolean;
 }
@@ -76,13 +62,6 @@ function getGlassStyleItems(t: GetMessage): SelectControlItemModel[] {
   });
 }
 
-function getWidthItems(t: GetMessage): SegmentedControlItemModel[] {
-  const modes: readonly NewtabWidthMode[] = ['standard', 'wide'];
-  return modes.map((mode) => (mode === 'standard'
-    ? { value: mode, labelKey: 'newtab_width_standard', label: t('newtab_width_standard', '标准') }
-    : { value: mode, labelKey: 'newtab_width_wide', label: t('newtab_width_wide', '宽屏（推荐）') }));
-}
-
 function getTopContentItems(t: GetMessage): SegmentedControlItemModel[] {
   const modes: readonly NewtabTopContentMode[] = ['brand', 'time', 'off'];
   return modes.map((mode) => {
@@ -93,20 +72,6 @@ function getTopContentItems(t: GetMessage): SegmentedControlItemModel[] {
         return { value: mode, labelKey: 'newtab_top_content_time', label: t('newtab_top_content_time', '时间') };
       case 'off':
         return { value: mode, labelKey: 'newtab_top_content_off', label: t('newtab_top_content_off', '隐藏') };
-    }
-  });
-}
-
-function getTimeInkItems(t: GetMessage): SegmentedControlItemModel[] {
-  const inks: readonly NewtabTimeInk[] = ['auto', 'light', 'dark'];
-  return inks.map((ink) => {
-    switch (ink) {
-      case 'auto':
-        return { value: ink, labelKey: 'newtab_time_ink_auto', label: t('newtab_time_ink_auto', '自动') };
-      case 'light':
-        return { value: ink, labelKey: 'newtab_time_ink_light', label: t('newtab_time_ink_light', '浅色') };
-      case 'dark':
-        return { value: ink, labelKey: 'newtab_time_ink_dark', label: t('newtab_time_ink_dark', '深色') };
     }
   });
 }
@@ -170,15 +135,10 @@ function getLiquidTintRows(t: GetMessage, values: NewtabLookValues): SettingsRow
 }
 
 function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[] {
-  // The weight slider spans the range the chosen face draws well.
-  const face = getNewtabTimeFont(values.timeFont);
   const sizeMin = NEWTAB_TIME_FONT_SIZE_MIN;
   const sizeMax = NEWTAB_TIME_FONT_SIZE_MAX;
   const sizeDefault = NEWTAB_TIME_FONT_SIZE_DEFAULT;
-  const opacityMin = NEWTAB_TIME_OPACITY_MIN;
-  const opacityMax = NEWTAB_TIME_OPACITY_MAX;
   const fontTitle = t('newtab_time_font_title', '时间字体');
-  const inkTitle = t('newtab_time_ink_title', '时间颜色');
   const secondsTitle = t('newtab_time_show_seconds_title', '显示秒数');
   const twelveHourTitle = t('newtab_time_12_hour_title', '12 小时制');
   return [
@@ -194,30 +154,6 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
         items: NEWTAB_TIME_FONTS.map((font) => ({ value: font.id, label: font.label, labelKey: '' })),
         labelledBy: '_x_extension_newtab_time_font_select_2026_unique__title',
         value: values.timeFont
-      }
-    },
-    {
-      type: 'slider',
-      key: newtabTimeFontWeight.key,
-      rowId: '_x_extension_newtab_time_font_weight_row_2026_unique_',
-      subrow: true,
-      title: { text: t('newtab_time_font_weight_title', '时间字重') },
-      hostId: '_x_extension_newtab_time_font_weight_control_2026_unique_',
-      slider: {
-        ariaLabel: t('newtab_time_font_weight_title', 'Time font weight'),
-        defaultValue: face.defaultWeight,
-        id: '_x_extension_newtab_time_font_weight_slider_2026_unique_',
-        min: face.minWeight,
-        max: face.maxWeight,
-        resetAriaLabel: t('newtab_time_font_weight_reset', 'Reset time font weight'),
-        resetButtonId: '_x_extension_newtab_time_font_weight_reset_2026_unique_',
-        step: 1,
-        ticks: [
-          { align: 'start', label: String(face.minWeight) },
-          { label: String(Math.round((face.minWeight + face.maxWeight) / 2)) },
-          { align: 'end', label: String(face.maxWeight) }
-        ],
-        value: resolveNewtabTimeFontWeight(face.id, values.timeFontWeight)
       }
     },
     {
@@ -244,41 +180,6 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
         value: values.timeFontSize,
         valueSuffix: ' px'
       }
-    },
-    {
-      type: 'slider',
-      key: newtabTimeOpacity.key,
-      rowId: '_x_extension_newtab_time_opacity_row_2026_unique_',
-      subrow: true,
-      title: { text: t('newtab_time_opacity_title', '时间不透明度') },
-      hostId: '_x_extension_newtab_time_opacity_control_2026_unique_',
-      slider: {
-        ariaLabel: t('newtab_time_opacity_title', 'Time opacity'),
-        defaultValue: NEWTAB_TIME_OPACITY_DEFAULT,
-        id: '_x_extension_newtab_time_opacity_slider_2026_unique_',
-        min: opacityMin,
-        max: opacityMax,
-        resetAriaLabel: t('newtab_time_opacity_reset', 'Reset time opacity'),
-        resetButtonId: '_x_extension_newtab_time_opacity_reset_2026_unique_',
-        step: 1,
-        ticks: [
-          { align: 'start', label: `${opacityMin}%` },
-          { label: `${Math.round((opacityMin + opacityMax) / 2)}%` },
-          { align: 'end', label: `${opacityMax}%` }
-        ],
-        value: values.timeOpacity,
-        valueSuffix: '%'
-      }
-    },
-    {
-      type: 'segmented',
-      key: newtabTimeInk.key,
-      rowId: '_x_extension_newtab_time_ink_row_2026_unique_',
-      subrow: true,
-      title: { text: inkTitle },
-      groupId: '_x_extension_newtab_time_ink_tabs_wrap_2026_unique_',
-      ariaLabel: inkTitle,
-      segmented: { activeValue: values.timeInk, dataAttribute: 'data-newtab-time-ink', items: getTimeInkItems(t) }
     },
     {
       type: 'toggle',
@@ -311,7 +212,6 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
 
 function getNewtabLookRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[] {
   const glassAdaptiveTitle = t('settings_newtab_glass_adaptive_title', '随壁纸调整材质深浅');
-  const widthTitle = t('settings_newtab_width_title', '新标签页内容宽度');
   const topContentTitle = t('settings_newtab_wordmark_title', '搜索框上方内容');
   return [
     { type: 'header', key: 'header', title: t('settings_newtab_section_title', '新标签页') },
@@ -359,20 +259,6 @@ function getNewtabLookRows(t: GetMessage, values: NewtabLookValues): SettingsRow
       id: '_x_extension_newtab_liquid_glass_tint_subrows_2026_unique_',
       expanded: values.glassStyle === 'liquid',
       rows: getLiquidTintRows(t, values)
-    },
-    {
-      type: 'segmented',
-      key: newtabWidthMode.key,
-      compact: false,
-      title: { text: widthTitle },
-      groupId: '_x_extension_newtab_width_tabs_wrap_2026_unique_',
-      ariaLabel: widthTitle,
-      segmented: {
-        activeValue: values.widthMode,
-        dataAttribute: 'data-newtab-width',
-        items: getWidthItems(t),
-        select: { id: '_x_extension_newtab_width_select_2026_unique_' }
-      }
     },
     {
       type: 'segmented',

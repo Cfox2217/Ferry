@@ -1,6 +1,6 @@
-// The global look: theme, motion and the simple result style.
+// The global look: the color mode.
 import { defineSetting } from './define';
-import { flag, oneOf } from './schema';
+import { oneOf } from './schema';
 
 // A stored theme mode; 'system' follows the browser.
 type ThemeMode = 'dark' | 'light' | 'system';
@@ -17,20 +17,6 @@ const themeMode = defineSetting({
   schema: oneOf(THEME_MODES, 'system')
 });
 
-const motionEffectsEnabled = defineSetting({
-  key: '_x_extension_motion_effects_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
-});
-
-const simpleModeEnabled = defineSetting({
-  key: '_x_extension_simple_mode_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
 // The write that sets the global theme.
 function createGlobalThemeModeStorageUpdate(mode: unknown): Record<string, ThemeMode> {
   return { [themeMode.key]: themeMode.parse(mode) };
@@ -43,9 +29,7 @@ function normalizeThemePreference(value: unknown): ThemePreference {
 export {
   THEME_MODES,
   createGlobalThemeModeStorageUpdate,
-  motionEffectsEnabled,
   normalizeThemePreference,
-  simpleModeEnabled,
   themeMode
 };
 export type { ThemeMode, ThemePreference };

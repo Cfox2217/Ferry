@@ -11,7 +11,6 @@ import type { SearchWidthConfig, SliderConfig } from './runtime/panel-settings';
 import type { CrtParameterKey } from './runtime/panel-state';
 import type { SectionPanelSettings } from './runtime/panel-actions';
 import * as WALLPAPER_CUSTOM_WALLPAPERS from './runtime/custom-wallpapers';
-import * as WALLPAPER_FAVICON_CHOOSER from './runtime/favicon-chooser';
 import * as WALLPAPER_PANEL_ACTIONS from './runtime/panel-actions';
 import * as WALLPAPER_PANEL_MOTION from './runtime/panel-motion';
 import * as WALLPAPER_PANEL_SETTINGS from './runtime/panel-settings';
@@ -34,7 +33,7 @@ import type { WallpaperEffects } from '../dom/wallpaper-effects';
 import { createEventBus } from '../../shared/state/events';
 import * as WALLPAPER_LOCAL_STORE from '../../shared/wallpaper-local-store';
 import { readBootValue } from '../../platform/boot-handoff';
-import { newtabFavicon, newtabWallpaperEffect, newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
+import { newtabWallpaperEffect, newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
 import { CRT_PARAMETER_PHYSICAL_MAX } from './wallpaper-options';
@@ -178,11 +177,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const setThemeScope = typeof options.setThemeScope === 'function'
     ? options.setThemeScope
     : function() {};
-  const BroadcastChannelCtor = typeof options.BroadcastChannel === 'function'
-    ? options.BroadcastChannel
-    : (window && typeof window.BroadcastChannel === 'function'
-      ? window.BroadcastChannel
-      : (typeof globalThis.BroadcastChannel === 'function' ? globalThis.BroadcastChannel : null));
   // New Tab passes LumnoNewtabLayout.SEARCH_WIDTH_CONFIG; these defaults mirror it.
   const searchWidthConfig: SearchWidthConfig = {
     min: 640,
@@ -346,7 +340,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const {
     mergeCustomWallpaperRecords,
     readStoredSetting,
-    writeSetting,
     writeSyncedWallpaperValue,
     writeLocalWallpaperValue,
     getStoredCustomWallpaperIds,
@@ -644,32 +637,9 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   });
 
   const {
-    store: faviconStore,
-    normalizeNewtabFaviconId,
-    getNewtabFaviconUrl,
-    applyNewtabFavicon,
-    persistNewtabFavicon,
-    bootstrapInitialNewtabFavicon,
-    buildNewtabFaviconState
-  } = WALLPAPER_FAVICON_CHOOSER.createFaviconChooser({
-    t,
-    getRuntimeAssetUrl,
-    window,
-    BroadcastChannelCtor,
-    document,
-    writeSetting,
-    showToast,
-    readStoredSetting,
-    formatMessage
-  });
-
-  const {
     persistTopContentMode,
-    persistTimeFontWeight,
     persistTimeFontSizeFromSlider,
-    persistTimeOpacityFromSlider,
     persistLiquidGlassTintFromSlider,
-    persistTimeInk,
     persistTimeFont,
     persistTimeSecondsVisible,
     persistTime12Hour,
@@ -744,7 +714,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     drawWallpaperPanelState,
     getWallpaperStyleSliderValue
   } = WALLPAPER_PANEL_STATE.createPanelState({
-    faviconStore,
     effectPrefsStore,
     panelView,
     overlay,
@@ -752,7 +721,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     library,
     panelUi,
     t,
-    getNewtabFaviconUrl,
     getSearchWidthSnapPoints,
     getSearchWidthPercent,
     getShortcutColumnsTickValues,
@@ -806,7 +774,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperLocalPath,
     getGlassStyle,
     getGlassAdaptive,
-    buildNewtabFaviconState,
     animateWallpaperPanelResize,
     document,
     extensionRoutes,
@@ -843,11 +810,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     setGlassStyle,
     setGlassAdaptive,
     persistTopContentMode,
-    persistTimeFontWeight,
     persistTimeFontSizeFromSlider,
-    persistTimeOpacityFromSlider,
     persistLiquidGlassTintFromSlider,
-    persistTimeInk,
     persistTimeFont,
     persistTimeSecondsVisible,
     persistTime12Hour,
@@ -868,7 +832,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     deleteCustomWallpaper,
     importCustomWallpaperFile,
     showLocalWallpaperLimitToast,
-    persistNewtabFavicon,
     options,
     document,
     t,
@@ -933,14 +896,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
         void settings.set(newtabWallpaperEffect, storedPrefs);
       }
     });
-    settings.subscribe(newtabFavicon, () => {
-      const raw = settings.getStored(newtabFavicon);
-      const nextId = normalizeNewtabFaviconId(raw);
-      applyNewtabFavicon(nextId);
-      if (raw !== nextId) {
-        writeSetting(newtabFavicon, nextId);
-      }
-    });
   }
   followStoredWallpaper();
 
@@ -985,7 +940,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     bootstrapInitialWallpaperEffect,
     waitForInitialWallpaperEffectVisual,
     waitForInitialWallpaperTone,
-    bootstrapInitialNewtabFavicon,
     handleThemeModeChange,
     scheduleAdaptiveToneUpdate: scheduleWallpaperAdaptiveToneUpdate
   };

@@ -4,13 +4,12 @@ import type { BookmarkPager } from '../../bookmarks/bookmark-pager';
 import type { PageLayout } from '../../page-layout';
 import type { SectionLoaders } from './section-loaders';
 import type { SettingsStore } from '../../../platform/settings-store';
-import { newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
-import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible } from '../../../domain/settings/bookmarks';
+import { newtabSearchWidth } from '../../../domain/settings/newtab-page';
+import { bookmarkColumns, bookmarkCount } from '../../../domain/settings/bookmarks';
 import type { SettingPreview } from '../../setting-preview';
 import type { BookmarksShown } from '../../bookmarks/bookmarks-shown';
-import type { BookmarkSectionParts } from '../../bookmarks/bookmark-section-parts';
 
-const SECTION_SETTINGS = [bookmarkCount, bookmarkColumns, bookmarkFolderIconsVisible];
+const SECTION_SETTINGS = [bookmarkCount, bookmarkColumns];
 
 interface StartupPreferencesDeps extends
   Pick<PageLayout,
@@ -23,12 +22,10 @@ interface StartupPreferencesDeps extends
   markBookmarkDataDirty: SectionLoaders['markBookmarkDataDirty'];
   loadBookmarks: SectionLoaders['loadBookmarks'];
   bookmarksShown: Pick<BookmarksShown, 'loadedOnce' | 'showPage'>;
-  bookmarkParts: Pick<BookmarkSectionParts, 'view'>;
 }
 
 function createStartupPreferences(deps: StartupPreferencesDeps) {
   const {
-    bookmarkParts,
     bookmarksShown,
     settings,
     preview,
@@ -54,24 +51,20 @@ function createStartupPreferences(deps: StartupPreferencesDeps) {
     updateBookmarkGridHeightLock();
     updateBookmarkSectionPosition();
   }
-  settings.subscribe(newtabWidthMode, () => applyWidthMode(false));
-  void settings.include([newtabWidthMode, newtabSearchWidth]).then(() => applyWidthMode(true));
+  settings.subscribe(newtabSearchWidth, () => applyWidthMode(false));
+  void settings.include(newtabSearchWidth).then(() => applyWidthMode(true));
 
   let shown = readSectionPreferences();
   function readSectionPreferences() {
     return {
       bookmarkCount: preview.get(bookmarkCount),
-      bookmarkColumns: preview.get(bookmarkColumns),
-      bookmarkFolderIconsVisible: preview.get(bookmarkFolderIconsVisible)
+      bookmarkColumns: preview.get(bookmarkColumns)
     };
   }
   function applySectionPreferences(first: boolean): void {
     const previous = shown;
     const next = readSectionPreferences();
     shown = next;
-    if (next.bookmarkFolderIconsVisible !== previous.bookmarkFolderIconsVisible && bookmarkParts.view) {
-      bookmarkParts.view.setFolderIconsVisible(next.bookmarkFolderIconsVisible);
-    }
     if (next.bookmarkCount !== previous.bookmarkCount || (first && !bookmarksShown.loadedOnce)) {
       if (!first) {
         bookmarksShown.showPage(0);

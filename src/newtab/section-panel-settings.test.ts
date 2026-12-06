@@ -10,7 +10,6 @@ function setUp() {
     viewMode: 'folder',
     bookmarkCount: 8,
     bookmarkColumns: 6,
-    folderIconsVisible: true,
     topbarLayout: 'docked',
     surfaceMode: 'adaptive'
   };
@@ -34,8 +33,6 @@ function setUp() {
     setBookmarkCount: (value, options) => { calls.push(['bookmarkCount', value, options.persist]); page.bookmarkCount = value; },
     getBookmarkColumns: () => page.bookmarkColumns,
     setBookmarkColumns: (value, options) => { calls.push(['bookmarkColumns', value, options.persist]); page.bookmarkColumns = value; },
-    getBookmarkFolderIconsVisible: () => page.folderIconsVisible,
-    setBookmarkFolderIconsVisible: (value, options) => { calls.push(['folderIcons', value, options.persist]); page.folderIconsVisible = value; },
     getBookmarkTopbarLayout: () => page.topbarLayout,
     setBookmarkTopbarLayout: (layout) => { calls.push(['layout', layout]); page.topbarLayout = layout; },
     getBookmarkTopbarSurfaceMode: () => page.surfaceMode,
@@ -73,7 +70,6 @@ describe('New Tab section panel settings', () => {
 
     expect([bookmark.title, bookmark.enabled, bookmark.expanded]).toEqual(['Bookmarks', true, false]);
     expect([bookmark.rows.value, bookmark.rows.label, bookmark.columns.value]).toEqual([2, 'Bookmark rows', 6]);
-    expect(bookmark.folderIcons.checked).toBe(true);
     expect(bookmark.topbarMode).toBe(false);
     expect(bookmark.viewModeSelect.value).toBe('folder');
     expect(bookmark.viewModeSelect.options.map((option) => option.value)).toEqual(['folder', 'list', 'top']);
@@ -102,8 +98,6 @@ describe('New Tab section panel settings', () => {
     model().actions.setBookmarkColumns(8, drag);
     model().actions.setBookmarkColumns(8, settled);
     expect(calls.slice(-2)).toEqual([['bookmarkColumns', 8, false], ['bookmarkColumns', 8, true]]);
-    model().actions.setBookmarkFolderIconsVisible(false);
-    expect(calls.pop()).toEqual(['folderIcons', false, true]);
   });
 
   it('hides the bookmarks by saving zero rows and brings back the last row count', () => {

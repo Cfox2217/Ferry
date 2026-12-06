@@ -165,13 +165,12 @@ function getTabRenderIdentity(tab: OpenTabSuggestion): string {
 }
 
 // The suggestion rows, with the group captions of help center results.
-function SuggestionRows({ runtime, payload, suggestions, renderKeys, refs, simpleMode, getFingerprint }: {
+function SuggestionRows({ runtime, payload, suggestions, renderKeys, refs, getFingerprint }: {
   runtime: SuggestionsRuntime;
   payload: SuggestionsRenderPayload;
   suggestions: Suggestion[];
   renderKeys: string[];
   refs: SuggestionValueRef[];
-  simpleMode: boolean;
   getFingerprint(suggestion: Suggestion): string;
 }) {
   const primaryHighlightIndex = Number.isInteger(payload.primaryHighlightIndex) ? Number(payload.primaryHighlightIndex) : -1;
@@ -188,7 +187,6 @@ function SuggestionRows({ runtime, payload, suggestions, renderKeys, refs, simpl
           primaryHighlightReason={payload.primaryHighlightReason || 'none'}
           onlyKeywordSuggestions={Boolean(payload.onlyKeywordSuggestions)}
           last={index === suggestions.length - 1}
-          simpleMode={simpleMode}
         />
       </Fragment>
     );
@@ -201,7 +199,6 @@ type PresentationFingerprint = NonNullable<NormalizedOptions['actionModel']['get
 class SuggestionsView implements SuggestionsViewController {
   private destroyed = false;
   private lastRenderWasSuggestions = false;
-  private lastSimpleModeEnabled: boolean;
   private suggestionValueRefs = new Map<string, SuggestionValueRef>();
   private readonly options: NormalizedOptions;
   private readonly runtime: SuggestionsRuntime;
@@ -217,7 +214,6 @@ class SuggestionsView implements SuggestionsViewController {
     this.getPresentationFingerprint = getPresentationFingerprint;
     const queryStore = createQueryStore();
     options.container.setAttribute('data-react-island', 'suggestions');
-    this.lastSimpleModeEnabled = options.isSimpleModeEnabled();
     this.tabBatches = new IdleBatches(options.document.defaultView);
     this.runtime = {
       options,
@@ -253,11 +249,10 @@ class SuggestionsView implements SuggestionsViewController {
     this.tabBatches.cancel();
     const suggestions = Array.isArray(payload.suggestions) ? payload.suggestions : [];
     const query = payload.query || '';
-    const simpleMode = options.isSimpleModeEnabled();
     const renderKeys = getStableRenderKeys(suggestions, this.getStructureIdentity);
     const nextValueRefs = updateSuggestionValueRefs(this.suggestionValueRefs, renderKeys, suggestions);
     this.suggestionValueRefs = nextValueRefs.byKey;
-    if (payload.updateKind === 'highlight' && this.lastRenderWasSuggestions && simpleMode === this.lastSimpleModeEnabled) {
+    if (payload.updateKind === 'highlight' && this.lastRenderWasSuggestions) {
       flushSync(() => runtime.queryStore.set(query));
       syncLatestSuggestionMetadata(options, suggestions);
       return;
@@ -282,14 +277,12 @@ class SuggestionsView implements SuggestionsViewController {
         refs={nextValueRefs.refs}
         renderKeys={renderKeys}
         runtime={runtime}
-        simpleMode={simpleMode}
         suggestions={suggestions}
       />
     ));
     syncItems(options);
     syncLatestSuggestionMetadata(options, suggestions);
     this.lastRenderWasSuggestions = true;
-    this.lastSimpleModeEnabled = simpleMode;
   }
 
   // Draws the open tabs: the first batch now, the rest in idle time.
@@ -301,15 +294,13 @@ class SuggestionsView implements SuggestionsViewController {
     this.tabBatches.cancel();
     this.suggestionValueRefs.clear();
     const tabs = Array.isArray(tabList) ? tabList.slice(0, Math.max(1, options.openTabSuggestionLimit)) : [];
-    const simpleMode = options.isSimpleModeEnabled();
     const renderKeys = getStableRenderKeys(tabs, getTabRenderIdentity);
     const hasWindow = Boolean(options.document.defaultView);
     let renderedCount = hasWindow ? Math.min(tabs.length, Math.max(1, options.getOpenTabInitialRenderLimit())) : tabs.length;
     options.selection.select(-1);
     this.preloadTabIcons(tabs.slice(0, renderedCount));
-    this.commitTabRows(tabs, renderKeys, renderedCount, simpleMode);
+    this.commitTabRows(tabs, renderKeys, renderedCount);
     this.lastRenderWasSuggestions = false;
-    this.lastSimpleModeEnabled = simpleMode;
     options.setSuggestionsVisible(tabs.length > 0);
     if (renderedCount >= tabs.length) {
       return;
@@ -321,7 +312,7 @@ class SuggestionsView implements SuggestionsViewController {
       const nextCount = Math.min(tabs.length, renderedCount + Math.max(1, options.getOpenTabRenderBatchSize()));
       this.preloadTabIcons(tabs.slice(renderedCount, nextCount));
       renderedCount = nextCount;
-      this.commitTabRows(tabs, renderKeys, renderedCount, simpleMode);
+      this.commitTabRows(tabs, renderKeys, renderedCount);
       return renderedCount < tabs.length;
     });
   }
@@ -386,7 +377,7 @@ class SuggestionsView implements SuggestionsViewController {
     });
   }
 
-  private commitTabRows(tabs: OpenTabSuggestion[], renderKeys: string[], count: number, simpleMode: boolean): void {
+  private commitTabRows(tabs: OpenTabSuggestion[], renderKeys: string[], count: number): void {
     this.options.portals.show(this.options.container, (
       tabs.slice(0, count).map((tab, index) => (
         <OpenTabRow
@@ -395,7 +386,6 @@ class SuggestionsView implements SuggestionsViewController {
           tab={tab}
           index={index}
           last={index === count - 1 && count === tabs.length}
-          simpleMode={simpleMode}
         />
       ))
     ));

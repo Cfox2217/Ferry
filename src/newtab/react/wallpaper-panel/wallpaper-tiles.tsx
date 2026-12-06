@@ -1,12 +1,10 @@
-// Wallpaper and favicon tiles: built-in and custom wallpapers.
+// Wallpaper tiles: built-in and custom wallpapers.
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
 import type {
   TileState,
-  FaviconItem,
   WallpaperPanelActions
 } from './panel-model';
 import { RemixIcon } from '../../../shared/react/remix-icon';
-import { SvgTree } from '../../../shared/react/svg-tree';
 import { isWallpaperDeleteTarget } from '../../dom/event-targets';
 
 export function WallpaperTile({
@@ -40,53 +38,6 @@ export function WallpaperTile({
           loading="lazy"
           src={tile.thumbnailUrl}
         />
-      </span>
-      <span
-        className="x-nt-wallpaper-check"
-      >
-        <RemixIcon name="ri-check-line" size={16} />
-      </span>
-    </button>
-  );
-}
-
-export function FaviconTile({
-  item,
-  label,
-  onSelect,
-  selected
-}: {
-  item: FaviconItem;
-  label: string;
-  onSelect(): void;
-  selected: boolean;
-}) {
-  return (
-    <button
-      aria-label={label || undefined}
-      aria-pressed={selected ? 'true' : 'false'}
-      className="x-nt-wallpaper-tile x-nt-favicon-option"
-      data-newtab-favicon-id={item.id}
-      data-selected={selected ? 'true' : 'false'}
-      onClick={onSelect}
-      type="button"
-    >
-      <span className="x-nt-wallpaper-thumb x-nt-favicon-thumb">
-        {item.inlineSvg ? (
-          <span
-            aria-hidden="true"
-            className="x-nt-favicon-image x-nt-favicon-svg-preview"
-          >
-            <SvgTree node={item.inlineSvg} />
-          </span>
-        ) : (
-          <img
-            alt=""
-            className="x-nt-favicon-image"
-            draggable={false}
-            src={item.previewUrl}
-          />
-        )}
       </span>
       <span
         className="x-nt-wallpaper-check"

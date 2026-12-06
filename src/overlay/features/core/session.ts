@@ -15,7 +15,7 @@ import { OverlayThemeMode } from '../../panel/overlay-theme-mode';
 import * as PANEL_TAB_MATCHING from '../../panel/tab-matching';
 import * as OVERLAY_CONTEXT from '../../overlay-context';
 import type { OverlaySizePreset } from '../../dom/lifecycle';
-import { overlaySizeMode, overlayWidth } from '../../../domain/settings/overlay-panel';
+import { overlaySizeMode } from '../../../domain/settings/overlay-panel';
 import type { OverlayContext } from '../../app/context';
 
 function createSessionPart(ctx: OverlayContext) {
@@ -27,12 +27,9 @@ function createSessionPart(ctx: OverlayContext) {
   const overlayToast = new OverlayToast();
   const lastRender = new LastRender();
   const overlayThemeChoice = new OverlayThemeMode();
-  // A custom width replaces the size's own; the size keeps its height cap
-  // and content scale.
+  // The size preset's own width, height cap and content scale.
   function getOverlaySizePreset(mode: unknown): OverlaySizePreset {
-    const preset = SETTINGS.getOverlaySizePreset(mode);
-    const customWidth = SETTINGS.overlayWidth.parse(settings.get(overlayWidth));
-    return customWidth ? { ...preset, width: customWidth } : preset;
+    return SETTINGS.getOverlaySizePreset(mode);
   }
 
   const {

@@ -1,14 +1,10 @@
 // The New Tab clock: what the top of the page shows, and the clock's face,
-// weight, size, opacity, ink, seconds and 12-hour time.
+// size, seconds and 12-hour time.
 import { defineSetting } from './define';
-import { custom, flag, integer, oneOf } from './schema';
+import { custom, flag, integer } from './schema';
 
 // What the top of the New Tab shows.
 type NewtabTopContentMode = 'brand' | 'time' | 'off';
-
-// The clock's ink: 'auto' follows the wallpaper or theme behind it; 'light'
-// and 'dark' hold it there.
-type NewtabTimeInk = 'auto' | 'light' | 'dark';
 
 interface NewtabTimeFont {
   id: string;
@@ -30,28 +26,19 @@ interface NewtabTimeFont {
 const NEWTAB_TOP_CONTENT_BRAND: NewtabTopContentMode = 'brand';
 const NEWTAB_TOP_CONTENT_TIME: NewtabTopContentMode = 'time';
 const NEWTAB_TOP_CONTENT_OFF: NewtabTopContentMode = 'off';
-const NEWTAB_TIME_FONT_WEIGHT_MIN = 300;
-const NEWTAB_TIME_FONT_WEIGHT_MAX = 800;
-const NEWTAB_TIME_FONT_WEIGHT_DEFAULT = 320;
 // The clock's size at full window width, in px; narrower windows scale it
 // down in proportion.
 const NEWTAB_TIME_FONT_SIZE_MIN = 32;
 const NEWTAB_TIME_FONT_SIZE_MAX = 96;
 const NEWTAB_TIME_FONT_SIZE_DEFAULT = 54;
-// The clock's opacity, in percent.
-const NEWTAB_TIME_OPACITY_MIN = 20;
-const NEWTAB_TIME_OPACITY_MAX = 100;
-const NEWTAB_TIME_OPACITY_DEFAULT = 100;
-const NEWTAB_TIME_INKS: readonly NewtabTimeInk[] = Object.freeze(['auto', 'light', 'dark']);
-const NEWTAB_TIME_INK_DEFAULT: NewtabTimeInk = 'auto';
 const NEWTAB_TIME_FONT_DEFAULT = 'open-sans';
-// The stored weight stays within 300-800; each face clamps it to the range
-// it draws well. The "Lumno Clock" faces are digit-only subsets declared in
-// assets/fonts/clock/clock-fonts.css (scripts/build/subset-clock-fonts.py), so
-// their weight ranges must match the ones built there. tracking is the
-// letter spacing in em at the face's lightest and heaviest weight: light
-// strokes leave room to set digits tighter, heavy ones need air. null keeps
-// Open Sans's stepped weight-based tracking.
+// Each face draws at its own default weight. The "Lumno Clock" faces are
+// digit-only subsets declared in assets/fonts/clock/clock-fonts.css
+// (scripts/build/subset-clock-fonts.py), so their weight ranges must match
+// the ones built there. tracking is the letter spacing in em at the face's
+// lightest and heaviest weight: light strokes leave room to set digits
+// tighter, heavy ones need air. null keeps Open Sans's stepped weight-based
+// tracking.
 const OPEN_SANS_TIME_FONT: NewtabTimeFont = Object.freeze({
   id: NEWTAB_TIME_FONT_DEFAULT,
   label: 'Open Sans',
@@ -146,14 +133,6 @@ const newtabTopContentMode = defineSetting({
   })
 });
 
-// A stored null reads as 0 and so as the lightest weight, as it always has.
-const newtabTimeFontWeight = defineSetting({
-  key: '_x_extension_newtab_time_font_weight_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: integer({ min: NEWTAB_TIME_FONT_WEIGHT_MIN, max: NEWTAB_TIME_FONT_WEIGHT_MAX, fallback: NEWTAB_TIME_FONT_WEIGHT_DEFAULT })
-});
-
 const newtabTimeFontSize = defineSetting({
   key: '_x_extension_newtab_time_font_size_2026_unique_',
   area: 'preferences',
@@ -164,25 +143,6 @@ const newtabTimeFontSize = defineSetting({
     fallback: NEWTAB_TIME_FONT_SIZE_DEFAULT,
     blankIsMissing: true
   })
-});
-
-const newtabTimeOpacity = defineSetting({
-  key: '_x_extension_newtab_time_opacity_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: integer({
-    min: NEWTAB_TIME_OPACITY_MIN,
-    max: NEWTAB_TIME_OPACITY_MAX,
-    fallback: NEWTAB_TIME_OPACITY_DEFAULT,
-    blankIsMissing: true
-  })
-});
-
-const newtabTimeInk = defineSetting({
-  key: '_x_extension_newtab_time_ink_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: oneOf(NEWTAB_TIME_INKS, NEWTAB_TIME_INK_DEFAULT)
 });
 
 function getNewtabTimeFont(value: unknown): NewtabTimeFont {
@@ -211,17 +171,11 @@ const newtabTime12Hour = defineSetting({
   schema: flag(false)
 });
 
-// The weight a face actually draws with: the stored weight, held to the
-// range that face supports.
-// The ink a fixed clock color draws in, or '' when the clock follows the
-// wallpaper or the theme (or no clock shows).
-function getFixedTimeInk(mode: NewtabTopContentMode, ink: NewtabTimeInk): Exclude<NewtabTimeInk, 'auto'> | '' {
-  return mode === 'time' && ink !== 'auto' ? ink : '';
-}
-
-function resolveNewtabTimeFontWeight(fontId: unknown, weight: unknown): number {
+// The weight a face draws with: its own default weight, held to the range
+// that face supports.
+function getNewtabTimeFontWeight(fontId: unknown): number {
   const font = getNewtabTimeFont(fontId);
-  return Math.min(font.maxWeight, Math.max(font.minWeight, newtabTimeFontWeight.parse(weight)));
+  return Math.min(font.maxWeight, Math.max(font.minWeight, font.defaultWeight));
 }
 
 // Letter spacing in em for a face at a weight, or null for Open Sans's own
@@ -231,7 +185,10 @@ function getNewtabTimeFontTracking(fontId: unknown, weight: unknown): number | n
   if (!font.tracking) {
     return null;
   }
-  const resolvedWeight = resolveNewtabTimeFontWeight(font.id, weight);
+  const number = Number(weight);
+  const resolvedWeight = Number.isFinite(number)
+    ? Math.min(font.maxWeight, Math.max(font.minWeight, number))
+    : getNewtabTimeFontWeight(font.id);
   const span = font.maxWeight - font.minWeight;
   const amount = span > 0 ? (resolvedWeight - font.minWeight) / span : 0;
   const [light, heavy] = font.tracking;
@@ -242,10 +199,7 @@ function getNewtabTimeFontTracking(fontId: unknown, weight: unknown): number | n
 const NEWTAB_TOP_CONTENT_SETTINGS = [
   newtabTopContentMode,
   newtabTimeFont,
-  newtabTimeFontWeight,
   newtabTimeFontSize,
-  newtabTimeOpacity,
-  newtabTimeInk,
   newtabTimeSecondsVisible,
   newtabTime12Hour
 ];
@@ -257,28 +211,16 @@ export {
   NEWTAB_TIME_FONT_SIZE_DEFAULT,
   NEWTAB_TIME_FONT_SIZE_MAX,
   NEWTAB_TIME_FONT_SIZE_MIN,
-  NEWTAB_TIME_FONT_WEIGHT_DEFAULT,
-  NEWTAB_TIME_FONT_WEIGHT_MAX,
-  NEWTAB_TIME_FONT_WEIGHT_MIN,
-  NEWTAB_TIME_INKS,
-  NEWTAB_TIME_INK_DEFAULT,
-  NEWTAB_TIME_OPACITY_DEFAULT,
-  NEWTAB_TIME_OPACITY_MAX,
-  NEWTAB_TIME_OPACITY_MIN,
   NEWTAB_TOP_CONTENT_BRAND,
   NEWTAB_TOP_CONTENT_OFF,
   NEWTAB_TOP_CONTENT_TIME,
-  getFixedTimeInk,
   getNewtabTimeFont,
   getNewtabTimeFontTracking,
+  getNewtabTimeFontWeight,
   newtabTime12Hour,
   newtabTimeFont,
   newtabTimeFontSize,
-  newtabTimeFontWeight,
-  newtabTimeInk,
-  newtabTimeOpacity,
   newtabTimeSecondsVisible,
-  newtabTopContentMode,
-  resolveNewtabTimeFontWeight
+  newtabTopContentMode
 };
-export type { NewtabTimeFont, NewtabTimeInk, NewtabTopContentMode };
+export type { NewtabTimeFont, NewtabTopContentMode };

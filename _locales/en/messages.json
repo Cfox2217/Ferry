@@ -59,12 +59,6 @@
   "newtab_appearance_settings_title": {
     "message": "Appearance settings"
   },
-  "newtab_help_footer_prompt": {
-    "message": "Not sure what an option does?"
-  },
-  "newtab_help_footer_action": {
-    "message": "Visit the Help Center"
-  },
   "newtab_more_settings": {
     "message": "More settings"
   },
@@ -317,12 +311,6 @@
   "settings_language_no_results": {
     "message": "No matching languages"
   },
-  "settings_version_label": {
-    "message": "Version"
-  },
-  "settings_version_tooltip": {
-    "message": "View changelog"
-  },
   "language_system": {
     "message": "Follow browser language"
   },
@@ -398,14 +386,8 @@
   "newtab_recent_rows_title": {
     "message": "Site card rows"
   },
-  "settings_newtab_width_title": {
-    "message": "New Tab Page Content Width"
-  },
   "settings_bookmarks_title": {
     "message": "Bookmark rows"
-  },
-  "settings_bookmark_folder_icons_visible_title": {
-    "message": "Show Icons Inside Bookmark Folders"
   },
   "settings_document_pip_title": {
     "message": "Web Clip"
@@ -424,18 +406,6 @@
   },
   "settings_update_notice_desc": {
     "message": "Show what's new after Lumno updates to a new version"
-  },
-  "settings_motion_effects_title": {
-    "message": "Motion effects"
-  },
-  "settings_motion_effects_desc": {
-    "message": "Turn this off if performance stutters or you prefer a snappier opening experience"
-  },
-  "settings_simple_mode_title": {
-    "message": "Minimal mode"
-  },
-  "settings_simple_mode_desc": {
-    "message": "Remove more decorative elements for a cleaner search box"
   },
   "settings_auto_pip_title": {
     "message": "Auto Picture-in-Picture"
@@ -635,20 +605,8 @@
   "bookmark_columns_8": {
     "message": "8 per row"
   },
-  "newtab_width_standard": {
-    "message": "Standard"
-  },
-  "newtab_width_wide": {
-    "message": "Wide (Recommended)"
-  },
   "settings_overlay_size_title": {
     "message": "Size"
-  },
-  "settings_overlay_width_title": {
-    "message": "Width"
-  },
-  "settings_overlay_width_reset": {
-    "message": "Match the size setting"
   },
   "overlay_size_compact": {
     "message": "Compact"
@@ -658,15 +616,6 @@
   },
   "overlay_size_large": {
     "message": "Large"
-  },
-  "settings_overlay_enter_animation_title": {
-    "message": "Opening animation"
-  },
-  "overlay_enter_animation_elastic": {
-    "message": "Spring"
-  },
-  "overlay_enter_animation_fade": {
-    "message": "Fade"
   },
   "settings_overlay_font_title": {
     "message": "Local font"
@@ -707,12 +656,6 @@
   "settings_overlay_font_unsupported_tooltip": {
     "message": "Firefox does not let extensions list installed fonts, so the overlay uses its default font here"
   },
-  "settings_overlay_page_theme_adaptation_title": {
-    "message": "Adapt theme colors to each webpage"
-  },
-  "settings_overlay_page_theme_adaptation_tooltip": {
-    "message": "Shown only when Theme mode is set to Follow system. When turned off, light/dark mode will no longer adapt to the webpage theme color."
-  },
   "recent_mode_latest": {
     "message": "Show Recent"
   },
@@ -752,35 +695,11 @@
   "newtab_time_font_title": {
     "message": "Time font"
   },
-  "newtab_time_font_weight_title": {
-    "message": "Time font weight"
-  },
-  "newtab_time_font_weight_reset": {
-    "message": "Reset time font weight"
-  },
   "newtab_time_font_size_title": {
     "message": "Time size"
   },
   "newtab_time_font_size_reset": {
     "message": "Reset time size"
-  },
-  "newtab_time_opacity_title": {
-    "message": "Time opacity"
-  },
-  "newtab_time_opacity_reset": {
-    "message": "Reset time opacity"
-  },
-  "newtab_time_ink_title": {
-    "message": "Time color"
-  },
-  "newtab_time_ink_auto": {
-    "message": "Auto"
-  },
-  "newtab_time_ink_light": {
-    "message": "Light"
-  },
-  "newtab_time_ink_dark": {
-    "message": "Dark"
   },
   "newtab_time_show_seconds_title": {
     "message": "Show seconds"
@@ -788,14 +707,8 @@
   "newtab_time_12_hour_title": {
     "message": "12-hour clock"
   },
-  "settings_newtab_page_buttons_title": {
-    "message": "Page buttons"
-  },
   "settings_newtab_feedback_button_visible_title": {
     "message": "Show feedback button"
-  },
-  "settings_newtab_appearance_button_visible_title": {
-    "message": "Show Appearance button"
   },
   "settings_newtab_shortcuts_title": {
     "message": "Shortcuts"
@@ -880,21 +793,6 @@
   },
   "newtab_logo_title": {
     "message": "Brand mark"
-  },
-  "newtab_favicon_title": {
-    "message": "New Tab favicon"
-  },
-  "newtab_favicon_name_default": {
-    "message": "Default"
-  },
-  "newtab_favicon_name_alternate": {
-    "message": "Alternate"
-  },
-  "newtab_favicon_select_label": {
-    "message": "Select {name} favicon"
-  },
-  "newtab_favicon_save_error": {
-    "message": "Failed to save favicon"
   },
   "newtab_wallpaper_source_title": {
     "message": "Source"

@@ -1,10 +1,8 @@
-// The New Tab's page-wide settings: width, search box, theme, glass
-// material, buttons, zen mode and where clicks open.
+// The New Tab's page-wide settings: search box, theme, glass material and
+// where clicks open.
 import { defineSetting } from './define';
 import { custom, flag, integer, isRecord, oneOf } from './schema';
 import { themeMode } from './appearance';
-
-type NewtabWidthMode = 'standard' | 'wide';
 
 // 'none' keeps the original New Tab surfaces; the others swap in a glass material.
 type NewtabGlassStyle = 'none' | 'frosted' | 'liquid';
@@ -59,14 +57,7 @@ function normalizeNewtabSearchWidth(value: unknown, options?: SearchWidthOptions
   return Math.min(max, Math.max(min, Math.round(number)));
 }
 
-const newtabWidthMode = defineSetting({
-  key: '_x_extension_newtab_width_mode_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): NewtabWidthMode => (value === 'standard' ? 'standard' : 'wide'))
-});
-
-// A custom search box width, or null for the width mode's own.
+// A custom search box width, or null for the standard width.
 const newtabSearchWidth = defineSetting({
   key: '_x_extension_newtab_search_width_2026_unique_',
   area: 'preferences',
@@ -93,13 +84,6 @@ const newtabThemeScope = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: custom((value): NewtabThemeScope => (value === 'home' ? 'home' : 'global'))
-});
-
-const newtabAppearanceButtonVisible = defineSetting({
-  key: '_x_extension_newtab_appearance_button_visible_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
 });
 
 const newtabGlassStyle = defineSetting({
@@ -168,7 +152,6 @@ export {
   NEWTAB_SEARCH_WIDTH_DEFAULT,
   NEWTAB_SEARCH_WIDTH_MAX,
   NEWTAB_SEARCH_WIDTH_MIN,
-  newtabAppearanceButtonVisible,
   newtabGlassAdaptive,
   newtabGlassStyle,
   newtabInputAutoFocusEnabled,
@@ -178,7 +161,6 @@ export {
   newtabSearchWidth,
   newtabThemeMode,
   newtabThemeScope,
-  newtabWidthMode,
   normalizeNewtabSearchWidth
 };
 export type {
@@ -187,6 +169,5 @@ export type {
   NewtabOpenInNewTabSurface,
   NewtabThemeMode,
   NewtabThemeScope,
-  NewtabWidthMode,
   SearchWidthOptions
 };

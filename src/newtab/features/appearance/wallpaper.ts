@@ -5,7 +5,7 @@ import { createAdaptiveToneTargets } from '../../dom/adaptive-tone-targets';
 import * as NEWTAB_ENTRY_MOTION from '../../entry-motion';
 import * as LumnoNewtabSectionPanelSettings from '../../section-panel-settings';
 import * as NEWTAB_WALLPAPER_PAGE from '../../wallpaper/wallpaper-page';
-import { bookmarkColumns, bookmarkCount, bookmarkFolderIconsVisible, bookmarkViewMode } from '../../../domain/settings';
+import { bookmarkColumns, bookmarkCount, bookmarkViewMode } from '../../../domain/settings';
 import { BOOKMARK_TOPBAR_LAYOUT_ACTION, BOOKMARK_TOPBAR_PICK_COLOR_ACTION, BOOKMARK_TOPBAR_SURFACE_MODE_ACTION } from '../../menu-values';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
@@ -79,7 +79,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
       bookmarkViewMode.key,
       bookmarkCount.key,
       bookmarkColumns.key,
-      bookmarkFolderIconsVisible.key,
       ...bookmarkTopbarStorageKeys
     ],
     getBookmarkViewMode: () => settings.get(bookmarkViewMode),
@@ -91,10 +90,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     getBookmarkColumns: () => preview.get(bookmarkColumns),
     setBookmarkColumns: (value, options) => {
       preview.set(bookmarkColumns, value, options);
-    },
-    getBookmarkFolderIconsVisible: () => preview.get(bookmarkFolderIconsVisible),
-    setBookmarkFolderIconsVisible: (value, options) => {
-      preview.set(bookmarkFolderIconsVisible, value, options);
     },
     // The bar's shape and background go through the same actions as its own menu.
     getBookmarkTopbarLayout: () => getBookmarkTopbarLayout(),
@@ -167,10 +162,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
   }).then(() => {
     markInitialWallpaperVisualReady();
   });
-  const initialAppearanceReadyTask = Promise.all([
-    initialWallpaperVisualReadyTask,
-    wallpaperRuntime.bootstrapInitialNewtabFavicon()
-  ]).catch((error) => {
+  const initialAppearanceReadyTask = initialWallpaperVisualReadyTask.catch((error) => {
     console.warn('[Lumno] Initial new tab appearance setup failed.', error);
   });
 

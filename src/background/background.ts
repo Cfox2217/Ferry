@@ -175,7 +175,7 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'closeOtherTabsForOverlay',
   'getShowSearchShortcut', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions',
-  'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab', 'getFaviconData'
+  'getLocaleMessages', 'openOptionsPage', 'createTab', 'openNewTab', 'getFaviconData'
 ]);
 
 const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPolicy({

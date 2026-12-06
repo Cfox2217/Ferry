@@ -10,10 +10,10 @@ import type { ShortcutData } from './shortcuts/shortcut-data';
 import type { SettingsStore } from '../platform/settings-store';
 import { newtabShortcutAddVisible, newtabShortcutColumns, newtabShortcutGap, newtabShortcutSize, newtabShortcutsVisible } from '../domain/settings/newtab-shortcuts';
 import type { SettingPreview } from './setting-preview';
-import { newtabSearchWidth, newtabWidthMode } from '../domain/settings/newtab-page';
+import { newtabSearchWidth } from '../domain/settings/newtab-page';
 import { bookmarkColumns, bookmarkCount } from '../domain/settings/bookmarks';
 import * as NEWTAB_LAYOUT from './dom/layout';
-import { NEWTAB_MOBILE_FLOW_BREAKPOINT_PX, NEWTAB_WIDTH_MODE_CONFIGS } from './newtab-config';
+import { NEWTAB_CONTENT_WIDTH_CONFIG, NEWTAB_MOBILE_FLOW_BREAKPOINT_PX } from './newtab-config';
 import { DEFAULT_MAX_SHORTCUTS } from '../domain/shortcuts/constants';
 import { SEARCH_WIDTH_CONFIG } from './dom/layout';
 import type { ViewportActivity } from './viewport-activity';
@@ -107,7 +107,7 @@ function createPageLayout(deps: PageLayoutDeps) {
   }
 
   function getNewtabWidthModeBaseConfig(): NewtabWidthModeConfig {
-    return NEWTAB_WIDTH_MODE_CONFIGS[settings.get(newtabWidthMode)] || NEWTAB_WIDTH_MODE_CONFIGS.wide;
+    return NEWTAB_CONTENT_WIDTH_CONFIG;
   }
 
   function getEffectiveNewtabSearchWidth(): number {

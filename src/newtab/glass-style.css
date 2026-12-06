@@ -467,10 +467,6 @@ body[data-glass-style] .x-nt-suggestion-action-button {
 body[data-glass-style] .x-nt-suggestion-item:is([data-row-state="hover"], [data-row-state="active"]) .x-nt-suggestion-action-button {
   color: var(--x-nt-text);
 }
-/* Only where the button is a pill: the full rows draw it as bare text, which a fill would box in. */
-body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"]:not([data-simple-mode="false"]) .x-nt-suggestion-action-button {
-  background: var(--x-nt-glass-chip-strong);
-}
 /* The selected row's search icon, and a favicon fallen back to its glyph, sit on a lifted tile,
    the same in both palettes. */
 body[data-glass-style] .x-nt-suggestion-item .x-nt-suggestion-icon-slot[data-emphasis="true"][data-favicon="false"],

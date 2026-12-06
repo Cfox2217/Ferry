@@ -1,6 +1,5 @@
 import * as SettingsStorage from '../../platform/settings-storage';
-import { motionEffectsEnabled } from '../../domain/settings/appearance';
-import { overlayEnterAnimation, overlayOpenTabsDefaultVisible } from '../../domain/settings/overlay-panel';
+import { overlayOpenTabsDefaultVisible } from '../../domain/settings/overlay-panel';
 import type { OverlaySettings } from '../overlay-settings';
 // The panel's entry motion: when to skip it, the start and reveal
 // transforms, and playing, tracking and cleaning up the enter animation.
@@ -45,28 +44,20 @@ function createEntryMotion(deps: EntryMotionDeps) {
   // reaches its rest point in ~75ms, then a small overshoot settles.
   const OVERLAY_SPRING_EASING = 'linear(0, 0.0617, 0.2047, 0.3798, 0.5541, 0.708, 0.8325, 0.9253, 0.9888, 1.0278, 1.0478, 1.0542, 1.0518, 1.0446, 1.0352, 1.0256, 1.0171, 1.01, 1.0047, 1.0011, 1)';
   const OVERLAY_SPRING_FALLBACK_EASING = 'cubic-bezier(0.18, 1.32, 0.32, 1)';
-  const OVERLAY_ENTER_MOTION: Readonly<Record<'elastic' | 'fade', EnterMotion>> = Object.freeze({
-    elastic: Object.freeze({
-      opacityDurationMs: 80,
-      panelDelayMs: 0,
-      panelDurationMs: 180,
-      panelEasing: OVERLAY_SPRING_EASING,
-      panelFallbackDurationMs: 150,
-      panelFallbackEasing: OVERLAY_SPRING_FALLBACK_EASING
-    }),
-    fade: Object.freeze({
-      opacityDurationMs: 110,
-      panelDelayMs: 0,
-      panelDurationMs: 170,
-      panelEasing: 'cubic-bezier(0.2, 1, 0.36, 1)'
-    })
+  const OVERLAY_ENTER_MOTION: EnterMotion = Object.freeze({
+    opacityDurationMs: 80,
+    panelDelayMs: 0,
+    panelDurationMs: 180,
+    panelEasing: OVERLAY_SPRING_EASING,
+    panelFallbackDurationMs: 150,
+    panelFallbackEasing: OVERLAY_SPRING_FALLBACK_EASING
   });
   const OVERLAY_ELASTIC_ENTRY_SCALE_START = 0.94;
   const OVERLAY_ELASTIC_OPEN_TABS_ENTRY_SCALE_START = 0.96;
   const OVERLAY_ENTER_CLEANUP_BUFFER_MS = 80;
 
   function shouldSkipOverlayEntryMotion(): boolean {
-    return SettingsStorage.shouldSkipEntryMotion(window, settings.get(motionEffectsEnabled));
+    return SettingsStorage.shouldSkipEntryMotion(window);
   }
 
   function shouldSkipOverlayEntryMotionForSlowStartup(): boolean {
@@ -84,16 +75,10 @@ function createEntryMotion(deps: EntryMotionDeps) {
   }
 
   function getOverlayEnterAnimationStartTransform(): string {
-    if (settings.get(overlayEnterAnimation) === 'fade') {
-      return 'translateX(-50%) translateY(16px) scale(var(--x-ov-visible-scale, 1)) scale(0.985)';
-    }
     return `translateX(-50%) translateY(8px) scale(var(--x-ov-visible-scale, 1)) scale(var(--x-lumno-search-entry-scale-start, ${getOverlayElasticEntryScaleStart()}))`;
   }
 
   function getOverlayEnterAnimationDeltaTransform(): string {
-    if (settings.get(overlayEnterAnimation) === 'fade') {
-      return 'translateY(16px) scale(0.985)';
-    }
     return `translateY(8px) scale(${getOverlayElasticEntryScaleStart()})`;
   }
 
@@ -111,10 +96,7 @@ function createEntryMotion(deps: EntryMotionDeps) {
   }
 
   function getOverlayEnterMotion(): EnterMotion {
-    const name = settings.get(overlayEnterAnimation);
-    const motion = name === 'fade' || name === 'elastic'
-      ? OVERLAY_ENTER_MOTION[name]
-      : OVERLAY_ENTER_MOTION.elastic;
+    const motion = OVERLAY_ENTER_MOTION;
     if (motion.panelFallbackEasing && motion.panelFallbackDurationMs !== undefined && !isSpringEasingSupported()) {
       return {
         ...motion,
@@ -211,12 +193,10 @@ function createEntryMotion(deps: EntryMotionDeps) {
     overlayElement.style.setProperty('opacity', '0', 'important');
     overlayElement.style.setProperty('transition', 'none', 'important');
     overlayElement.style.setProperty('will-change', 'transform, opacity', 'important');
-    if (settings.get(overlayEnterAnimation) !== 'fade') {
-      overlayElement.style.setProperty(
-        '--x-lumno-search-entry-scale-start',
-        String(getOverlayElasticEntryScaleStart())
-      );
-    }
+    overlayElement.style.setProperty(
+      '--x-lumno-search-entry-scale-start',
+      String(getOverlayElasticEntryScaleStart())
+    );
     overlayElement.style.setProperty('--x-lumno-search-entry-duration', `${motion.panelDurationMs}ms`);
     overlayElement.style.setProperty('--x-lumno-search-entry-delay', `${motion.panelDelayMs}ms`);
     overlayElement.style.setProperty(

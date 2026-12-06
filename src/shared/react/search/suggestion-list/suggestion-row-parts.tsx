@@ -2,7 +2,6 @@
 // URL line, bookmark path and source tags) and its actions (the modifier
 // action tags, the visit button and the copy and remove buttons).
 import type { MouseEvent as ReactMouseEvent, RefObject } from 'react';
-import { RemixIcon } from '../../remix-icon';
 import { getActionLabel, getModifierAction, getSuggestionUrlLineText } from './action-model';
 import { HighlightedText } from './highlight';
 import { SuggestionUtilityAction } from './utility-action';
@@ -15,7 +14,6 @@ interface RowTextProps {
   options: NormalizedOptions;
   suggestion: Suggestion;
   queryStore: QueryStore;
-  simpleMode: boolean;
   refs: RowRefs;
   // The overlay marks rows whose tab is already open.
   showOpenTabTag: boolean;
@@ -46,13 +44,13 @@ function showsUrlLine(suggestion: Suggestion): boolean {
   return suggestion.type === 'helpArticle' && Boolean(suggestion.detail);
 }
 
-function RowTitle({ options, suggestion, queryStore, simpleMode, refs }: Omit<RowTextProps, 'showOpenTabTag'>) {
+function RowTitle({ options, suggestion, queryStore, refs }: Omit<RowTextProps, 'showOpenTabTag'>) {
   const command = Boolean(suggestion.commandText);
   return (
     <>
       {command && (
         <span ref={refs.command} className={surfaceClass(options, 'x-nt-suggestion-command')}>
-          <HighlightedText options={options} text={suggestion.commandText || ''} queryStore={queryStore} simpleMode={simpleMode} />
+          <HighlightedText options={options} text={suggestion.commandText || ''} queryStore={queryStore} />
         </span>
       )}
       <span
@@ -66,7 +64,6 @@ function RowTitle({ options, suggestion, queryStore, simpleMode, refs }: Omit<Ro
             options={options}
             text={suggestion.title || ''}
             queryStore={queryStore}
-            simpleMode={simpleMode}
             highlight={suggestion.titleHighlight}
           />
         )}
@@ -75,11 +72,11 @@ function RowTitle({ options, suggestion, queryStore, simpleMode, refs }: Omit<Ro
   );
 }
 
-function RowText({ options, suggestion, queryStore, simpleMode, refs, showOpenTabTag }: RowTextProps) {
+function RowText({ options, suggestion, queryStore, refs, showOpenTabTag }: RowTextProps) {
   const reasons = options.isTabRankScoreDebugEnabled() ? readReasons(suggestion) : '';
   return (
     <div className={surfaceClass(options, 'x-nt-suggestion-text')}>
-      <RowTitle options={options} queryStore={queryStore} refs={refs} simpleMode={simpleMode} suggestion={suggestion} />
+      <RowTitle options={options} queryStore={queryStore} refs={refs} suggestion={suggestion} />
       {reasons && <span className={surfaceClass(options, 'x-nt-suggestion-reason')}>{reasons}</span>}
       {showsUrlLine(suggestion) && (
         <span className={surfaceClass(options, 'x-nt-suggestion-url-line')}>
@@ -87,17 +84,16 @@ function RowText({ options, suggestion, queryStore, simpleMode, refs, showOpenTa
             options={options}
             text={getSuggestionUrlLineText(options, suggestion)}
             queryStore={queryStore}
-            simpleMode={simpleMode}
           />
         </span>
       )}
       {suggestion.type === 'bookmark' && suggestion.path && (
         <span className={surfaceClass(options, 'x-nt-suggestion-bookmark-path')}>{String(suggestion.path)}</span>
       )}
-      {suggestion.type === 'bookmark' && !simpleMode && (
+      {suggestion.type === 'bookmark' && (
         <SourceTag label={options.t('search_tag_bookmark', '书签')} options={options} tagRef={refs.bookmarkTag} type="bookmark" />
       )}
-      {!simpleMode && showOpenTabTag && (
+      {showOpenTabTag && (
         <SourceTag label={options.t('search_tag_open_tab', '已打开')} options={options} tagRef={refs.openTabTag} type="open-tab" />
       )}
     </div>
@@ -108,7 +104,6 @@ interface RowActionsProps {
   runtime: SuggestionsRuntime;
   suggestion: Suggestion;
   actionModel: SuggestionActionModelResult;
-  simpleMode: boolean;
   refs: RowRefs;
   modifiers: ModifierState;
   // How the row stands in the selection as last drawn.
@@ -137,8 +132,8 @@ function ActionTags({ runtime, suggestion, actionModel, refs, modifiers }:
   );
 }
 
-function VisitButton({ runtime, suggestion, actionModel, simpleMode, refs, modifiers, activate }:
-  Pick<RowActionsProps, 'runtime' | 'suggestion' | 'actionModel' | 'simpleMode' | 'refs' | 'modifiers' | 'activate'>) {
+function VisitButton({ runtime, suggestion, actionModel, refs, modifiers, activate }:
+  Pick<RowActionsProps, 'runtime' | 'suggestion' | 'actionModel' | 'refs' | 'modifiers' | 'activate'>) {
   const { options } = runtime;
   const label = getActionLabel(runtime, getModifierAction(runtime, actionModel.visitButtonAction, modifiers), suggestion);
   return (
@@ -164,11 +159,6 @@ function VisitButton({ runtime, suggestion, actionModel, simpleMode, refs, modif
       <span className={surfaceClass(options, 'x-nt-suggestion-action-button__label')}>
         {label}
       </span>
-      {simpleMode && (
-        <span className={surfaceClass(options, 'x-nt-suggestion-action-button__icon')}>
-          <RemixIcon name="ri-arrow-right-line" size={12} />
-        </span>
-      )}
     </button>
   );
 }

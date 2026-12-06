@@ -6,7 +6,6 @@ import type { SliderChange } from '../../react/wallpaper-panel/panel-primitives'
 import type { Store } from '../../../shared/state/store';
 import type { SectionSettingsSlot } from '../../react/wallpaper-view';
 import type { WallpaperEffectPrefs } from '../../dom/wallpaper-effects';
-import type { FaviconChooser } from './favicon-chooser';
 import type { PanelMotion } from './panel-motion';
 import type { PanelSettings, SliderConfig } from './panel-settings';
 import type { CrtParameterKey, PanelState } from './panel-state';
@@ -15,7 +14,6 @@ import type { WallpaperOverlay } from './wallpaper-overlay';
 import type { WallpaperSelection } from './wallpaper-selection';
 import type { CustomWallpapers } from './custom-wallpapers';
 import type { SettingsStore } from '../../../platform/settings-store';
-import { newtabTimeFont } from '../../../domain/settings/newtab-time';
 import * as SETTINGS from '../../../domain/settings';
 import { CRT_PARAMETER_PHYSICAL_MAX } from '../wallpaper-options';
 import type { WallpaperPanelUi } from './panel-ui';
@@ -38,14 +36,13 @@ interface PanelActionsDeps extends
     'primeWallpaperImage' | 'loadCustomWallpapers'>,
   Pick<PanelMotion, 'isWallpaperPanelOpen' | 'animateWallpaperAppearanceScopeChange' | 'setWallpaperActiveMode' |
     'setWallpaperActiveTab' | 'syncWallpaperSourceTabToEditMode' | 'setWallpaperPanelOpenState'>,
-  Pick<PanelSettings, 'persistSearchWidthFromSlider' | 'persistTopContentMode' | 'persistTimeFontWeight' |
-    'persistTimeFontSizeFromSlider' | 'persistTimeOpacityFromSlider' | 'persistLiquidGlassTintFromSlider' |
-    'persistTimeInk' | 'persistTimeFont' |
+  Pick<PanelSettings, 'persistSearchWidthFromSlider' | 'persistTopContentMode' |
+    'persistTimeFontSizeFromSlider' | 'persistLiquidGlassTintFromSlider' |
+    'persistTimeFont' |
     'persistTimeSecondsVisible' | 'persistTime12Hour' | 'persistShortcutColumnsFromSlider' |
     'persistShortcutSizeFromSlider' | 'persistShortcutGapFromSlider' | 'getShortcutLayoutDefault'>,
   Pick<CustomWallpapers, 'deleteCustomWallpaper' | 'importCustomWallpaperFile' |
-    'showLocalWallpaperLimitToast'>,
-  Pick<FaviconChooser, 'persistNewtabFavicon'> {
+    'showLocalWallpaperLimitToast'> {
   settings: Pick<SettingsStore, 'get'>;
   getCrtParameterPercent(key: CrtParameterKey, value: unknown): number;
   getCrtParameterPhysicalValue(key: CrtParameterKey, percent: unknown): number;
@@ -86,7 +83,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     overlay,
     choice,
     panelUi,
-    settings,
     getWallpaperEffectPrefsForEditMode,
     getCrtParameterPercent,
     getWallpaperStyleSliderValue,
@@ -105,11 +101,8 @@ function createPanelActions(deps: PanelActionsDeps) {
     setGlassStyle,
     setGlassAdaptive,
     persistTopContentMode,
-    persistTimeFontWeight,
     persistTimeFontSizeFromSlider,
-    persistTimeOpacityFromSlider,
     persistLiquidGlassTintFromSlider,
-    persistTimeInk,
     persistTimeFont,
     persistTimeSecondsVisible,
     persistTime12Hour,
@@ -131,7 +124,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     deleteCustomWallpaper,
     importCustomWallpaperFile,
     showLocalWallpaperLimitToast,
-    persistNewtabFavicon,
     options,
     document,
     syncWallpaperSourceTabToEditMode,
@@ -190,13 +182,8 @@ function createPanelActions(deps: PanelActionsDeps) {
       resetLiquidGlassTint: (theme) =>
         persistLiquidGlassTintFromSlider(theme, SETTINGS.NEWTAB_LIQUID_GLASS_TINT_DEFAULT, { final: true }),
       selectTopContent: persistTopContentMode,
-      setTimeFontWeight: persistTimeFontWeight,
-      resetTimeFontWeight: () => persistTimeFontWeight(SETTINGS.getNewtabTimeFont(settings.get(newtabTimeFont)).defaultWeight),
       setTimeFontSize: persistTimeFontSizeFromSlider,
       resetTimeFontSize: () => persistTimeFontSizeFromSlider(SETTINGS.NEWTAB_TIME_FONT_SIZE_DEFAULT, { final: true }),
-      setTimeOpacity: persistTimeOpacityFromSlider,
-      resetTimeOpacity: () => persistTimeOpacityFromSlider(SETTINGS.NEWTAB_TIME_OPACITY_DEFAULT, { final: true }),
-      selectTimeInk: persistTimeInk,
       setTimeFont: persistTimeFont,
       setTimeSecondsVisible: persistTimeSecondsVisible,
       setTime12Hour: persistTime12Hour,
@@ -243,8 +230,7 @@ function createPanelActions(deps: PanelActionsDeps) {
       },
       selectEffect: (type) => persistWallpaperEffectPrefs({ type }),
       selectInkTone: (tone) => persistWallpaperEffectPrefs({ inkTone: tone }),
-      setEffectParameter: setWallpaperEffectParameter,
-      selectFavicon: persistNewtabFavicon
+      setEffectParameter: setWallpaperEffectParameter
     };
     return Object.freeze(actions);
   }

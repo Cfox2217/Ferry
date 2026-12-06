@@ -2,18 +2,15 @@
 // content script world shares. What the session follows is released when it
 // closes, so a closed overlay leaves no storage listener behind.
 import type { Setting } from '../domain/settings/define';
-import { motionEffectsEnabled, simpleModeEnabled, themeMode } from '../domain/settings/appearance';
+import { themeMode } from '../domain/settings/appearance';
 import { language } from '../domain/settings/locale';
 import {
-  overlayEnterAnimation,
   overlayFontFallback,
   overlayFontFamily,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
-  overlayTabPriority,
-  overlayWidth
+  overlayTabPriority
 } from '../domain/settings/overlay-panel';
 import {
   defaultSearchEngine,
@@ -27,17 +24,12 @@ import type { SettingsListener } from '../platform/setting-values';
 const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   themeMode,
   language,
-  motionEffectsEnabled,
-  simpleModeEnabled,
-  overlayEnterAnimation,
   overlayFontFamily,
   overlayFontFallback,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
-  overlayWidth,
   defaultSearchEngine,
   faviconEnhancedFetchEnabled
 ]);

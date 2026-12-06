@@ -2,7 +2,6 @@
 // and writes with the sync quota's retry, copying local settings into sync,
 // writing back repaired values, and the copies pages keep in localStorage
 // for their next load.
-import { motionEffectsEnabled } from '../domain/settings/appearance';
 import { normalizeLocale } from '../domain/settings/locale';
 import { newtabInputAutoFocusEnabled } from '../domain/settings/newtab-page';
 import { newtabInputAutoFocusCache, newtabLocaleCache } from '../domain/settings/page-cache';
@@ -200,10 +199,7 @@ function cacheNewtabLocale(locale: unknown): void {
   }
 }
 
-function shouldSkipEntryMotion(windowRef: MotionWindow | null | undefined, motionEffectsValue: unknown): boolean {
-  if (!motionEffectsEnabled.parse(motionEffectsValue)) {
-    return true;
-  }
+function shouldSkipEntryMotion(windowRef: MotionWindow | null | undefined): boolean {
   return Boolean(
     windowRef &&
     typeof windowRef.matchMedia === 'function' &&

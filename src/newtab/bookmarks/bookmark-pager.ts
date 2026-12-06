@@ -207,8 +207,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
     }
     const grid = bookmarkGrid;
     const crossSurfaceDrag = LumnoNewtabCrossSurfaceDrag;
-    const motionDisabled = document.documentElement.getAttribute('data-lumno-motion-effects') === 'off';
-    if (!grid || typeof grid.animate !== 'function' || motionDisabled ||
+    if (!grid || typeof grid.animate !== 'function' ||
         (crossSurfaceDrag && crossSurfaceDrag.prefersReducedMotion(window))) {
       bookmarksShown.showPage(targetPage);
       renderCurrentBookmarkPage();

@@ -86,7 +86,6 @@ export interface BookmarksViewOptions {
   // The bookmark whose context menu is open, as the menu sets it.
   contextMenuBookmark?: Store<{ id: string | null }>;
   cardElementCache?: Map<string, BookmarkCardElement>;
-  folderIconsVisible?: boolean;
   t?: (key: string, fallback: string) => string;
   formatMessage?: (
     key: string,
@@ -168,7 +167,6 @@ interface NormalizedBookmarksOptions {
   cardElementCache: Map<string, BookmarkCardElement>;
   content: Store<BookmarkGridState>;
   contextMenuBookmark: Store<{ id: string | null }>;
-  folderIconsVisible: { current: boolean };
   t: NonNullable<BookmarksViewOptions['t']>;
   formatMessage: NonNullable<BookmarksViewOptions['formatMessage']>;
   sanitizeDisplayText: NonNullable<
@@ -229,7 +227,6 @@ interface NormalizedBookmarksOptions {
 
 export interface BookmarksViewController {
   getCacheKey(item: BookmarkItem): string;
-  setFolderIconsVisible(value: boolean): boolean;
   getCards(): BookmarkCardElement[];
 }
 
@@ -293,9 +290,6 @@ function normalizeOptions(
       rawOptions.cardElementCache instanceof Map
         ? rawOptions.cardElementCache
         : new Map(),
-    folderIconsVisible: {
-      current: rawOptions.folderIconsVisible !== false
-    },
     t: typeof rawOptions.t === 'function'
       ? rawOptions.t
       : (_key, fallback) => fallback || '',
@@ -581,11 +575,7 @@ function BookmarkCard({
     visualOptions?: VisualOptions
   ): void {
     setFolderExpanded(
-      shouldKeepMenuVisualActive() ||
-        (
-          options.folderIconsVisible.current &&
-          hoverVisualActiveRef.current
-        ),
+      shouldKeepMenuVisualActive() || hoverVisualActiveRef.current,
       visualOptions
     );
   }
@@ -1079,9 +1069,6 @@ function createNoopController(
   const cards = Array.isArray(rawOptions.cards) ? rawOptions.cards : [];
   return {
     getCacheKey: getBookmarkCacheKey,
-    setFolderIconsVisible(value) {
-      return value !== false;
-    },
     getCards() {
       return cards;
     }
@@ -1102,13 +1089,6 @@ export function createBookmarksView(
 
   return {
     getCacheKey: getBookmarkCacheKey,
-    setFolderIconsVisible(value) {
-      options.folderIconsVisible.current = value !== false;
-      options.cards.forEach((card) => {
-        card._xSyncBookmarkFolderExpandedState?.();
-      });
-      return options.folderIconsVisible.current;
-    },
     getCards() {
       return options.cards;
     }

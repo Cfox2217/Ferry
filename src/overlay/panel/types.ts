@@ -20,17 +20,6 @@ interface OverlaySuggestion extends Suggestion {
   isLocalNetwork?: boolean;
 }
 
-// A site search or address the typed text runs on Enter without a mode,
-// worked out while the results render.
-interface InlineSearchState {
-  // Chosen for the user rather than picked by them.
-  isAuto?: boolean;
-  rawInput: string;
-  provider?: InputModeProvider | null;
-  query?: string;
-  url?: string;
-}
-
 // A typed trigger that would narrow search to one local source on Tab.
 interface LocalSearchScopeTrigger {
   scope: LocalSearchScope;
@@ -53,7 +42,6 @@ interface StorageChangeListeners {
 
 export type {
   FormatMessage,
-  InlineSearchState,
   LocalSearchScopeTrigger,
   OverlaySuggestion,
   StorageChangeListener,

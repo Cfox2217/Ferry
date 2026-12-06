@@ -116,7 +116,7 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'searchOrNavigate', 'getSearchSuggestions',
   'getLocaleMessages', 'getFileSchemeAccessStatus',
   'openOptionsPage', 'openExtensionShortcutsPage',
-  'openReleasePage', 'openBookmarkManager', 'createTab', 'openNewTab',
+  'openBookmarkManager', 'createTab', 'openNewTab',
   'openExtensionDetailsPage',
   'resolveFaviconCandidates', 'getFaviconData', 'getShortcutFaviconData', 'resolveSiteThemeColor'
 ];

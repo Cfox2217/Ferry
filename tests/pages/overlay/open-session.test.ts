@@ -11,8 +11,6 @@ const FIRST_OPEN_KEYS = [
   '_x_extension_language_2024_unique_',
   '_x_extension_theme_mode_2024_unique_',
   '_x_extension_overlay_size_mode_2026_unique_',
-  '_x_extension_overlay_enter_animation_2026_unique_',
-  '_x_extension_motion_effects_enabled_2026_unique_',
   OPEN_TABS_VISIBLE_KEY
 ];
 const TABS = [

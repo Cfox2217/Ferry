@@ -124,7 +124,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     setSuggestionsVisible,
     syncSearchModeMenuResultOffset
   } = deps.layout;
-  const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
+  const { finishNewtabEntryAnimation } = deps.wallpaper;
   const {
     scheduleBookmarkReloadIfVisible
   } = deps.sectionViews;
@@ -343,19 +343,14 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     bindSearchInputCursorTooltip
   });
 
-  const {
-    followNewtabActionButtonVisibility
-  } = NEWTAB_SEARCH_BOX_CONTROLS.createSearchBoxControls({
-    getWallpaperControl: wallpaperRuntime.getControlElement,
+  NEWTAB_SEARCH_BOX_CONTROLS.createSearchBoxControls({
     searchBox,
-    settings,
     locale,
     rightIcon,
     formatMessage,
     t,
     getOpenDisposition,
-    searchInput,
-    closeWallpaperPanel: wallpaperRuntime.closePanel
+    searchInput
   });
 
   NEWTAB_SEARCH_MODE_CONTROLLER.createSearchModeController({
@@ -400,18 +395,15 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
 
   NEWTAB_SEARCH_SETTINGS_SYNC.createSearchSettingsSync({
     searchBox,
-    searchResults,
     searchQuery,
     settings,
     searchEngine,
-    renderSuggestions,
     requestSuggestions,
     scheduleBookmarkReloadIfVisible,
     refreshThemeAwareFavicons
   });
 
   return {
-    followNewtabActionButtonVisibility,
     inputParts,
     suggestionItems,
     tabKey

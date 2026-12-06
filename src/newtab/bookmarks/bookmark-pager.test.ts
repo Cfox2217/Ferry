@@ -39,7 +39,6 @@ beforeEach(() => {
 
 afterEach(() => {
   Reflect.deleteProperty(Element.prototype, 'animate');
-  document.documentElement.removeAttribute('data-lumno-motion-effects');
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -86,7 +85,7 @@ function createPager({ pages = 8, page = 0, limit = 2, columns = 2 } = {}) {
     },
     getBookmarkGridColumnCount: () => columns,
     updateBookmarkSectionPosition() {},
-    bookmarkParts: { view: { getCacheKey: (item) => String(item.id), setFolderIconsVisible: (value) => value, getCards: () => [] } },
+    bookmarkParts: { view: { getCacheKey: (item) => String(item.id), getCards: () => [] } },
     dragSessions: new DragSessions(),
     shortcutSection: document.createElement('section'),
     setBookmarkSurfaceVisible() {}
@@ -207,16 +206,6 @@ describe('turning a bookmark page', () => {
     expect(slides).toHaveLength(0);
   });
 
-  it('switches without a slide when motion effects are off', () => {
-    const { pager, state } = createPager({ page: 1 });
-    pager.renderCurrentBookmarkPage();
-    document.documentElement.setAttribute('data-lumno-motion-effects', 'off');
-
-    pager.switchBookmarkPage(0);
-
-    expect(state.currentPage).toBe(0);
-    expect(slides).toHaveLength(0);
-  });
 });
 
 // Wheel paging, one bookmark per page. Pages switch at once (reduced motion)

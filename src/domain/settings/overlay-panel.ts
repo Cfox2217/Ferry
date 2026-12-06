@@ -1,12 +1,9 @@
-// The search overlay: its size, width, fonts, entry animation, theme
-// adaptation, open tabs, and what the search shortcut does where the
-// extension cannot run.
+// The search overlay: its size, fonts, open tabs, and what the search
+// shortcut does where the extension cannot run.
 import { defineSetting } from './define';
 import { custom, flag, isRecord } from './schema';
 
 type OverlaySizeMode = 'compact' | 'standard' | 'large';
-
-type OverlayEnterAnimation = 'fade' | 'elastic';
 
 interface OverlaySizePreset {
   // The panel width in CSS px before zoom compensation.
@@ -23,8 +20,6 @@ const OVERLAY_SIZE_PRESETS: Readonly<Record<OverlaySizeMode, Readonly<OverlaySiz
   standard: Object.freeze({ width: 760, maxHeightVh: 75, uiScale: 1 }),
   large: Object.freeze({ width: 840, maxHeightVh: 80, uiScale: 1.06 })
 });
-const OVERLAY_WIDTH_MIN = 560;
-const OVERLAY_WIDTH_MAX = 1040;
 // The shared text stack token (tokens.css). The overlay's closed shadow root
 // defines it on the panel and re-points it at the chosen families, so every
 // text rule follows without a rule the search-panel script would inject.
@@ -40,37 +35,6 @@ const overlaySizeMode = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: custom((value): OverlaySizeMode => (value === 'compact' || value === 'large' ? value : 'standard'))
-});
-
-// A custom panel width in CSS px; null follows the size mode's own width.
-const overlayWidth = defineSetting({
-  key: '_x_extension_overlay_width_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): number | null => {
-    if (value === null || value === undefined || value === '') {
-      return null;
-    }
-    const number = Number(value);
-    if (!Number.isFinite(number)) {
-      return null;
-    }
-    return Math.min(OVERLAY_WIDTH_MAX, Math.max(OVERLAY_WIDTH_MIN, Math.round(number)));
-  })
-});
-
-const overlayEnterAnimation = defineSetting({
-  key: '_x_extension_overlay_enter_animation_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): OverlayEnterAnimation => (value === 'fade' ? 'fade' : 'elastic'))
-});
-
-const overlayPageThemeAdaptationEnabled = defineSetting({
-  key: '_x_extension_overlay_page_theme_adaptation_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
 });
 
 const overlayOpenTabsDefaultVisible = defineSetting({
@@ -185,21 +149,16 @@ export {
   OVERLAY_FONT_KEYS,
   OVERLAY_FONT_SETTINGS,
   OVERLAY_SIZE_PRESETS,
-  OVERLAY_WIDTH_MAX,
-  OVERLAY_WIDTH_MIN,
   getOverlayFontFamilyCssValue,
   getOverlaySizePreset,
   normalizeOverlayFontFamily,
   normalizeOverlayFontLabels,
-  overlayEnterAnimation,
   overlayFontFallback,
   overlayFontFamily,
   overlayFontLabels,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
-  overlayTabPriority,
-  overlayWidth
+  overlayTabPriority
 };
-export type { OverlayEnterAnimation, OverlaySizeMode, OverlaySizePreset };
+export type { OverlaySizeMode, OverlaySizePreset };

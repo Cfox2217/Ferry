@@ -1,7 +1,6 @@
 import { expect } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { stringAt } from './driver/cdp';
-import { motionEffectsEnabled } from '../../src/domain/settings/appearance';
 import { defineFlows, delay, focusTab, NEWTAB_INPUT_ID } from './flow';
 
 const flow = defineFlows();
@@ -10,8 +9,6 @@ const outline = '_x_extension_newtab_suggestions_outline_2026_unique_';
 const list = '_x_extension_newtab_suggestions_container_2024_unique_';
 
 flow('opens the search result layers together without replaying during typing', async ({ browser }) => {
-  await browser.worker.waitFor(`typeof chrome !== 'undefined' && Boolean(chrome.storage)`);
-  await browser.worker.evaluate(`chrome.storage.local.set(${JSON.stringify({ [motionEffectsEnabled.key]: true })})`);
   const page = await browser.openPage(browser.extensionUrl('newtab.html'));
   await focusTab(browser, page);
   await page.waitFor(`Boolean(document.getElementById('${NEWTAB_INPUT_ID}'))`);
@@ -94,12 +91,6 @@ flow('opens the search result layers together without replaying during typing', 
   await page.click(35, 35);
   await page.waitFor(`document.getElementById('${list}').dataset.visible === 'false'`);
   await browser.cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }, page.sessionId);
-  await browser.worker.evaluate(`chrome.storage.local.set(${JSON.stringify({ [motionEffectsEnabled.key]: false })})`);
-  await page.waitFor(`document.documentElement.dataset.lumnoMotionEffects === 'off'`);
-  await page.evaluate(`document.getElementById('${NEWTAB_INPUT_ID}').focus()`);
-  await page.type('b');
-  await page.waitFor(`document.getElementById('${list}').dataset.visible === 'true'`);
-  expect(await page.evaluate(`['${surface}', '${outline}', '${list}'].map(id => document.getElementById(id).getAnimations().length)`)).toEqual([0, 0, 0]);
 });
 
 flow('finishes an active reveal when reduced motion is enabled', async ({ browser }) => {

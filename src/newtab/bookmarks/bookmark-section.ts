@@ -14,8 +14,7 @@ import type { BookmarkItemContextMenuEvent } from './bookmark-context-menu';
 import type * as FolderIcon from '../dom/folder-icon';
 import type { BookmarksRuntime } from './bookmarks-runtime';
 import { createBookmarksView } from '../react/bookmarks';
-import type { SettingPreview } from '../setting-preview';
-import { bookmarkFolderIconsVisible, bookmarkViewMode } from '../../domain/settings/bookmarks';
+import { bookmarkViewMode } from '../../domain/settings/bookmarks';
 import type { SettingsStore } from '../../platform/settings-store';
 import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
 import { BOOKMARK_TOPBAR_IDS, createBookmarksTopbar } from '../react/bookmarks-topbar';
@@ -31,7 +30,6 @@ type ViewOption<K extends keyof BookmarksViewOptions> = NonNullable<BookmarksVie
 
 interface BookmarkSectionDeps {
   settings: Pick<SettingsStore, 'get'>;
-  preview: Pick<SettingPreview, 'get'>;
   setContentSectionVisible(section: HTMLElement | null, visible: boolean): void;
   bookmarkSection: HTMLElement | null;
   pageStructureRuntime: PageStructureRuntime;
@@ -89,7 +87,6 @@ interface BookmarkSectionDeps {
 function createBookmarkSection(deps: BookmarkSectionDeps) {
   const {
     settings,
-    preview,
     setContentSectionVisible,
     bookmarkSection,
     pageStructureRuntime,
@@ -152,7 +149,6 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     content: bookmarksShown.grid,
     contextMenuBookmark: bookmarkParts.contextMenuBookmark,
     cardElementCache: bookmarkCardElementCache,
-    folderIconsVisible: preview.get(bookmarkFolderIconsVisible),
     t,
     formatMessage,
     sanitizeDisplayText,

@@ -22,8 +22,6 @@ const STORAGE_KEYS = Object.freeze({
   localWallpaper: '_x_extension_newtab_local_wallpaper_2026_unique_',
   overlay: '_x_extension_newtab_wallpaper_overlay_2026_unique_',
   effect: '_x_extension_newtab_wallpaper_effect_2026_unique_',
-  favicon: '_x_extension_newtab_favicon_2026_unique_',
-  faviconPreload: '_x_extension_newtab_favicon_preload_2026_unique_',
   wallpaperPreload: '_x_extension_newtab_wallpaper_preload_2026_unique_'
 });
 const WALLPAPER_PRELOAD_STORAGE_VERSION = 4;

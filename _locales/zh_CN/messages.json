@@ -59,12 +59,6 @@
   "newtab_appearance_settings_title": {
     "message": "外观设置"
   },
-  "newtab_help_footer_prompt": {
-    "message": "不清楚某个选项的作用？"
-  },
-  "newtab_help_footer_action": {
-    "message": "查看帮助中心"
-  },
   "newtab_more_settings": {
     "message": "更多设置"
   },
@@ -317,12 +311,6 @@
   "settings_language_no_results": {
     "message": "没有匹配的语言"
   },
-  "settings_version_label": {
-    "message": "版本"
-  },
-  "settings_version_tooltip": {
-    "message": "查看更新日志"
-  },
   "language_system": {
     "message": "跟随浏览器语言"
   },
@@ -398,14 +386,8 @@
   "newtab_recent_rows_title": {
     "message": "站点卡片行数"
   },
-  "settings_newtab_width_title": {
-    "message": "新标签页内容宽度"
-  },
   "settings_bookmarks_title": {
     "message": "书签行数"
-  },
-  "settings_bookmark_folder_icons_visible_title": {
-    "message": "展示书签文件夹内图标"
   },
   "settings_document_pip_title": {
     "message": "网页剪裁"
@@ -424,18 +406,6 @@
   },
   "settings_update_notice_desc": {
     "message": "更新到新版本时显示新功能组件"
-  },
-  "settings_motion_effects_title": {
-    "message": "动态效果"
-  },
-  "settings_motion_effects_desc": {
-    "message": "如遇卡顿，或倾向于更利落的唤起方式，可关闭"
-  },
-  "settings_simple_mode_title": {
-    "message": "简洁模式"
-  },
-  "settings_simple_mode_desc": {
-    "message": "移除更多提示元素，使搜索框更简洁"
   },
   "settings_auto_pip_title": {
     "message": "视频自动画中画"
@@ -635,20 +605,8 @@
   "bookmark_columns_8": {
     "message": "每行 8 个"
   },
-  "newtab_width_standard": {
-    "message": "标准"
-  },
-  "newtab_width_wide": {
-    "message": "宽屏（推荐）"
-  },
   "settings_overlay_size_title": {
     "message": "尺寸"
-  },
-  "settings_overlay_width_title": {
-    "message": "宽度"
-  },
-  "settings_overlay_width_reset": {
-    "message": "跟随尺寸设置"
   },
   "overlay_size_compact": {
     "message": "小"
@@ -658,15 +616,6 @@
   },
   "overlay_size_large": {
     "message": "大"
-  },
-  "settings_overlay_enter_animation_title": {
-    "message": "进入动画"
-  },
-  "overlay_enter_animation_elastic": {
-    "message": "弹性"
-  },
-  "overlay_enter_animation_fade": {
-    "message": "淡入"
   },
   "settings_overlay_font_title": {
     "message": "本地字体"
@@ -707,12 +656,6 @@
   "settings_overlay_font_unsupported_tooltip": {
     "message": "Firefox 不允许扩展读取本地字体，浮层将使用默认字体"
   },
-  "settings_overlay_page_theme_adaptation_title": {
-    "message": "基于网页色彩自动变更主题色"
-  },
-  "settings_overlay_page_theme_adaptation_tooltip": {
-    "message": "仅在“深浅色模式”=“跟随系统”时显示，关闭后将不再基于网页主题色变更深浅模式。"
-  },
   "recent_mode_latest": {
     "message": "最近访问"
   },
@@ -752,35 +695,11 @@
   "newtab_time_font_title": {
     "message": "时间字体"
   },
-  "newtab_time_font_weight_title": {
-    "message": "时间字重"
-  },
-  "newtab_time_font_weight_reset": {
-    "message": "恢复默认字重"
-  },
   "newtab_time_font_size_title": {
     "message": "时间字号"
   },
   "newtab_time_font_size_reset": {
     "message": "恢复默认字号"
-  },
-  "newtab_time_opacity_title": {
-    "message": "时间不透明度"
-  },
-  "newtab_time_opacity_reset": {
-    "message": "恢复默认不透明度"
-  },
-  "newtab_time_ink_title": {
-    "message": "时间颜色"
-  },
-  "newtab_time_ink_auto": {
-    "message": "自动"
-  },
-  "newtab_time_ink_light": {
-    "message": "浅色"
-  },
-  "newtab_time_ink_dark": {
-    "message": "深色"
   },
   "newtab_time_show_seconds_title": {
     "message": "显示秒数"
@@ -788,14 +707,8 @@
   "newtab_time_12_hour_title": {
     "message": "12 小时制"
   },
-  "settings_newtab_page_buttons_title": {
-    "message": "页面按钮"
-  },
   "settings_newtab_feedback_button_visible_title": {
     "message": "展示反馈按钮"
-  },
-  "settings_newtab_appearance_button_visible_title": {
-    "message": "展示外观按钮"
   },
   "settings_newtab_shortcuts_title": {
     "message": "快捷方式"
@@ -880,21 +793,6 @@
   },
   "newtab_logo_title": {
     "message": "品牌标识"
-  },
-  "newtab_favicon_title": {
-    "message": "新标签页 favicon"
-  },
-  "newtab_favicon_name_default": {
-    "message": "默认"
-  },
-  "newtab_favicon_name_alternate": {
-    "message": "备用"
-  },
-  "newtab_favicon_select_label": {
-    "message": "选择 {name} favicon"
-  },
-  "newtab_favicon_save_error": {
-    "message": "favicon 保存失败"
   },
   "newtab_wallpaper_source_title": {
     "message": "来源"

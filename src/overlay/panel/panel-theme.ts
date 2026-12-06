@@ -8,7 +8,7 @@ import type { HoverColors, ThemeLike, ThemeVariant } from '../../shared/favicon/
 import * as LumnoOverlayPageTheme from '../dom/page-theme';
 import type { PageTheme } from '../dom/page-theme';
 import type { OverlayPanelModel } from '../react/shell';
-import { OVERLAY_FONT_FAMILY_CSS_VAR, overlayFontFallback, overlayFontFamily, overlayPageThemeAdaptationEnabled } from '../../domain/settings/overlay-panel';
+import { OVERLAY_FONT_FAMILY_CSS_VAR, overlayFontFallback, overlayFontFamily } from '../../domain/settings/overlay-panel';
 import type { OverlaySettings } from '../overlay-settings';
 import * as SETTINGS from '../../domain/settings';
 import type { OverlayPanelElements } from './panel-elements';
@@ -133,7 +133,7 @@ function createPanelTheme(deps: PanelThemeDeps) {
     return overlayPageTheme.resolveOverlayTheme({
       mode,
       pageTheme,
-      pageThemeAdaptationEnabled: settings.get(overlayPageThemeAdaptationEnabled),
+      pageThemeAdaptationEnabled: true,
       systemTheme
     });
   }
@@ -164,7 +164,7 @@ function createPanelTheme(deps: PanelThemeDeps) {
   function shouldObserveOverlayPageTheme(): boolean {
     return overlayPageTheme.shouldObservePageTheme({
       mode: overlayThemeChoice.mode,
-      pageThemeAdaptationEnabled: settings.get(overlayPageThemeAdaptationEnabled),
+      pageThemeAdaptationEnabled: true,
       systemTheme: overlayMediaQuery.matches ? 'dark' : 'light'
     });
   }
@@ -172,7 +172,7 @@ function createPanelTheme(deps: PanelThemeDeps) {
   function syncOverlayPageThemeObservation(): boolean {
     return overlayPageTheme.syncPageThemeObservation({
       mode: overlayThemeChoice.mode,
-      pageThemeAdaptationEnabled: settings.get(overlayPageThemeAdaptationEnabled),
+      pageThemeAdaptationEnabled: true,
       systemTheme: overlayMediaQuery.matches ? 'dark' : 'light',
       start: startOverlayPageThemeObserver,
       stop: stopOverlayPageThemeObserver

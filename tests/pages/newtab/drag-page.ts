@@ -9,7 +9,6 @@
 //   await newtab.undo(); await newtab.redo();
 import { act } from 'react';
 import { onTestFinished, vi } from 'vitest';
-import { motionEffectsEnabled } from '../../../src/domain/settings/appearance';
 import { shortcutFolderId } from '../../../src/domain/settings/newtab-shortcuts';
 import { createBrowserFake, type BrowserFake } from '../../fakes/browser';
 import { createBookmarksFake, type BookmarkInput, type BookmarksFake } from '../../fakes/bookmarks';
@@ -169,7 +168,6 @@ function shortcutFolderBookmarks(shortcuts: object[], sources: BookmarkInput[]):
 
 function storagePayload(options: DragPageOptions): { sync: Record<string, unknown>; local: Record<string, unknown> } {
   const sync: Record<string, unknown> = {
-    [motionEffectsEnabled.key]: false,
     ...options.sync
   };
   const local: Record<string, unknown> = {

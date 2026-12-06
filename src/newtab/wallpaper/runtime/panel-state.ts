@@ -1,12 +1,11 @@
 // The appearance panel's view model: the panel header, the theme, search
-// and shortcut sections, the wallpaper sources' tiles, effects, favicons,
-// and drawing the model into the React view.
+// and shortcut sections, the wallpaper sources' tiles and effects, and
+// drawing the model into the React view.
 import type * as LumnoExtensionRoutes from '../../../domain/extension-routes';
 import type { FormatMessage, Translate } from '../../newtab-types';
 import type {
   TileState,
   ThemeScope,
-  TimeInk,
   TopContentMode,
   WallpaperPanelActions,
   WallpaperPanelModel,
@@ -14,7 +13,6 @@ import type {
   WallpaperSourceTab
 } from '../../react/wallpaper-panel/panel-model';
 import type { SegmentOption, SliderChange, SliderState, ToggleState } from '../../react/wallpaper-panel/panel-primitives';
-import type { FaviconChooser } from './favicon-chooser';
 import type { PanelSettings, SliderConfig } from './panel-settings';
 import type { WallpaperEffectPrefsRuntime } from './wallpaper-effect-prefs';
 import { normalizeWallpaperOverlayOpacity, snapWallpaperOverlaySliderValue } from './wallpaper-overlay';
@@ -26,12 +24,11 @@ import type {
   AppearanceMode,
   WallpaperItem
 } from './wallpaper-runtime-types';
-import type { SvgNode } from '../../../shared/ui/svg-tree';
 import type { SettingsStore } from '../../../platform/settings-store';
 import type { SettingPreview } from '../../setting-preview';
-import { NEWTAB_TOP_CONTENT_SETTINGS, newtabTime12Hour, newtabTimeFont, newtabTimeFontSize, newtabTimeFontWeight, newtabTimeInk, newtabTimeOpacity, newtabTimeSecondsVisible, newtabTopContentMode } from '../../../domain/settings/newtab-time';
+import { NEWTAB_TOP_CONTENT_SETTINGS, newtabTime12Hour, newtabTimeFont, newtabTimeFontSize, newtabTimeSecondsVisible, newtabTopContentMode } from '../../../domain/settings/newtab-time';
 import * as SETTINGS from '../../../domain/settings';
-import { BLOCK_PARAMETER_MAX, NEWTAB_FAVICON_OPTIONS, NEWTAB_FAVICON_SVG_MAIN_PATH, NEWTAB_FAVICON_SVG_SHADOW_PATH, NEWTAB_WALLPAPER_EFFECT_INK_TONES, NEWTAB_WALLPAPER_EFFECT_TYPES, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_OPTIONS } from '../wallpaper-options';
+import { BLOCK_PARAMETER_MAX, NEWTAB_WALLPAPER_EFFECT_INK_TONES, NEWTAB_WALLPAPER_EFFECT_TYPES, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_OPTIONS } from '../wallpaper-options';
 import type { WallpaperPanelUi } from './panel-ui';
 import type { WallpaperLibrary } from './wallpaper-library';
 import type { WallpaperChoice } from './wallpaper-choice';
@@ -42,7 +39,7 @@ import type { Store } from '../../../shared/state/store';
 import type { WallpaperPanelView } from './panel-view';
 import { getAppearanceModeLabels } from './appearance-labels';
 import { NEWTAB_SHORTCUT_GRID_SETTINGS } from '../../../domain/settings/newtab-shortcuts';
-import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
+import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth } from '../../../domain/settings/newtab-page';
 
 // The CRT settings stored as physical values and shown as percentages.
 type CrtParameterKey = 'crtStrength' | 'crtBloom' | 'crtRgbOffset' | 'crtCurvature';
@@ -62,8 +59,7 @@ interface PanelStateDeps extends
     'getWallpaperEffectInkToneForUi' | 'getWallpaperEffectInkToneLabel' | 'getWallpaperEffectStrengthLabel' |
     'getWallpaperEffectSizeLabel' | 'getWallpaperEffectSpacingLabel' | 'getWallpaperEffectTextureLabel'>,
   Pick<WallpaperStorage,
-    'hasAnyWallpaperEnabled' | 'getWallpaperSelectionIdForUi' | 'getWallpaperModeLabel'>,
-  Pick<FaviconChooser, 'getNewtabFaviconUrl' | 'buildNewtabFaviconState'> {
+    'hasAnyWallpaperEnabled' | 'getWallpaperSelectionIdForUi' | 'getWallpaperModeLabel'> {
   t: Translate;
   formatMessage: FormatMessage;
   shortcutSizeConfig: SliderConfig;
@@ -99,7 +95,6 @@ interface PanelStateDeps extends
   overlay: Pick<WallpaperOverlay, 'store' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
   effectPrefsStore: WallpaperEffectPrefsRuntime['store'];
-  faviconStore: FaviconChooser['store'];
 }
 
 const WALLPAPER_APPEARANCE_MODES: readonly AppearanceMode[] = ['system', 'light', 'dark'];
@@ -107,7 +102,6 @@ const THEME_SCOPES: readonly ThemeScope[] = ['global', 'home'];
 
 function createPanelState(deps: PanelStateDeps) {
   const {
-    faviconStore,
     effectPrefsStore,
     panelView,
     overlay,
@@ -115,7 +109,6 @@ function createPanelState(deps: PanelStateDeps) {
     library,
     panelUi,
     t,
-    getNewtabFaviconUrl,
     getSearchWidthSnapPoints,
     getSearchWidthPercent,
     getShortcutColumnsTickValues,
@@ -169,7 +162,6 @@ function createPanelState(deps: PanelStateDeps) {
     getWallpaperLocalPath,
     getGlassStyle,
     getGlassAdaptive,
-    buildNewtabFaviconState,
     animateWallpaperPanelResize,
     document,
     extensionRoutes,
@@ -200,20 +192,11 @@ function createPanelState(deps: PanelStateDeps) {
 
   // Asset URLs, icons and slider marks: fixed for the page's lifetime.
   function createWallpaperPanelModel(): WallpaperPanelModel {
-    const faviconInlineSvg: SvgNode = ['svg', { viewBox: '0 0 104 104', fill: 'none' }, [
-      ['path', { opacity: 'var(--x-nt-favicon-shadow-opacity, 0.2)', d: NEWTAB_FAVICON_SVG_SHADOW_PATH, fill: 'currentColor' }],
-      ['path', { d: NEWTAB_FAVICON_SVG_MAIN_PATH, fill: 'currentColor', 'fill-opacity': 'var(--x-nt-favicon-main-opacity, 0.5)' }]
-    ]];
     const uniqueSorted = (values: number[]) => values
       .filter((value, index, array) => array.indexOf(value) === index)
       .sort((a, b) => a - b);
     return {
       appearanceOptions: WALLPAPER_APPEARANCE_MODES.map((mode) => ({ mode })),
-      favicons: NEWTAB_FAVICON_OPTIONS.map((item) => ({
-        id: item.id,
-        inlineSvg: item.preview === 'inlineSvg' ? faviconInlineSvg : undefined,
-        previewUrl: item.preview === 'inlineSvg' ? '' : getNewtabFaviconUrl(item)
-      })),
       marks: {
         // One mark per snap point, so the marks show where the slider settles.
         searchWidth: getSliderMarks(getSearchWidthSnapPoints(), getSearchWidthPercent),
@@ -226,7 +209,6 @@ function createPanelState(deps: PanelStateDeps) {
           uniqueSorted([0, 8, 16, 24].map((value) => normalizeShortcutGapValue(value))),
           (value) => getShortcutLayoutPercent(value, shortcutGapConfig, 0, 24, 4)
         ),
-        timeWeight: [50],
         // The default size, which the reset button returns to.
         timeSize: [getSliderMarkPercent(
           SETTINGS.NEWTAB_TIME_FONT_SIZE_DEFAULT,
@@ -245,10 +227,7 @@ function createPanelState(deps: PanelStateDeps) {
     return {
       title: t('newtab_appearance_settings_title', 'Appearance settings'),
       moreSettingsLabel: t('newtab_more_settings', 'More settings'),
-      moreSettingsUrl: buildAppearanceSettingsUrl(),
-      helpPrompt: t('newtab_help_footer_prompt', 'Not sure what an option does?'),
-      helpText: t('newtab_help_footer_action', 'Visit the Help Center'),
-      helpUrl: ''
+      moreSettingsUrl: buildAppearanceSettingsUrl()
     };
   }
 
@@ -312,11 +291,8 @@ function createPanelState(deps: PanelStateDeps) {
   function buildWallpaperSearchState(): WallpaperPanelState['search'] {
     const topContentMode = settings.get(newtabTopContentMode);
     const timeFont = SETTINGS.getNewtabTimeFont(settings.get(newtabTimeFont));
-    const timeFontWeight = SETTINGS.resolveNewtabTimeFontWeight(timeFont.id, settings.get(newtabTimeFontWeight));
     const timeFontTitle = t('newtab_time_font_title', 'Time font');
     const timeFontSize = preview.get(newtabTimeFontSize);
-    const timeOpacity = preview.get(newtabTimeOpacity);
-    const timeInkTitle = t('newtab_time_ink_title', 'Time color');
     const width = normalizeSearchWidthValue(getSearchWidth());
     const timeVisible = topContentMode === 'time';
     const autoFocusTitle = t('newtab_input_auto_focus_title', 'Automatically focus input');
@@ -362,15 +338,6 @@ function createPanelState(deps: PanelStateDeps) {
         value: timeFont.id,
         options: SETTINGS.NEWTAB_TIME_FONTS.map((font) => ({ value: font.id, label: font.label }))
       },
-      timeWeight: {
-        visible: timeVisible,
-        label: t('newtab_time_font_weight_title', 'Time font weight'),
-        value: timeFontWeight,
-        min: timeFont.minWeight,
-        max: timeFont.maxWeight,
-        resetLabel: t('newtab_time_font_weight_reset', 'Reset time font weight'),
-        resetVisible: timeFontWeight !== timeFont.defaultWeight
-      },
       timeSize: {
         visible: timeVisible,
         label: t('newtab_time_font_size_title', 'Time size'),
@@ -380,30 +347,6 @@ function createPanelState(deps: PanelStateDeps) {
         suffix: ' px',
         resetLabel: t('newtab_time_font_size_reset', 'Reset time size'),
         resetVisible: timeFontSize !== SETTINGS.NEWTAB_TIME_FONT_SIZE_DEFAULT
-      },
-      timeOpacity: {
-        visible: timeVisible,
-        label: t('newtab_time_opacity_title', 'Time opacity'),
-        value: timeOpacity,
-        min: SETTINGS.NEWTAB_TIME_OPACITY_MIN,
-        max: SETTINGS.NEWTAB_TIME_OPACITY_MAX,
-        suffix: '%',
-        valueText: `${timeOpacity}%`,
-        resetLabel: t('newtab_time_opacity_reset', 'Reset time opacity'),
-        resetVisible: timeOpacity !== SETTINGS.NEWTAB_TIME_OPACITY_DEFAULT
-      },
-      timeInk: {
-        visible: timeVisible,
-        title: timeInkTitle,
-        tabs: {
-          active: settings.get(newtabTimeInk),
-          label: timeInkTitle,
-          options: withAriaLabels<TimeInk>([
-            { value: 'auto', label: t('newtab_time_ink_auto', 'Auto') },
-            { value: 'light', label: t('newtab_time_ink_light', 'Light') },
-            { value: 'dark', label: t('newtab_time_ink_dark', 'Dark') }
-          ])
-        }
       },
       seconds: {
         visible: timeVisible,
@@ -739,8 +682,7 @@ function createPanelState(deps: PanelStateDeps) {
       },
       search: buildWallpaperSearchState(),
       shortcuts: buildWallpaperShortcutsState(),
-      wallpaper: buildWallpaperSectionState(),
-      favicon: buildNewtabFaviconState()
+      wallpaper: buildWallpaperSectionState()
     };
   }
 
@@ -870,13 +812,11 @@ function createPanelState(deps: PanelStateDeps) {
   choice.store.subscribe(() => renderWallpaperPanelState());
   overlay.store.subscribe(() => renderWallpaperPanelState());
   effectPrefsStore.subscribe(() => renderWallpaperPanelState());
-  faviconStore.subscribe(() => renderWallpaperPanelState());
   // The settings the panel shows, whoever changed them, and the sliders' previews.
   settings.subscribe(
     [
       ...NEWTAB_TOP_CONTENT_SETTINGS,
       ...NEWTAB_SHORTCUT_GRID_SETTINGS,
-      newtabWidthMode,
       newtabSearchWidth,
       newtabInputAutoFocusEnabled,
       newtabGlassStyle,

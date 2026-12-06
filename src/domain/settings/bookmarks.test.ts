@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookmarkColumns, bookmarkCount } from './bookmarks';
-import { BOOKMARK_TOPBAR_SURFACE_KEYS, BOOKMARK_TOPBAR_WEBDAV_KEYS, bookmarkFolderIconsVisible } from './bookmarks';
+import { BOOKMARK_TOPBAR_SURFACE_KEYS, BOOKMARK_TOPBAR_WEBDAV_KEYS } from './bookmarks';
 
 describe('bookmark grid settings', () => {
   it('reads four to eight bookmarks per row, six otherwise', () => {
@@ -22,11 +22,6 @@ describe('bookmark bar settings', () => {
       '_x_extension_bookmark_topbar_surface_color_2026_unique_'
     ]);
     expect(BOOKMARK_TOPBAR_WEBDAV_KEYS).toEqual(BOOKMARK_TOPBAR_SURFACE_KEYS.slice(0, 3));
-  });
-
-  it('shows folder icons unless turned off, under its stored key', () => {
-    expect(bookmarkFolderIconsVisible.key).toBe('_x_extension_bookmark_folder_icons_visible_2026_unique_');
-    expect([false, true, undefined, 'false'].map((value) => bookmarkFolderIconsVisible.parse(value))).toEqual([false, true, true, true]);
   });
 
   it('reads every allowed bookmark count and column count, including a numeric string', () => {

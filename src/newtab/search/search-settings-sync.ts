@@ -1,23 +1,18 @@
 // What the page does when a search setting changes while it is open; the
 // search modules read the settings themselves.
-import { simpleModeEnabled } from '../../domain/settings/appearance';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import { faviconEnhancedFetchEnabled } from '../../domain/settings/search';
 import type { SettingsStore } from '../../platform/settings-store';
-import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
-import type { RenderSuggestions, RequestSuggestions } from './search-types';
+import type { RequestSuggestions } from './search-types';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
-import type { SearchResults } from '../../shared/search-panel/search-results';
 import type { SearchBoxParts } from './search-box-parts';
 
 
 interface SearchSettingsSyncDeps {
-  searchResults: SearchResults<Suggestion>;
   searchQuery: SearchQuery;
   settings: Pick<SettingsStore, 'get' | 'subscribe'>;
   searchEngine: Pick<DefaultSearchEngine, 'store'>;
-  renderSuggestions: RenderSuggestions;
   requestSuggestions: RequestSuggestions;
   scheduleBookmarkReloadIfVisible(): void;
   refreshThemeAwareFavicons?(): void;
@@ -27,22 +22,14 @@ interface SearchSettingsSyncDeps {
 function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
   const {
     searchBox,
-    searchResults,
     searchQuery,
     settings,
     searchEngine,
-    renderSuggestions,
     requestSuggestions,
     scheduleBookmarkReloadIfVisible,
     refreshThemeAwareFavicons
   } = deps;
 
-
-  function redrawSuggestions(): void {
-    if (searchQuery.text) {
-      renderSuggestions(searchResults.lastResponse, searchQuery.text);
-    }
-  }
 
   // These settings change which suggestions show, so they refresh at once.
   function refreshSuggestions(): void {
@@ -51,7 +38,6 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
     }
   }
 
-  settings.subscribe([simpleModeEnabled], redrawSuggestions);
   settings.subscribe(faviconEnhancedFetchEnabled, () => {
     scheduleBookmarkReloadIfVisible();
     if (refreshThemeAwareFavicons) {

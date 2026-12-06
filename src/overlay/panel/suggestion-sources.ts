@@ -12,7 +12,6 @@ import type {
   Translate
 } from './types';
 import * as SearchSuggestionSlate from '../../domain/search/utils/suggestion-slate';
-import { simpleModeEnabled } from '../../domain/settings/appearance';
 import type { OverlaySettings } from '../overlay-settings';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
@@ -75,7 +74,6 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
     modeActions,
     lastRender,
     elements,
-    settings,
     searchMatching,
     searchResults,
     searchMode,
@@ -148,11 +146,9 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
       ? null
       : {
         type: 'newtab',
-        title: settings.get(simpleModeEnabled)
-          ? query
-          : formatMessage('search_query', '搜索 "{query}"', {
-              query: query
-            }),
+        title: formatMessage('search_query', '搜索 "{query}"', {
+          query: query
+        }),
         url: searchEngine.searchUrl(query),
         favicon: getPageFaviconCandidateUrl(searchEngine.themeUrl()),
         searchQuery: query,

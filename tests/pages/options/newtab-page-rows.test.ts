@@ -3,14 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { BROWSER_SYNC_KEYS } from '../../../src/domain/settings/registry';
 import { newtabInputAutoFocusEnabled } from '../../../src/domain/settings/newtab-page';
 import {
-  NEWTAB_TIME_FONTS,
   NEWTAB_TOP_CONTENT_BRAND,
-  newtabTimeFont,
-  newtabTopContentMode,
-  resolveNewtabTimeFontWeight
+  newtabTopContentMode
 } from '../../../src/domain/settings/newtab-time';
 import { createBrowserFake } from '../../fakes/browser';
-import { getElement, getElementById, getTag, required } from '../../fakes/dom';
+import { getElement, getElementById, getTag } from '../../fakes/dom';
 import { bootOptionsPage, settle } from './boot';
 
 // Settings' rows for the New Tab page: the clock's options under the top
@@ -31,14 +28,14 @@ async function bootWithClockFolded() {
 }
 
 describe('Settings rows for the New Tab page', () => {
-  it('places the clock font, weight and seconds right after the top content choice, folded while it shows the wordmark', async () => {
+  it('places the clock font, size and seconds right after the top content choice, folded while it shows the wordmark', async () => {
     await bootWithClockFolded();
-    const order = [TOP_CONTENT_TABS, timeRow('font'), timeRow('font_weight'), timeRow('seconds'), AUTO_FOCUS_TOGGLE].map(getElementById);
+    const order = [TOP_CONTENT_TABS, timeRow('font'), timeRow('font_size'), timeRow('seconds'), AUTO_FOCUS_TOGGLE].map(getElementById);
     order.slice(1).forEach((element, index) => expect(follows(order[index], element)).toBe(true));
 
     const subrows = getElementById(TIME_SUBROWS);
     expect([subrows.getAttribute('data-expanded'), subrows.hasAttribute('inert')]).toEqual(['false', true]);
-    ['font', 'font_weight', 'font_size', 'opacity', 'ink', 'seconds', '12_hour'].forEach((name) => {
+    ['font', 'font_size', 'seconds', '12_hour'].forEach((name) => {
       expect(subrows.contains(getElementById(timeRow(name)))).toBe(true);
     });
     expect(getTag(document, '#_x_extension_newtab_time_seconds_toggle_2026_unique_', 'input').type).toBe('checkbox');
@@ -46,7 +43,7 @@ describe('Settings rows for the New Tab page', () => {
     expect([twelveHour.type, twelveHour.getAttribute('data-i18n-aria-label')]).toEqual(['checkbox', 'newtab_time_12_hour_title']);
   });
 
-  it('reveals the clock options with a weight slider over the chosen face when the clock is chosen', async () => {
+  it('reveals the clock options when the clock is chosen', async () => {
     await bootWithClockFolded();
     await act(async () => {
       getElement(document, `#${TOP_CONTENT_TABS} [data-newtab-top-content="time"]`).click();
@@ -55,10 +52,8 @@ describe('Settings rows for the New Tab page', () => {
     await settle();
 
     expect(getElementById(TIME_SUBROWS).getAttribute('data-expanded')).toBe('true');
-    const slider = getTag(document, `#${timeRow('font_weight')} input[type="range"]`, 'input');
-    const font = required(NEWTAB_TIME_FONTS.find((item) => item.id === newtabTimeFont.parse(undefined)), 'the default clock face');
-    expect([slider.min, slider.max, slider.step, slider.value])
-      .toEqual([String(font.minWeight), String(font.maxWeight), '1', String(resolveNewtabTimeFontWeight(font.id, undefined))]);
+    const slider = getTag(document, `#${timeRow('font_size')} input[type="range"]`, 'input');
+    expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['32', '96', '1', '54']);
   });
 
   it('offers input auto-focus as a labelled switch, off by default, and keeps the shortcuts switch', async () => {

@@ -40,6 +40,9 @@ export interface OverlayPageOptions {
   userAgent?: string;
   // Whether prefers-color-scheme: dark matches.
   darkSystem?: boolean;
+  // Whether prefers-reduced-motion: reduce matches; on by default, so the
+  // entry plays only in the tests that ask for it.
+  reducedMotion?: boolean;
   // How long a storage read takes to answer.
   storageDelayMs?: number;
   // When the overlay's stylesheets load, in ms after it listens for them;
@@ -69,7 +72,6 @@ interface ListenerEntry {
 
 const DEFAULT_SETTINGS: Values = {
   _x_extension_language_2024_unique_: 'en',
-  _x_extension_motion_effects_enabled_2026_unique_: false,
   _x_extension_overlay_open_tabs_default_visible_2026_unique_: false
 };
 
@@ -246,10 +248,12 @@ export async function bootOverlayPage(options: OverlayPageOptions = {}) {
 
   const mediaListeners = new Set<unknown>();
   let systemDark = Boolean(options.darkSystem);
+  const reducedMotion = options.reducedMotion !== false;
   vi.stubGlobal('chrome', browser);
   vi.stubGlobal('matchMedia', (media: string) => ({
     get matches() {
-      return systemDark && /prefers-color-scheme:\s*dark/.test(media);
+      return (systemDark && /prefers-color-scheme:\s*dark/.test(media)) ||
+        (reducedMotion && /prefers-reduced-motion:\s*reduce/.test(media));
     },
     media,
     onchange: null,

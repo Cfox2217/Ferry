@@ -34,7 +34,7 @@ describe('Result action styles', () => {
     expect(['border', 'height', 'padding', 'border-radius'].map((name) => tag.get(name))).toEqual(['0', 'auto', '4px 8px', '8px']);
     const search = at(`.${actionTag}[data-action="search"]`);
     expect(['justify-content', 'gap', 'padding'].map((name) => search.get(name))).toEqual(['center', '0', '4px 8px']);
-    const visit = at(`.${prefix}-suggestion-item[data-simple-mode="false"] .${prefix}-suggestion-visit-button`);
+    const visit = at(`.${prefix}-suggestion-visit-button`);
     expect(['background', 'border', 'padding', 'justify-content', 'text-align'].map((name) => visit.get(name)))
       .toEqual(['transparent', '0', '0', 'flex-end', 'right']);
   });

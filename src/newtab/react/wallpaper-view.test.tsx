@@ -39,7 +39,6 @@ function createActions(): MockActions {
 
 const MODEL: WallpaperPanelModel = {
   appearanceOptions: [{ mode: 'system' }, { mode: 'light' }, { mode: 'dark' }],
-  favicons: [{ id: 'default', previewUrl: '/favicon.png' }, { id: 'alternate', inlineSvg: ['svg', { viewBox: '0 0 104 104' }] }],
   marks: { shortcutColumns: [0, 100 / 3, 200 / 3, 100] }
 };
 
@@ -47,8 +46,6 @@ function createState(edit?: (state: WallpaperPanelState, actions: MockActions) =
   const actions = createActions();
   const state = createDefaultPanelState();
   state.actions = actions;
-  state.header.helpUrl = 'https://lumno.kubai.design/help/newtab-wallpaper/';
-  state.header.helpText = 'Visit the Help Center';
   state.theme.infoTooltip = 'Global: the default theme for all pages.';
   state.wallpaper.builtIn.tiles = [
     { id: 'coast', label: 'Select Coast', path: '/coast.webp', selected: true, thumbnailUrl: '/coast-thumb.webp' },
@@ -61,10 +58,6 @@ function createState(edit?: (state: WallpaperPanelState, actions: MockActions) =
     mode,
     selected: mode === 'system'
   }));
-  state.favicon.options = [
-    { id: 'default', label: 'Select Default favicon', selected: true },
-    { id: 'alternate', label: 'Select Alternate favicon', selected: false }
-  ];
   edit?.(state, actions);
   return { actions, state };
 }
@@ -90,7 +83,6 @@ function createSectionActions(): Record<keyof SectionSettingsActions, Mock> {
     setBookmarkVisible: vi.fn(),
     setBookmarkRows: vi.fn(),
     setBookmarkColumns: vi.fn(),
-    setBookmarkFolderIconsVisible: vi.fn(),
     setBookmarkTopbarLayout: vi.fn()
   };
 }
@@ -220,8 +212,7 @@ describe('New Tab React wallpaper view', () => {
       'searchSectionTrigger',
       'shortcutsAccordionTrigger',
       'bookmarkSettingsTrigger',
-      'wallpaperAccordionTrigger',
-      'faviconSectionTrigger'
+      'wallpaperAccordionTrigger'
     ]);
     sectionTriggers.forEach((trigger) => {
       expect(trigger.firstElementChild?.classList.contains('x-nt-section-chevron')).toBe(true);
@@ -229,20 +220,12 @@ describe('New Tab React wallpaper view', () => {
       expect(view.control.querySelector(`#${trigger.getAttribute('aria-controls')}`)).not.toBeNull();
     });
     expect(refs().moreSettingsLink.querySelector('.ri-external-link-line')).not.toBeNull();
-    const helpFooterLink = refs().helpFooterLink;
-    expect(helpFooterLink.getAttribute('href')).toBe('https://lumno.kubai.design/help/newtab-wallpaper/');
-    expect(helpFooterLink.textContent).toBe('Visit the Help Center');
-    expect(refs().helpFooterPrompt.parentElement).toBe(helpFooterLink.parentElement);
-    // Pinned under the scroll area, so it stays visible while settings scroll.
-    expect(helpFooterLink.closest('.x-nt-wallpaper-panel-scroll')).toBeNull();
-    expect(helpFooterLink.closest('.x-nt-wallpaper-panel')?.lastElementChild)
-      .toBe(helpFooterLink.parentElement);
     expect(refs().builtInTab.textContent).toBe('Built-in');
     expect(refs().localTab.textContent).toBe('Local');
     expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
       .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
-    expect(sliderRows).toHaveLength(19);
+    expect(sliderRows).toHaveLength(17);
     sliderRows.forEach((row) => {
       const slider = queryHtmlTag(row, 'input[type="range"]', 'input');
       const valueInput = queryHtmlTag(row, 'input[type="number"]', 'input');
@@ -271,13 +254,6 @@ describe('New Tab React wallpaper view', () => {
       draft.open = true;
       draft.button = { active: true, label: 'Appearance' };
       draft.search.topContent.tabs.active = 'time';
-      draft.search.timeWeight = {
-        ...draft.search.timeWeight,
-        resetLabel: 'Reset time font weight',
-        resetVisible: true,
-        value: 600,
-        visible: true
-      };
       draft.search.timeSize = {
         ...draft.search.timeSize,
         resetLabel: 'Reset time size',
@@ -285,15 +261,6 @@ describe('New Tab React wallpaper view', () => {
         value: 80,
         visible: true
       };
-      draft.search.timeOpacity = {
-        ...draft.search.timeOpacity,
-        resetLabel: 'Reset time opacity',
-        resetVisible: false,
-        value: 100,
-        valueText: '100%',
-        visible: true
-      };
-      draft.search.timeInk = { ...draft.search.timeInk, visible: true, tabs: { ...draft.search.timeInk.tabs, active: 'dark' } };
       draft.search.seconds = { ...draft.search.seconds, visible: true, toggle: { checked: true, label: 'Show seconds' } };
       draft.search.twelveHour = { ...draft.search.twelveHour, visible: true, toggle: { checked: false, label: '12-hour clock' } };
       draft.wallpaper.overlay = { ...draft.wallpaper.overlay, value: 72 };
@@ -308,7 +275,6 @@ describe('New Tab React wallpaper view', () => {
         ...tile,
         selected: tile.id === 'field'
       }));
-      draft.favicon.options = draft.favicon.options.map((option) => ({ ...option, selected: option.id === 'alternate' }));
     });
     rerender(next);
     expect(required(controller, 'controller').panel).toBe(panel);
@@ -318,13 +284,6 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().button.dataset.active).toBe('true');
     expect(refs().topContentTimeTab.dataset.active).toBe('true');
     expect(refs().topContentBrandTab.dataset.active).toBe('false');
-    expect(refs().topContentWeightControl.hidden).toBe(false);
-    expect((expectTag(refs().topContentWeightSlider, 'input')).value).toBe('600');
-    const weightReset = expectTag(refs().topContentWeightResetButton, 'button');
-    expect(weightReset.disabled).toBe(false);
-    expect(weightReset.getAttribute('aria-label')).toBe('Reset time font weight');
-    act(() => weightReset.click());
-    expect(next.actions.resetTimeFontWeight).toHaveBeenCalled();
     expect(refs().topContentSizeControl.hidden).toBe(false);
     expect((expectTag(refs().topContentSizeSlider, 'input')).value).toBe('80');
     const sizeReset = expectTag(refs().topContentSizeResetButton, 'button');
@@ -332,14 +291,6 @@ describe('New Tab React wallpaper view', () => {
     expect(sizeReset.getAttribute('aria-label')).toBe('Reset time size');
     act(() => sizeReset.click());
     expect(next.actions.resetTimeFontSize).toHaveBeenCalled();
-    expect(refs().topContentOpacitySlider.getAttribute('aria-valuetext')).toBe('100%');
-    expect(refs().topContentOpacitySlider.closest('.x-nt-range-slider-row')?.getAttribute('data-value-suffix')).toBe('%');
-    expect((expectTag(refs().topContentOpacityResetButton, 'button')).disabled).toBe(true);
-    expect(refs().topContentInkRow.hidden).toBe(false);
-    expect(refs().topContentInkTitle.textContent).toBe('Time color');
-    expect(refs().topContentInkTabs.querySelector('[data-newtab-time-ink="dark"]')?.getAttribute('aria-pressed')).toBe('true');
-    act(() => getElement(refs().topContentInkTabs, '[data-newtab-time-ink="light"]').click());
-    expect(next.actions.selectTimeInk).toHaveBeenCalledWith('light');
     expect((expectTag(refs().topContentSecondsToggle, 'input')).checked).toBe(true);
     expect(refs().topContentTwelveHourRow.hidden).toBe(false);
     expect(refs().topContentTwelveHourTitle.textContent).toBe('12-hour clock');
@@ -357,8 +308,6 @@ describe('New Tab React wallpaper view', () => {
       (tile) => [tile.dataset.wallpaperId, tile.dataset.selected, tile.getAttribute('aria-pressed')]
     );
     expect(selectedTiles).toEqual([['coast', 'false', 'false'], ['field', 'true', 'true']]);
-    expect(refs().faviconOptions.querySelector('[data-newtab-favicon-id="alternate"]')?.getAttribute('data-selected'))
-      .toBe('true');
   });
 
   it('reports every control through the actions', () => {
@@ -393,8 +342,6 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.selectThemeMode).toHaveBeenCalledWith('dark');
     act(() => getElement(refs().effectInkToneOptions, '[data-wallpaper-effect-ink-tone="light"]').click());
     expect(actions.selectInkTone).toHaveBeenCalledWith('light');
-    act(() => getElement(refs().faviconOptions, '[data-newtab-favicon-id="alternate"]').click());
-    expect(actions.selectFavicon).toHaveBeenCalledWith('alternate');
     act(() => refs().topContentTimeTab.click());
     expect(actions.selectTopContent).toHaveBeenCalledWith('time');
     act(() => (expectTag(refs().inputAutoFocusToggle, 'input')).click());
@@ -586,27 +533,6 @@ describe('New Tab React wallpaper view', () => {
     expect(valueInput.value).toBe('7');
   });
 
-  it('lets a value box take digits below a minimum above 9 until the commit', () => {
-    const { actions, state } = createState((draft) => {
-      draft.search.timeWeight = { ...draft.search.timeWeight, visible: true };
-    });
-    mount(state);
-    const valueInput = expectTag(refs().topContentWeightSliderValueInput, 'input');
-    act(() => valueInput.focus());
-    typeInto(valueInput, '5');
-    expect(valueInput.value).toBe('5');
-    typeInto(valueInput, '50');
-    typeInto(valueInput, '500');
-    expect(valueInput.value).toBe('500');
-    key(valueInput, 'Enter');
-    expect(actions.setTimeFontWeight).toHaveBeenLastCalledWith(500, { dragging: false, final: true });
-    // A draft left below the minimum is clamped when it is committed.
-    act(() => valueInput.focus());
-    typeInto(valueInput, '2');
-    act(() => valueInput.blur());
-    expect(actions.setTimeFontWeight).toHaveBeenLastCalledWith(300, { dragging: false, final: true });
-  });
-
   it('shows the slider value in a bubble while the thumb is dragged', async () => {
     const { state } = createState((draft) => {
       draft.wallpaper.overlay = { ...draft.wallpaper.overlay, value: 64 };
@@ -708,8 +634,7 @@ describe('New Tab React wallpaper view', () => {
     mount(state);
     [
       ['themeSectionTrigger', 'themeSectionBody'],
-      ['searchSectionTrigger', 'searchSectionBody'],
-      ['faviconSectionTrigger', 'faviconSectionBody']
+      ['searchSectionTrigger', 'searchSectionBody']
     ].forEach(([triggerName, bodyName]) => {
       const trigger = refs()[triggerName];
       const body = refs()[bodyName];

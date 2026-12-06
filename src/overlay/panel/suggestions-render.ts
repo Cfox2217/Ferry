@@ -19,7 +19,6 @@ import type { OverlaySuggestion } from './types';
 import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
 import { createSuggestionsView } from '../../shared/react/search/suggestions';
 import { createStore } from '../../shared/state/store';
-import { simpleModeEnabled } from '../../domain/settings/appearance';
 import { SEARCH_POLICY } from '../../domain/search/utils/search-policy';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
@@ -109,7 +108,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
     urlHighlightTheme,
     defaultTheme,
     suggestionInputPreview,
-    settings,
     suggestionModifiers,
     colorScheme,
     searchResults,
@@ -274,7 +272,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
       getPageFaviconRenderCandidates: getReactOverlayFaviconCandidates,
       getHostFromUrl,
       getUrlDisplay,
-      isSimpleModeEnabled: () => settings.get(simpleModeEnabled),
       getThemeHostForSuggestion: (suggestion) => (
         suggestion && suggestion.url ? getHostFromUrl(suggestion.url) : ''
       ),

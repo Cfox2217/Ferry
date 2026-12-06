@@ -1,9 +1,7 @@
-// Opening the extension's own pages (settings, the release notes, the
-// browser's shortcut and bookmark managers).
+// Opening the extension's own pages (settings, the browser's shortcut and
+// bookmark managers).
 import * as LumnoExtensionRoutes from '../domain/extension-routes';
 import type { OpenDisposition } from '../domain/messages';
-import { workerSettings } from './worker-context';
-import { releasePageOpened } from '../domain/settings/features';
 
 interface PageOpenOptions {
   disposition?: OpenDisposition;
@@ -11,18 +9,9 @@ interface PageOpenOptions {
   hash?: string;
   // Why the page opens ('install', 'update', 'manual', ...).
   reason?: string;
-  // Open the release notes only once per version.
-  oncePerVersion?: boolean;
 }
 
 type OpenCallback = (opened: boolean) => void;
-
-// The release notes opened for a version, so they open once.
-interface ReleasePageOpen {
-  version: string;
-  reason: string;
-  openedAt: number;
-}
 
 // The options argument, or the callback when it comes first.
 function readOpenArguments(
@@ -34,8 +23,6 @@ function readOpenArguments(
   }
   return { openOptions: options || {}, done: typeof callback === 'function' ? callback : () => {} };
 }
-
-const RELEASE_URL = 'https://lumno.kubai.design/release/';
 
 function getChromeApi(): typeof chrome | null {
   return typeof chrome !== 'undefined' ? chrome : null;
@@ -83,109 +70,6 @@ function openExtensionOptionsPage(options?: PageOpenOptions | OpenCallback | nul
       return;
     }
     done(true);
-  });
-}
-
-function normalizeExtensionVersionTag(value: unknown): string {
-  const version = String(value || '').trim();
-  if (!version) {
-    return '';
-  }
-  return /^v/i.test(version) ? `v${version.slice(1)}` : `v${version}`;
-}
-
-function getExtensionVersionTag(): string {
-  const chromeApi = getChromeApi();
-  const manifest = chromeApi && chromeApi.runtime && chromeApi.runtime.getManifest
-    ? chromeApi.runtime.getManifest()
-    : null;
-  return normalizeExtensionVersionTag(manifest ? String(manifest.version || '').trim() : '');
-}
-
-
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object';
-}
-
-function getStoredReleasePageOpen(payload: unknown): ReleasePageOpen | null {
-  if (!isRecord(payload)) {
-    return null;
-  }
-  const version = typeof payload.version === 'string' ? payload.version.trim() : '';
-  if (!version) {
-    return null;
-  }
-  return {
-    version,
-    reason: typeof payload.reason === 'string' ? payload.reason : '',
-    openedAt: Number(payload.openedAt) || 0
-  };
-}
-
-function getReleaseOpenReason(options: PageOpenOptions | null | undefined): string {
-  return options && typeof options.reason === 'string'
-    ? String(options.reason).trim().toLowerCase()
-    : '';
-}
-
-function buildReleaseUrl(options?: PageOpenOptions | null): string {
-  const params = new URLSearchParams();
-  params.set('entry', 'ext');
-  const reason = options && typeof options.reason === 'string' ? String(options.reason).trim().toLowerCase() : '';
-  if (reason) {
-    params.set('reason', reason);
-  }
-  const version = getExtensionVersionTag();
-  if (version) {
-    params.set('version', version);
-  }
-  return `${RELEASE_URL}?${params.toString()}`;
-}
-
-function openReleasePage(options?: PageOpenOptions | null, callback?: OpenCallback | null): void {
-  const chromeApi = getChromeApi();
-  const done = typeof callback === 'function' ? callback : () => {};
-  if (!chromeApi || !chromeApi.tabs) {
-    done(false);
-    return;
-  }
-  const releaseUrl = buildReleaseUrl(options);
-  const active = !(options && options.disposition === 'backgroundTab');
-  const oncePerVersion = Boolean(options && options.oncePerVersion);
-  const version = getExtensionVersionTag();
-  const openTab = (afterOpen: (() => void) | null): void => {
-    chromeApi.tabs.create({ url: releaseUrl, active }, () => {
-      const opened = !(chromeApi.runtime && chromeApi.runtime.lastError);
-      if (opened && typeof afterOpen === 'function') {
-        afterOpen();
-      }
-      done(opened);
-    });
-  };
-  // A failed marker should not block the user from seeing the release page.
-  const markOpened = (): void => {
-    if (!version) {
-      return;
-    }
-    void workerSettings.set(releasePageOpened, {
-      version,
-      reason: getReleaseOpenReason(options),
-      openedAt: Date.now()
-    }).catch(() => {});
-  };
-
-  if (!oncePerVersion || !version) {
-    openTab(oncePerVersion ? markOpened : null);
-    return;
-  }
-  void workerSettings.ready.then(() => {
-    const stored = getStoredReleasePageOpen(workerSettings.getStored(releasePageOpened));
-    if (stored && stored.version === version) {
-      done(false);
-      return;
-    }
-    openTab(markOpened);
   });
 }
 
@@ -275,13 +159,10 @@ function openExtensionShortcutsPage(options?: PageOpenOptions | OpenCallback | n
 }
 
 export {
-  buildReleaseUrl,
   getBookmarkManagerUrls,
   getExtensionDetailsUrl,
-  getExtensionVersionTag,
   openBookmarkManagerPage,
   openExtensionOptionsPage,
-  openExtensionShortcutsPage,
-  openReleasePage
+  openExtensionShortcutsPage
 };
-export type { OpenCallback, PageOpenOptions, ReleasePageOpen };
+export type { OpenCallback, PageOpenOptions };

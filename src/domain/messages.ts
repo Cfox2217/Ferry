@@ -132,7 +132,6 @@ interface BackgroundMessages {
   };
   probeProgressSeries: { request: { url: string }; reply: OkReply & { series: boolean } };
   openOptionsPage: { request: { disposition?: OpenDisposition; hash?: string }; reply: OkReply };
-  openReleasePage: { request: { disposition?: OpenDisposition; reason?: string }; reply: OkReply };
   openExtensionShortcutsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openBookmarkManager: { request: NoFields; reply: OkReply & { url?: string } };
   createTab: { request: { url: string; disposition?: OpenDisposition }; reply: OkReply };

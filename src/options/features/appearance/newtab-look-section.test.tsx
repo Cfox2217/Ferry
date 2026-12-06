@@ -13,7 +13,7 @@ async function setUp() {
   // The selects mount their menus once their frames exist.
   await act(async () => {});
   const store = (setting: Setting<unknown>, raw: unknown) => view.settings.change(setting, raw);
-  return { ...view, store, notifyNewtabSectionsRefresh: view.notifyNewtab };
+  return { ...view, store };
 }
 
 const expanded = (host: HTMLElement, id: string) => getElement(host, `#${id}`).dataset.expanded;
@@ -67,15 +67,6 @@ describe('Options Appearance New Tab look section', () => {
     expect(writes.at(-1)).toEqual({ [Settings.newtabLiquidGlassTintLight.key]: 60 });
   });
 
-  it('saves the content width and asks open New Tab pages to redraw', async () => {
-    const { host, writes, notifyNewtabSectionsRefresh, settings } = await setUp();
-    act(() => getElement(host, '[data-newtab-width="standard"]').click());
-    await settings.settle();
-    expect(writes).toEqual([{ [Settings.newtabWidthMode.key]: 'standard' }]);
-    expect(notifyNewtabSectionsRefresh).toHaveBeenCalledWith('all');
-    expect(getTag(host, '#_x_extension_newtab_width_select_2026_unique_', 'select').value).toBe('standard');
-  });
-
   it('shows the clock options only while New Tab shows the time', async () => {
     const { host, writes, store, settings } = await setUp();
     const time = '_x_extension_newtab_time_subrows_2026_unique_';
@@ -89,40 +80,27 @@ describe('Options Appearance New Tab look section', () => {
     expect(writes).toEqual([{ [Settings.newtabTopContentMode.key]: 'time' }]);
     expect(expanded(host, time)).toBe('true');
     expect(getTags(host, `#${time} ._x_extension_setting_row_2024_unique_`, 'div').map((row) => row.id)).toEqual(
-      ['font', 'font_weight', 'font_size', 'opacity', 'ink', 'seconds', '12_hour']
+      ['font', 'font_size', 'seconds', '12_hour']
         .map((name) => `_x_extension_newtab_time_${name}_row_2026_unique_`)
     );
   });
 
-  it('opens each face at its own default weight, saved with the face', async () => {
-    const { host, writes, settings } = await setUp();
+  it('saves the picked clock face', async () => {
+    const { writes, settings } = await setUp();
     const face = Settings.NEWTAB_TIME_FONTS.find((font) => font.id !== Settings.newtabTimeFont.parse(undefined));
     if (!face) {
       throw new Error('expected a second clock face');
     }
     pick(TIME_FONT, face.id);
     await settings.settle();
-    expect(writes).toEqual([{
-      [Settings.newtabTimeFont.key]: face.id,
-      [Settings.newtabTimeFontWeight.key]: face.defaultWeight
-    }]);
-    const slider = getTag(host, '#_x_extension_newtab_time_font_weight_slider_2026_unique_', 'input');
-    expect([slider.min, slider.max, slider.value]).toEqual([String(face.minWeight), String(face.maxWeight), String(face.defaultWeight)]);
+    expect(writes).toEqual([{ [Settings.newtabTimeFont.key]: face.id }]);
   });
 
-  it('saves the clock sliders, color and switches', async () => {
+  it('saves the 12-hour switch', async () => {
     const { host, writes, settings } = await setUp();
-    const slider = getTag(host, '#_x_extension_newtab_time_opacity_slider_2026_unique_', 'input');
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(slider, '60');
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    act(() => getElement(host, '[data-newtab-time-ink="light"]').click());
     act(() => getTag(host, '#_x_extension_newtab_time_12_hour_toggle_2026_unique_', 'input').click());
     await settings.settle();
     expect(writes).toEqual([
-      { [Settings.newtabTimeOpacity.key]: 60 },
-      { [Settings.newtabTimeInk.key]: 'light' },
       { [Settings.newtabTime12Hour.key]: !Settings.newtabTime12Hour.parse(undefined) }
     ]);
     expect(getTag(host, '#_x_extension_newtab_time_12_hour_toggle_2026_unique_', 'input').dataset.i18nAriaLabel)

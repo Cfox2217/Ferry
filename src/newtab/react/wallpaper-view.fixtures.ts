@@ -20,15 +20,11 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     resetShortcutGap: make(),
     resetShortcutSize: make(),
     resetTimeFontSize: make(),
-    resetTimeFontWeight: make(),
-    resetTimeOpacity: make(),
     selectEffect: make(),
-    selectFavicon: make(),
     selectInkTone: make(),
     selectSourceTab: make(),
     selectThemeMode: make(),
     selectThemeScope: make(),
-    selectTimeInk: make(),
     selectTopContent: make(),
     selectWallpaper: make(),
     selectWallpaperMode: make(),
@@ -49,8 +45,6 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     setTime12Hour: make(),
     setTimeFont: make(),
     setTimeFontSize: make(),
-    setTimeFontWeight: make(),
-    setTimeOpacity: make(),
     setTimeSecondsVisible: make(),
     setWallpaperEnabled: make(),
     showButtonTooltip: make(),
@@ -81,11 +75,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
   return {
     actions: createNoopActions(),
     button: { active: false, label: 'Appearance' },
-    favicon: { options: [], title: 'New Tab favicon' },
     header: {
-      helpPrompt: '',
-      helpText: '',
-      helpUrl: '',
       moreSettingsLabel: 'More settings',
       moreSettingsUrl: '',
       title: 'Appearance settings'
@@ -131,34 +121,10 @@ export function createDefaultPanelState(): WallpaperPanelState {
         value: 'open-sans',
         visible: false
       },
-      timeWeight: {
-        ...slider('Time font weight', 320, 300, 800),
-        resetLabel: '',
-        resetVisible: false,
-        visible: false
-      },
       timeSize: {
         ...slider('Time size', 54, 32, 96, { suffix: ' px' }),
         resetLabel: '',
         resetVisible: false,
-        visible: false
-      },
-      timeOpacity: {
-        ...slider('Time opacity', 100, 20, 100, { suffix: '%' }),
-        resetLabel: '',
-        resetVisible: false,
-        visible: false
-      },
-      timeInk: {
-        tabs: {
-          active: 'auto',
-          options: [
-            { label: 'Auto', value: 'auto' },
-            { label: 'Light', value: 'light' },
-            { label: 'Dark', value: 'dark' }
-          ]
-        },
-        title: 'Time color',
         visible: false
       },
       title: 'Search box',
@@ -282,8 +248,6 @@ export function createSectionSettingsModel(
       topbarMode: false,
       rows: { label: 'Bookmark rows', min: 1, max: 8, value: 2 },
       columns: { label: 'Bookmarks per row', min: 4, max: 8, value: 6 },
-      folderIconsTitle: 'Show icons inside bookmark folders',
-      folderIcons: { checked: true, label: 'Show icons inside bookmark folders' },
       topbarLayoutLabel: 'Bar style',
       topbarLayout: {
         active: 'docked',

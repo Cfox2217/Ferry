@@ -31,7 +31,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
   const [themeExpanded, setThemeExpanded] = useState(true);
   const [searchExpanded, setSearchExpanded] = useState(true);
   const [styleExpanded, setStyleExpanded] = useState(true);
-  const [faviconExpanded, setFaviconExpanded] = useState(true);
   const [wallpaperExpanded, setWallpaperExpanded] = useState(true);
   const [shortcutsExpanded, setShortcutsExpanded] = useState(false);
   const shortcuts = state.shortcuts;
@@ -91,8 +90,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
     setSearchExpanded,
     styleExpanded,
     setStyleExpanded,
-    faviconExpanded,
-    setFaviconExpanded,
     wallpaperExpanded,
     setWallpaperExpanded,
     shortcutsExpanded,

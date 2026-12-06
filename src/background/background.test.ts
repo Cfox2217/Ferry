@@ -9,9 +9,9 @@ describe('worker startup settings', () => {
   it('keeps settings on this device and out of browser sync', async () => {
     const fake = await bootWorker({
       local: {
-        [settings.overlayEnterAnimation.key]: 'fade',
+        [settings.overlaySizeMode.key]: 'large',
         [settings.bookmarkViewMode.key]: 'top',
-        [settings.bookmarkFolderIconsVisible.key]: false
+        [settings.bookmarkColumns.key]: 8
       },
       sync: { [LANGUAGE_MESSAGES_KEY]: { hello: 'world' } }
     });
@@ -19,9 +19,9 @@ describe('worker startup settings', () => {
     const sync = fake.storage.sync.values;
 
     await vi.waitFor(() => {
-      expect([local[settings.overlayEnterAnimation.key], local[settings.bookmarkViewMode.key], local[settings.bookmarkFolderIconsVisible.key]])
-        .toEqual(['fade', 'top', false]);
-      expect(Object.hasOwn(sync, settings.overlayEnterAnimation.key)).toBe(false);
+      expect([local[settings.overlaySizeMode.key], local[settings.bookmarkViewMode.key], local[settings.bookmarkColumns.key]])
+        .toEqual(['large', 'top', 8]);
+      expect(Object.hasOwn(sync, settings.overlaySizeMode.key)).toBe(false);
       expect(Object.hasOwn(sync, settings.bookmarkViewMode.key)).toBe(false);
     });
   });

@@ -6,9 +6,8 @@ import { parseCss, readStylesheet } from '../../fakes/css';
 // The overlay takes the theme of the page it opens on: it is themed, and its
 // input shielded from page extensions, before its host joins the page; it
 // samples the page once per open, before changing anything there; and it
-// follows the "adapt theme colors to each webpage" setting live.
+// adapts to each page's colors.
 
-const ADAPTATION_KEY = '_x_extension_overlay_page_theme_adaptation_enabled_2026_unique_';
 const THEME_KEY = '_x_extension_theme_mode_2024_unique_';
 const FONT_FACES_ID = '_x_extension_overlay_font_faces_2026_unique_';
 const CJK_FACES_ID = '_x_extension_overlay_cjk_font_faces_2026_unique_';
@@ -101,16 +100,9 @@ describe('Overlay page theme', () => {
     expect(getElementById(CJK_FACES_ID).textContent).toBe(cjkCss);
   });
 
-  it('follows the page theme adaptation setting live while the theme follows the system', async () => {
+  it('takes a light page\'s theme while the theme follows the system', async () => {
     const page = await bootOverlayPage({ html: LIGHT_PAGE, darkSystem: true });
     const panel = panelOf(await page.open());
-    expect(panel.getAttribute('data-theme')).toBe('light');
-
-    page.changeSetting(ADAPTATION_KEY, false);
-    await settle();
-    expect(panel.getAttribute('data-theme')).toBe('dark');
-    page.changeSetting(ADAPTATION_KEY, true);
-    await settle();
     expect(panel.getAttribute('data-theme')).toBe('light');
   });
 

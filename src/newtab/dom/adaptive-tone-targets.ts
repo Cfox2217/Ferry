@@ -4,7 +4,6 @@
 // plate, panel and dialog, each with the part of the page its tone is
 // sampled from.
 import { queryHtmlElement, queryHtmlElements } from '../../shared/dom-lookup';
-import { getFixedTimeInk, newtabTimeInk, newtabTopContentMode } from '../../domain/settings/newtab-time';
 import { bookmarkViewMode } from '../../domain/settings/bookmarks';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { BookmarkSectionParts } from '../bookmarks/bookmark-section-parts';
@@ -104,8 +103,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
       {
         element: topContentContainer,
         sampleElement: topContentSample,
-        // A clock ink the user fixed; a caption under the clock keeps the sampled one.
-        ink: getFixedTimeInk(settings.get(newtabTopContentMode), settings.get(newtabTimeInk)),
         minWidth: 220,
         minHeight: 72
       },

@@ -138,11 +138,9 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     ).toBe('已打开');
   });
 
-  it('switches decorative search-row treatment only when simple mode is enabled', () => {
-    let simpleModeEnabled = true;
+  it('draws a highlighted result with its marks, bookmark tag and plain visit button', () => {
     const { view, items } = createView({
       surface: 'overlay',
-      isSimpleModeEnabled: () => simpleModeEnabled,
       getUrlDisplay: (url) => url
         .replace(/^https?:\/\/(?:www\.)?/i, '')
     });
@@ -157,25 +155,19 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
       primaryHighlightReason: 'autocomplete'
     });
 
-    expect(items[0].dataset.simpleMode).toBe('true');
-    expect(items[0].querySelector('mark')).toBeNull();
+    expect(items[0].hasAttribute('data-simple-mode')).toBe(false);
+    expect(items[0].querySelector('mark')?.textContent).toBe('Exa');
     expect(
-      items[0].querySelector('.x-ov-suggestion-url-line')
-    ).toBeNull();
-    expect(
-      items[0].querySelector('[data-tag-type="history"]')
-    ).toBeNull();
+      items[0].querySelector('[data-tag-type="bookmark"]')
+        ?.getAttribute('data-visible')
+    ).toBe('true');
     expect(items[0].querySelector('.x-ov-action-tag__key')).toBeNull();
-    expect(rowPart(items[0], 'suggestion-visit-button')?.dataset.visible).toBe('false');
     expect(rowPart(items[0], 'suggestion-visit-button')?.style.getPropertyValue(
       '--x-ov-suggestion-action-button-bg'
-    )).toBe('#eee');
+    )).toBe('transparent');
     expect(rowPart(items[0], 'suggestion-visit-button')?.style.getPropertyValue(
       '--x-ov-suggestion-action-button-border'
-    )).toBe('#ddd');
-    expect(
-      items[0].style.getPropertyValue('--x-ov-suggestion-row-bg')
-    ).toBe('var(--x-ov-hover-bg, #F3F4F6)');
+    )).toBe('transparent');
 
     const utilityButton = getTag(items[0], '.x-ov-suggestion-utility-button', 'button');
     act(() => {
@@ -189,7 +181,7 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     expect(utilityButton.dataset.visible).toBe('true');
     expect(utilityButton.style.getPropertyValue(
       '--x-ov-suggestion-utility-color'
-    )).toBe('var(--x-ov-subtext, #6B7280)');
+    )).toBe('#111');
     expect(utilityButton.style.getPropertyValue(
       '--x-ov-suggestion-utility-bg'
     )).toBe('transparent');
@@ -198,39 +190,15 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
     )).toBe('transparent');
     expect(utilityButton.style.getPropertyValue(
       '--x-ov-suggestion-utility-hover-bg'
-    )).toBe('#f5f5f5');
+    )).toBe('#eee');
     expect(utilityButton.style.getPropertyValue(
       '--x-ov-suggestion-utility-hover-color'
-    )).toBe('#555');
-
-    simpleModeEnabled = false;
-    render(view, suggestions, {
-      primaryHighlightReason: 'autocomplete',
-      updateKind: 'highlight'
-    });
-
-    expect(items[0].dataset.simpleMode).toBe('false');
-    expect(items[0].querySelector('mark')?.textContent).toBe('Exa');
-    expect(
-      items[0].querySelector('[data-tag-type="bookmark"]')
-        ?.getAttribute('data-visible')
-    ).toBe('true');
-    expect(items[0].querySelector('.x-ov-action-tag__key')).toBeNull();
-    expect(rowPart(items[0], 'suggestion-visit-button')?.style.getPropertyValue(
-      '--x-ov-suggestion-action-button-bg'
-    )).toBe('transparent');
-    expect(rowPart(items[0], 'suggestion-visit-button')?.style.getPropertyValue(
-      '--x-ov-suggestion-action-button-border'
-    )).toBe('transparent');
+    )).toBe('#111');
   });
 
-  it('removes trailing result arrows outside simple mode on both search surfaces', () => {
+  it('draws no trailing result arrows on either search surface', () => {
     (['newtab', 'overlay'] as const).forEach((surface) => {
-      let simpleModeEnabled = false;
-      const { view, items } = createView({
-        surface,
-        isSimpleModeEnabled: () => simpleModeEnabled
-      });
+      const { view, items } = createView({ surface });
 
       render(view, [{
         type: 'bookmark',
@@ -253,19 +221,6 @@ describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
         items[0].querySelector('.ri-arrow-right-line'),
         `${surface} open-tab result`
       ).toBeNull();
-
-      simpleModeEnabled = true;
-      act(() => {
-        showTabs(view, [{
-          id: 42,
-          title: 'Example tab',
-          url: 'https://example.com/tab'
-        }]);
-      });
-      expect(
-        items[0].querySelector('.ri-arrow-right-line'),
-        `${surface} simple-mode open-tab result`
-      ).not.toBeNull();
     });
   });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BROWSER_SYNC_KEYS } from './registry';
 import { NEWTAB_GLASS_STYLES, newtabGlassAdaptive, newtabGlassStyle } from './newtab-page';
 import { NEWTAB_LIQUID_GLASS_TINT_DEFAULT, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight } from './newtab-page';
-import { newtabAppearanceButtonVisible, newtabInputAutoFocusEnabled, newtabOpenInNewTab, newtabWidthMode, normalizeNewtabSearchWidth } from './newtab-page';
+import { newtabInputAutoFocusEnabled, newtabOpenInNewTab, normalizeNewtabSearchWidth } from './newtab-page';
 
 // The New Tab glass material and whether it adapts to the wallpaper.
 describe('New Tab glass settings', () => {
@@ -44,10 +44,6 @@ describe('New Tab page settings', () => {
     expect(newtabOpenInNewTab.parse(['search'])).toEqual(none);
   });
 
-  it('reads a standard or wide page, wide otherwise', () => {
-    expect(['standard', 'wide', 'other'].map((value) => newtabWidthMode.parse(value))).toEqual(['standard', 'wide', 'wide']);
-  });
-
   it('keeps the search width within its range, from the New Tab minimum of 640 to 1040, 920 by default', () => {
     expect(normalizeNewtabSearchWidth(639)).toBe(640);
     expect(normalizeNewtabSearchWidth(680)).toBe(680);
@@ -58,12 +54,5 @@ describe('New Tab page settings', () => {
     expect(normalizeNewtabSearchWidth(undefined, { allowNull: true })).toBeNull();
     expect(normalizeNewtabSearchWidth(639, { min: 640, max: 1040, fallback: 920 })).toBe(640);
     expect(normalizeNewtabSearchWidth(680, { min: 640, max: 1040, fallback: 920 })).toBe(680);
-  });
-
-  it.each([
-    ['_x_extension_newtab_appearance_button_visible_2026_unique_', newtabAppearanceButtonVisible]
-  ])('shows the page button stored under %s unless turned off', (key, setting) => {
-    expect(setting.key).toBe(key);
-    expect([false, true, undefined, 'false'].map((value) => setting.parse(value))).toEqual([false, true, true, true]);
   });
 });

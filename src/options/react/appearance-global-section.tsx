@@ -1,17 +1,13 @@
-import { SettingsRows, type SettingsRowModel, type SettingsRowsHandlers } from './settings-rows-view';
 import { ThemePicker, type ThemeMode, type ThemePickerRenderModel } from './theme-picker';
 
-// The Appearance tab's global section: the color mode gallery, then the
-// switches that apply everywhere.
+// The Appearance tab's global section: the color mode gallery.
 export interface AppearanceGlobalSectionModel {
   title: string;
   theme: { title: string; picker: ThemePickerRenderModel };
-  rows: SettingsRowModel[];
 }
 
 export interface AppearanceGlobalSectionHandlers {
   onTheme(mode: ThemeMode, button: HTMLButtonElement): void;
-  rows: SettingsRowsHandlers;
 }
 
 export function AppearanceGlobalSection({
@@ -38,7 +34,6 @@ export function AppearanceGlobalSection({
           <ThemePicker model={model.theme.picker} onSelect={handlers.onTheme} />
         </div>
       </div>
-      <SettingsRows handlers={handlers.rows} rows={model.rows} />
     </>
   );
 }

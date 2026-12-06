@@ -55,7 +55,6 @@ interface MotionTiming {
 
 // The surface's target height, which the layout writes with its frame.
 const SUGGESTIONS_MOTION_HEIGHT_PROPERTY = '--x-nt-suggestions-motion-height';
-const MOTION_EFFECTS_ATTRIBUTE = 'data-lumno-motion-effects';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 const OPEN_TIMING: MotionTiming = { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
@@ -92,10 +91,7 @@ function readMotionHeight(surface: HTMLElement): number {
   return Number.parseFloat(surface.style.getPropertyValue(SUGGESTIONS_MOTION_HEIGHT_PROPERTY)) || 0;
 }
 
-function isMotionAllowed(win: Window, doc: Document): boolean {
-  if (doc.documentElement.getAttribute(MOTION_EFFECTS_ATTRIBUTE) === 'off') {
-    return false;
-  }
+function isMotionAllowed(win: Window): boolean {
   return !(typeof win.matchMedia === 'function' && win.matchMedia(REDUCED_MOTION_QUERY).matches);
 }
 
@@ -126,7 +122,7 @@ function createSuggestionsMotion(win: Window, doc: Document): SuggestionsMotion 
   let onSettled: (() => void) | null = null;
 
   function canPlay(layers: SuggestionsMotionLayers): layers is AnimatableLayers {
-    return isMotionAllowed(win, doc) && hasAnimatableLayers(layers);
+    return isMotionAllowed(win) && hasAnimatableLayers(layers);
   }
 
   function capture(layers: SuggestionsMotionLayers): SuggestionsMotionSnapshot | null {
@@ -194,16 +190,9 @@ function createSuggestionsMotion(win: Window, doc: Document): SuggestionsMotion 
     if (media && typeof media.addEventListener === 'function') {
       media.addEventListener('change', onChange);
     }
-    const observer = typeof MutationObserver === 'function' ? new MutationObserver(onChange) : null;
-    if (observer) {
-      observer.observe(doc.documentElement, { attributes: true, attributeFilter: [MOTION_EFFECTS_ATTRIBUTE] });
-    }
     stopWatching = () => {
       if (media && typeof media.removeEventListener === 'function') {
         media.removeEventListener('change', onChange);
-      }
-      if (observer) {
-        observer.disconnect();
       }
     };
   }

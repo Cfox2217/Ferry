@@ -13,7 +13,7 @@ describe('Options startup', () => {
       expect(document.documentElement.getAttribute('data-lumno-options-ready')).toBe('true');
     });
     const largestRead = Math.max(...reads.mock.calls.map(([keys]) => (Array.isArray(keys) ? keys.length : 1)));
-    expect(largestRead).toBeGreaterThanOrEqual(30);
+    expect(largestRead).toBeGreaterThanOrEqual(20);
     const active = document.querySelector('._x_extension_settings_tab_button_2024_unique_[data-active="true"]');
     expect(active?.getAttribute('data-tab')).toBe('general');
   });

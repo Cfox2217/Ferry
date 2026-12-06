@@ -4,9 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   bookmarkColumns,
   bookmarkCount,
-  bookmarkFolderIconsVisible,
   inferNewtabShortcutColumnsFromWidth,
-  newtabAppearanceButtonVisible,
   newtabInputAutoFocusEnabled,
   newtabShortcutAddVisible,
   newtabShortcutColumns,
@@ -30,9 +28,7 @@ const TOGGLES = [
   newtabInputAutoFocusEnabled,
   newtabShortcutsVisible,
   newtabShortcutAddVisible,
-  newtabShortcutDockMagnificationEnabled,
-  bookmarkFolderIconsVisible,
-  newtabAppearanceButtonVisible
+  newtabShortcutDockMagnificationEnabled
 ];
 
 function readFolders(): Promise<Array<{ value: string; label: string; labelKey: string }>> {
@@ -86,9 +82,7 @@ export function NewtabLayoutSection() {
     shortcutFolder: useSetting(settingsStore, shortcutFolderId),
     folders,
     bookmarkCount: useSetting(settingsStore, bookmarkCount),
-    bookmarkColumns: useSetting(settingsStore, bookmarkColumns),
-    folderIcons: useSetting(settingsStore, bookmarkFolderIconsVisible),
-    appearanceButton: useSetting(settingsStore, newtabAppearanceButtonVisible)
+    bookmarkColumns: useSetting(settingsStore, bookmarkColumns)
   };
   const handlers = useMemo<AppearanceNewtabLayoutSectionHandlers>(() => ({
     rows: {

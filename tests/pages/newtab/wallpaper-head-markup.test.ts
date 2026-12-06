@@ -23,8 +23,9 @@ describe('the New Tab head', () => {
   const favicon = expectElement(page.querySelector('link[data-lumno-newtab-favicon="true"]'), 'the static favicon');
   const preload = expectElement(page.querySelector('script[src="../../build/newtab-preload.js"]'), 'the New Tab preload');
 
-  it('names the monochrome favicon before the title can show the extension icon', () => {
-    expect(favicon.getAttribute('href')).toBe('../../assets/images/lumno-newtab-favicon.svg');
+  it('names the extension icon before the title can show a default one', () => {
+    expect(favicon.getAttribute('href')).toBe('../../assets/images/lumno.png');
+    expect(favicon.getAttribute('type')).toBe('image/png');
     expect(precedes(favicon, expectElement(page.querySelector('title'), 'the title'))).toBe(true);
   });
 

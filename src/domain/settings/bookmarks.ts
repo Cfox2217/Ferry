@@ -1,5 +1,5 @@
-// New Tab bookmarks: the grid, the view, folder icons and colors, and the
-// bookmark bar's layout and material.
+// New Tab bookmarks: the grid, the view, folder colors, and the bookmark
+// bar's layout and material.
 import { defineSetting } from './define';
 import { custom, flag, opaque } from './schema';
 
@@ -32,13 +32,6 @@ const bookmarkViewMode = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: custom((value): BookmarkViewMode => (value === 'list' || value === 'top' ? value : 'folder'))
-});
-
-const bookmarkFolderIconsVisible = defineSetting({
-  key: '_x_extension_bookmark_folder_icons_visible_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(true)
 });
 
 // Shows the bookmark folder menu's layout guides (a developer aid).
@@ -133,7 +126,6 @@ export {
   bookmarkFolderColorPresets,
   bookmarkFolderColorRefs,
   bookmarkFolderColorsLegacy,
-  bookmarkFolderIconsVisible,
   bookmarkTopbarLayout,
   bookmarkTopbarSurfaceColorDark,
   bookmarkTopbarSurfaceColorLegacy,

@@ -1,4 +1,4 @@
-// The shapes of shortcut and site-search icons.
+// The shapes of shortcut icons.
 
 // What the icon helpers read from a provider a shortcut may be pinned to.
 type IconProvider = {
@@ -77,11 +77,6 @@ interface IconInspectOptions {
   minDimension?: number;
 }
 
-interface SiteSearchIconOptions extends Partial<IconCacheOptions> {
-  // The extension URL of a bundled asset path.
-  resolveAssetUrl?: (assetPath: string) => string;
-}
-
 export type {
   CachedIcon,
   CachedIconMap,
@@ -93,6 +88,5 @@ export type {
   IconDimensions,
   IconInspectOptions,
   IconProvider,
-  IconResourceInfo,
-  SiteSearchIconOptions
+  IconResourceInfo
 };

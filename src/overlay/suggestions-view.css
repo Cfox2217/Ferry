@@ -689,14 +689,6 @@
   padding: 4px 8px;
 }
 
-:is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-item[data-simple-mode="true"] .x-ov-action-tag {
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--x-ov-subtext, #6B7280);
-}
 
 :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-right[data-action-column="true"] .x-ov-suggestion-action-tags[data-visible="true"],
 :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-right[data-action-column="true"] .x-ov-suggestion-action-button[data-visible="true"] {
@@ -768,16 +760,10 @@
 }
 
 :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-visit-button {
-  border: 1px solid var(--x-ov-suggestion-action-button-border, transparent);
-  border-radius: 16px;
-  height: var(--x-ov-suggestion-action-height, 26px);
-  padding: 0 var(--x-ov-suggestion-action-icon-end, 7px) 0 var(--x-ov-suggestion-action-button-start, 10px);
-}
-
-:is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-item[data-simple-mode="false"] .x-ov-suggestion-visit-button {
   background: transparent;
   border: 0;
   border-radius: 0;
+  height: var(--x-ov-suggestion-action-height, 26px);
   padding: 0;
   justify-content: flex-end;
   text-align: right;

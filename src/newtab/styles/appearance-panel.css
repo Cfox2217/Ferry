@@ -135,9 +135,6 @@
 }
 /* Overlay scrollbars (macOS showing them only while scrolling) take no gutter,
    so the insets that make room for our thin bar collapse with them. */
-:root[data-lumno-scrollbars="overlay"] .x-nt-appearance-help-footer {
-  --x-nt-panel-scrollbar-gutter: 0px;
-}
 :root[data-lumno-scrollbars="overlay"] #_x_extension_newtab_suggestions_container_2024_unique_ {
   --x-nt-suggestions-scrollbar-gutter: 0px;
 }
@@ -190,23 +187,6 @@
   margin: -2px -2px 14px;
   padding: 2px;
   background: var(--x-nt-panel-surface);
-}
-/* Quiet way out to the help center, pinned under the scrolling settings. */
-.x-nt-appearance-help-footer {
-  flex: 0 0 auto;
-  min-width: 0;
-  /* Ends where the section dividers do, beside the scroll area's scrollbar gutter. */
-  margin: 0 var(--x-nt-panel-scrollbar-gutter, 8px) 0 0;
-  padding: 12px 2px 14px;
-  border-top: 1px solid var(--x-nt-panel-border, rgba(0, 0, 0, 0.08));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 4px;
-  row-gap: 2px;
-  color: var(--x-nt-subtext, #6b7280);
-  font-size: var(--lumno-font-size-sm);
-  line-height: 1.2;
 }
 .x-nt-appearance-header .x-nt-wallpaper-panel-title {
   flex: 1 1 auto;

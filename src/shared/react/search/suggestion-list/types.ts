@@ -172,7 +172,6 @@ export interface SuggestionsViewOptions {
   getChromeFaviconUrl?: (url: string) => string;
   getHostFromUrl?: (url: string) => string;
   getUrlDisplay?: (url: string) => string;
-  isSimpleModeEnabled?: () => boolean;
   getThemeHostForSuggestion?: (suggestion: Suggestion) => string;
   getImmediateThemeForSuggestion?: (
     suggestion: Suggestion
@@ -329,9 +328,6 @@ export interface NormalizedOptions {
   >;
   getHostFromUrl: NonNullable<SuggestionsViewOptions['getHostFromUrl']>;
   getUrlDisplay: NonNullable<SuggestionsViewOptions['getUrlDisplay']>;
-  isSimpleModeEnabled: NonNullable<
-    SuggestionsViewOptions['isSimpleModeEnabled']
-  >;
   getThemeHostForSuggestion: NonNullable<
     SuggestionsViewOptions['getThemeHostForSuggestion']
   >;
@@ -473,5 +469,4 @@ export interface SearchSuggestionRowProps {
   primaryHighlightReason: string;
   onlyKeywordSuggestions: boolean;
   last: boolean;
-  simpleMode: boolean;
 }

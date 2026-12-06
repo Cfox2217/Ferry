@@ -76,8 +76,7 @@ function SearchSuggestionRowComponent({
   isPrimary,
   primaryHighlightReason,
   onlyKeywordSuggestions,
-  last,
-  simpleMode
+  last
 }: SearchSuggestionRowProps) {
   const { options, queryStore } = runtime;
   const suggestion = suggestionRef.current;
@@ -102,10 +101,9 @@ function SearchSuggestionRowComponent({
       primaryHighlightReason,
       onlyKeywordSuggestions,
       shouldSwitchMatchedTab,
-      enterAction: options.enterAction,
-      simpleMode
+      enterAction: options.enterAction
     }),
-    [isPrimary, onlyKeywordSuggestions, options, primaryHighlightReason, simpleMode,
+    [isPrimary, onlyKeywordSuggestions, options, primaryHighlightReason,
       shouldSwitchMatchedTab, suggestion]
   );
   const directIcon = suggestion.type === 'directUrl' || suggestion.type === 'browserPage';
@@ -139,10 +137,9 @@ function SearchSuggestionRowComponent({
       selection: view.selection,
       hovering: view.hovering,
       autoTop: isPrimary,
-      theme: theme || options.defaultTheme,
-      simpleMode
+      theme: theme || options.defaultTheme
     });
-  }, [actionModel, command, directIcon, isPrimary, itemRef, options, refs, simpleMode, theme, view.dark, view.hovering,
+  }, [actionModel, command, directIcon, isPrimary, itemRef, options, refs, theme, view.dark, view.hovering,
     view.selection]);
 
   useRowTooltip(options, suggestionRef, itemRef, refs.title);
@@ -157,7 +154,6 @@ function SearchSuggestionRowComponent({
       data-last={last ? 'true' : 'false'}
       data-row-state={isPrimary ? 'active' : undefined}
       data-command-row={command ? 'true' : undefined}
-      data-simple-mode={simpleMode ? 'true' : 'false'}
       onMouseEnter={pointer.onMouseEnter}
       onMouseDown={pointer.onMouseDown}
       onMouseLeave={pointer.onMouseLeave}
@@ -171,7 +167,6 @@ function SearchSuggestionRowComponent({
           queryStore={queryStore}
           refs={refs}
           showOpenTabTag={options.surface === 'overlay' && shouldSwitchMatchedTab}
-          simpleMode={simpleMode}
           suggestion={suggestion}
         />
       </div>
@@ -182,7 +177,6 @@ function SearchSuggestionRowComponent({
         readRow={() => rowSelection.current}
         refs={refs}
         runtime={runtime}
-        simpleMode={simpleMode}
         suggestion={suggestion}
       />
     </div>

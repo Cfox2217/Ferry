@@ -1,6 +1,6 @@
-// The New Tab wallpaper and favicon. The values' shapes belong to the
-// wallpaper runtime (newtab/wallpaper/); the registry declares where they
-// live and how they travel.
+// The New Tab wallpaper. The values' shapes belong to the wallpaper runtime
+// (newtab/wallpaper/); the registry declares where they live and how they
+// travel.
 import { defineSetting } from './define';
 import { opaque } from './schema';
 
@@ -35,23 +35,10 @@ const newtabWallpaperEffect = defineSetting({
   schema: opaque()
 });
 
-const newtabFavicon = defineSetting({
-  key: '_x_extension_newtab_favicon_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-// What the next New Tab paints before its scripts load: the wallpaper, the
-// favicon, and the ink the glass plates take over it.
+// What the next New Tab paints before its scripts load: the wallpaper and
+// the ink the glass plates take over it.
 const newtabWallpaperPreload = defineSetting({
   key: '_x_extension_newtab_wallpaper_preload_2026_unique_',
-  area: 'page',
-  schema: opaque()
-});
-
-const newtabFaviconPreload = defineSetting({
-  key: '_x_extension_newtab_favicon_preload_2026_unique_',
   area: 'page',
   schema: opaque()
 });
@@ -63,8 +50,6 @@ const newtabGlassInkHint = defineSetting({
 });
 
 export {
-  newtabFavicon,
-  newtabFaviconPreload,
   newtabGlassInkHint,
   newtabLocalWallpaper,
   newtabWallpaper,

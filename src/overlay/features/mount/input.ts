@@ -32,13 +32,12 @@ interface InputPartDeps {
 }
 
 function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
-  const { elements, formatMessage, locale, overlayTabs, settings, t } = ctx;
+  const { elements, formatMessage, locale, settings, t } = ctx;
   const addOverlaySessionCleanup = ctx.overlaySessionCleanups.add;
   const {
     applyNoTranslate,
     applyOverlayInputExtensionIsolation,
     defaultTheme,
-    filterTabsForOverlay,
     imeKeyGuard,
     overlayThemeChoice,
     overlayToast,
@@ -70,12 +69,10 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const {
     clearDefaultOpenTabsSuggestions,
     modeMenu,
-    renderTabSuggestions,
     requestOverlaySearchSuggestions,
     requestTabsAndRender,
     rowEvents,
     setInputScopedStyle,
-    shouldShowOpenTabsForEmptyQuery,
     syncSearchModeMenuResultOffset,
     updateSearchSuggestions
   } = deps.suggestions;
@@ -367,7 +364,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const inputModePrefixTransition = 'opacity 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, color 140ms ease';
 
   const settingsApplied = PANEL_SETTINGS_SYNC.createSettingsSync({
-    overlayTabs,
     elements,
     overlayViewportSizeSync,
     settings,
@@ -377,9 +373,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     updateSearchSuggestions,
     overlayThemeChoice,
     searchEngine,
-    shouldShowOpenTabsForEmptyQuery,
-    renderTabSuggestions,
-    filterTabsForOverlay,
     refreshOverlayFaviconsForPolicyChange,
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,

@@ -1,5 +1,5 @@
-// The worker and content scripts' session state and the release-page marker.
-import { defineSetting, defineSettingFamily } from './define';
+// The worker and content scripts' session state.
+import { defineSettingFamily } from './define';
 import { opaque } from './schema';
 
 // The worker's record of each tab's top frame navigation and of the search
@@ -16,15 +16,7 @@ const overlayLoadingRecord = defineSettingFamily({
   schema: opaque()
 });
 
-// When the release page last opened after an update.
-const releasePageOpened = defineSetting({
-  key: '_x_lumno_release_page_opened_2026_unique_',
-  area: 'preferences',
-  schema: opaque()
-});
-
 export {
   overlayLoadingRecord,
   overlayNavigationState,
-  releasePageOpened,
 };

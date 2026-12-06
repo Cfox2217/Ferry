@@ -72,10 +72,10 @@ function normalizeHost(hostname: unknown): string {
   return String(hostname || '').toLowerCase().replace(/^www\./, '');
 }
 
-// Host identity for favicons, page themes and site-search providers, as the
-// background and New Tab compute it: my.feishu.cn is Feishu's account portal
-// and shares feishu.cn's identity. Search ranking, dedup and saved selection
-// stats keep the plain host, so their stored keys stay what they were.
+// Host identity for favicons and page themes, as the background and New Tab
+// compute it: my.feishu.cn is Feishu's account portal and shares feishu.cn's
+// identity. Search ranking and dedup keep the plain host, so their stored
+// keys stay what they were.
 const HOST_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   'my.feishu.cn': 'feishu.cn'
 });

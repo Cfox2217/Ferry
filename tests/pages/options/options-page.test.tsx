@@ -5,7 +5,7 @@ import * as settingsModule from '../../../src/domain/settings';
 import { runPageBundle } from '../page-bundles';
 import enMessages from '../../../_locales/en/messages.json';
 import zhCnMessages from '../../../_locales/zh_CN/messages.json';
-import { expectTag, getTag } from '../../fakes/dom';
+import { expectTag } from '../../fakes/dom';
 
 // Boots the real Options page (markup, its preload bundle, React islands and
 // page bundle) against an in-memory chrome.storage, so the page's storage
@@ -206,12 +206,12 @@ describe('Options page storage wiring', () => {
   it('restores switches from storage, leaves missing values unwritten and becomes ready', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage({
-      [settings.motionEffectsEnabled.key]: false
+      [settings.newtabTimeSecondsVisible.key]: true
     });
-    expect(toggle('_x_extension_motion_effects_toggle_2026_unique_').checked).toBe(false);
+    expect(toggle('_x_extension_newtab_time_seconds_toggle_2026_unique_').checked).toBe(true);
     const synced = chrome.storage.sync.values;
-    expect(synced[settings.simpleModeEnabled.key]).toBeUndefined();
-    expect(synced[settings.motionEffectsEnabled.key]).toBe(false);
+    expect(synced[settings.newtabTime12Hour.key]).toBeUndefined();
+    expect(synced[settings.newtabTimeSecondsVisible.key]).toBe(true);
     // The bookmark sync profile card replaced the WebDAV card.
     expect(document.getElementById('lumno-bookmark-sync')).not.toBeNull();
     // Ready once the startup values have been painted.
@@ -223,25 +223,25 @@ describe('Options page storage wiring', () => {
   it('persists switch changes and follows changes made elsewhere', async () => {
     const settings = SETTINGS;
     const chrome = await bootOptionsPage();
-    const simpleMode = toggle('_x_extension_simple_mode_toggle_2026_unique_');
+    const twelveHour = toggle('_x_extension_newtab_time_12_hour_toggle_2026_unique_');
     await act(async () => {
       // A click on the switch the user sees.
-      simpleMode.click();
+      twelveHour.click();
     });
     await settle();
-    expect(chrome.storage.sync.values[settings.simpleModeEnabled.key]).toBe(true);
+    expect(chrome.storage.sync.values[settings.newtabTime12Hour.key]).toBe(true);
 
     await act(async () => {
-      chrome.storage.sync.externalSet({ [settings.simpleModeEnabled.key]: false });
+      chrome.storage.sync.externalSet({ [settings.newtabTime12Hour.key]: false });
     });
     await settle();
-    expect(simpleMode.checked).toBe(false);
+    expect(twelveHour.checked).toBe(false);
 
     await act(async () => {
-      chrome.storage.local.externalSet({ [settings.simpleModeEnabled.key]: true });
+      chrome.storage.local.externalSet({ [settings.newtabTime12Hour.key]: true });
     });
     await settle();
-    expect(simpleMode.checked).toBe(true);
+    expect(twelveHour.checked).toBe(true);
   });
 
   it('applies theme, language and aggregate search changes from other pages', async () => {
@@ -271,10 +271,7 @@ describe('Options page storage wiring', () => {
       ['newtab_shortcuts', SETTINGS.newtabShortcutsVisible.key, SETTINGS.newtabShortcutsVisible.parse],
       ['newtab_shortcut_add', SETTINGS.newtabShortcutAddVisible.key, SETTINGS.newtabShortcutAddVisible.parse],
       ['newtab_shortcut_dock_magnification', SETTINGS.newtabShortcutDockMagnificationEnabled.key,
-        SETTINGS.newtabShortcutDockMagnificationEnabled.parse],
-      ['bookmark_folder_icons_visible', SETTINGS.bookmarkFolderIconsVisible.key, SETTINGS.bookmarkFolderIconsVisible.parse],
-      ['newtab_appearance_button_visible', SETTINGS.newtabAppearanceButtonVisible.key,
-        SETTINGS.newtabAppearanceButtonVisible.parse]
+        SETTINGS.newtabShortcutDockMagnificationEnabled.parse]
     ];
     const entries = switches.map(([name, key, normalize]) => ({ inputId: `_x_extension_${name}_toggle_2026_unique_`, key, normalize }));
     // Sub-options stay disabled while their parent switch is off.
@@ -305,26 +302,6 @@ describe('Options page storage wiring', () => {
 
 
 
-
-  it('shows, persists and follows the overlay opening animation', async () => {
-    const settings = SETTINGS;
-    const chrome = await bootOptionsPage({ [settings.overlayEnterAnimation.key]: 'bounce' });
-    const key = settings.overlayEnterAnimation.key;
-    const button = (value: string) => getTag(document, `#_x_extension_overlay_enter_animation_tabs_wrap_2026_unique_ button[data-overlay-enter-animation="${value}"]`, 'button');
-    // An unknown animation shows as the default and is left as stored.
-    expect(chrome.storage.sync.values[key]).toBe('bounce');
-    expect(button('elastic').getAttribute('aria-checked')).toBe('true');
-    await act(async () => {
-      button('fade').click();
-    });
-    await settle();
-    expect(chrome.storage.sync.values[key]).toBe('fade');
-    await act(async () => {
-      chrome.storage.sync.externalSet({ [key]: 'elastic' });
-    });
-    await settle();
-    expect(button('elastic').getAttribute('aria-checked')).toBe('true');
-  });
 
 
 

@@ -1,5 +1,5 @@
-// The bookmark settings section: view mode, grid rows and columns, folder
-// icons, and the top bar's layout and surface. Its runtime
+// The bookmark settings section: view mode, grid rows and columns, and the
+// top bar's layout and surface. Its runtime
 // (newtab/section-panel-settings.ts) hands it a model.
 import { SectionTrigger, PanelSelect } from './panel-controls';
 import {
@@ -82,16 +82,6 @@ export function BookmarkSettingsSection({ panel, settings }: {
               name="bookmarkColumnsSlider"
               onChange={actions.setBookmarkColumns}
               slider={bookmark.columns}
-            />
-          </div>
-          <div className="x-nt-appearance-setting-row">
-            <span {...ref('bookmarkFolderIconsTitle')} className="x-nt-appearance-setting-title">
-              {bookmark.folderIconsTitle}
-            </span>
-            <Switch
-              name="bookmarkFolderIconsToggle"
-              onChange={actions.setBookmarkFolderIconsVisible}
-              toggle={bookmark.folderIcons}
             />
           </div>
         </div>

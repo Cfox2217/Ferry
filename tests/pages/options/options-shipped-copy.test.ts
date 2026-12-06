@@ -20,8 +20,8 @@ const FEEDBACK_ACTIONS = [
 ];
 
 describe('Options copy', () => {
-  it.each(LOCALES)('names the feedback section, its channels, the guide and the version tooltip in %s', (_locale, messages) => {
-    ['settings_feedback_support_section_title', ...FEEDBACK_ACTIONS, 'settings_version_tooltip']
+  it.each(LOCALES)('names the feedback section and its channels in %s', (_locale, messages) => {
+    ['settings_feedback_support_section_title', ...FEEDBACK_ACTIONS]
       .forEach((key) => {
         expect(messages[key]?.message, key).toBeTruthy();
       });

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as settings from '../domain/settings';
-import { CONTENT_MAX_WIDTH_PX, STANDARD_SEARCH_MAX_WIDTH_PX } from './dom/layout';
 import {
-  NEWTAB_WIDTH_MODE_CONFIGS,
+  NEWTAB_CONTENT_WIDTH_CONFIG,
   SYNCED_PAGE_STORAGE_KEYS,
   createSiteDisplayNameOptions
 } from './newtab-config';
@@ -21,14 +20,10 @@ describe('New Tab configuration', () => {
     expect(translated).toEqual(['site_brand_wechat_official', 'site_search_name_weibo']);
   });
 
-  it('sizes the standard and the wide width modes', () => {
-    expect(NEWTAB_WIDTH_MODE_CONFIGS.standard).toEqual({
-      searchMaxWidth: STANDARD_SEARCH_MAX_WIDTH_PX,
-      contentMaxWidth: CONTENT_MAX_WIDTH_PX
-    });
-    expect(NEWTAB_WIDTH_MODE_CONFIGS.wide).toEqual({
+  it('lays the page out in its wide content column', () => {
+    expect(NEWTAB_CONTENT_WIDTH_CONFIG).toEqual({
       searchMaxWidth: 920,
-      // A content column wider than the standard one, which the bookmark grid sizes from.
+      // The content column the bookmark grid sizes from.
       contentMaxWidth: 1548
     });
   });

@@ -7,7 +7,6 @@ import {
   NEWTAB_TIME_FONTS,
   NEWTAB_TOP_CONTENT_TIME,
   newtabTimeFont,
-  newtabTimeFontWeight,
   newtabTimeSecondsVisible,
   newtabTopContentMode
 } from '../../../src/domain/settings/newtab-time';
@@ -17,20 +16,19 @@ import { getElement, required } from '../../fakes/dom';
 import { bootReadyNewtab } from './boot';
 import { pause } from './search-page';
 
-// The New Tab clock follows its font, weight and seconds settings; its faces
-// and its seconds swap ship with the page.
+// The New Tab clock follows its font and seconds settings; its faces and its
+// seconds swap ship with the page.
 describe('New Tab clock', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('lang');
   });
 
-  it('draws the stored face, weight and seconds and follows changes from Settings', async () => {
+  it('draws the stored face and seconds and follows changes from Settings', async () => {
     const browser = createBrowserFake({
       sync: {
         [newtabTopContentMode.key]: NEWTAB_TOP_CONTENT_TIME,
         [newtabTimeSecondsVisible.key]: true,
-        [newtabTimeFont.key]: 'jetbrains-mono',
-        [newtabTimeFontWeight.key]: 600
+        [newtabTimeFont.key]: 'jetbrains-mono'
       }
     });
     // The page's markup names its language before its scripts set it.
@@ -44,15 +42,12 @@ describe('New Tab clock', () => {
     expect(clock().getAttribute('data-show-seconds')).toBe('true');
     expect(clock().getAttribute('datetime')).toMatch(/^\d\d:\d\d:\d\d$/);
     expect(clock().getAttribute('style') || '').toContain(font.family.split(',')[0]);
-    expect(clock().getAttribute('style') || '').toMatch(/font-weight: 600/);
+    expect(clock().getAttribute('style') || '').toMatch(new RegExp(`font-weight: ${font.defaultWeight}`));
 
     await act(async () => browser.storage.sync.externalSet({ [newtabTimeSecondsVisible.key]: false }));
     await pause(150);
     expect(clock().getAttribute('data-show-seconds')).toBe('false');
     expect(document.querySelectorAll('.x-nt-time-seconds-digit')).toHaveLength(0);
-    await act(async () => browser.storage.sync.externalSet({ [newtabTimeFontWeight.key]: 400 }));
-    await pause(150);
-    expect(clock().getAttribute('style') || '').toMatch(/font-weight: 400/);
   });
 
   it('declares every Lumno Clock face with its weight range, and New Tab links them', () => {
@@ -82,11 +77,11 @@ describe('New Tab clock', () => {
   });
 
   it.each([
-    ['en', 'Time font', 'Time font weight', 'Show seconds'],
-    ['zh_CN', '时间字体', '时间字重', '显示秒数'],
-  ])('names the clock settings in %s', (locale, fontTitle, weightTitle, secondsTitle) => {
+    ['en', 'Time font', 'Show seconds'],
+    ['zh_CN', '时间字体', '显示秒数'],
+  ])('names the clock settings in %s', (locale, fontTitle, secondsTitle) => {
     const messages: Record<string, { message?: string } | undefined> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
-    expect([messages.newtab_time_font_title?.message, messages.newtab_time_font_weight_title?.message, messages.newtab_time_show_seconds_title?.message])
-      .toEqual([fontTitle, weightTitle, secondsTitle]);
+    expect([messages.newtab_time_font_title?.message, messages.newtab_time_show_seconds_title?.message])
+      .toEqual([fontTitle, secondsTitle]);
   });
 });

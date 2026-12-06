@@ -5,8 +5,6 @@ import { required } from '../../fakes/dom';
 // Every way of closing the overlay (a later toggle, Escape, the replacement
 // of a stale overlay) releases what its session added to the page.
 
-const MOTION_KEY = '_x_extension_motion_effects_enabled_2026_unique_';
-
 async function openAndSettle(page: OverlayPage): Promise<HTMLElement> {
   await page.open();
   expect(page.listeners().length).toBeGreaterThan(0);
@@ -25,7 +23,7 @@ const waitForClosed = (page: OverlayPage, message: string) => waitFor(() => page
 const panelOf = (page: OverlayPage) => required(page.panel(), 'the overlay panel');
 
 async function openWithMotion() {
-  const page = await bootOverlayPage({ settings: { [MOTION_KEY]: true } });
+  const page = await bootOverlayPage({ reducedMotion: false });
   const baseline = page.listeners();
   await openAndSettle(page);
   await waitFor(() => panelOf(page).getAttribute('data-lumno-overlay-entry') === 'done', 'the entry did not finish');
@@ -42,7 +40,7 @@ describe('Overlay session teardown', () => {
     expectReleased(page, baseline);
   });
 
-  it('closes at once without motion effects, by toggle and by Escape', async () => {
+  it('closes at once under reduced motion, by toggle and by Escape', async () => {
     const page = await bootOverlayPage();
     const baseline = page.listeners();
     await openAndSettle(page);

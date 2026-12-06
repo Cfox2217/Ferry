@@ -1,6 +1,5 @@
 // The search section: search width and the top content (wordmark or clock)
-// with the clock's font, weight, size, opacity, ink, seconds and 12-hour
-// settings.
+// with the clock's font, size, seconds and 12-hour settings.
 import { SectionTrigger, InfoButton, PanelSelect } from './panel-controls';
 import { ref, PanelSlider, Switch, SegmentedChoice } from './panel-primitives';
 import { collapsible, controlVisibility, TIME_FONT_SELECT_ID } from './panel-model';
@@ -109,28 +108,6 @@ export function SearchSection({ panel }: { panel: WallpaperPanelContext }) {
           />
         </div>
         <div
-          {...ref('topContentWeightControl')}
-          {...collapsible(state.search.timeWeight.visible)}
-          className="x-nt-time-weight-control x-nt-panel-collapsible"
-        >
-          <PanelSlider
-            bubble={sliderBubble}
-            className="x-nt-overlay-slider-wrap x-nt-time-weight-slider-wrap"
-            inputClass="x-nt-overlay-slider x-nt-time-weight-slider"
-            labelRef="topContentWeightTitle"
-            marks={marks.timeWeight}
-            name="topContentWeightSlider"
-            onChange={actions.setTimeFontWeight}
-            reset={{
-              label: state.search.timeWeight.resetLabel,
-              name: 'topContentWeightResetButton',
-              onReset: actions.resetTimeFontWeight,
-              visible: state.search.timeWeight.resetVisible
-            }}
-            slider={state.search.timeWeight}
-          />
-        </div>
-        <div
           {...ref('topContentSizeControl')}
           {...collapsible(state.search.timeSize.visible)}
           className="x-nt-time-weight-control x-nt-time-size-control x-nt-panel-collapsible"
@@ -150,48 +127,6 @@ export function SearchSection({ panel }: { panel: WallpaperPanelContext }) {
               visible: state.search.timeSize.resetVisible
             }}
             slider={state.search.timeSize}
-          />
-        </div>
-        <div
-          {...ref('topContentOpacityControl')}
-          {...collapsible(state.search.timeOpacity.visible)}
-          className="x-nt-time-weight-control x-nt-time-opacity-control x-nt-panel-collapsible"
-        >
-          <PanelSlider
-            bubble={sliderBubble}
-            className="x-nt-overlay-slider-wrap x-nt-time-weight-slider-wrap"
-            inputClass="x-nt-overlay-slider x-nt-time-opacity-slider"
-            labelRef="topContentOpacityTitle"
-            name="topContentOpacitySlider"
-            onChange={actions.setTimeOpacity}
-            reset={{
-              label: state.search.timeOpacity.resetLabel,
-              name: 'topContentOpacityResetButton',
-              onReset: actions.resetTimeOpacity,
-              visible: state.search.timeOpacity.resetVisible
-            }}
-            slider={state.search.timeOpacity}
-          />
-        </div>
-        <div
-          {...ref('topContentInkRow')}
-          {...collapsible(state.search.timeInk.visible)}
-          className="x-nt-top-content-font-row x-nt-panel-collapsible"
-        >
-          <span {...ref('topContentInkTitle')} className="x-nt-top-content-seconds-title">
-            {state.search.timeInk.title}
-          </span>
-          <SegmentedChoice
-            buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab"
-            className="x-nt-wallpaper-tabs x-nt-row-tabs"
-            indicatorClassName="x-nt-wallpaper-tabs-indicator"
-            indicatorRef="topContentInkIndicator"
-            name="topContentInkTabs"
-            onSelect={actions.selectTimeInk}
-            role="group"
-            segment={state.search.timeInk.tabs}
-            valueAttribute="data-newtab-time-ink"
-            visible={state.open && searchExpanded && state.search.timeInk.visible}
           />
         </div>
         <div

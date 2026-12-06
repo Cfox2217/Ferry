@@ -82,23 +82,6 @@ describe('suggestion action model', () => {
     }).actionTags).toEqual([{ action: 'search' }]);
   });
 
-  it('in simple mode keeps the plain action label, hides the visit button and drops the Search decoration', () => {
-    const navigation = actionModel.createSearchActionModel({
-      suggestion: HISTORY,
-      isPrimaryHighlight: true,
-      primaryHighlightReason: 'autocomplete',
-      enterAction: 'openNewTab',
-      simpleMode: true
-    });
-    expect(navigation.actionTags).toEqual([{ action: 'openNewTab' }]);
-    expect(navigation.alwaysHideVisitButton).toBe(true);
-    expect(actionModel.createSearchActionModel({
-      suggestion: { type: 'newtab', searchQuery: 'lumno' },
-      isPrimaryHighlight: true,
-      onlyKeywordSuggestions: true,
-      simpleMode: true
-    }).actionTags).toEqual([]);
-  });
 });
 
 describe('suggestion update kinds', () => {

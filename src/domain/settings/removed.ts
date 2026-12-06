@@ -126,6 +126,50 @@ const REMOVED_BING_CACHE_KEYS: readonly string[] = Object.freeze([
   '_x_extension_bing_wallpaper_meta_2026_unique_'
 ]);
 
+// The motion-effects and simple-mode switches, removed with their Options
+// toggles: the page always animates (following the browser's reduced-motion
+// preference) and suggestion rows always draw their usual style.
+const REMOVED_APPEARANCE_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_motion_effects_enabled_2026_unique_',
+  '_x_extension_simple_mode_enabled_2026_unique_'
+]);
+
+// Low-frequency New Tab layout choices, baked in: the content width is
+// always wide, the appearance button always shows, and bookmark folder tiles
+// always draw their folder icons.
+const REMOVED_NEWTAB_LAYOUT_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_width_mode_2026_unique_',
+  '_x_extension_newtab_appearance_button_visible_2026_unique_',
+  '_x_extension_bookmark_folder_icons_visible_2026_unique_'
+]);
+
+// The clock's fine-tuning, replaced by each face's own defaults: the stored
+// weight, opacity and ink.
+const REMOVED_NEWTAB_CLOCK_LOOK_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_time_font_weight_2026_unique_',
+  '_x_extension_newtab_time_opacity_2026_unique_',
+  '_x_extension_newtab_time_ink_2026_unique_'
+]);
+
+// The overlay's low-frequency choices, baked in: the panel follows its size
+// preset, enters elastically, and adapts to each page's colors.
+const REMOVED_OVERLAY_TUNING_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_overlay_width_2026_unique_',
+  '_x_extension_overlay_enter_animation_2026_unique_',
+  '_x_extension_overlay_page_theme_adaptation_enabled_2026_unique_'
+]);
+
+// The New Tab favicon choice, removed with the icon picker: the tab icon is
+// the extension's own default icon.
+const REMOVED_NEWTAB_FAVICON_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_favicon_2026_unique_'
+]);
+
+// The release-page marker, removed with the Options version badge's link.
+const REMOVED_RELEASE_PAGE_KEYS: readonly string[] = Object.freeze([
+  '_x_lumno_release_page_opened_2026_unique_'
+]);
+
 const REMOVED_KEYS: readonly string[] = Object.freeze([
   LANGUAGE_MESSAGES_KEY,
   ...REMOVED_AI_SYNC_KEYS,
@@ -142,7 +186,13 @@ const REMOVED_KEYS: readonly string[] = Object.freeze([
   ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS,
   ...REMOVED_SHORTCUT_ICON_KEYS,
   ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS,
-  ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS
+  ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS,
+  ...REMOVED_APPEARANCE_KEYS,
+  ...REMOVED_NEWTAB_LAYOUT_KEYS,
+  ...REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
+  ...REMOVED_OVERLAY_TUNING_KEYS,
+  ...REMOVED_NEWTAB_FAVICON_KEYS,
+  ...REMOVED_RELEASE_PAGE_KEYS
 ]);
 
-export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };
+export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_APPEARANCE_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_NEWTAB_CLOCK_LOOK_KEYS, REMOVED_NEWTAB_FAVICON_KEYS, REMOVED_NEWTAB_LAYOUT_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_OVERLAY_TUNING_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_RELEASE_PAGE_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };

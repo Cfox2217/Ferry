@@ -35,13 +35,11 @@ describe('Options page markup', () => {
     expect(shipped.querySelector('[class*="_x_extension_inline_tabs_2024_unique_"][role="tablist"]')).toBeNull();
   });
 
-  it('makes the version a button that opens the changelog', () => {
+  it('marks the version as a plain label', () => {
     const version = shipped.getElementById('_x_extension_settings_version_2024_unique_');
-    expect(version?.tagName).toBe('BUTTON');
-    expect(version?.getAttribute('type')).toBe('button');
+    expect(version?.tagName).toBe('SPAN');
     expect(version?.classList.contains('_x_extension_settings_version_badge_2024_unique_')).toBe(true);
-    expect([version?.getAttribute('data-tooltip'), version?.getAttribute('data-i18n-tooltip')])
-      .toEqual(['查看更新日志', 'settings_version_tooltip']);
+    expect([version?.getAttribute('data-tooltip'), version?.getAttribute('data-i18n-tooltip')]).toEqual([null, null]);
   });
 });
 

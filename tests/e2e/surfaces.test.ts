@@ -20,28 +20,20 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
     newtabTopContentMode: 'time',
     newtabTimeFontSize: 72,
     newtabTimeSecondsVisible: true,
-    newtabWidthMode: 'wide',
     newtabShortcutColumns: 6,
     newtabShortcutSize: 64,
     newtabShortcutGap: 20,
     newtabShortcutsVisible: false,
     bookmarkCount: 12,
     bookmarkColumns: 3,
-    bookmarkFolderIconsVisible: false,
-    newtabAppearanceButtonVisible: false,
-    newtabZenMode: true,
-    searchResultDisplayLimit: 6,
     newtabOpenInNewTab: true,
-    numberShortcutInstantEnabled: true,
     faviconEnhancedFetchEnabled: true
   },
   {
     themeMode: 'light',
     language: 'zh_CN',
     newtabGlassStyle: 'frosted',
-    newtabZenMode: false,
-    newtabShortcutsVisible: true,
-    newtabAppearanceButtonVisible: true
+    newtabShortcutsVisible: true
   }
 ];
 
@@ -73,7 +65,6 @@ const WALK_APPEARANCE_PANEL = `(async () => {
     ['[data-wallpaper-tab]', 8],
     ['[data-wallpaper-mode]', 3],
     ['[data-wallpaper-id]', 2],
-    ['[data-newtab-favicon-id]', 2],
     ['[data-wallpaper-effect-ink-tone]', 2]
   ]) {
     for (const element of Array.from(document.querySelectorAll(selector)).slice(0, limit)) {

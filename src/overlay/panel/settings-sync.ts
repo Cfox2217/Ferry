@@ -1,14 +1,11 @@
 import type { OverlayThemeMode } from './overlay-theme-mode';
-import type { OverlayTab } from '../../domain/messages';
-import { simpleModeEnabled, themeMode } from '../../domain/settings/appearance';
+import { themeMode } from '../../domain/settings/appearance';
 import {
   overlayFontFallback,
   overlayFontFamily,
   overlayOpenTabsDefaultVisible,
-  overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
-  overlayTabPriority,
-  overlayWidth
+  overlayTabPriority
 } from '../../domain/settings/overlay-panel';
 import {
   faviconEnhancedFetchEnabled
@@ -19,7 +16,6 @@ import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import type { OverlayPanelElements } from './panel-elements';
-import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 
 // Row is a suggestion row; this module only passes it along.
 
@@ -31,16 +27,12 @@ interface SettingsSyncDeps<Row> {
   overlayThemeChoice: Pick<OverlayThemeMode, 'apply'>;
   applyOverlayFontFamily(): void;
   searchEngine: DefaultSearchEngine;
-  shouldShowOpenTabsForEmptyQuery(): boolean;
-  renderTabSuggestions(tabs: OverlayTab[], renderedQuery?: string): void;
-  filterTabsForOverlay(tabs: OverlayTab[], query: string): OverlayTab[];
   requestTabsAndRender(query?: string): void;
   clearDefaultOpenTabsSuggestions(): void;
   refreshOverlayFaviconsForPolicyChange(): void;
   settings: OverlaySettings;
   overlayViewportSizeSync: { apply(overlayElement: HTMLElement | null): void };
   elements: Pick<OverlayPanelElements, 'overlay'>;
-  overlayTabs: Pick<OpenTabs, 'tabs'>;
 }
 
 // What the panel does when an overlay setting changes while it is open;
@@ -49,7 +41,6 @@ interface SettingsSyncDeps<Row> {
 // applied.
 function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
   const {
-    overlayTabs,
     elements,
     overlayViewportSizeSync,
     settings,
@@ -59,9 +50,6 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     updateSearchSuggestions,
     overlayThemeChoice,
     searchEngine,
-    shouldShowOpenTabsForEmptyQuery,
-    renderTabSuggestions,
-    filterTabsForOverlay,
     refreshOverlayFaviconsForPolicyChange,
     requestTabsAndRender,
     clearDefaultOpenTabsSuggestions,
@@ -80,27 +68,11 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     }
   }
 
-  function showsOpenTabs(): boolean {
-    return searchMode.openTabs ||
-      (!searchQuery.text && shouldShowOpenTabsForEmptyQuery());
-  }
-
-  function redrawRows(options?: { forceFullRerender?: boolean }): void {
-    if (showsOpenTabs()) {
-      renderTabSuggestions(filterTabsForOverlay(overlayTabs.tabs, searchQuery.text), searchQuery.text);
-      return;
-    }
-    if (searchQuery.text) {
-      updateSearchSuggestions(searchResults.lastResponse, searchQuery.text, options);
-    }
-  }
-
-  settings.follow([themeMode, overlayPageThemeAdaptationEnabled], () => overlayThemeChoice.apply(settings.get(themeMode)));
+  settings.follow(themeMode, () => overlayThemeChoice.apply(settings.get(themeMode)));
 
   searchEngine.store.subscribe(refreshOverlaySuggestionsFromLastResponse);
 
   settings.follow([overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
-  settings.follow(simpleModeEnabled, () => redrawRows({ forceFullRerender: true }));
 
   settings.follow(faviconEnhancedFetchEnabled, () => {
     refreshOverlayFaviconsForPolicyChange();
@@ -117,7 +89,7 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     }
   });
 
-  settings.follow([overlaySizeMode, overlayWidth], applyOverlaySize);
+  settings.follow(overlaySizeMode, applyOverlaySize);
   // The fonts are this device's own choice (installed faces).
   settings.follow([overlayFontFamily, overlayFontFallback], applyOverlayFontFamily);
 

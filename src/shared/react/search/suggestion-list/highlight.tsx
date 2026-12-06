@@ -94,13 +94,11 @@ export function HighlightedText({
   options,
   text,
   queryStore,
-  simpleMode,
   highlight
 }: {
   options: NormalizedOptions;
   text: unknown;
   queryStore: QueryStore;
-  simpleMode: boolean;
   highlight?: Suggestion['titleHighlight'];
 }) {
   const query = useSyncExternalStore(
@@ -108,9 +106,6 @@ export function HighlightedText({
     queryStore.getSnapshot,
     queryStore.getSnapshot
   );
-  if (simpleMode) {
-    return options.sanitizeDisplayText(text);
-  }
   return getHighlightedParts(options, text, query, highlight).map((part, index) =>
     part.highlighted ? (
       <mark

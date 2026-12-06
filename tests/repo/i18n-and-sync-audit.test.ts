@@ -47,7 +47,6 @@ const LABEL_KEYS = [
   'bookmark_topbar_color_reset_done',
   'bookmark_topbar_color_unsupported',
   'bookmark_topbar_color_failed',
-  'settings_bookmark_folder_icons_visible_title',
   'settings_newtab_shortcut_add_title',
   'newtab_shortcuts_hide_add',
   'newtab_shortcuts_add_hidden',
@@ -78,9 +77,8 @@ describe('i18n audit', () => {
 // this device.
 describe('the sync contract', () => {
   it.each([
-    ['_x_extension_overlay_enter_animation_2026_unique_', settings.overlayEnterAnimation],
+    ['_x_extension_overlay_size_mode_2026_unique_', settings.overlaySizeMode],
     ['_x_extension_bookmark_view_mode_2026_unique_', settings.bookmarkViewMode],
-    ['_x_extension_bookmark_folder_icons_visible_2026_unique_', settings.bookmarkFolderIconsVisible],
     ['_x_extension_bookmark_topbar_layout_2026_unique_', settings.bookmarkTopbarLayout],
     ['_x_extension_newtab_shortcut_add_visible_2026_unique_', settings.newtabShortcutAddVisible],
     ['_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_', settings.newtabShortcutDockMagnificationEnabled]

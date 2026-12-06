@@ -58,7 +58,6 @@ interface SearchActionModelOptions {
   isPrimarySearchSuggest?: boolean;
   isMergedHighlight?: boolean;
   shouldSwitchMatchedTab?: boolean;
-  simpleMode?: boolean;
   // What Enter does on the primary row.
   enterAction?: string;
   // Rows say 「前往」 rather than 「新开」: results open in the current tab.
@@ -183,7 +182,7 @@ function getActionTags(config: SearchActionModelOptions, suggestion: MaybeSugges
     // Results opened in the current tab by default say 「前往」.
     actionTags.push({ action: config.currentTabByDefault ? 'go' : (config.enterAction || 'openNewTab') });
   }
-  if (!config.simpleMode && isPrimaryHighlight && onlyKeywordSuggestions && suggestion && suggestion.type === 'newtab') {
+  if (isPrimaryHighlight && onlyKeywordSuggestions && suggestion && suggestion.type === 'newtab') {
     actionTags.push({ action: 'search' });
   }
   return actionTags;
@@ -200,7 +199,7 @@ function createSearchActionModel(options?: SearchActionModelOptions | null): Sea
   const visitButtonAction = config.currentTabByDefault && defaultVisitButtonAction === 'openNewTab'
     ? 'go'
     : defaultVisitButtonAction;
-  const alwaysHideVisitButton = Boolean(config.simpleMode) || !visitButtonAction;
+  const alwaysHideVisitButton = !visitButtonAction;
 
   return {
     actionTags,

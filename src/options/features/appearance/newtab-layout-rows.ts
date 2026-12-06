@@ -1,6 +1,6 @@
 // The rows of the New Tab layout in the Appearance tab, from their values:
-// whether the search box takes focus, the shortcuts and their size, the
-// bookmark rows and the page buttons.
+// whether the search box takes focus, the shortcuts and their size, and the
+// bookmark rows.
 import {
   newtabInputAutoFocusEnabled,
   newtabShortcutsVisible,
@@ -12,8 +12,6 @@ import {
   shortcutFolderId,
   bookmarkCount,
   bookmarkColumns,
-  bookmarkFolderIconsVisible,
-  newtabAppearanceButtonVisible,
   NEWTAB_SHORTCUT_COLUMNS_MIN,
   NEWTAB_SHORTCUT_COLUMNS_MAX,
   NEWTAB_SHORTCUT_SIZE_MIN,
@@ -38,8 +36,6 @@ interface NewtabLayoutValues {
   folders: ReadonlyArray<{ value: string; label: string; labelKey: string }>;
   bookmarkCount: number;
   bookmarkColumns: number;
-  folderIcons: boolean;
-  appearanceButton: boolean;
 }
 
 function getShortcutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRowModel[] {
@@ -193,7 +189,6 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
     'settings_bookmark_adaptive_count_tooltip',
     '该值为宽度充足时的最大数量，实际显示数量会根据可用空间自适应。'
   );
-  const folderIconsTitle = t('settings_bookmark_folder_icons_visible_title', '展示书签文件夹内图标');
   return [
     {
       type: 'slider',
@@ -244,19 +239,6 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
             ],
             value: values.bookmarkColumns
           }
-        },
-        {
-          type: 'toggle',
-          key: bookmarkFolderIconsVisible.key,
-          rowId: '_x_extension_bookmark_folder_icons_visible_row_2026_unique_',
-          subrow: true,
-          title: { text: folderIconsTitle },
-          toggle: {
-            id: '_x_extension_bookmark_folder_icons_visible_toggle_2026_unique_',
-            checked: values.folderIcons,
-            ariaLabel: folderIconsTitle,
-            ariaLabelKey: 'settings_bookmark_folder_icons_visible_title'
-          }
         }
       ]
     }
@@ -265,7 +247,6 @@ function getBookmarkRows(t: GetMessage, values: NewtabLayoutValues): SettingsRow
 
 function getNewtabLayoutRows(t: GetMessage, values: NewtabLayoutValues): SettingsRowModel[] {
   const autoFocusTitle = t('newtab_input_auto_focus_title', '输入框自动聚焦');
-  const appearanceTitle = t('settings_newtab_appearance_button_visible_title', '展示外观按钮');
   return [
     {
       type: 'toggle',
@@ -279,20 +260,7 @@ function getNewtabLayoutRows(t: GetMessage, values: NewtabLayoutValues): Setting
       }
     },
     ...getShortcutRows(t, values),
-    ...getBookmarkRows(t, values),
-    { type: 'label', key: 'page-buttons', group: true, title: { text: t('settings_newtab_page_buttons_title', '页面按钮') } },
-    {
-      type: 'toggle',
-      key: newtabAppearanceButtonVisible.key,
-      subrow: true,
-      title: { text: appearanceTitle },
-      toggle: {
-        id: '_x_extension_newtab_appearance_button_visible_toggle_2026_unique_',
-        checked: values.appearanceButton,
-        ariaLabel: appearanceTitle,
-        ariaLabelKey: 'settings_newtab_appearance_button_visible_title'
-      }
-    }
+    ...getBookmarkRows(t, values)
   ];
 }
 

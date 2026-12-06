@@ -18,7 +18,6 @@ import { SearchSection } from './wallpaper-panel/search-section';
 import { ShortcutsSection } from './wallpaper-panel/shortcuts-section';
 import { BookmarkSettingsSection } from './wallpaper-panel/bookmark-settings-section';
 import { WallpaperSection } from './wallpaper-panel/wallpaper-section';
-import { FaviconSection } from './wallpaper-panel/favicon-section';
 import { getPagePortals } from '../app/portals';
 import { useLayoutEffect } from 'react';
 import { useStore } from '../../shared/react/use-store';
@@ -28,7 +27,7 @@ import type { Store } from '../../shared/state/store';
 import { getWallpaperPanelRef, getWallpaperPanelRefTag, getWallpaperPanelRefs } from '../dom/wallpaper-panel-refs';
 import { getSelectMenuByOwner, getSelectTrigger } from '../dom/select-menus';
 export { EFFECT_SLIDER_KEYS } from './wallpaper-panel/panel-model';
-export type { WallpaperSourceTab, WallpaperMode, ThemeScope, TopContentMode, TimeInk, EffectSliderKey, WallpaperPanelModel, TileState, PanelSelectModel, WallpaperPanelActions, WallpaperPanelState, SectionSettingsActions, SectionSettingsModel, WallpaperPanelStateSlot, SectionSettingsSlot } from './wallpaper-panel/panel-model';
+export type { WallpaperSourceTab, WallpaperMode, ThemeScope, TopContentMode, EffectSliderKey, WallpaperPanelModel, TileState, PanelSelectModel, WallpaperPanelActions, WallpaperPanelState, SectionSettingsActions, SectionSettingsModel, WallpaperPanelStateSlot, SectionSettingsSlot } from './wallpaper-panel/panel-model';
 
 function WallpaperPanel(props: WallpaperPanelProps) {
   const panel = useWallpaperPanel(props);
@@ -85,25 +84,7 @@ function WallpaperPanel(props: WallpaperPanelProps) {
           ) : null}
           <div className="x-nt-panel-divider" />
           <WallpaperSection panel={panel} />
-          <div className="x-nt-panel-divider" />
-          <FaviconSection panel={panel} />
         </div>
-        <p className="x-nt-appearance-help-footer">
-          <span {...ref('helpFooterPrompt')} className="x-nt-appearance-help-footer-prompt">
-            {state.header.helpPrompt}
-          </span>
-          {state.header.helpUrl ? (
-            <LinkButton
-              {...ref('helpFooterLink')}
-              className="x-nt-appearance-help-footer-link"
-              external
-              href={state.header.helpUrl}
-              labelProps={ref('helpFooterText')}
-            >
-              {state.header.helpText}
-            </LinkButton>
-          ) : null}
-        </p>
       </div>
       <button
         {...ref('button')}

@@ -11,7 +11,7 @@ import type { RowSelection } from './action-styles';
 // The button takes the row's theme while the row is drawn in it.
 function applyUtilityHover(options: NormalizedOptions, row: RowSelection | null, button: HTMLButtonElement): void {
   const theme = row ? row.theme : options.defaultTheme;
-  const useTheme = Boolean(row && row.themed && !row.simpleMode);
+  const useTheme = Boolean(row && row.themed);
   const hover = useTheme ? options.getHoverColors(theme) : options.getNeutralHoverActionColors();
   const color = useTheme ? options.getThemeForMode(theme).buttonText || '' : ('text' in hover ? hover.text || '' : '');
   button.style.removeProperty('transform');

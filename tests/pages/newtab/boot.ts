@@ -33,6 +33,8 @@ interface NewtabBootOptions {
   fetch?: (url: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
   // Whether prefers-color-scheme: dark matches; light by default.
   darkSystem?: boolean;
+  // Whether prefers-reduced-motion: reduce matches; no preference by default.
+  reducedMotion?: boolean;
 }
 
 // The document and the window outlive a test, so the listeners a page adds to
@@ -71,7 +73,8 @@ export async function bootNewtab(browser: BrowserFake, options: NewtabBootOption
     .forEach((node) => document.body.appendChild(document.importNode(node, true)));
   vi.stubGlobal('chrome', browser);
   vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: Boolean(options.darkSystem) && /prefers-color-scheme:\s*dark/.test(query),
+    matches: (Boolean(options.darkSystem) && /prefers-color-scheme:\s*dark/.test(query)) ||
+      (Boolean(options.reducedMotion) && /prefers-reduced-motion:\s*reduce/.test(query)),
     media: query,
     addEventListener() {},
     removeEventListener() {},

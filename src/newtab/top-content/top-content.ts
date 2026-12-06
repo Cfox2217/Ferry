@@ -12,13 +12,9 @@ import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
 import {
   NEWTAB_TOP_CONTENT_SETTINGS,
-  getFixedTimeInk,
   newtabTime12Hour,
   newtabTimeFont,
   newtabTimeFontSize,
-  newtabTimeFontWeight,
-  newtabTimeInk,
-  newtabTimeOpacity,
   newtabTimeSecondsVisible,
   newtabTopContentMode
 } from '../../domain/settings/newtab-time';
@@ -102,9 +98,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
         document.documentElement.getAttribute('data-nt-focus-resume') === 'true') {
       return true;
     }
-    const motionEffectsEnabled = !document.documentElement ||
-      document.documentElement.getAttribute('data-lumno-motion-effects') !== 'off';
-    return SettingsStorage.shouldSkipEntryMotion(window, motionEffectsEnabled);
+    return SettingsStorage.shouldSkipEntryMotion(window);
   }
 
   function shouldAnimateNewtabLayoutShift(): boolean {
@@ -204,15 +198,9 @@ function createTopContentRuntime(deps: TopContentDeps) {
   }
 
   function getWordmarkSolidFill(wallpaperActive: boolean, wallpaperInk: string | null, theme: string | null): string {
-    // A fixed clock ink keeps its tone off the wallpaper too (the adaptive
-    // tone already sampled it in that ink on a wallpaper).
-    const fixedInk = getFixedTimeInk(shown.mode, settings.get(newtabTimeInk));
-    if (fixedInk && !wallpaperActive) {
-      return fixedInk === 'light' ? 'rgb(248 250 252)' : 'rgb(31 41 55)';
-    }
     // Until the wallpaper is sampled, the fallback draws the ink already known.
     if (wallpaperActive) {
-      return (fixedInk || wallpaperInk) === 'light'
+      return wallpaperInk === 'light'
         ? 'var(--x-nt-wallpaper-wordmark-ink, rgb(238 240 242))'
         : 'var(--x-nt-wallpaper-wordmark-ink, rgb(78 84 94))';
     }
@@ -262,6 +250,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
 
   function renderNewtabTopContent(animateEntry?: boolean): void {
     const timeFont = SETTINGS.getNewtabTimeFont(shown.font);
+    const fontWeight = SETTINGS.getNewtabTimeFontWeight(timeFont.id);
     topContentState.setState({ model: {
       animateEntry: Boolean(animateEntry),
       ariaLabel: 'Lumno',
@@ -271,14 +260,14 @@ function createTopContentRuntime(deps: TopContentDeps) {
         colonShift: timeFont.colonShift,
         family: timeFont.family,
         stretch: timeFont.stretch,
-        tracking: SETTINGS.getNewtabTimeFontTracking(timeFont.id, shown.fontWeight)
+        tracking: SETTINGS.getNewtabTimeFontTracking(timeFont.id, fontWeight)
       },
       fontSize: preview.get(newtabTimeFontSize),
-      fontWeight: SETTINGS.resolveNewtabTimeFontWeight(timeFont.id, shown.fontWeight),
+      fontWeight,
       appearance: getWordmarkAppearance(),
       locale: document.documentElement ? document.documentElement.lang : undefined,
       mode: shown.mode === 'time' ? 'time' : 'brand',
-      opacity: preview.get(newtabTimeOpacity) / 100,
+      opacity: 1,
       showSeconds: shown.secondsVisible,
       twelveHour: shown.twelveHour
     } });
@@ -289,10 +278,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
     return {
       mode: settings.get(newtabTopContentMode),
       font: settings.get(newtabTimeFont),
-      fontWeight: settings.get(newtabTimeFontWeight),
       fontSize: settings.get(newtabTimeFontSize),
-      opacity: settings.get(newtabTimeOpacity),
-      ink: settings.get(newtabTimeInk),
       secondsVisible: settings.get(newtabTimeSecondsVisible),
       twelveHour: settings.get(newtabTime12Hour)
     };
@@ -310,9 +296,9 @@ function createTopContentRuntime(deps: TopContentDeps) {
   }
 
   // A dragged slider's value shows at once.
-  let previewed = { fontSize: preview.get(newtabTimeFontSize), opacity: preview.get(newtabTimeOpacity) };
+  let previewed = { fontSize: preview.get(newtabTimeFontSize) };
   function applySettingPreview(): void {
-    const next = { fontSize: preview.get(newtabTimeFontSize), opacity: preview.get(newtabTimeOpacity) };
+    const next = { fontSize: preview.get(newtabTimeFontSize) };
     const previous = previewed;
     previewed = next;
     if (shown.mode !== 'time') {
@@ -320,8 +306,6 @@ function createTopContentRuntime(deps: TopContentDeps) {
     }
     if (next.fontSize !== previous.fontSize) {
       applyTimeFontSize();
-    } else if (next.opacity !== previous.opacity) {
-      renderNewtabTopContent(false);
     }
   }
 
@@ -344,14 +328,9 @@ function createTopContentRuntime(deps: TopContentDeps) {
         });
       } else if (next.fontSize !== previous.fontSize) {
         applyTimeFontSize();
-      } else if (next.fontWeight !== previous.fontWeight || next.opacity !== previous.opacity ||
-          next.secondsVisible !== previous.secondsVisible || next.twelveHour !== previous.twelveHour) {
+      } else if (next.secondsVisible !== previous.secondsVisible || next.twelveHour !== previous.twelveHour) {
         renderNewtabTopContent(false);
       }
-    }
-    if (next.ink !== previous.ink) {
-      applyWordmarkThemeAppearance();
-      adaptiveToneEvents.emit('stale', {});
     }
   }
 
@@ -376,7 +355,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
     if (!document.fonts || typeof document.fonts.load !== 'function') {
       return Promise.resolve(true);
     }
-    const weight = SETTINGS.resolveNewtabTimeFontWeight(timeFont.id, shown.fontWeight);
+    const weight = SETTINGS.getNewtabTimeFontWeight(timeFont.id);
     return document.fonts.load(`${weight} 54px ${timeFont.family}`, '0123456789:')
       .then(() => true, () => true);
   }

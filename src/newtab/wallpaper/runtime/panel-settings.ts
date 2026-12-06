@@ -4,13 +4,9 @@ import { getAppearanceOptionButtons, getAppearanceOptionMotionElement } from '..
 import type { SettingsStore } from '../../../platform/settings-store';
 import type { SettingPreview } from '../../setting-preview';
 import {
-  getNewtabTimeFont,
   newtabTime12Hour,
   newtabTimeFont,
   newtabTimeFontSize,
-  newtabTimeFontWeight,
-  newtabTimeInk,
-  newtabTimeOpacity,
   newtabTimeSecondsVisible,
   newtabTopContentMode
 } from '../../../domain/settings/newtab-time';
@@ -73,21 +69,11 @@ function createPanelSettings(deps: PanelSettingsDeps) {
     void settings.set(newtabTopContentMode, newtabTopContentMode.parse(value));
   }
 
-  function persistTimeFontWeight(value: unknown): void {
-    void settings.set(newtabTimeFontWeight, newtabTimeFontWeight.parse(value));
-  }
-
   // The clock follows the slider at once; the value is saved once it settles.
   function persistTimeFontSizeFromSlider(value: unknown, change?: SliderSaveOptions): void {
     const size = newtabTimeFontSize.parse(value);
     preview.show(newtabTimeFontSize, size);
     saveSliderSetting('timeFontSize', () => void settings.set(newtabTimeFontSize, size), change);
-  }
-
-  function persistTimeOpacityFromSlider(value: unknown, change?: SliderSaveOptions): void {
-    const opacity = newtabTimeOpacity.parse(value);
-    preview.show(newtabTimeOpacity, opacity);
-    saveSliderSetting('timeOpacity', () => void settings.set(newtabTimeOpacity, opacity), change);
   }
 
   // The glass follows the slider at once; the value is saved once it settles.
@@ -98,18 +84,9 @@ function createPanelSettings(deps: PanelSettingsDeps) {
     saveSliderSetting(`liquidGlassTint:${theme}`, () => void settings.set(setting, tint), change);
   }
 
-  function persistTimeInk(value: unknown): void {
-    void settings.set(newtabTimeInk, newtabTimeInk.parse(value));
-  }
-
-  // Each face opens at the weight it reads best at, so switching faces
-  // also moves the weight to the new face's default.
+  // Each face draws at its own default weight.
   function persistTimeFont(value: unknown): void {
-    const nextValue = newtabTimeFont.parse(value);
-    void settings.setMany([
-      [newtabTimeFont, nextValue],
-      [newtabTimeFontWeight, getNewtabTimeFont(nextValue).defaultWeight]
-    ]);
+    void settings.set(newtabTimeFont, newtabTimeFont.parse(value));
   }
 
   function persistTimeSecondsVisible(value: unknown): void {
@@ -324,11 +301,8 @@ function createPanelSettings(deps: PanelSettingsDeps) {
 
   return {
     persistTopContentMode,
-    persistTimeFontWeight,
     persistTimeFontSizeFromSlider,
-    persistTimeOpacityFromSlider,
     persistLiquidGlassTintFromSlider,
-    persistTimeInk,
     persistTimeFont,
     persistTimeSecondsVisible,
     persistTime12Hour,

@@ -423,14 +423,6 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   gap: 0;
   padding: 4px 8px;
 }
-.x-nt-suggestion-item[data-simple-mode="true"] .x-nt-suggestion-action-tag {
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--x-nt-subtext, #6B7280);
-}
 .x-nt-suggestion-action-tag__label {
   all: unset;
   font-weight: 500;
@@ -480,15 +472,10 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
   display: inline-flex;
 }
 .x-nt-suggestion-visit-button {
-  border: 1px solid var(--x-nt-suggestion-action-button-border, transparent);
-  border-radius: 16px;
-  height: var(--x-nt-suggestion-action-height, 26px);
-  padding: 0 var(--x-nt-suggestion-action-icon-end, 7px) 0 var(--x-nt-suggestion-action-button-start, 10px);
-}
-.x-nt-suggestion-item[data-simple-mode="false"] .x-nt-suggestion-visit-button {
   background: transparent;
   border: 0;
   border-radius: 0;
+  height: var(--x-nt-suggestion-action-height, 26px);
   padding: 0;
   justify-content: flex-end;
   text-align: right;

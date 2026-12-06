@@ -4,16 +4,13 @@ import { getElement, required } from '../../fakes/dom';
 import { parseCss, readStylesheet } from '../../fakes/css';
 
 // How the overlay enters and lays itself out: the Web Animations it plays
-// for each entry setting, when it skips them, the state it rests in, its
-// theme elevation, its width and its corner radii with and without results.
-// The shell's own rest state is covered by src/overlay/react/shell.test.tsx.
+// for its entry, when it skips them, the state it rests in, its theme
+// elevation, its size and its corner radii with and without results. The
+// shell's own rest state is covered by src/overlay/react/shell.test.tsx.
 
-const MOTION_KEY = '_x_extension_motion_effects_enabled_2026_unique_';
-const ANIMATION_KEY = '_x_extension_overlay_enter_animation_2026_unique_';
 const OPEN_TABS_VISIBLE_KEY = '_x_extension_overlay_open_tabs_default_visible_2026_unique_';
 const THEME_KEY = '_x_extension_theme_mode_2024_unique_';
 const SIZE_KEY = '_x_extension_overlay_size_mode_2026_unique_';
-const WIDTH_KEY = '_x_extension_overlay_width_2026_unique_';
 const REST = 'translateX(-50%) translateY(0) scale(var(--x-ov-visible-scale, 1)) scale(1)';
 const SPRING_EASING = /^linear\(0, .*, 1\)$/;
 
@@ -21,7 +18,7 @@ const SPRING_EASING = /^linear\(0, .*, 1\)$/;
 // was asked for; with `freezeClock` the start always looks instant, for a
 // case about what else holds the entry back.
 async function openWithMotion(settings: Record<string, unknown> = {}, options: OverlayPageOptions = {}, freezeClock = false) {
-  const page = await bootOverlayPage({ settings: { [MOTION_KEY]: true, ...settings }, stylesheetsLoad: 5, ...options });
+  const page = await bootOverlayPage({ settings, stylesheetsLoad: 5, reducedMotion: false, ...options });
   if (freezeClock) {
     vi.spyOn(Date, 'now').mockReturnValue(Date.now());
   }
@@ -43,8 +40,7 @@ const opacityOf = (overlay: HTMLElement) => [overlay.style.getPropertyValue('opa
 describe('Overlay entry motion', () => {
   it.each([
     ['the spring', {}, 'translateY(8px) scale(0.94)', 180, SPRING_EASING, 80],
-    ['the spring over open tabs', { [OPEN_TABS_VISIBLE_KEY]: true }, 'translateY(8px) scale(0.96)', 180, SPRING_EASING, 80],
-    ['the fade', { [ANIMATION_KEY]: 'fade' }, 'translateY(16px) scale(0.985)', 170, 'cubic-bezier(0.2, 1, 0.36, 1)', 110]
+    ['the spring over open tabs', { [OPEN_TABS_VISIBLE_KEY]: true }, 'translateY(8px) scale(0.96)', 180, SPRING_EASING, 80]
   ])('plays %s on top of the centred rest transform, then releases its hints', async (_name, settings, startDelta, duration, easing, opacityDuration) => {
     const { page, overlay } = await openWithMotion(settings);
     await waitFor(() => {
@@ -78,7 +74,6 @@ describe('Overlay entry motion', () => {
   });
 
   it.each([
-    ['motion effects are off', { [MOTION_KEY]: false }, {}],
     ['its stylesheets are still loading', {}, { stylesheetsLoad: false }],
     ['it starts late', {}, { storageDelayMs: 320 }]
   ] satisfies Array<[string, Record<string, unknown>, OverlayPageOptions]>)('shows at once when %s', async (_name, settings, options) => {
@@ -115,18 +110,15 @@ describe('Overlay panel layout', () => {
     expect(overlay.style.getPropertyValue('--x-ov-blur')).toBe('28px');
   });
 
-  it('uses a custom width within its range in place of the size, and the size without one', async () => {
-    const { page, overlay } = await openWithMotion({ [SIZE_KEY]: 'large', [WIDTH_KEY]: 920 });
-    expect(overlay.style.getPropertyValue('width')).toBe('920px');
-    page.changeSetting(WIDTH_KEY, 5000);
-    await settle();
-    expect(overlay.style.getPropertyValue('width')).toBe('1040px');
-    page.changeSetting(WIDTH_KEY, undefined);
-    await settle();
+  it('draws each size at its own width', async () => {
+    const { page, overlay } = await openWithMotion({ [SIZE_KEY]: 'large' });
     expect(overlay.style.getPropertyValue('width')).toBe('840px');
     page.changeSetting(SIZE_KEY, 'compact');
     await settle();
     expect(overlay.style.getPropertyValue('width')).toBe('680px');
+    page.changeSetting(SIZE_KEY, 'standard');
+    await settle();
+    expect(overlay.style.getPropertyValue('width')).toBe('760px');
   });
 
   it('squares the input\'s lower corners while results show, keeping the panel round', async () => {

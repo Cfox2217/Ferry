@@ -181,7 +181,7 @@ function readOpenTabLimits(raw: SuggestionsViewOptions): OptionGroup<'openTabSug
 // The text the rows show: messages, display forms of URLs and titles, and
 // the labels of search actions.
 function readTextOptions(raw: SuggestionsViewOptions): OptionGroup<'t' | 'formatMessage' | 'sanitizeDisplayText' |
-  'formatTabRankDebugText' | 'isTabRankScoreDebugEnabled' | 'getHostFromUrl' | 'getUrlDisplay' | 'isSimpleModeEnabled' |
+  'formatTabRankDebugText' | 'isTabRankScoreDebugEnabled' | 'getHostFromUrl' | 'getUrlDisplay' |
   'getSearchActionLabel'> {
   return {
     t: raw.t || ((_key, fallback) => fallback || _key || ''),
@@ -191,7 +191,6 @@ function readTextOptions(raw: SuggestionsViewOptions): OptionGroup<'t' | 'format
     isTabRankScoreDebugEnabled: raw.isTabRankScoreDebugEnabled || (() => false),
     getHostFromUrl: raw.getHostFromUrl || (() => ''),
     getUrlDisplay: raw.getUrlDisplay || ((url) => String(url || '')),
-    isSimpleModeEnabled: raw.isSimpleModeEnabled || (() => false),
     getSearchActionLabel: raw.getSearchActionLabel || (() => 'Search')
   };
 }

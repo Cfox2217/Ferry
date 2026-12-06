@@ -165,7 +165,6 @@ describe('scrollbar styles', () => {
 
   it.each([
     ['src/newtab/newtab.css', /:root\[data-lumno-scrollbars="overlay"\] #_x_extension_newtab_suggestions_container_2024_unique_\s*\{\s*--x-nt-suggestions-scrollbar-gutter:\s*0px;/],
-    ['src/newtab/newtab.css', /:root\[data-lumno-scrollbars="overlay"\] \.x-nt-appearance-help-footer\s*\{\s*--x-nt-panel-scrollbar-gutter:\s*0px;/],
     ['src/options/options.css', /:root\[data-lumno-scrollbars="overlay"\] \._x_extension_aggregate_search_sources_2026_unique_\s*\{\s*--x-aggregate-sources-scrollbar-gutter:\s*0px;/]
   ])('drops the thin-bar inset for overlay bars in %s', (file, pattern) => {
     expect(readStylesheetSource(file)).toMatch(pattern);

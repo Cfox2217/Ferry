@@ -1,41 +1,27 @@
 // The rows of the Appearance tab's webpage overlay section, from its values:
-// the size, width and opening animation, the local font rows, and whether
-// the overlay adapts to each page's colors.
+// the size and the local font rows.
 import {
-  OVERLAY_WIDTH_MAX,
-  OVERLAY_WIDTH_MIN,
-  getOverlaySizePreset,
-  overlayEnterAnimation,
   overlayFontFallback,
   overlayFontFamily,
-  overlayPageThemeAdaptationEnabled,
-  overlaySizeMode,
-  overlayWidth
+  overlaySizeMode
 } from '../../../domain/settings/overlay-panel';
-import type { OverlayEnterAnimation, OverlaySizeMode } from '../../../domain/settings/overlay-panel';
+import type { OverlaySizeMode } from '../../../domain/settings/overlay-panel';
 import { formatTemplate } from '../../format-template';
 import type { GetMessage } from '../../options-types';
 import type { AppearanceOverlaySectionModel, OverlayFontRowModel } from '../../react/appearance-overlay-section';
 import type { SegmentedControlItemModel } from '../../react/segmented-control';
 import type { SelectControlItemModel } from '../../react/select-control';
-import type { ThemeMode } from '../../react/theme-picker';
 
 const SIZE_MODES: readonly OverlaySizeMode[] = ['compact', 'standard', 'large'];
 
 interface OverlayValues {
   sizeMode: OverlaySizeMode;
-  // Null follows the size's own width.
-  width: number | null;
-  enterAnimation: OverlayEnterAnimation;
-  pageThemeAdaptation: boolean;
   fontFamily: string;
   fontFallback: string;
   // The fonts' names as the device that chose them showed them, by family.
   fontLabels: Record<string, string>;
   // The installed fonts by name; null until read, and when the read failed.
   installedFonts: ReadonlyMap<string, string> | null;
-  // Adaptation only applies while the color mode follows the system.
-  themeMode: ThemeMode;
   fontsUnsupported: boolean;
 }
 
@@ -54,13 +40,6 @@ function getSizeItems(t: GetMessage): SegmentedControlItemModel[] {
         return { value: mode, labelKey: 'overlay_size_large', label: t('overlay_size_large', '大') };
     }
   });
-}
-
-function getAnimationItems(t: GetMessage): SegmentedControlItemModel[] {
-  return [
-    { value: 'elastic', labelKey: 'overlay_enter_animation_elastic', label: t('overlay_enter_animation_elastic', '弹性') },
-    { value: 'fade', labelKey: 'overlay_enter_animation_fade', label: t('overlay_enter_animation_fade', '淡入') }
-  ];
 }
 
 // The default first, then the installed fonts by name. A chosen family
@@ -152,11 +131,6 @@ function getFontRows(t: GetMessage, values: OverlayValues): OverlayFontRowModel[
 
 function getOverlayModel(t: GetMessage, values: OverlayValues): AppearanceOverlaySectionModel {
   const sizeTitle = t('settings_overlay_size_title', '尺寸');
-  const animationTitle = t('settings_overlay_enter_animation_title', '进入动画');
-  const sizeWidth = getOverlaySizePreset(values.sizeMode).width;
-  // Like the New Tab search width, the marks are the named widths (each
-  // size's own) and a drag settles on them.
-  const sizeWidths = SIZE_MODES.map((mode) => getOverlaySizePreset(mode).width);
   return {
     rows: [
       { type: 'header', key: 'header', title: t('settings_webpage_focus_overlay_section_title', '网页聚焦搜索浮层') },
@@ -169,56 +143,8 @@ function getOverlayModel(t: GetMessage, values: OverlayValues): AppearanceOverla
         ariaLabel: sizeTitle,
         segmented: { activeValue: values.sizeMode, dataAttribute: 'data-overlay-size', items: getSizeItems(t) }
       },
-      {
-        type: 'slider',
-        key: overlayWidth.key,
-        rowId: '_x_extension_overlay_width_setting_row_2026_unique_',
-        title: { text: t('settings_overlay_width_title', '宽度') },
-        hostId: '_x_extension_overlay_width_control_2026_unique_',
-        slider: {
-          ariaLabel: t('settings_overlay_width_title', '宽度'),
-          defaultValue: sizeWidth,
-          id: '_x_extension_overlay_width_slider_2026_unique_',
-          min: OVERLAY_WIDTH_MIN,
-          max: OVERLAY_WIDTH_MAX,
-          resetAriaLabel: t('settings_overlay_width_reset', 'Match the size setting'),
-          resetButtonId: '_x_extension_overlay_width_reset_2026_unique_',
-          snapPoints: sizeWidths,
-          snapThreshold: 14,
-          step: 1,
-          ticks: sizeWidths.map((value) => ({
-            label: String(value),
-            percent: ((value - OVERLAY_WIDTH_MIN) / (OVERLAY_WIDTH_MAX - OVERLAY_WIDTH_MIN)) * 100
-          })),
-          value: values.width || sizeWidth,
-          valueSuffix: ' px'
-        }
-      },
-      {
-        type: 'segmented',
-        key: overlayEnterAnimation.key,
-        compact: false,
-        title: { text: animationTitle },
-        groupId: '_x_extension_overlay_enter_animation_tabs_wrap_2026_unique_',
-        ariaLabel: animationTitle,
-        segmented: { activeValue: values.enterAnimation, dataAttribute: 'data-overlay-enter-animation', items: getAnimationItems(t) }
-      },
       { type: 'slot', key: overlayFontFamily.key },
-      { type: 'slot', key: overlayFontFallback.key },
-      {
-        type: 'toggle',
-        key: overlayPageThemeAdaptationEnabled.key,
-        rowId: '_x_extension_overlay_page_theme_adaptation_row_2026_unique_',
-        hidden: values.themeMode !== 'system',
-        title: {
-          text: t('settings_overlay_page_theme_adaptation_title', '基于网页色彩自动变更主题色'),
-          info: t(
-            'settings_overlay_page_theme_adaptation_tooltip',
-            '仅在“深浅色模式”=“跟随系统”时显示，关闭后将不再基于网页主题色变更深浅模式。'
-          )
-        },
-        toggle: { id: '_x_extension_overlay_page_theme_adaptation_toggle_2026_unique_', checked: values.pageThemeAdaptation }
-      }
+      { type: 'slot', key: overlayFontFallback.key }
     ],
     fonts: getFontRows(t, values)
   };

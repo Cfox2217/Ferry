@@ -17,7 +17,6 @@ import * as NEWTAB_BACKGROUND_SEARCH_FOCUS from './background-search-focus';
 import type { SearchFocusPress } from './focus-press';
 import type { RenderSuggestions, RequestSuggestions } from './search-types';
 import { createSuggestionsView } from '../../shared/react/search/suggestions';
-import { simpleModeEnabled } from '../../domain/settings/appearance';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
@@ -145,7 +144,6 @@ function createSearchBox(deps: SearchBoxDeps) {
     searchAutocomplete,
     searchQuery,
     locale,
-    settings,
     suggestionItems,
     t,
     formatMessage,
@@ -229,7 +227,6 @@ function createSearchBox(deps: SearchBoxDeps) {
     isLocalNetworkHost,
     getHostFromUrl,
     getUrlDisplay,
-    isSimpleModeEnabled: () => settings.get(simpleModeEnabled),
     getThemeHostForSuggestion,
     getImmediateThemeForSuggestion,
     getThemeForSuggestion,

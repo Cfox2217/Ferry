@@ -124,7 +124,6 @@ interface RowSelection {
   theme: ThemeValue;
   // Drawn in its theme: highlighted, or hovered with a brand theme.
   themed: boolean;
-  simpleMode: boolean;
 }
 
 // Where a row stands in the list.
@@ -134,7 +133,6 @@ interface RowPlace {
   // The row is the top match, highlighted while nothing is selected.
   autoTop: boolean;
   theme: ThemeValue;
-  simpleMode: boolean;
 }
 
 function readRowSelection(options: NormalizedOptions, place: RowPlace): RowSelection {
@@ -146,8 +144,7 @@ function readRowSelection(options: NormalizedOptions, place: RowPlace): RowSelec
     highlighted,
     hovering: place.hovering,
     theme,
-    themed: highlighted || (place.hovering && Boolean(theme?._xIsBrand)),
-    simpleMode: place.simpleMode
+    themed: highlighted || (place.hovering && Boolean(theme?._xIsBrand))
   };
 }
 
@@ -172,8 +169,7 @@ function applyVisitButtonStyles(options: NormalizedOptions, elements: RowStyleEl
     : !facts.alwaysHideVisitButton && !(row.highlighted && facts.hasActionTags);
   button.setAttribute('data-visible', visible ? 'true' : 'false');
   if (row.themed) {
-    setPalette(options, button, theme.buttonText, row.simpleMode ? theme.buttonBg : 'transparent',
-      row.simpleMode ? theme.buttonBorder : 'transparent');
+    setPalette(options, button, theme.buttonText, 'transparent', 'transparent');
   } else {
     setPalette(options, button);
   }
@@ -189,13 +185,13 @@ function applySourceTagStyles(options: NormalizedOptions, elements: RowStyleElem
   } else if (row.themed) {
     themedText = options.getHoverColors(row.theme).text || theme.accent || theme.tagText || '';
   }
-  const showSourceTags = !row.simpleMode && !facts.hasSwitchAction;
+  const showSourceTags = !facts.hasSwitchAction;
   elements.sourceTags.forEach((tag) => {
     applyTagStyle(options, tag, theme, row.themed, true, themedText);
     tag?.setAttribute('data-visible', showSourceTags ? 'true' : 'false');
   });
   applyTagStyle(options, elements.openTabTag, theme, row.themed);
-  elements.openTabTag?.setAttribute('data-visible', !row.simpleMode && facts.hasSwitchAction ? 'true' : 'false');
+  elements.openTabTag?.setAttribute('data-visible', facts.hasSwitchAction ? 'true' : 'false');
 }
 
 function applySearchActionStyles(options: NormalizedOptions, elements: RowStyleElements, facts: RowStyleFacts,
@@ -220,11 +216,11 @@ function applySearchActionStyles(options: NormalizedOptions, elements: RowStyleE
 function applyOpenTabStyles(options: NormalizedOptions, elements: RowStyleElements, facts: RowStyleFacts,
   row: RowSelection): void {
   const { item } = elements;
-  if (!row.simpleMode && row.selected && row.theme?._xIsBrand) {
+  if (row.selected && row.theme?._xIsBrand) {
     setSurfaceStyle(options, item, '--x-nt-suggestion-active-bg', options.getHoverColors(row.theme).bg || '');
   }
   if (row.hovering && !row.highlighted) {
-    if (!row.simpleMode && row.theme?._xIsBrand) {
+    if (row.theme?._xIsBrand) {
       setSurfaceStyle(options, item, '--x-nt-suggestion-hover-bg', options.getHoverColors(row.theme).bg || '');
     } else if (options.surface === 'overlay') {
       setSurfaceStyle(options, item, '--x-nt-suggestion-hover-bg', 'var(--x-ov-hover-bg, #F3F4F6)');
@@ -243,8 +239,7 @@ function applyOpenTabStyles(options: NormalizedOptions, elements: RowStyleElemen
 
 function applyUtilityActionStyles(options: NormalizedOptions, elements: RowStyleElements, row: RowSelection): void {
   const visible = row.hovering;
-  const useTheme = visible && row.themed && !row.simpleMode;
-  const neutralHover = row.simpleMode ? options.getNeutralHoverActionColors() : null;
+  const useTheme = visible && row.themed;
   const color = useTheme ? row.theme?.buttonText || '' : surfaceCssValue(options, 'var(--x-nt-subtext, #6B7280)');
   elements.utilityActions.forEach(({ slot, button }) => {
     slot.setAttribute('data-visible', visible ? 'true' : 'false');
@@ -252,24 +247,17 @@ function applyUtilityActionStyles(options: NormalizedOptions, elements: RowStyle
     setSurfaceStyle(options, button, '--x-nt-suggestion-utility-color', color);
     setSurfaceStyle(options, button, '--x-nt-suggestion-utility-bg', 'transparent');
     setSurfaceStyle(options, button, '--x-nt-suggestion-utility-border', 'transparent');
-    if (neutralHover) {
-      setSurfaceStyle(options, button, '--x-nt-suggestion-utility-hover-bg', neutralHover.bg || '');
-      setSurfaceStyle(options, button, '--x-nt-suggestion-utility-hover-border', neutralHover.border || '');
-      setSurfaceStyle(options, button, '--x-nt-suggestion-utility-hover-color', neutralHover.text || '');
-    }
   });
 }
 
-// The highlighted row's background; the overlay and simple mode draw it
-// inline, New Tab from its theme variables.
+// The highlighted row's background; the overlay draws it inline, New Tab
+// from its theme variables.
 function applyHighlightBackground(options: NormalizedOptions, item: HTMLElement, row: RowSelection): void {
   item.setAttribute('data-row-state', 'active');
-  if (options.surface !== 'overlay' && !row.simpleMode) {
+  if (options.surface !== 'overlay') {
     return;
   }
-  const highlightBg = row.simpleMode
-    ? options.surface === 'overlay' ? 'var(--x-ov-hover-bg, #F3F4F6)' : 'var(--x-nt-hover-bg, #F3F4F6)'
-    : options.getHighlightColors(row.theme).bg;
+  const highlightBg = options.getHighlightColors(row.theme).bg;
   setSurfaceStyle(options, item, '--x-nt-suggestion-active-bg', highlightBg || 'transparent');
 }
 
@@ -281,7 +269,7 @@ function applyPlainBackground(options: NormalizedOptions, item: HTMLElement, row
   } else {
     item.removeAttribute('data-row-state');
   }
-  const hoverBg = !row.simpleMode && row.hovering && row.theme?._xIsBrand ? options.getHoverColors(row.theme).bg : '';
+  const hoverBg = row.hovering && row.theme?._xIsBrand ? options.getHoverColors(row.theme).bg : '';
   if (options.surface === 'overlay') {
     setSurfaceStyle(options, item, '--x-nt-suggestion-active-bg',
       row.hovering ? hoverBg || 'var(--x-ov-hover-bg, #F3F4F6)' : 'transparent');

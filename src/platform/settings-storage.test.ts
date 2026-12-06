@@ -68,10 +68,10 @@ describe('setting repairs', () => {
 });
 
 describe('entry motion', () => {
-  it('skips the entry motion with motion effects off or when the system asks for reduced motion', () => {
-    expect(shouldSkipEntryMotion({ matchMedia: () => ({ matches: false }) }, false)).toBe(true);
-    expect(shouldSkipEntryMotion({ matchMedia: () => ({ matches: true }) }, true)).toBe(true);
-    expect(shouldSkipEntryMotion({ matchMedia: () => ({ matches: false }) }, true)).toBe(false);
+  it('skips the entry motion when the system asks for reduced motion', () => {
+    expect(shouldSkipEntryMotion({ matchMedia: () => ({ matches: true }) })).toBe(true);
+    expect(shouldSkipEntryMotion({ matchMedia: () => ({ matches: false }) })).toBe(false);
+    expect(shouldSkipEntryMotion(null)).toBe(false);
   });
 });
 

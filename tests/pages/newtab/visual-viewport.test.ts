@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { language, motionEffectsEnabled } from '../../../src/domain/settings';
+import { language } from '../../../src/domain/settings';
 import { createBrowserFake } from '../../fakes/browser';
 import { getElement } from '../../fakes/dom';
 import { bootReadyNewtab, settle, waitFor } from './boot';
@@ -17,13 +17,13 @@ class FakeVisualViewport extends EventTarget {
   scale = 1;
 }
 
-const SYNC = { [language.key]: 'en', [motionEffectsEnabled.key]: false };
+const SYNC = { [language.key]: 'en' };
 
 describe('New Tab and the visual viewport', () => {
   it('moves its top inset with the visual viewport, but not with a pinch zoom', async () => {
     const viewport = new FakeVisualViewport();
     vi.stubGlobal('visualViewport', viewport);
-    await bootReadyNewtab(createBrowserFake({ sync: SYNC }));
+    await bootReadyNewtab(createBrowserFake({ sync: SYNC }), { reducedMotion: true });
     const inset = () => document.documentElement.style.getPropertyValue('--x-nt-visual-viewport-top-inset');
     const move = async (type: string, values: Partial<FakeVisualViewport>) => {
       Object.assign(viewport, values);
@@ -40,7 +40,7 @@ describe('New Tab and the visual viewport', () => {
   });
 
   it('keeps the appearance heading above the panel’s one content scroller, the theme section first', async () => {
-    await bootReadyNewtab(createBrowserFake({ sync: SYNC }));
+    await bootReadyNewtab(createBrowserFake({ sync: SYNC }), { reducedMotion: true });
 
     await act(async () => getElement(document, '.x-nt-wallpaper-button').click());
     await waitFor(() => document.querySelector('.x-nt-wallpaper-panel-scroll') !== null, 'the appearance panel did not open');

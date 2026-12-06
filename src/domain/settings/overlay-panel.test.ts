@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { overlayPageThemeAdaptationEnabled } from './overlay-panel';
 import { BROWSER_SYNC_KEYS } from './registry';
 import {
   OVERLAY_FONT_DEFAULT_STACK,
@@ -8,7 +7,6 @@ import {
   getOverlayFontFamilyCssValue,
   normalizeOverlayFontFamily,
   normalizeOverlayFontLabels,
-  overlayEnterAnimation,
   overlayFontFallback,
   overlayFontFamily,
   overlayFontLabels,
@@ -17,15 +15,6 @@ import {
   overlayTabPriority
 } from './overlay-panel';
 
-describe('Overlay page theme adaptation setting', () => {
-  it('syncs under its own key and reads on unless turned off', () => {
-    expect(overlayPageThemeAdaptationEnabled.key).toBe('_x_extension_overlay_page_theme_adaptation_enabled_2026_unique_');
-    expect(BROWSER_SYNC_KEYS).toContain(overlayPageThemeAdaptationEnabled.key);
-    expect(overlayPageThemeAdaptationEnabled.parse(undefined)).toBe(true);
-    expect(overlayPageThemeAdaptationEnabled.parse(false)).toBe(false);
-  });
-});
-
 describe('Overlay panel settings', () => {
   it('shows the open tabs unless turned off', () => {
     expect([false, true, undefined, 'false'].map((value) => overlayOpenTabsDefaultVisible.parse(value))).toEqual([false, true, true, true]);
@@ -33,11 +22,6 @@ describe('Overlay panel settings', () => {
 
   it('reads a known size, standard otherwise', () => {
     expect(['compact', 'large', 'standard', 'other'].map((value) => overlaySizeMode.parse(value))).toEqual(['compact', 'large', 'standard', 'standard']);
-  });
-
-  it('reads a known entry animation, elastic otherwise', () => {
-    expect(overlayEnterAnimation.key).toBe('_x_extension_overlay_enter_animation_2026_unique_');
-    expect(['elastic', 'fade', undefined, 'other'].map((value) => overlayEnterAnimation.parse(value))).toEqual(['elastic', 'fade', 'elastic', 'elastic']);
   });
 
   it('prefers switching to an open tab unless the new tab comes first', () => {

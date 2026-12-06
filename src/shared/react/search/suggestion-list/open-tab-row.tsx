@@ -19,14 +19,12 @@ import { applyRowStyles } from './action-styles';
 import type { RowSelection } from './action-styles';
 import { useSiteTheme } from './suggestion-row-theme';
 import { setHoveredRow, useRowView } from './row-state';
-import { RemixIcon } from '../../remix-icon';
 
 interface OpenTabRowProps {
   runtime: SuggestionsRuntime;
   tab: OpenTabSuggestion;
   index: number;
   last: boolean;
-  simpleMode: boolean;
 }
 
 interface OpenTabRefs {
@@ -87,10 +85,9 @@ function publishOpenTab(item: SuggestionElement, tabId: number | null, autoTop: 
   item._xTabId = tabId;
 }
 
-function OpenTabActions({ runtime, tabSuggestion, simpleMode, refs, modifiers, readRow, copyableUrl, activate, onAuxClick }: {
+function OpenTabActions({ runtime, tabSuggestion, refs, modifiers, readRow, copyableUrl, activate, onAuxClick }: {
   runtime: SuggestionsRuntime;
   tabSuggestion: Suggestion;
-  simpleMode: boolean;
   refs: OpenTabRefs;
   modifiers: ModifierState;
   readRow(): RowSelection | null;
@@ -124,14 +121,6 @@ function OpenTabActions({ runtime, tabSuggestion, simpleMode, refs, modifiers, r
         <span className={overlay ? 'x-ov-inline-label' : undefined}>
           {overlay ? switchLabel : options.t('switch_to_tab', '切换到标签页')}
         </span>
-        {simpleMode && (
-          <>
-            {' '}
-            <span className={overlay ? 'x-ov-inline-icon' : undefined}>
-              <RemixIcon name="ri-arrow-right-line" size={12} />
-            </span>
-          </>
-        )}
       </button>
       {copyableUrl && (
         <SuggestionUtilityAction
@@ -151,7 +140,7 @@ function OpenTabActions({ runtime, tabSuggestion, simpleMode, refs, modifiers, r
   );
 }
 
-function OpenTabRowComponent({ runtime, tab, index, last, simpleMode }: OpenTabRowProps) {
+function OpenTabRowComponent({ runtime, tab, index, last }: OpenTabRowProps) {
   const { options } = runtime;
   const refs = useOpenTabRefs();
   const itemRef = refs.item;
@@ -232,10 +221,9 @@ function OpenTabRowComponent({ runtime, tab, index, last, simpleMode }: OpenTabR
       selection: view.selection,
       hovering: view.hovering,
       autoTop,
-      theme: theme || options.defaultTheme,
-      simpleMode
+      theme: theme || options.defaultTheme
     });
-  }, [autoTop, iconIsFavicon, itemRef, options, refs, simpleMode, theme, view.dark, view.hovering, view.selection]);
+  }, [autoTop, iconIsFavicon, itemRef, options, refs, theme, view.dark, view.hovering, view.selection]);
 
   const activate = (event: ReactMouseEvent<HTMLElement>): void => {
     options.onSwitchToTab(tab, event.nativeEvent);
@@ -255,7 +243,6 @@ function OpenTabRowComponent({ runtime, tab, index, last, simpleMode }: OpenTabR
       id={`_x_extension_${options.surface === 'overlay' ? '' : 'newtab_'}suggestion_item_${index}_2024_unique_`}
       className={surfaceClass(options, 'x-nt-suggestion-item')}
       data-last={last ? 'true' : 'false'}
-      data-simple-mode={simpleMode ? 'true' : 'false'}
       onMouseEnter={() => setHoveredRow(runtime, index)}
       onMouseLeave={() => {
         if (runtime.listState.getSnapshot().hoveredIndex === index) {
@@ -282,7 +269,6 @@ function OpenTabRowComponent({ runtime, tab, index, last, simpleMode }: OpenTabR
         onAuxClick={handleAuxClick}
         refs={refs}
         runtime={runtime}
-        simpleMode={simpleMode}
         tabSuggestion={tabSuggestion}
       />
     </div>
