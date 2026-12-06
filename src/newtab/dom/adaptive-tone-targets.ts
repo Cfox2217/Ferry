@@ -1,7 +1,7 @@
 // The surfaces whose text and glass follow the wallpaper's tone: the
-// shortcut icons and group headers, the top content, the bookmark pager,
-// and under a glass style every plate, panel and
-// dialog, each with the part of the page its tone is sampled from.
+// shortcut icons and group headers, the top content, the bookmarks heading
+// and pager, and under a glass style every plate, panel and dialog, each
+// with the part of the page its tone is sampled from.
 import { queryHtmlElements } from '../../shared/dom-lookup';
 import { NEWTAB_GLASS_ADAPTIVE_SELECTOR } from '../newtab-config';
 import type { AdaptiveToneTarget } from '../wallpaper/wallpaper-adaptive-tone';
@@ -15,6 +15,8 @@ interface AdaptiveToneTargetsDeps {
   shortcutTiles: readonly HTMLElement[];
   shortcutGroupHeaders: readonly HTMLElement[];
   topContentContainer: HTMLElement;
+  // The bookmarks section's heading, on the left of its header.
+  bookmarkTitleWrap: HTMLElement;
   bookmarkPagerPrevButton: HTMLElement;
 }
 
@@ -25,6 +27,7 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
+    bookmarkTitleWrap,
     bookmarkPagerPrevButton
   } = deps;
 
@@ -70,12 +73,21 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
       });
     });
     const topContentSample = getTopContentSample(topContentContainer);
+    // The heading and the pager sit at the two ends of one wide row, so each
+    // reads the wallpaper under itself and keeps its own ink where the
+    // wallpaper changes tone between them.
     const targets: AdaptiveToneTarget[] = [
       {
         element: topContentContainer,
         sampleElement: topContentSample,
         minWidth: 220,
         minHeight: 72
+      },
+      {
+        element: bookmarkTitleWrap,
+        sampleElement: bookmarkTitleWrap,
+        minWidth: 112,
+        minHeight: 32
       },
       // The pager also holds the manager button. Keep them on the pager's
       // shared tone target so one visual toolbar does not split into

@@ -83,6 +83,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
+    bookmarkTitleWrap: pageStructureRuntime.bookmark.titleWrap,
     bookmarkPagerPrevButton: pageStructureRuntime.bookmark.previousButton
   });
   const {

@@ -59,6 +59,11 @@ body[data-wallpaper-active="true"] [data-wallpaper-ink="dark"] .x-nt-bookmarks-p
   filter: none;
   text-shadow: none;
 }
+/* The sampled dark ink is softened for small text; the section's heading
+   takes plain black over a light wallpaper. */
+body[data-wallpaper-active="true"] .x-nt-bookmarks-title-wrap[data-wallpaper-ink="dark"] .x-nt-bookmarks-heading {
+  color: #000;
+}
 body[data-wallpaper-active="true"] .x-nt-bookmarks-pager-btn:hover:not([aria-disabled="true"]) {
   background: var(--x-nt-wallpaper-adaptive-hover-bg);
 }
