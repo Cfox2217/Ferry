@@ -9,19 +9,14 @@ import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../dom
 import {
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
-  faviconRequestBlacklist,
   faviconVisitDirty,
-  searchBlacklist,
   searchFuzzyPinyinEnabled,
   searchSelectionStats
 } from '../domain/settings/search';
 import { themeMode } from '../domain/settings/appearance';
 import {
-  NEWTAB_SHORTCUT_LIST_SETTINGS,
   newtabShortcutFaviconCache,
-  newtabShortcutIcons,
-  newtabShortcutsLocalOverflow,
-  shortcutFolderBindings
+  shortcutFolderItemIcons
 } from '../domain/settings/newtab-shortcuts';
 
 const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
@@ -31,17 +26,12 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   language,
   themeMode,
   defaultSearchEngine,
-  searchBlacklist,
   searchFuzzyPinyinEnabled,
   searchSelectionStats,
-  faviconRequestBlacklist,
   faviconEnhancedFetchEnabled,
   faviconVisitDirty,
-  ...NEWTAB_SHORTCUT_LIST_SETTINGS,
-  newtabShortcutsLocalOverflow,
-  newtabShortcutIcons,
   newtabShortcutFaviconCache,
-  shortcutFolderBindings
+  shortcutFolderItemIcons
 ]);
 
 export { WORKER_SETTINGS };

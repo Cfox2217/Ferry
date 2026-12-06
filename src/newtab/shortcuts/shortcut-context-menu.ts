@@ -37,11 +37,7 @@ interface ShortcutContextMenuDeps {
   t: Translate;
   getShortcutContextMenuOptions(target?: ShortcutContextTarget | null): SelectMenuOption[];
   hideShortcutTooltip(): void;
-  openShortcutGroupDialog(groupId: string, sourceElement: HTMLElement): void;
-  openShortcutAddDialog(sourceElement: HTMLElement, groupId?: string): void;
-  moveShortcutGroup(groupId: string, offset: number): unknown;
-  deleteShortcutGroup(groupId: string, keepSites: boolean): unknown;
-  confirmDeleteShortcutGroupWithSites(groupId: string, sourceElement: HTMLElement): void;
+  openShortcutAddDialog(sourceElement: HTMLElement | null): void;
   shortcutSection: HTMLElement;
   shortcutContextMenuSelectController: SelectMenuController;
   locale: Pick<SurfaceLocale, 'store'>;
@@ -71,11 +67,7 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     t,
     getShortcutContextMenuOptions,
     hideShortcutTooltip,
-    openShortcutGroupDialog,
     openShortcutAddDialog,
-    moveShortcutGroup,
-    deleteShortcutGroup,
-    confirmDeleteShortcutGroupWithSites,
     locale,
     otherContextMenus
   } = deps;
@@ -113,9 +105,7 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
   function setShortcutContextMenuTileActive(target: ShortcutContextTarget): void {
     shortcutEvents.emit('menuMarked', { mark: target.kind === 'shortcut'
       ? { kind: 'shortcut', shortcutId: target.shortcutId }
-      : target.kind === 'group'
-        ? { kind: 'group', groupId: target.groupId }
-        : { kind: 'add' } });
+      : { kind: 'add' } });
   }
 
   function getShortcutContextMenuAnchorElement(tile: HTMLElement): HTMLElement {
@@ -207,16 +197,8 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
       hideShortcutAdd(sourceElement);
       return;
     }
-    if (action === SHORTCUT_GROUP_MENU_VALUES.create) {
-      openShortcutGroupDialog('', sourceElement);
-      return;
-    }
     if (target.kind === 'add' && action === SHORTCUT_GROUP_MENU_VALUES.addShortcut) {
       openShortcutAddDialog(sourceElement);
-      return;
-    }
-    if (target.kind === 'group') {
-      handleShortcutGroupMenuAction(action, String(target.groupId || ''), sourceElement);
       return;
     }
     if (!shortcut) {
@@ -240,25 +222,6 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     }
     if (action === SHORTCUT_CONTEXT_MENU_REMOVE_VALUE) {
       removeShortcutById(targetId);
-    }
-  }
-
-  function handleShortcutGroupMenuAction(action: string, groupId: string, sourceElement: HTMLElement): void {
-    if (!groupId) {
-      return;
-    }
-    if (action === SHORTCUT_GROUP_MENU_VALUES.rename) {
-      openShortcutGroupDialog(groupId, sourceElement);
-    } else if (action === SHORTCUT_GROUP_MENU_VALUES.addSite) {
-      openShortcutAddDialog(sourceElement, groupId);
-    } else if (action === SHORTCUT_GROUP_MENU_VALUES.moveUp) {
-      moveShortcutGroup(groupId, -1);
-    } else if (action === SHORTCUT_GROUP_MENU_VALUES.moveDown) {
-      moveShortcutGroup(groupId, 1);
-    } else if (action === SHORTCUT_GROUP_MENU_VALUES.delete) {
-      deleteShortcutGroup(groupId, true);
-    } else if (action === SHORTCUT_GROUP_MENU_VALUES.deleteWithSites) {
-      confirmDeleteShortcutGroupWithSites(groupId, sourceElement);
     }
   }
 
@@ -367,7 +330,7 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     const shortcutId = target.kind === 'shortcut'
       ? String(target.shortcutId || '')
       : '';
-    if (!tile || (target.kind === 'shortcut' && !shortcutId) || (target.kind === 'group' && !target.groupId)) {
+    if (!tile || (target.kind === 'shortcut' && !shortcutId)) {
       return;
     }
     if (reopenBlockedAnchor === tile) {
@@ -389,9 +352,7 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     setShortcutContextMenuPosition(tile);
     const defaultValue = target.kind === 'add'
       ? SHORTCUT_GROUP_MENU_VALUES.addShortcut
-      : target.kind === 'group'
-        ? SHORTCUT_GROUP_MENU_VALUES.rename
-        : NEWTAB_CONTEXT_MENU_OPEN_VALUE;
+      : NEWTAB_CONTEXT_MENU_OPEN_VALUE;
     shortcutContextMenuSelectController.setOptions(
       shortcutContextMenu.control,
       getShortcutContextMenuOptions(target),
@@ -419,17 +380,6 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     });
   }
 
-  function openShortcutGroupMenu(groupId: unknown, anchor: HTMLElement | null): void {
-    if (!groupId || !anchor) {
-      return;
-    }
-    openShortcutContextMenu({
-      kind: 'group',
-      groupId: String(groupId),
-      tile: anchor
-    });
-  }
-
   function openShortcutAddContextMenu(sourceElement: HTMLElement): void {
     const tile = sourceElement;
     if (!tile || tile.hidden) {
@@ -451,9 +401,7 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     shortcutContextMenuSelectController.setOptions(
       shortcutContextMenu.control,
       getShortcutContextMenuOptions(shortcutContextMenuTarget),
-      shortcutContextMenuTarget && shortcutContextMenuTarget.kind === 'group'
-        ? SHORTCUT_GROUP_MENU_VALUES.rename
-        : shortcutContextMenuTarget && shortcutContextMenuTarget.kind === 'add'
+      shortcutContextMenuTarget && shortcutContextMenuTarget.kind === 'add'
         ? SHORTCUT_GROUP_MENU_VALUES.addShortcut
         : NEWTAB_CONTEXT_MENU_OPEN_VALUE
     );
@@ -470,8 +418,7 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     isShortcutContextMenuNode,
     closeShortcutContextMenu,
     handleShortcutContextMenu,
-    openShortcutAddContextMenu,
-    openShortcutGroupMenu
+    openShortcutAddContextMenu
   };
 }
 

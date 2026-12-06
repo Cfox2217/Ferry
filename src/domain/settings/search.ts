@@ -1,5 +1,5 @@
 // Search: result order, sources, limits and tabs, the default engine,
-// blocklists, and what search remembers.
+// and what search remembers.
 import { defineSetting } from './define';
 import { custom, flag, opaque } from './schema';
 
@@ -52,22 +52,6 @@ const macosCtrlSuggestionNavigationEnabled = defineSetting({
 // The default search engine's id; the engines belong to domain/search.
 const defaultSearchEngine = defineSetting({
   key: '_x_extension_default_search_engine_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-// Sites left out of results, and sites whose icons are never requested; the
-// rules belong to domain/blacklist-utils.ts.
-const searchBlacklist = defineSetting({
-  key: '_x_extension_search_blacklist_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const faviconRequestBlacklist = defineSetting({
-  key: '_x_extension_favicon_request_blacklist_2026_unique_',
   area: 'preferences',
   sync: 'browser',
   schema: opaque()
@@ -132,12 +116,10 @@ export {
   defaultSearchEngine,
   faviconDataCache,
   faviconEnhancedFetchEnabled,
-  faviconRequestBlacklist,
   faviconUrlCache,
   faviconVisitDirty,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
-  searchBlacklist,
   searchFuzzyPinyinEnabled,
   searchInputHistory,
   searchResultDisplayLimit,

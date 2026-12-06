@@ -19,10 +19,8 @@ import {
 import {
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
-  faviconRequestBlacklist,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
-  searchBlacklist,
   searchResultDisplayLimit,
   searchResultPriority,
   tabRankScoreDebug
@@ -49,10 +47,8 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   overlayWidth,
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
-  faviconRequestBlacklist,
   macosCtrlSuggestionNavigationEnabled,
   numberShortcutInstantEnabled,
-  searchBlacklist,
   searchResultDisplayLimit,
   searchResultPriority,
   tabRankScoreDebug

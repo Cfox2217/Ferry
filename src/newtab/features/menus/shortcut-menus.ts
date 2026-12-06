@@ -31,20 +31,14 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
   } = deps.shell;
   const { bookmarksRuntime } = deps.bookmarkStore;
   const {
-    confirmDeleteShortcutGroupWithSites,
-    deleteShortcutGroup,
     getShortcutById,
     getShortcutFolderId,
-    getShortcutGroups,
-    getShortcutIconDataUrl,
     getShortcutTitle,
-    moveShortcutGroup,
     openShortcutAddDialog,
     openShortcutDialog,
-    openShortcutGroupDialog,
-    removeShortcutById,
-    shortcutList
+    removeShortcutById
   } = deps.shortcutStore;
+
   const { openExternalNewTabUrl, openUrlFromNewtabCard } = deps.navigation;
   const {
     openBookmarkCascadeMenu,
@@ -62,16 +56,13 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     openBookmarkCascadeMenu,
     openUrlFromNewtabCard,
     shortcutGrid,
-    shortcutList,
     t,
-    getShortcutGroups,
     bookmarksRuntime,
     getShortcutFolderId,
     getShortcutById,
     openShortcutDialog,
     openBookmarkEditor,
-    getShortcutTitle,
-    getShortcutIconDataUrl
+    getShortcutTitle
   });
 
   const {
@@ -94,8 +85,7 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     isShortcutContextMenuNode,
     closeShortcutContextMenu,
     handleShortcutContextMenu,
-    openShortcutAddContextMenu,
-    openShortcutGroupMenu
+    openShortcutAddContextMenu
   } = NEWTAB_SHORTCUT_CONTEXT_MENU.createShortcutContextMenu({
     shortcutGrid,
     otherContextMenus: [bookmarkContextMenuSelectController],
@@ -117,11 +107,7 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     t,
     getShortcutContextMenuOptions,
     hideShortcutTooltip,
-    openShortcutGroupDialog,
-    openShortcutAddDialog,
-    moveShortcutGroup,
-    deleteShortcutGroup,
-    confirmDeleteShortcutGroupWithSites
+    openShortcutAddDialog
   });
 
   return {
@@ -134,7 +120,6 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     handleShortcutNativeDragStart,
     isShortcutContextMenuNode,
     openShortcutAddContextMenu,
-    openShortcutGroupMenu,
     openShortcutUrl,
     resetShortcutDockHover,
     syncShortcutDockFolderMenu

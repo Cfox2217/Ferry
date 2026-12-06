@@ -1,5 +1,4 @@
-// Favicon candidate URLs for a page, within what the host policy and the
-// request blacklist allow.
+// Favicon candidate URLs for a page, within what the host policy allows.
 import '../browser-urls-service';
 import * as FAVICON_CACHE from '../../platform/favicon-cache';
 import { faviconEnhancedFetchEnabled } from '../../domain/settings';
@@ -12,7 +11,7 @@ import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
 import type * as FaviconTypes from '../../domain/favicon/types';
 import * as FaviconUrlKinds from '../../domain/favicon/url-kinds';
 
-import { isUrlBlockedByFaviconRequestBlacklist, loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from './request-policy';
+import { loadFaviconEnhancedFetchEnabled } from './request-policy';
 import type { FaviconTargetPolicy, ScoredCandidate } from './types';
 
 const logBackgroundFaviconDecision = FaviconDecisionLog.createFaviconDecisionLogger({ surface: 'background' });
@@ -63,19 +62,8 @@ function getBackgroundFaviconUrlResolver(): FaviconUrlResolver {
       size: FAVICON_PROXY_SIZE,
       shouldBlockFaviconForHost,
       shouldAvoidDirectFaviconForHost,
-      isEnhancedFaviconFetchEnabled: (pageUrl) => (
-        isFaviconEnhancedFetchKnownEnabled() &&
-        !isUrlBlockedByFaviconRequestBlacklist(pageUrl)
-      ),
-      getStrictFaviconReason: (pageUrl) => {
-        if (isUrlBlockedByFaviconRequestBlacklist(pageUrl)) {
-          return 'exclusion';
-        }
-        if (!isFaviconEnhancedFetchKnownEnabled()) {
-          return 'global-off';
-        }
-        return '';
-      },
+      isEnhancedFaviconFetchEnabled: () => isFaviconEnhancedFetchKnownEnabled(),
+      getStrictFaviconReason: () => (isFaviconEnhancedFetchKnownEnabled() ? '' : 'global-off'),
       logFaviconDecision: logBackgroundFaviconDecision
     });
   }
@@ -160,13 +148,8 @@ function isAllowedFaviconProxyRequestUrl(url: unknown): boolean {
   return FaviconHostPolicy.isAllowedFaviconProxyRequestUrl(url);
 }
 
-function isFaviconRequestBlockedByBlacklist(url: unknown): boolean {
-  return !isAllowedFaviconProxyRequestUrl(url) && isUrlBlockedByFaviconRequestBlacklist(url);
-}
-
 function isBlockedLocalFaviconUrl(url: unknown): boolean {
-  const blockedByLocalRules = FaviconHostPolicy.isBlockedLocalFaviconUrl(url);
-  return blockedByLocalRules || isFaviconRequestBlockedByBlacklist(url);
+  return FaviconHostPolicy.isBlockedLocalFaviconUrl(url);
 }
 
 function getFaviconHostPolicy(hostname: unknown): FaviconTypes.FaviconHostPolicy {
@@ -194,7 +177,6 @@ function getFaviconTargetPolicy(targetUrl: unknown, hostOverride: unknown): Favi
   const policies = hosts.map((host) => getFaviconHostPolicy(host));
   const hardBlocked = policies.some((policy) => policy.hardBlocked);
   const avoidDirect = policies.some((policy) => policy.avoidDirect);
-  const requestBlacklisted = isUrlBlockedByFaviconRequestBlacklist(inputUrl);
   return {
     ok: true,
     inputUrl,
@@ -202,8 +184,7 @@ function getFaviconTargetPolicy(targetUrl: unknown, hostOverride: unknown): Favi
     normalizedHost: normalizeFaviconHost(hostOverride || parsed.hostname),
     hardBlocked,
     avoidDirect,
-    requestBlacklisted,
-    directFetchBlocked: requestBlacklisted || hardBlocked || avoidDirect
+    directFetchBlocked: hardBlocked || avoidDirect
   };
 }
 
@@ -255,10 +236,7 @@ function resolveFaviconCandidates(targetUrl: unknown, hostOverride: unknown, fal
   if (!inputUrl) {
     return Promise.resolve([]);
   }
-  return Promise.all([
-    loadFaviconRequestBlacklistItems(),
-    loadFaviconEnhancedFetchEnabled()
-  ]).then(([, enhancedFetchEnabled]) => {
+  return loadFaviconEnhancedFetchEnabled().then((enhancedFetchEnabled) => {
     const targetPolicy = getFaviconTargetPolicy(inputUrl, hostOverride);
     if (!targetPolicy.ok) {
       return [];
@@ -267,19 +245,12 @@ function resolveFaviconCandidates(targetUrl: unknown, hostOverride: unknown, fal
       logBlockedLocalFavicon(inputUrl, 'resolveFaviconCandidates');
       return [];
     }
-    const strictReason = targetPolicy.requestBlacklisted
-      ? 'exclusion'
-      : (!enhancedFetchEnabled ? 'global-off' : '');
-    if (strictReason) {
-      if (fallbackUrl) {
-        logBlockedLocalFavicon(fallbackUrl, 'direct', strictReason, inputUrl);
-      }
-      if (targetPolicy.requestBlacklisted) {
-        logBlockedLocalFavicon(getGstaticFaviconUrl(inputUrl), 'third-party-proxy', strictReason, inputUrl);
-      }
+    const strictReason = enhancedFetchEnabled ? '' : 'global-off';
+    if (strictReason && fallbackUrl) {
+      logBlockedLocalFavicon(fallbackUrl, 'direct', strictReason, inputUrl);
     }
     return dedupeAndSortFaviconCandidates(buildFaviconFallbackCandidates(inputUrl, hostOverride, {
-      allowThirdPartyFetch: !targetPolicy.requestBlacklisted,
+      allowThirdPartyFetch: true,
       targetPolicy
     }));
   });
@@ -306,7 +277,6 @@ export {
   isBrowserInternalPageUrl,
   isFaviconEnhancedFetchKnownEnabled,
   isFaviconProxyUrl,
-  isFaviconRequestBlockedByBlacklist,
   logBackgroundFaviconDecision,
   logBlockedLocalFavicon,
   normalizeFaviconHost,

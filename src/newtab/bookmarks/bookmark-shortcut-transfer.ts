@@ -4,9 +4,8 @@
 // destination before it removes its source, rolls back what it wrote when
 // a later step fails, and goes on the move history to undo.
 import type { BookmarkLayoutAnimation } from '../dom/bookmark-layout-animation';
-import type { FolderBindingRuntime } from '../../platform/bookmark-folder-bindings';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
-import type { PersistShortcuts, ShortcutIconChange } from '../shortcuts/shortcut-types';
+import type { PersistShortcuts } from '../shortcuts/shortcut-types';
 import type {
   BookmarkMoveHistory,
   ShortcutDeleteRecord,
@@ -38,7 +37,6 @@ interface BookmarkShortcutTransferDeps {
   getShortcutRowFolderId(): string;
   getShortcutGroups?(): ShortcutGroup[];
   bookmarkMoveHistory: BookmarkMoveHistory;
-  shortcutFolderRuntime: Pick<FolderBindingRuntime, 'bind' | 'flush'>;
   getFolderItemIcon?(bookmarkId: string): FolderItemIcon | null;
   updateFolderItemIcons(changes: Readonly<Record<string, FolderItemIcon | null>>): Promise<FolderItemIconMap>;
   persistShortcuts: PersistShortcuts;
@@ -50,7 +48,7 @@ interface BookmarkShortcutTransferDeps {
   showToast: ShowToast;
   t: Translate;
   formatMessage: FormatMessage;
-  shortcutList: Pick<ShortcutList, 'icons' | 'items'>;
+  shortcutList: Pick<ShortcutList, 'items'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'cascade'>;
   historyLock: Pick<MoveHistoryLock, 'busy' | 'hold' | 'release'>;
 }
@@ -73,7 +71,6 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
     getShortcutRowFolderId,
     getShortcutGroups,
     bookmarkMoveHistory,
-    shortcutFolderRuntime,
     updateFolderItemIcons,
     persistShortcuts,
     refreshShortcutFolderReferences,
@@ -164,18 +161,8 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
     ): ShortcutItem[] | null => NEWTAB_CROSS_SURFACE_DRAG.planTransferShortcuts({
       shortcuts: shortcutList.items, source, destination, maxShortcuts: DEFAULT_MAX_SHORTCUTS
     });
-    const persistShortcutState = async (items: ShortcutItem[], destination: ShortcutDeleteRecord | null): Promise<boolean> => {
-      if (destination && isShortcutFolder(destination.snapshot)) {
-        shortcutFolderRuntime.bind(destination.snapshot.id, record.bookmarkId);
-        await shortcutFolderRuntime.flush();
-      }
-      const iconChange: ShortcutIconChange | undefined = destination && destination.iconDataUrl
-        ? { shortcutId: destination.snapshot.id, action: 'replace', dataUrl: destination.iconDataUrl }
-        : undefined;
-      return persistShortcuts(items, '', iconChange, {
-        syncOverflowShortcutId: destination ? destination.snapshot.id : undefined,
-        animateLayout: true
-      });
+    const persistShortcutState = async (items: ShortcutItem[]): Promise<boolean> => {
+      return persistShortcuts(items);
     };
     const rollbackState: { run: (() => Promise<unknown>) | null } = { run: null };
     let shortcutsSaved = false;
@@ -222,7 +209,7 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
         if (!nextShortcuts) throw new Error('Shortcuts changed during the transfer.');
         // A bookmark-only transfer leaves the shortcuts alone.
         if ((sourceShortcut || destinationShortcut) &&
-            !await persistShortcutState(nextShortcuts, destinationShortcut)) {
+            !await persistShortcutState(nextShortcuts)) {
           const rollback = rollbackState.run;
           rollbackState.run = null;
           if (rollback) await rollback();
@@ -268,7 +255,7 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
           if (rollback) await rollback();
           if (shortcutsSaved) {
             const originalShortcuts = planShortcuts(destinationShortcut, sourceShortcut);
-            if (!originalShortcuts || !await persistShortcutState(originalShortcuts, sourceShortcut)) {
+            if (!originalShortcuts || !await persistShortcutState(originalShortcuts)) {
               throw new Error('Could not roll back shortcut transfer.');
             }
           }
@@ -319,11 +306,8 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
             throw new Error('The stacked folder has changed.');
           }
           const nextShortcuts = planShortcuts(folderStandIn);
-          const iconChanges = record.sources.filter((source) => source.iconDataUrl).map((source): ShortcutIconChange => ({
-            shortcutId: source.snapshot.id, action: 'replace', dataUrl: source.iconDataUrl
-          }));
           const previousShortcuts = shortcutList.items;
-          if (!nextShortcuts || !await persistShortcuts(nextShortcuts, '', iconChanges, { animateLayout: true })) return false;
+          if (!nextShortcuts || !await persistShortcuts(nextShortcuts)) return false;
           try {
             await bookmarksRuntime.remove(folderId, { recursive: true });
           } catch (error) {
@@ -365,12 +349,7 @@ function createBookmarkShortcutTransfer(deps: BookmarkShortcutTransferDeps) {
           id: folderShortcutId, type: 'folder', folderRef, title
         });
         if (!nextShortcuts) throw new Error('Shortcuts changed while stacking.');
-        shortcutFolderRuntime.bind(folderShortcutId, folderId);
-        await shortcutFolderRuntime.flush();
-        if (!await persistShortcuts(nextShortcuts, '', undefined, {
-          syncOverflowShortcutId: folderShortcutId,
-          animateLayout: true
-        })) {
+        if (!await persistShortcuts(nextShortcuts)) {
           const rollback = rollbackState.run;
           rollbackState.run = null;
           if (rollback) await rollback();

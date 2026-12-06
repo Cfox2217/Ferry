@@ -48,14 +48,6 @@ interface ShortcutDeleteRecord {
   kind: 'shortcut-delete';
   snapshot: ShortcutItem;
   index: number;
-  iconDataUrl: string;
-}
-
-interface ShortcutAddRecord {
-  kind: 'shortcut-add';
-  snapshot: ShortcutItem;
-  index: number;
-  iconDataUrl: string;
 }
 
 interface TransferRecord {
@@ -89,29 +81,17 @@ interface ShortcutReorderRecord {
   toGroups?: readonly string[];
 }
 
-interface ShortcutGroupDeleteRecord {
-  kind: 'shortcut-group-delete';
-  group: Readonly<{ id: string; title: string }>;
-  groupIndex: number;
-  targetGroupId: string;
-  movedIds: readonly string[];
-  removed: readonly ShortcutDeleteRecord[];
-}
-
 type HistoryRecord =
   | MoveRecord
   | DeleteRecord
   | ShortcutDeleteRecord
-  | ShortcutAddRecord
   | TransferRecord
   | ShortcutStackRecord
-  | ShortcutReorderRecord
-  | ShortcutGroupDeleteRecord;
+  | ShortcutReorderRecord;
 
 interface ShortcutDeleteInput {
   snapshot?: ShortcutItem | null;
   index?: unknown;
-  iconDataUrl?: unknown;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -296,20 +276,16 @@ function normalizeHistoryRecord(record: HistoryRecord | null | undefined): Histo
   if (record.kind === 'transfer') {
     return createTransferRecord(record);
   }
-  if (record.kind === 'shortcut-delete') {
-    return createShortcutDeleteRecord(record);
-  }
-  if (record.kind === 'shortcut-add') {
-    return createShortcutAddRecord(record);
-  }
-  if (record.kind === 'shortcut-group-delete') {
-    return createShortcutGroupDeleteRecord(record);
-  }
   if (record.kind === 'shortcut-stack') {
     return createShortcutStackRecord(record);
   }
   if (record.kind === 'delete') {
     return createDeleteRecord(record);
+  }
+  if (record.kind === 'shortcut-delete') {
+    // A snapshot on its own is not a history record; it only rides inside
+    // transfer and stack records.
+    return null;
   }
   return createMoveRecord(record);
 }
@@ -336,16 +312,8 @@ function createShortcutDeleteRecord(options: ShortcutDeleteInput | null | undefi
   return Object.freeze({
     kind: 'shortcut-delete',
     snapshot: Object.freeze(cloneShortcutSnapshot(snapshot)),
-    index: Math.max(0, Math.round(Number(config.index) || 0)),
-    iconDataUrl: String(config.iconDataUrl || '')
+    index: Math.max(0, Math.round(Number(config.index) || 0))
   });
-}
-
-// Adding a site as a shortcut, e.g. by dragging a search result onto the
-// shortcuts; undo removes it again.
-function createShortcutAddRecord(options: ShortcutDeleteInput | null | undefined): Readonly<ShortcutAddRecord> | null {
-  const record = createShortcutDeleteRecord(options);
-  return record && Object.freeze({ ...record, kind: 'shortcut-add' });
 }
 
 // Moves a site between a bookmark and a shortcut. Without either shortcut
@@ -495,38 +463,6 @@ function createShortcutReorderRecord(options: {
 
 // Deleting a shortcut group either moves its sites into another group
 // (`movedIds`, `targetGroupId`) or removes them with the group (`removed`).
-function createShortcutGroupDeleteRecord(options: {
-  group?: { id?: unknown; title?: unknown } | null;
-  groupIndex?: unknown;
-  targetGroupId?: unknown;
-  movedIds?: readonly unknown[];
-  removed?: readonly (ShortcutDeleteInput | null | undefined)[];
-} | null | undefined): Readonly<ShortcutGroupDeleteRecord> | null {
-  const config = options || {};
-  const group = config.group && typeof config.group === 'object' ? config.group : null;
-  const groupId = String(group && group.id || '');
-  if (!group || !groupId) {
-    return null;
-  }
-  const removedInputs = Array.isArray(config.removed) ? config.removed : [];
-  const removed: ShortcutDeleteRecord[] = [];
-  removedInputs.forEach((entry) => {
-    const record = entry ? createShortcutDeleteRecord(entry) : null;
-    if (record) removed.push(record);
-  });
-  if (removed.length !== removedInputs.length) {
-    return null;
-  }
-  return Object.freeze({
-    kind: 'shortcut-group-delete',
-    group: Object.freeze({ id: groupId, title: String(group.title || '') }),
-    groupIndex: Math.max(0, Math.round(Number(config.groupIndex) || 0)),
-    targetGroupId: String(config.targetGroupId || ''),
-    movedIds: Object.freeze((Array.isArray(config.movedIds) ? config.movedIds : []).map(String).filter(Boolean)),
-    removed: Object.freeze(removed)
-  });
-}
-
 function createBookmarkMoveHistory(options?: { maxEntries?: number }) {
   const config = options || {};
   const maxEntries = Math.max(1, Math.round(Number(config.maxEntries) || 30));
@@ -631,11 +567,9 @@ export {
   cloneBookmarkSnapshot,
   createDeleteRecord,
   createShortcutDeleteRecord,
-  createShortcutAddRecord,
   createShortcutStackRecord,
   createTransferRecord,
   createShortcutReorderRecord,
-  createShortcutGroupDeleteRecord,
   createBookmarkMoveHistory,
   createMoveRecord,
   getMoveApiDestinationIndex,
@@ -652,9 +586,7 @@ export type {
   DeleteRecord,
   HistoryRecord,
   MoveRecord,
-  ShortcutAddRecord,
   ShortcutDeleteRecord,
-  ShortcutGroupDeleteRecord,
   ShortcutReorderRecord,
   ShortcutStackRecord,
   SnapshotNode,

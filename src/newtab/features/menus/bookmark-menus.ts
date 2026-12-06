@@ -33,7 +33,6 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
     bookmarkContextMenuSelectController,
     dismissStack,
     dragSessions,
-    getBrowserPageFaviconUrl,
     hideCursorTooltip,
     hideShortcutDialogTooltip,
     shortcutContextMenuSelectController,
@@ -43,8 +42,6 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
   const {
     addSiteToShortcuts,
     closeShortcutDialog,
-    getFolderItemIcon,
-    getFolderItemIconUrl,
     hasShortcutForSite,
     openShortcutDialog
   } = deps.shortcutStore;
@@ -58,12 +55,8 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
   const {
     openBookmarkEditor
   } = NEWTAB_BOOKMARK_ACTIONS.createBookmarkActions({
-    bookmarkParts,
     bookmarksRuntime,
-    openShortcutDialog,
-    getFolderItemIcon,
-    getFolderItemIconUrl,
-    getBrowserPageFaviconUrl
+    openShortcutDialog
   });
 
   const {

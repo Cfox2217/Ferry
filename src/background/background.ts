@@ -7,7 +7,6 @@ import '../shared/favicon/favicon-theme';
 import '../domain/extension-routes';
 import * as LumnoSettings from '../domain/settings';
 import * as LumnoSettingsMigration from '../platform/settings-migration';
-import * as LumnoBookmarkFolderBindings from '../platform/bookmark-folder-bindings';
 import '../domain/site-display-name';
 import '../shared/wallpaper-local-store';
 import { createBookmarkSyncService, errorCode as bookmarkSyncErrorCode } from './bookmark-sync/service';
@@ -49,8 +48,7 @@ import {
   logHotkeyDebug,
   providerStorageRuntime,
   storageArea,
-  warnBackgroundFailure,
-  workerSettings
+  warnBackgroundFailure
 } from './worker-context';
 import { triggerShowSearchForTab } from './command-service';
 import { getBackgroundFaviconCacheRuntime } from './favicon/candidates';
@@ -135,10 +133,6 @@ LumnoSettingsMigration.runSettingsMigrations(chrome)
 
 registerTabLifecycleEvents();
 
-const shortcutFolderSyncController = chrome.bookmarks && typeof chrome.bookmarks.getTree === 'function'
-  ? LumnoBookmarkFolderBindings.createSyncController({ chrome, provider: providerStorageRuntime, settingsStore: workerSettings,
-    onError: (error) => console.warn('[Lumno] Could not refresh folder shortcuts.', error) }) : null;
-if (shortcutFolderSyncController) shortcutFolderSyncController.start();
 const bookmarkSyncService = chrome.bookmarks && typeof chrome.bookmarks.getTree === 'function'
   ? createBookmarkSyncService(chrome)
   : null;

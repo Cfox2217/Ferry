@@ -114,6 +114,12 @@ describe('settings registry', () => {
       '_x_extension_newtab_curated_mix_excluded_2026_unique_',
       '_x_extension_newtab_pinned_recent_sites_2026_unique_',
       '_x_extension_newtab_hidden_recent_sites_2026_unique_',
+      '_x_extension_newtab_shortcuts_2026_unique_',
+      '_x_extension_newtab_shortcuts_chunk_2_2026_unique_',
+      '_x_extension_newtab_shortcuts_chunk_3_2026_unique_',
+      '_x_extension_newtab_shortcuts_v2_2026_unique_',
+      '_x_extension_newtab_shortcuts_v2_chunk_2_2026_unique_',
+      '_x_extension_newtab_shortcuts_v2_chunk_3_2026_unique_',
       '_x_extension_newtab_glass_theme_2026_unique_',
       '_x_extension_search_result_source_types_2026_unique_',
       '_x_extension_site_search_custom_2024_unique_',
@@ -121,7 +127,9 @@ describe('settings registry', () => {
       '_x_extension_aggregate_searches_2026_unique_',
       '_x_extension_aggregate_search_auto_group_enabled_2026_unique_',
       '_x_extension_search_source_order_2026_unique_',
-      '_x_extension_progress_tracking_enabled_2026_unique_'
+      '_x_extension_progress_tracking_enabled_2026_unique_',
+      '_x_extension_search_blacklist_2026_unique_',
+      '_x_extension_favicon_request_blacklist_2026_unique_'
     ]);
     RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))
       .forEach((key) => expect(REMOVED_KEYS).toContain(key));

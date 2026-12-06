@@ -10,7 +10,6 @@ import { createToastController } from '../../shared/react/toast';
 import * as LumnoTooltip from '../../shared/ui/tooltip';
 import { APPEARANCE_TAB_SETTINGS } from '../features/appearance/appearance-tab';
 import { PageTheme } from '../features/appearance/page-theme';
-import { BLACKLIST_TAB_SETTINGS } from '../features/blacklist/blacklist-tab';
 import { GENERAL_TAB_SETTINGS } from '../features/general/general-tab';
 import { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import { loadExtensionLocaleMessages } from '../../shared/i18n/locale-messages';
@@ -102,7 +101,6 @@ function start(host: HTMLElement): void {
   markReadyOnceRead(page.settingsStore.include([
     ...GENERAL_TAB_SETTINGS,
     ...APPEARANCE_TAB_SETTINGS,
-    ...BLACKLIST_TAB_SETTINGS,
     SETTINGS.language,
     SETTINGS.themeMode
   ]), document, window, startedAt);

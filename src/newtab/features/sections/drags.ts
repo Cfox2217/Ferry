@@ -58,15 +58,12 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     getShortcutById,
     getShortcutFolderId,
     getShortcutStoreOptions,
-    moveShortcutGroupToIndex,
     openShortcutAddDialog,
-    openShortcutGroupDialog,
     persistShortcuts,
     refreshShortcutFolderReferences,
     shortcutAreaScroll,
     shortcutData,
     shortcutFavicons,
-    shortcutFolderRuntime,
     shortcutGroupHeaders,
     shortcutLayoutAnimation,
     shortcutList,
@@ -96,7 +93,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     handleShortcutNativeDragStart,
     isShortcutContextMenuNode,
     openShortcutAddContextMenu,
-    openShortcutGroupMenu,
     openShortcutUrl,
     resetShortcutDockHover,
     syncShortcutDockFolderMenu
@@ -139,7 +135,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     dragSessions,
     shortcutList,
     settings,
-    shortcutFolderRuntime,
     shortcutLayoutAnimation,
     t,
     hideShortcutTooltip,
@@ -168,12 +163,10 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     handleShortcutContextMenu,
     handleShortcutNativeDragStart,
     openShortcutAddDialog,
-    openShortcutGroupDialog,
     openShortcutAddContextMenu,
     handleShortcutDockPointerOver,
     handleShortcutDockPointerMove,
-    syncShortcutDockFolderMenu,
-    handleShortcutGroupMenu: openShortcutGroupMenu
+    syncShortcutDockFolderMenu
   });
 
   const {
@@ -283,7 +276,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     refreshShortcutFolderReferences,
     isShortcutContextMenuNode,
     closeShortcutContextMenu,
-    moveShortcutGroupToIndex,
     fitShortcutGroupColumns
   });
 

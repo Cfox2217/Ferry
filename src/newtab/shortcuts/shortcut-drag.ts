@@ -1,6 +1,6 @@
 // Pointer-driven shortcut reordering and dragging shortcuts onto bookmarks.
 import { isBookmarkCascadeSurfaceAtPoint } from '../dom/bookmark-drop-targets';
-import { createShortcutDragPlaceholder, createShortcutGroupDropLine, createShortcutGroupGhost, getDraggableShortcutGroupHeader, getShortcutGroupHeader, getShortcutGroupHeaders } from '../dom/shortcut-groups';
+import { createShortcutDragPlaceholder, getShortcutGroupHeader } from '../dom/shortcut-groups';
 import type { ShortcutAreaScroll } from '../dom/shortcut-area-scroll';
 import { SHORTCUT_REORDER_EASING } from '../dom/shortcut-layout-animation';
 import type { ShortcutLayoutAnimation } from '../dom/shortcut-layout-animation';
@@ -14,7 +14,6 @@ import type { BookmarkMoveHistory } from '../bookmarks/bookmark-move-history';
 import type { BookmarksRuntime } from '../bookmarks/bookmarks-runtime';
 import { hasBookmarkFolder } from '../cross-surface-drag';
 import type { DragDropTarget, ShortcutStackTarget, SurfaceDragState } from '../cross-surface-drag';
-import * as LumnoNewtabDismissStack from '../dismiss-stack';
 import * as LumnoNewtabDragClickGuard from '../drag-click-guard';
 import * as LumnoNewtabTouchDragHold from '../touch-drag-hold';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
@@ -78,9 +77,8 @@ interface ShortcutDragDeps {
   refreshShortcutFolderReferences(): Promise<unknown>;
   isShortcutContextMenuNode: ShortcutContextMenu['isShortcutContextMenuNode'];
   closeShortcutContextMenu(): void;
-  moveShortcutGroupToIndex(groupId: string, targetIndex: number): Promise<boolean>;
   fitShortcutGroupColumns(): boolean;
-  shortcutList: Pick<ShortcutList, 'icons' | 'items' | 'replaceItems'>;
+  shortcutList: Pick<ShortcutList, 'items' | 'replaceItems'>;
   shortcutGrid: HTMLElement;
   bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   bookmarkGrid: HTMLElement;
@@ -118,25 +116,6 @@ interface ShortcutDragSession extends SurfaceDragState {
 interface ShortcutReorderOrigin {
   originalShortcuts: readonly ShortcutItem[];
   tile?: HTMLElement | null;
-}
-
-// A group title being pressed or dragged.
-interface ShortcutGroupDragSession {
-  pointerId: number;
-  header: HTMLElement;
-  groupId: string;
-  startX: number;
-  startY: number;
-  grabOffsetX: number;
-  grabOffsetY: number;
-  isDragging: boolean;
-  // The group's place among the other groups where it would land.
-  targetIndex: number;
-  ghost: HTMLElement | null;
-  line: HTMLElement | null;
-  frameId: number;
-  pendingX: number;
-  pendingY: number;
 }
 
 // A tile lifted out of a scrolling section, and the placeholder holding
@@ -195,7 +174,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     refreshShortcutFolderReferences,
     isShortcutContextMenuNode,
     closeShortcutContextMenu,
-    moveShortcutGroupToIndex,
     fitShortcutGroupColumns,
     getAddShortcutButton,
     settings
@@ -428,7 +406,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     });
     if (state && !record) return Promise.resolve(shortcutList.items);
     if (state) historyLock.hold();
-    return persistShortcuts(shortcutList.items, '', undefined, { render: false })
+    return persistShortcuts(shortcutList.items)
       .then((saved) => {
         if (saved && record) bookmarkMoveHistory.push(record);
         if (!saved && state) restoreShortcutDragOrder(state);
@@ -834,8 +812,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     const originalShortcuts = state.originalShortcuts;
     const toSource = (shortcut: ShortcutItem) => ({
       snapshot: shortcut,
-      index: originalShortcuts.findIndex((item) => item.id === shortcut.id),
-      iconDataUrl: shortcutList.icons[shortcut.id]
+      index: originalShortcuts.findIndex((item) => item.id === shortcut.id)
     });
     const record = NEWTAB_BOOKMARK_MOVE_HISTORY.createShortcutStackRecord({
       snapshot: {
@@ -844,7 +821,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       },
       sources: [toSource(destination), toSource(source)],
       itemIcons: [destination, source].map((shortcut) => getFolderItemIconForShortcut(
-        shortcut, shortcutList.icons[shortcut.id])),
+        shortcut, undefined)),
       folderShortcut: {
         id: FOLDER_REFERENCES.createEntryId(),
         index: shortcutList.items.filter((item) => item.id !== source.id)
@@ -910,11 +887,10 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       to,
       beforeShortcut: {
         snapshot: shortcut,
-        index: originalShortcuts.findIndex((item) => item.id === shortcut.id),
-        iconDataUrl: shortcutList.icons[shortcut.id]
+        index: originalShortcuts.findIndex((item) => item.id === shortcut.id)
       },
       // The site keeps its icon choice as a bookmark in a shortcut folder.
-      itemIcon: isShortcutFolder(shortcut) ? null : getFolderItemIconForShortcut(shortcut, shortcutList.icons[shortcut.id])
+      itemIcon: isShortcutFolder(shortcut) ? null : getFolderItemIconForShortcut(shortcut, undefined)
     });
     if (!record) return Promise.resolve(restoreShortcut());
     historyLock.hold();
@@ -936,173 +912,12 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     });
   }
 
-  // Dragging a group title moves the whole group among the others. Its
-  // tiles stay put while a line shows where the group will land.
-  const SHORTCUT_GROUP_DRAG_START_THRESHOLD_PX = 6;
-  let shortcutGroupDragState: ShortcutGroupDragSession | null = null;
-
-  // Escape cancels a group drag before it closes any open layer.
-  LumnoNewtabDismissStack.getDismissStack().register('shortcut-group-drag', {
-    priority: 1,
-    isOpen: () => Boolean(shortcutGroupDragState && shortcutGroupDragState.isDragging),
-    close: () => finishShortcutGroupDrag(false, null)
-  });
-
-  function handleShortcutGroupDragPointerDown(event: PointerEvent): void {
-    const header = getDraggableShortcutGroupHeader(event.target);
-    if (!header || shortcutGroupDragState ||
-        (event.pointerType === 'mouse' && event.button !== 0) ||
-        header.hasAttribute('data-shortcut-group-editing') ||
-        getShortcutGroupHeaders(shortcutGrid).length < 2) {
-      return;
-    }
-    const rect = header.getBoundingClientRect();
-    shortcutGroupDragState = {
-      pointerId: event.pointerId,
-      header,
-      groupId: String(header.getAttribute('data-shortcut-group-id') || ''),
-      startX: Number(event.clientX),
-      startY: Number(event.clientY),
-      grabOffsetX: Number(event.clientX) - rect.left,
-      grabOffsetY: Number(event.clientY) - rect.top,
-      isDragging: false,
-      targetIndex: -1,
-      ghost: null,
-      line: null,
-      frameId: 0,
-      pendingX: Number(event.clientX),
-      pendingY: Number(event.clientY)
-    };
-    touchDragHold.press(event, header);
-    document.addEventListener('pointermove', handleShortcutGroupDragPointerMove, true);
-    document.addEventListener('pointerup', handleShortcutGroupDragPointerUp, true);
-    document.addEventListener('pointercancel', handleShortcutGroupDragPointerCancel, true);
-  }
-
-  function startShortcutGroupDrag(state: ShortcutGroupDragSession): void {
-    state.isDragging = true;
-    closeShortcutContextMenu();
-    hideShortcutTooltip();
-    resetShortcutDockHover();
-    document.body.setAttribute('data-drag-source', 'shortcut-group');
-    state.header.setAttribute('data-shortcut-group-dragging', 'true');
-    const ghost = createShortcutGroupGhost(state.header);
-    if (!ghost) {
-      return;
-    }
-    const line = createShortcutGroupDropLine(document);
-    document.body.appendChild(ghost);
-    document.body.appendChild(line);
-    state.ghost = ghost;
-    state.line = line;
-  }
-
-  // The group lands before the first other group whose middle is below
-  // the pointer; `targetIndex` is its index among the remaining groups.
-  function updateShortcutGroupDrag(state: ShortcutGroupDragSession, pointerX: number, pointerY: number): void {
-    const { ghost, line } = state;
-    const grid = shortcutGrid;
-    if (!ghost || !line || !grid) return;
-    const left = Number.parseFloat(ghost.style.left) || 0;
-    const top = Number.parseFloat(ghost.style.top) || 0;
-    ghost.style.transform = `translate3d(${pointerX - state.grabOffsetX - left}px, ${pointerY - state.grabOffsetY - top}px, 0)`;
-    if (shortcutAreaScroll.step(pointerX, pointerY)) {
-      scheduleShortcutGroupDragMove(state, pointerX, pointerY);
-    }
-    const headers = getShortcutGroupHeaders(shortcutGrid);
-    const gridRect = grid.getBoundingClientRect();
-    const blocks = headers.map((header, index) => {
-      const rect = header.getBoundingClientRect();
-      const next = headers[index + 1];
-      const bottom = next ? next.getBoundingClientRect().top : gridRect.bottom;
-      return { header, top: rect.top, bottom, left: rect.left, width: rect.width };
-    }).filter((block) => block.header !== state.header);
-    let targetIndex = blocks.findIndex((block) => pointerY < (block.top + block.bottom) / 2);
-    if (targetIndex < 0) targetIndex = blocks.length;
-    state.targetIndex = targetIndex;
-    const anchor = blocks[targetIndex] || blocks[blocks.length - 1];
-    if (!anchor) return;
-    const area = shortcutAreaScroll.area();
-    const areaRect = area ? area.getBoundingClientRect() : null;
-    let lineY = blocks[targetIndex] ? anchor.top - 4 : anchor.bottom - 4;
-    if (areaRect) lineY = Math.max(areaRect.top + 2, Math.min(areaRect.bottom - 2, lineY));
-    line.style.left = `${anchor.left}px`;
-    line.style.width = `${Math.max(0, gridRect.right - anchor.left - 8)}px`;
-    line.style.top = `${Math.round(lineY)}px`;
-  }
-
-  function scheduleShortcutGroupDragMove(state: ShortcutGroupDragSession, pointerX: number, pointerY: number): void {
-    state.pendingX = pointerX;
-    state.pendingY = pointerY;
-    if (state.frameId) return;
-    state.frameId = window.requestAnimationFrame(() => {
-      state.frameId = 0;
-      if (state === shortcutGroupDragState && state.isDragging) {
-        updateShortcutGroupDrag(state, state.pendingX, state.pendingY);
-      }
-    });
-  }
-
-  function handleShortcutGroupDragPointerMove(event: PointerEvent): void {
-    const state = shortcutGroupDragState;
-    if (!state || event.pointerId !== state.pointerId) return;
-    const pointerX = Number(event.clientX);
-    const pointerY = Number(event.clientY);
-    if (!state.isDragging) {
-      const touch = touchDragHold.move(event);
-      if (touch === 'release') {
-        finishShortcutGroupDrag(false, null);
-        return;
-      }
-      if (touch === 'wait') return;
-      if (Math.hypot(pointerX - state.startX, pointerY - state.startY) < SHORTCUT_GROUP_DRAG_START_THRESHOLD_PX) return;
-      startShortcutGroupDrag(state);
-    }
-    event.preventDefault();
-    scheduleShortcutGroupDragMove(state, pointerX, pointerY);
-  }
-
-  // `release` is the pointer event that ended the drag; null for Escape.
-  function finishShortcutGroupDrag(commit: boolean, release: PointerEvent | null): void {
-    const state = shortcutGroupDragState;
-    if (!state) return;
-    shortcutGroupDragState = null;
-    touchDragHold.release(state.pointerId);
-    document.removeEventListener('pointermove', handleShortcutGroupDragPointerMove, true);
-    document.removeEventListener('pointerup', handleShortcutGroupDragPointerUp, true);
-    document.removeEventListener('pointercancel', handleShortcutGroupDragPointerCancel, true);
-    if (state.frameId) window.cancelAnimationFrame(state.frameId);
-    if (!state.isDragging) return;
-    if (state.ghost) state.ghost.remove();
-    if (state.line) state.line.remove();
-    state.header.removeAttribute('data-shortcut-group-dragging');
-    document.body.removeAttribute('data-drag-source');
-    // The release would otherwise click the untitled group's title.
-    getDragClickGuard().armAfterDrag(release, state.pointerId);
-    if (commit && state.targetIndex >= 0) {
-      void moveShortcutGroupToIndex(state.groupId, state.targetIndex);
-    }
-  }
-
-  function handleShortcutGroupDragPointerUp(event: PointerEvent): void {
-    if (shortcutGroupDragState && event.pointerId === shortcutGroupDragState.pointerId) {
-      finishShortcutGroupDrag(true, event);
-    }
-  }
-
-  function handleShortcutGroupDragPointerCancel(event: PointerEvent): void {
-    if (shortcutGroupDragState && event.pointerId === shortcutGroupDragState.pointerId) {
-      finishShortcutGroupDrag(false, event);
-    }
-  }
-
   function handleShortcutDragPointerDown(event: PointerEvent): void {
     if (historyLock.busy || isShortcutContextMenuNode(event.target)) {
       return;
     }
     const tile = getShortcutTileFromNode(shortcutGrid, event.target);
     if (!tile) {
-      handleShortcutGroupDragPointerDown(event);
       return;
     }
     const shortcutId = getShortcutTileId(tile);

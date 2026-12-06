@@ -13,9 +13,7 @@ import {
 } from '../../domain/settings/overlay-panel';
 import {
   faviconEnhancedFetchEnabled,
-  faviconRequestBlacklist,
   numberShortcutInstantEnabled,
-  searchBlacklist,
   searchResultDisplayLimit,
   searchResultPriority,
   tabRankScoreDebug
@@ -107,14 +105,14 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
 
   searchEngine.store.subscribe(refreshOverlaySuggestionsFromLastResponse);
 
-  settings.follow([searchResultPriority, searchBlacklist, overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
+  settings.follow([searchResultPriority, overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
   settings.follow(searchResultDisplayLimit, () => redrawRows());
   settings.follow(numberShortcutInstantEnabled, () => {
     SUGGESTION_NAVIGATION.cancelNumberShortcuts(elements.suggestionsContainer);
   });
   settings.follow(simpleModeEnabled, () => redrawRows({ forceFullRerender: true }));
 
-  settings.follow([faviconEnhancedFetchEnabled, faviconRequestBlacklist], () => {
+  settings.follow(faviconEnhancedFetchEnabled, () => {
     refreshOverlayFaviconsForPolicyChange();
   });
 

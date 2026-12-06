@@ -1,7 +1,6 @@
 // A local search for the overlay and New Tab: reads the bookmarks the search
 // uses, collects one row per page, ranks them, and falls back to other
 // keyboard layouts when nothing matched.
-import type { BlacklistRule } from '../../domain/blacklist-utils';
 import type {
   SearchPolicy,
   SearchQueryContext,
@@ -9,7 +8,6 @@ import type {
   SearchSelectionStats
 } from '../../domain/search/types';
 import { isOwnExtensionUrl } from '../browser-urls-service';
-import { filterBlacklistedSuggestions, isUrlBlockedBySearchBlacklist, loadSearchBlacklistItems } from './blacklist';
 import { getKeyboardLayoutSuggestions } from './keyboard-layout';
 import {
   LOCAL_SUGGEST_SOURCE_TIMEOUT_MS,
@@ -30,7 +28,6 @@ import {
 } from './text-matching';
 import type { OpenTabItem, SearchSuggestionOptions, SourceItem, SuggestionRow } from './types';
 import * as FaviconHostPolicy from '../../domain/favicon/host-policy';
-import { loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from '../favicon/request-policy';
 import * as SearchBrandSuggestions from '../../domain/search/utils/brand-suggestions';
 import * as SearchNavigationMatching from '../../domain/search/utils/navigation-matching';
 import * as SearchResultDedup from '../../domain/search/utils/result-dedup';
@@ -39,7 +36,6 @@ import * as SearchResultDedup from '../../domain/search/utils/result-dedup';
 interface SourceMatches {
   bookmarks: SourceItem[];
   openTabs: Promise<OpenTabItem[]>;
-  blacklist: BlacklistRule[];
   selectionStats: SearchSelectionStats;
 }
 
@@ -63,23 +59,18 @@ async function readSourceMatches(run: SearchRun): Promise<SourceMatches> {
   const { context, options } = run;
   const none = <T>(): Promise<T[]> => Promise.resolve([]);
   const openTabs = options.includeOpenTabs !== false ? getOpenTabSearchItems() : none<OpenTabItem>();
-  const [bookmarks, allBookmarks, blacklist, , , selectionStats] = await Promise.all([
+  const [bookmarks, allBookmarks, selectionStats] = await Promise.all([
     searchBookmarks(context),
     getCachedBookmarkItemsOrWarm(),
-    loadSearchBlacklistItems(),
-    loadFaviconRequestBlacklistItems(),
-    loadFaviconEnhancedFetchEnabled(),
     loadSearchSelectionStats()
   ]);
-  const collect = <T extends SourceItem>(items: readonly T[]): T[] => SearchNavigationMatching.collectSearchMatches(items, context, blacklist, {
-    titleMatcher: run.scoreOptions.titleMatcher,
-    isUrlBlockedBySearchBlacklist
+  const collect = <T extends SourceItem>(items: readonly T[]): T[] => SearchNavigationMatching.collectSearchMatches(items, context, {
+    titleMatcher: run.scoreOptions.titleMatcher
   });
   const merge = SearchResultDedup.mergeItemsByUrl;
   return {
     bookmarks: collect(merge<SourceItem>([Array.isArray(bookmarks) ? bookmarks : [], collect(allBookmarks)])),
     openTabs,
-    blacklist,
     selectionStats
   };
 }
@@ -93,9 +84,8 @@ async function collectSuggestions(run: SearchRun, matches: SourceMatches): Promi
       set.upsert(bookmark, 'bookmark', { path: buildBookmarkPath(bookmark, nodeMap), scoreAdjustment: 4 });
     }
   });
-  const openTabMatches = SearchNavigationMatching.collectSearchMatches(await matches.openTabs, context, matches.blacklist, {
-    titleMatcher: scoreOptions.titleMatcher,
-    isUrlBlockedBySearchBlacklist
+  const openTabMatches = SearchNavigationMatching.collectSearchMatches(await matches.openTabs, context, {
+    titleMatcher: scoreOptions.titleMatcher
   });
   openTabMatches.forEach((item) => set.upsertOpenTab(item));
   const brandDirect = SearchBrandSuggestions.buildSearchBrandDirectSuggestion(set.rows, context, {
@@ -126,7 +116,7 @@ async function getSearchSuggestions(query: unknown, options?: SearchSuggestionOp
   try {
     const matches = await readSourceMatches(run);
     const set = await collectSuggestions(run, matches);
-    let rows = filterBlacklistedSuggestions(takeRankedUniqueRows(set.rows, policy.candidatePoolLimit || 20), matches.blacklist);
+    let rows = takeRankedUniqueRows(set.rows, policy.candidatePoolLimit || 20);
     rows = SearchBrandSuggestions.applySearchSuggestionHostDiversity(rows, { context });
     if (rows.length === 0 && requestOptions.keyboardLayoutRetry !== false) {
       return getKeyboardLayoutSuggestions(context, requestOptions, policy, getSearchSuggestions);

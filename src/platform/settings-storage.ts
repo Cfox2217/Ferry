@@ -5,7 +5,6 @@
 import { motionEffectsEnabled } from '../domain/settings/appearance';
 import { normalizeLocale } from '../domain/settings/locale';
 import { newtabInputAutoFocusEnabled } from '../domain/settings/newtab-page';
-import { NEWTAB_SHORTCUTS_GROUP_KEYS } from '../domain/settings/newtab-shortcuts';
 import { newtabInputAutoFocusCache, newtabLocaleCache } from '../domain/settings/page-cache';
 import type { StorageAreaLike, StorageChangeEventLike, StorageItems, StorageKeys } from '../domain/storage-port';
 
@@ -87,12 +86,8 @@ function toError(error: unknown, fallbackMessage: string): Error {
 
 // Copies settings this device saved locally into sync where sync has none.
 // Sync is read again just before writing so a value another device synced
-// meanwhile is never overwritten. The grouped shortcut keys move as one
-// save keyed off their head: all of them while sync lacks a head (replacing
-// any stray chunk there), none once it has one. Nothing is ever removed.
+// meanwhile is never overwritten. Nothing is ever removed.
 function migrateLocalSettingsToSync(localArea: StorageAreaLike, syncArea: StorageAreaLike, keys: string[]): void {
-  const [groupHeadKey] = NEWTAB_SHORTCUTS_GROUP_KEYS;
-  const isGroupKey = (key: string) => NEWTAB_SHORTCUTS_GROUP_KEYS.includes(key);
   localArea.get(keys, (localItems) => {
     // A failed read has no items: nothing to copy then.
     const localResult = localItems || {};
@@ -105,15 +100,12 @@ function migrateLocalSettingsToSync(localArea: StorageAreaLike, syncArea: Storag
         return;
       }
       const syncResult = syncItems;
-      const groupMissing = typeof localResult[groupHeadKey] !== 'undefined'
-        && typeof syncResult[groupHeadKey] === 'undefined';
       const missingSyncValues: StorageItems = {};
       keys.forEach((key) => {
         if (typeof localResult[key] === 'undefined') {
           return;
         }
-        const missing = isGroupKey(key) ? groupMissing : typeof syncResult[key] === 'undefined';
-        if (missing) {
+        if (typeof syncResult[key] === 'undefined') {
           missingSyncValues[key] = localResult[key];
         }
       });
@@ -126,13 +118,9 @@ function migrateLocalSettingsToSync(localArea: StorageAreaLike, syncArea: Storag
           return;
         }
         const latestSyncResult = latestSyncItems;
-        const groupStillMissing = typeof latestSyncResult[groupHeadKey] === 'undefined';
         const stillMissingSyncValues: StorageItems = {};
         missingKeys.forEach((key) => {
-          const missing = isGroupKey(key)
-            ? groupStillMissing
-            : typeof latestSyncResult[key] === 'undefined';
-          if (missing) {
+          if (typeof latestSyncResult[key] === 'undefined') {
             stillMissingSyncValues[key] = missingSyncValues[key];
           }
         });

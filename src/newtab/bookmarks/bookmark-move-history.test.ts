@@ -6,7 +6,6 @@ import {
   createBookmarkMoveHistory,
   createDeleteRecord,
   createMoveRecord,
-  createShortcutGroupDeleteRecord,
   createShortcutReorderRecord,
   createShortcutStackRecord,
   getMoveApiDestinationIndex,
@@ -168,14 +167,4 @@ describe('shortcut history records', () => {
     expect(record.folderShortcut.groupId).toBe('work');
   });
 
-  it('keeps the sites a deleted group removed, and needs each one whole', () => {
-    const groupDelete = required(createShortcutGroupDeleteRecord({
-      group: { id: 'work', title: '工作' }, groupIndex: 1, targetGroupId: '', movedIds: [],
-      removed: [{ snapshot: shortcuts[1], index: 1, iconDataUrl: 'data:image/png;base64,AA==' }]
-    }));
-    expect(groupDelete.kind).toBe('shortcut-group-delete');
-    expect(groupDelete.removed[0].snapshot).toEqual(shortcuts[1]);
-    expect(createShortcutGroupDeleteRecord({ group: { title: 'No id' } })).toBeNull();
-    expect(createShortcutGroupDeleteRecord({ group: { id: 'x' }, removed: [{}] })).toBeNull();
-  });
 });

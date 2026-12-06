@@ -1,6 +1,5 @@
 // The shortcut tiles: drawing them as the shortcuts change, opening a
 // shortcut, and the add tile.
-import type { FolderBindingRuntime } from '../../platform/bookmark-folder-bindings';
 import type { BindTooltip, FormatMessage, Translate } from '../newtab-types';
 import type { PageStructureRuntime } from '../react/page-structure';
 import type { ShortcutContextMenuMark, ShortcutTilesState, ShortcutsViewController, ShortcutsViewOptions } from '../react/shortcuts';
@@ -32,7 +31,6 @@ type ViewOption<K extends keyof ShortcutsViewOptions> = NonNullable<ShortcutsVie
 
 interface ShortcutsControllerDeps {
   settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'set' | 'subscribe'>;
-  shortcutFolderRuntime: Pick<FolderBindingRuntime, 'ready' | 'flush' | 'getNode' | 'reconcile' | 'visibleItems'>;
   shortcutLayoutAnimation: Pick<ShortcutLayoutAnimation, 'change'>;
   t: Translate;
   hideShortcutTooltip(): void;
@@ -62,13 +60,11 @@ interface ShortcutsControllerDeps {
   handleShortcutContextMenu: ShortcutContextMenu['handleShortcutContextMenu'];
   handleShortcutNativeDragStart: ShortcutPageActions['handleShortcutNativeDragStart'];
   openShortcutAddDialog: ShortcutDialogActions['openShortcutAddDialog'];
-  openShortcutGroupDialog: ShortcutDialogActions['openShortcutGroupDialog'];
   openShortcutAddContextMenu: ShortcutContextMenu['openShortcutAddContextMenu'];
   handleShortcutDockPointerOver: ShortcutDock['handleShortcutDockPointerOver'];
   handleShortcutDockPointerMove: ShortcutDock['handleShortcutDockPointerMove'];
   syncShortcutDockFolderMenu: ShortcutDock['syncShortcutDockFolderMenu'];
-  handleShortcutGroupMenu: ShortcutContextMenu['openShortcutGroupMenu'];
-  shortcutList: Pick<ShortcutList, 'icons' | 'items' | 'replaceIcons' | 'replaceItems'>;
+  shortcutList: Pick<ShortcutList, 'items' | 'replaceItems'>;
   dragSessions: Pick<DragSessions, 'shortcutDragging'>;
   locale: Pick<SurfaceLocale, 'store'>;
   shortcutFavicons: ShortcutFavicons;
@@ -80,7 +76,6 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
   const {
     shortcutList,
     settings,
-    shortcutFolderRuntime,
     shortcutLayoutAnimation,
     t,
     hideShortcutTooltip,
@@ -109,12 +104,10 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     handleShortcutContextMenu,
     handleShortcutNativeDragStart,
     openShortcutAddDialog,
-    openShortcutGroupDialog,
     openShortcutAddContextMenu,
     handleShortcutDockPointerOver,
     handleShortcutDockPointerMove,
     syncShortcutDockFolderMenu,
-    handleShortcutGroupMenu,
     dragSessions,
     locale,
     shortcutFavicons,
@@ -132,7 +125,6 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     getVisibleShortcuts,
     isShortcutGroupLayoutActive,
     getShortcutGroups,
-    getShortcutIconDataUrl,
     getShortcutTitle
   } = shortcutData;
 
@@ -164,7 +156,6 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
     if (grouped) {
       adaptiveToneEvents.emit('stale', {});
     }
-    shortcutFolderRuntime.flush().catch(() => {});
     syncOpenBookmarkCascadeAnchorVisual();
     const section = pageStructureRuntime.shortcut.section;
     section.setAttribute('data-count', String(items.length));
@@ -223,7 +214,6 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
       onFolderMenuChange: syncShortcutDockFolderMenu,
       getShortcutTitle,
       getHostFromUrl,
-      getShortcutIconDataUrl,
       getShortcutFaviconDataUrl,
       resolveShortcutFaviconDataUrl,
       getShortcutFaviconPolicyRevision,
@@ -254,10 +244,10 @@ function createShortcutsController(deps: ShortcutsControllerDeps) {
       getGroupActionsLabel: (title) => formatMessage('newtab_shortcuts_group_actions', '{group} actions', {
         group: title || t('newtab_shortcuts_group_untitled_name', 'Untitled group')
       }),
-      onGroupMenu: handleShortcutGroupMenu,
-      onGroupRename: openShortcutGroupDialog,
+      onGroupMenu: () => {},
+      onGroupRename: () => {},
       getGroupEmptyLabel: () => t('newtab_shortcuts_group_add_site', 'Add site'),
-      onGroupAdd: (groupId, sourceElement) => openShortcutAddDialog(sourceElement, groupId)
+      onGroupAdd: (_groupId, sourceElement) => openShortcutAddDialog(sourceElement)
     });
     shortcutsView = view;
     grid.addEventListener('pointerover', handleShortcutDockPointerOver);

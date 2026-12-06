@@ -43,7 +43,6 @@ function createOptions(
     tiles: [],
     getShortcutTitle: (shortcut) => shortcut.title || ('host' in shortcut ? shortcut.host : ''),
     getHostFromUrl: () => 'example.com',
-    getShortcutIconDataUrl: () => '',
     getShortcutFaviconCandidateUrl: () => '',
     getImmediateThemeForSuggestion: () => ({ accent: 'blue' }),
     applyShortcutTileTheme: (tile) => {
@@ -395,43 +394,6 @@ describe('Shortcuts React island', () => {
     })]);
 
     expect(view.getAddButton()?.hidden).toBe(false);
-  });
-
-  it('renders uploaded icons without invoking the favicon fallback runtime', () => {
-    const attachFavicon = vi.fn();
-    const getImmediateTheme = vi.fn(() => ({ accent: 'custom' }));
-    const queueTheme = vi.fn();
-    const { view } = createView({
-      getShortcutIconDataUrl: (shortcutId) =>
-        shortcutId === 'custom'
-          ? 'data:image/png;base64,Y3VzdG9t'
-          : '',
-      attachFaviconWithFallbacks: attachFavicon,
-      getImmediateThemeForSuggestion: getImmediateTheme,
-      queueThemeForTarget: queueTheme
-    });
-    renderItems(view, [site({
-      id: 'custom',
-      title: 'Custom',
-      url: 'https://example.com/'
-    })]);
-    const tile = view.getTiles()[0];
-    const image = queryHtmlTag(tile, '.x-nt-shortcut-favicon', 'img');
-
-    expect(tile.dataset.shortcutCustomIcon).toBe('true');
-    expect(image?.src).toContain('data:image/png;base64,Y3VzdG9t');
-    expect(attachFavicon).not.toHaveBeenCalled();
-    expect(getImmediateTheme).toHaveBeenCalledWith(expect.objectContaining({
-      customIconDataUrl: 'data:image/png;base64,Y3VzdG9t'
-    }));
-    expect(queueTheme).toHaveBeenCalledWith(
-      tile,
-      expect.objectContaining({
-        customIconDataUrl: 'data:image/png;base64,Y3VzdG9t'
-      }),
-      expect.any(Function),
-      { priority: 0 }
-    );
   });
 
   it('puts see-through artwork on a plate unless the shortcut turns it off', () => {

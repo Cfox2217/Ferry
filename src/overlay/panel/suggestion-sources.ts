@@ -60,7 +60,6 @@ interface SuggestionSourcesDeps {
   buildCommandSuggestion(command: SlashCommand): CommandSuggestion;
   isCurrentOverlayTabUrl(url: string): boolean;
   getMatchedOpenTabIdForSuggestion(suggestion: { url?: string } | null): number | null;
-  filterOverlayBlacklistedSuggestions(list: OverlaySuggestion[] | null): OverlaySuggestion[];
   getUrlDisplay(url: string | undefined): string;
   setScopeTabHint(provider: InputModeProvider): void;
   clearScopeTabHint(): void;
@@ -120,7 +119,6 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
     buildCommandSuggestion,
     isCurrentOverlayTabUrl,
     getMatchedOpenTabIdForSuggestion,
-    filterOverlayBlacklistedSuggestions,
     getUrlDisplay,
     setScopeTabHint,
     clearScopeTabHint,
@@ -252,7 +250,6 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
           delete item._xMatchedTabId;
         }
       });
-      allSuggestions = filterOverlayBlacklistedSuggestions(allSuggestions);
       const hasDirectUrlSuggestion = preSuggestions.some((suggestion) => (
         suggestion && suggestion.type === 'directUrl'
       ));
@@ -289,8 +286,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
           matchers: {
             promoteStrongNavigationMatch: searchMatching.promoteStrongNavigationMatch,
             getAutocompleteCandidate: (rows, rawQuery) => searchAutocomplete.getCandidate(rows || null, rawQuery),
-            getUrlDisplay,
-            filterSuggestions: filterOverlayBlacklistedSuggestions
+            getUrlDisplay
           }
         });
         allSuggestions = rankedSlate.suggestions;

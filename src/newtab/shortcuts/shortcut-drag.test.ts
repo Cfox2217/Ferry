@@ -92,7 +92,6 @@ function createFixture(shortcuts: Array<{ id: string; groupId: string }>) {
     refreshShortcutFolderReferences: async () => undefined,
     isShortcutContextMenuNode: () => false,
     closeShortcutContextMenu: vi.fn(),
-    moveShortcutGroupToIndex: async () => false,
     fitShortcutGroupColumns: () => false,
     shortcutList,
     shortcutGrid,

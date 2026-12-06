@@ -1,10 +1,6 @@
 // The shapes the worker's favicon modules share.
-import type { SiteSearchProvider } from '../../domain/search/types';
-import type { ShortcutIconMap } from '../../domain/shortcut-icon-map';
 import type { ShortcutFaviconData } from '../../domain/messages';
 import type { ShortcutFetchCandidateKind } from '../../domain/favicon/types';
-import type { CachedIconMap } from '../../domain/favicon/shortcut-favicon/types';
-import type { GroupedShortcutItem } from '../../domain/shortcuts/types';
 
 
 // What the favicon policy allows for a page and its host.
@@ -17,8 +13,6 @@ type FaviconTargetPolicy =
     normalizedHost: string;
     hardBlocked: boolean;
     avoidDirect: boolean;
-    // The person excluded the page from favicon requests.
-    requestBlacklisted: boolean;
     directFetchBlocked: boolean;
   };
 
@@ -46,25 +40,9 @@ interface ShortcutIconResult extends ShortcutFaviconData {
   pageUrl: string;
 }
 
-// The New Tab shortcut data that picks site-search icons.
-interface SiteSearchShortcutIconSources {
-  shortcuts: GroupedShortcutItem[];
-  shortcutIcons: ShortcutIconMap;
-  shortcutFavicons: CachedIconMap;
-}
-
-interface SiteSearchIconWarmItem {
-  provider: SiteSearchProvider;
-  pageUrl: string;
-  explicitIcon: string;
-  preferredTheme: string;
-}
-
 export type {
   FaviconTargetPolicy,
   ScoredCandidate,
   ShortcutIconResult,
-  ShortcutResourceCandidate,
-  SiteSearchIconWarmItem,
-  SiteSearchShortcutIconSources
+  ShortcutResourceCandidate
 };

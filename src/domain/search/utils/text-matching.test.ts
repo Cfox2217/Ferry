@@ -227,7 +227,6 @@ describe('search title matching', () => {
     collectSearchMatches(
       [{ title: '微信 读书', url: 'https://example.com/' }],
       buildSearchQueryContext('微信读书'),
-      [],
       { titleMatcher: countingMatcher }
     );
     expect(hanReadingLookups, 'a query of Han characters should not look up pinyin readings').toBe(0);

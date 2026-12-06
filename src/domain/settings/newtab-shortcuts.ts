@@ -1,7 +1,5 @@
-// New Tab shortcuts: how the grid is laid out, and where the shortcut list,
-// its icons and its folder links are stored. The list's own format (groups
-// spread over three sync items, and the older flat list) belongs to
-// domain/shortcuts-store.ts.
+// New Tab shortcuts: how the grid is laid out, and the folder the shortcut
+// row shows, whose favicon caches the tiles read.
 import { defineSetting } from './define';
 import { custom, flag, integer, opaque } from './schema';
 
@@ -84,65 +82,6 @@ const newtabShortcutGap = defineSetting({
   schema: integer({ min: NEWTAB_SHORTCUT_GAP_MIN, max: NEWTAB_SHORTCUT_GAP_MAX, fallback: NEWTAB_SHORTCUT_GAP_DEFAULT })
 });
 
-// The grouped shortcut list, spread over three browser sync items.
-const newtabShortcutsGroupHead = defineSetting({
-  key: '_x_extension_newtab_shortcuts_v2_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const newtabShortcutsGroupChunk2 = defineSetting({
-  key: '_x_extension_newtab_shortcuts_v2_chunk_2_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const newtabShortcutsGroupChunk3 = defineSetting({
-  key: '_x_extension_newtab_shortcuts_v2_chunk_3_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-// The flat list older versions keep writing, in three items.
-const newtabShortcutsLegacy = defineSetting({
-  key: '_x_extension_newtab_shortcuts_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const newtabShortcutsLegacyChunk2 = defineSetting({
-  key: '_x_extension_newtab_shortcuts_chunk_2_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-const newtabShortcutsLegacyChunk3 = defineSetting({
-  key: '_x_extension_newtab_shortcuts_chunk_3_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
-// Shortcuts past what browser sync holds, kept on this device.
-const newtabShortcutsLocalOverflow = defineSetting({
-  key: '_x_extension_newtab_shortcuts_local_overflow_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
-// Icons the reader chose or uploaded, by shortcut. WebDAV carries them as
-// image assets (domain/webdav-contract.ts).
-const newtabShortcutIcons = defineSetting({
-  key: '_x_extension_newtab_shortcut_icons_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
 const newtabShortcutFaviconCache = defineSetting({
   key: '_x_extension_newtab_shortcut_favicon_cache_2026_unique_',
   area: 'cache',
@@ -155,29 +94,6 @@ const shortcutFolderItemIcons = defineSetting({
   area: 'cache',
   schema: opaque()
 });
-
-// Which bookmark folder each folder shortcut opens on this device.
-const shortcutFolderBindings = defineSetting({
-  key: '_x_extension_shortcut_folder_bindings_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
-const NEWTAB_SHORTCUTS_GROUP_SETTINGS = Object.freeze([
-  newtabShortcutsGroupHead,
-  newtabShortcutsGroupChunk2,
-  newtabShortcutsGroupChunk3
-]);
-const NEWTAB_SHORTCUTS_LEGACY_SETTINGS = Object.freeze([
-  newtabShortcutsLegacy,
-  newtabShortcutsLegacyChunk2,
-  newtabShortcutsLegacyChunk3
-]);
-
-// Every item the shortcut list is stored in, the older flat list included.
-const NEWTAB_SHORTCUT_LIST_SETTINGS = Object.freeze([...NEWTAB_SHORTCUTS_GROUP_SETTINGS, ...NEWTAB_SHORTCUTS_LEGACY_SETTINGS]);
-const NEWTAB_SHORTCUTS_GROUP_KEYS: readonly string[] = Object.freeze(NEWTAB_SHORTCUTS_GROUP_SETTINGS.map((setting) => setting.key));
-const NEWTAB_SHORTCUTS_LEGACY_KEYS: readonly string[] = Object.freeze(NEWTAB_SHORTCUTS_LEGACY_SETTINGS.map((setting) => setting.key));
 
 function getNumberOption(value: unknown, fallback: number): number {
   return Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -240,11 +156,6 @@ const NEWTAB_SHORTCUT_GRID_SETTINGS = [
 
 export {
   NEWTAB_SHORTCUT_GRID_SETTINGS,
-  NEWTAB_SHORTCUT_LIST_SETTINGS,
-  NEWTAB_SHORTCUTS_GROUP_KEYS,
-  NEWTAB_SHORTCUTS_GROUP_SETTINGS,
-  NEWTAB_SHORTCUTS_LEGACY_KEYS,
-  NEWTAB_SHORTCUTS_LEGACY_SETTINGS,
   NEWTAB_SHORTCUT_COLUMNS_DEFAULT,
   NEWTAB_SHORTCUT_COLUMNS_MAX,
   NEWTAB_SHORTCUT_COLUMNS_MIN,
@@ -264,18 +175,9 @@ export {
   newtabShortcutDockMagnificationEnabled,
   newtabShortcutFaviconCache,
   newtabShortcutGap,
-  newtabShortcutIcons,
   newtabShortcutSize,
   newtabShortcutWidth,
-  newtabShortcutsGroupChunk2,
-  newtabShortcutsGroupChunk3,
-  newtabShortcutsGroupHead,
-  newtabShortcutsLegacy,
-  newtabShortcutsLegacyChunk2,
-  newtabShortcutsLegacyChunk3,
-  newtabShortcutsLocalOverflow,
   newtabShortcutsVisible,
-  shortcutFolderBindings,
   shortcutFolderId,
   shortcutFolderItemIcons
 };

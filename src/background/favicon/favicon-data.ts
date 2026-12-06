@@ -1,11 +1,12 @@
 // Favicon images fetched as data URLs, and web pages' extension icons
 // inlined for them.
 import * as BoundedCache from '../../domain/bounded-cache';
+import * as FaviconCanonical from '../../domain/favicon/canonical';
 import * as FaviconEnhancedFetchPolicy from '../../domain/favicon/enhanced-fetch-policy';
 import * as FaviconUrlKinds from '../../domain/favicon/url-kinds';
 
-import { arrayBufferToBase64, getBackgroundFaviconUrlResolver, getFaviconHostPolicy, isAllowedFaviconProxyRequestUrl, isBlockedLocalFaviconUrl, isFaviconProxyUrl, isFaviconRequestBlockedByBlacklist, logBlockedLocalFavicon } from './candidates';
-import { getFaviconRequestMatchUrl, isUrlBlockedByFaviconRequestBlacklist, loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from './request-policy';
+import { arrayBufferToBase64, getBackgroundFaviconUrlResolver, getFaviconHostPolicy, isAllowedFaviconProxyRequestUrl, isBlockedLocalFaviconUrl, isFaviconProxyUrl, logBlockedLocalFavicon } from './candidates';
+import { loadFaviconEnhancedFetchEnabled } from './request-policy';
 
 // Favicon data URLs by source URL.
 const faviconDataCache = new Map<string, string>();
@@ -21,23 +22,18 @@ function fetchFaviconData(requestedUrl: unknown, pageUrl?: unknown): Promise<str
     return Promise.resolve(null);
   }
   let url = String(requestedUrl);
-  return Promise.all([
-    loadFaviconRequestBlacklistItems(),
-    loadFaviconEnhancedFetchEnabled()
-  ]).then(([, enhancedFetchEnabled]) => {
-    const canonicalPageUrl = getFaviconRequestMatchUrl(pageUrl || url);
-    const requestExcluded = isUrlBlockedByFaviconRequestBlacklist(canonicalPageUrl);
-    const effectiveEnhancedFetchEnabled = enhancedFetchEnabled && !requestExcluded;
-    const sourceAllowedByMode = FaviconEnhancedFetchPolicy.isFaviconSourceAllowedByEnhancedFetchPolicy(url, effectiveEnhancedFetchEnabled, {
+  return loadFaviconEnhancedFetchEnabled().then((enhancedFetchEnabled) => {
+    const canonicalPageUrl = String(FaviconCanonical.getCanonicalPageUrlForFavicon(pageUrl || url) || pageUrl || url).trim();
+    const sourceAllowedByMode = FaviconEnhancedFetchPolicy.isFaviconSourceAllowedByEnhancedFetchPolicy(url, enhancedFetchEnabled, {
       chromeApi: chrome,
-      allowThirdPartyFetch: !requestExcluded
+      allowThirdPartyFetch: true
     });
     const sourceAllowed = sourceAllowedByMode && isAllowedFaviconProxyRequestUrl(url);
     if (!sourceAllowed) {
       logBlockedLocalFavicon(
         url,
         isFaviconProxyUrl(url) ? 'third-party-proxy' : 'direct',
-        requestExcluded ? 'exclusion' : 'global-off',
+        enhancedFetchEnabled ? 'direct-network-disabled' : 'global-off',
         canonicalPageUrl
       );
       return null;
@@ -48,7 +44,7 @@ function fetchFaviconData(requestedUrl: unknown, pageUrl?: unknown): Promise<str
       return null;
     }
     url = matchedSourceUrl;
-    if (isBlockedLocalFaviconUrl(url) || isFaviconRequestBlockedByBlacklist(url)) {
+    if (isBlockedLocalFaviconUrl(url)) {
       logBlockedLocalFavicon(url, 'fetchFaviconData');
       return null;
     }

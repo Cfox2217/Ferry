@@ -2,7 +2,6 @@
 import type { HandlersFor } from '../message-router';
 import { isBlockedLocalFaviconUrl, logBlockedLocalFavicon, resolveFaviconCandidates, shouldBlockFaviconForHost } from '../favicon/candidates';
 import { fetchFaviconData } from '../favicon/favicon-data';
-import { loadFaviconRequestBlacklistItems } from '../favicon/request-policy';
 import { fetchShortcutFaviconData } from '../favicon/shortcut-icons';
 import { resolveSiteThemeColor } from '../favicon/site-theme-color';
 
@@ -28,26 +27,22 @@ const FAVICON_MESSAGE_HANDLERS: HandlersFor<FaviconAction> = Object.freeze({
       sendResponse({ data: '' });
       return;
     }
-    loadFaviconRequestBlacklistItems().then(() => {
+    try {
       if (isBlockedLocalFaviconUrl(targetUrl)) {
         logBlockedLocalFavicon(targetUrl, 'message:getFaviconData');
         sendResponse({ data: '' });
         return;
       }
-      try {
-        const targetHost = new URL(targetUrl).hostname;
-        if (shouldBlockFaviconForHost(targetHost)) {
-          sendResponse({ data: '' });
-          return;
-        }
-      } catch (_error) {
-        // Ignore parse failures and continue with non-local handling.
-      }
-      fetchFaviconData(targetUrl, pageUrl).then((dataUrl) => {
-        sendResponse({ data: dataUrl || '' });
-      }).catch(() => {
+      const targetHost = new URL(targetUrl).hostname;
+      if (shouldBlockFaviconForHost(targetHost)) {
         sendResponse({ data: '' });
-      });
+        return;
+      }
+    } catch (_error) {
+      // Ignore parse failures and continue with non-local handling.
+    }
+    fetchFaviconData(targetUrl, pageUrl).then((dataUrl) => {
+      sendResponse({ data: dataUrl || '' });
     }).catch(() => {
       sendResponse({ data: '' });
     });

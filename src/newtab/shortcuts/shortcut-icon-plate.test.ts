@@ -4,7 +4,6 @@ import {
   analyzePixels,
   getAutoPlateColors,
   getContrastRatio,
-  getPlateColorChoices,
   normalizePlateColor,
   normalizePlateMode,
   resolvePlate,
@@ -130,16 +129,6 @@ describe('shortcut icon plate', () => {
     expect(resolvePlate({ mode: '', eligible: false, analysis: transparent })).toBeNull();
     expect(resolvePlate({ mode: 'on', color: '#fdeee4', analysis: opaque }))
       .toEqual({ light: 'rgb(253, 238, 228)', dark: 'rgb(253, 238, 228)', custom: true });
-  });
-
-  it('offers tints of the artwork\'s colors, then white and near-black', () => {
-    const choices = getPlateColorChoices({ transparent: true, accent: ORANGE, palette: [ORANGE, [37, 99, 235]] });
-
-    // Two tints of the main color, one of the other, white and near-black.
-    expect(choices).toHaveLength(5);
-    expect(choices.slice(-2)).toEqual(['#FFFFFF', '#1C1C1E']);
-    choices.forEach((color) => expect(color).toMatch(/^#[\dA-F]{6}$/));
-    expect(getPlateColorChoices(null)).toEqual(['#FFFFFF', '#1C1C1E']);
   });
 
   it('keeps anti-aliased edge pixels out of the palette', () => {

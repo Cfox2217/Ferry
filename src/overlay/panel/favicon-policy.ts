@@ -1,8 +1,5 @@
-// Which favicons the overlay may fetch: the search and favicon
-// blacklists, local network hosts, and the display limit for results.
-import * as LumnoBlacklistUtils from '../../domain/blacklist-utils';
-import type { BlacklistRule } from '../../domain/blacklist-utils';
-import * as FaviconCanonical from '../../domain/favicon/canonical';
+// Which favicons the overlay may fetch: the enhanced fetch switch, local
+// network hosts, and the display limit for results.
 import * as FaviconHostPolicy from '../../domain/favicon/host-policy';
 import * as FaviconResolver from '../../domain/favicon/resolver';
 import * as FaviconUrlKinds from '../../domain/favicon/url-kinds';
@@ -11,7 +8,7 @@ import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
 import type { FaviconDecisionLogger } from '../../domain/favicon/types';
 import type { SuggestionLike } from '../../domain/search/types';
 import * as SearchBrandSuggestions from '../../domain/search/utils/brand-suggestions';
-import { faviconEnhancedFetchEnabled, faviconRequestBlacklist, searchBlacklist, searchResultDisplayLimit } from '../../domain/settings/search';
+import { faviconEnhancedFetchEnabled, searchResultDisplayLimit } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import * as SETTINGS from '../../domain/settings';
 
@@ -20,44 +17,14 @@ interface FaviconPolicyDeps {
   settings: Pick<OverlaySettings, 'get'>;
 }
 
-// What the search blacklist reads from a row.
-interface FilterableSuggestion {
-  type?: string;
-  url?: string;
-}
-
 function createFaviconPolicy(deps: FaviconPolicyDeps) {
   const {
     settings,
     logOverlayFaviconDecision
   } = deps;
 
-  function normalizeOverlaySearchBlacklistItems(items: unknown): BlacklistRule[] {
-    return LumnoBlacklistUtils.normalizeItems(items, 'prefix');
-  }
-
-  function normalizeOverlayFaviconRequestBlacklistItems(items: unknown): BlacklistRule[] {
-    return LumnoBlacklistUtils.normalizeItems(items, 'prefix');
-  }
-
-  function getOverlayFaviconMatchUrl(url: string): string {
-    const raw = String(url || '').trim();
-    return String(FaviconCanonical.getCanonicalPageUrlForFavicon(raw) || raw);
-  }
-
-  function isUrlExcludedFromOverlayFaviconRequests(url: string): boolean {
-    const target = getOverlayFaviconMatchUrl(url);
-    return Boolean(
-      target &&
-      LumnoBlacklistUtils.isUrlBlocked(target, normalizeOverlayFaviconRequestBlacklistItems(settings.get(faviconRequestBlacklist)))
-    );
-  }
-
-  // Why icon services are off for a page: 'exclusion', 'global-off', or ''.
-  function getOverlayStrictFaviconReason(pageUrl: string): string {
-    if (isUrlExcludedFromOverlayFaviconRequests(pageUrl)) {
-      return 'exclusion';
-    }
+  // Why icon services are off for a page: 'global-off', or ''.
+  function getOverlayStrictFaviconReason(_pageUrl: string): string {
     if (!settings.get(faviconEnhancedFetchEnabled)) {
       return 'global-off';
     }
@@ -66,36 +33,6 @@ function createFaviconPolicy(deps: FaviconPolicyDeps) {
 
   function isOverlayEnhancedFaviconFetchEnabled(pageUrl: string): boolean {
     return getOverlayStrictFaviconReason(pageUrl) === '';
-  }
-
-  function isUrlBlockedByOverlaySearchBlacklist(url: string): boolean {
-    return LumnoBlacklistUtils.isUrlBlocked(url, normalizeOverlaySearchBlacklistItems(settings.get(searchBlacklist)));
-  }
-
-  // Search actions and site search rows stay; they lead to no blocked page.
-  function isOverlaySuggestionBlockedBySearchBlacklist(suggestion: FilterableSuggestion | null): boolean {
-    if (!suggestion) {
-      return false;
-    }
-    if (
-      suggestion.type === 'newtab' ||
-      suggestion.type === 'siteSearch' ||
-      suggestion.type === 'inlineSiteSearch' ||
-      suggestion.type === 'siteSearchPrompt'
-    ) {
-      return false;
-    }
-    if (suggestion.url && isUrlBlockedByOverlaySearchBlacklist(suggestion.url)) {
-      return true;
-    }
-    return false;
-  }
-
-  function filterOverlayBlacklistedSuggestions<T extends FilterableSuggestion>(list: T[] | null): T[] {
-    if (!Array.isArray(list) || list.length === 0) {
-      return [];
-    }
-    return list.filter((suggestion) => !isOverlaySuggestionBlockedBySearchBlacklist(suggestion));
   }
 
   function normalizeSearchResultDisplayLimit(value: unknown): number {
@@ -229,7 +166,6 @@ function createFaviconPolicy(deps: FaviconPolicyDeps) {
     isChromeMonogramFaviconUrl,
     getOverlayStrictFaviconReason,
     isOverlayEnhancedFaviconFetchEnabled,
-    filterOverlayBlacklistedSuggestions,
     normalizeSearchResultDisplayLimit,
     limitOverlaySuggestionsForDisplay,
     isLocalNetworkHost,

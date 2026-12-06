@@ -4,17 +4,16 @@
 import type { BookmarkLayoutAnimation } from '../dom/bookmark-layout-animation';
 import type { DragDropTarget } from '../cross-surface-drag';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
-import type { PersistShortcuts, ShortcutIconChange } from '../shortcuts/shortcut-types';
+import type { PersistShortcuts } from '../shortcuts/shortcut-types';
 import type { BookmarkDragSession } from '../dom/bookmark-drag';
 import { getMoveDestination, getUndoShortcutLabels } from './bookmark-drag-rules';
-import type { BookmarkLocation, BookmarkMoveHistory, ShortcutGroupDeleteRecord } from './bookmark-move-history';
+import type { BookmarkLocation, BookmarkMoveHistory } from './bookmark-move-history';
 import type { BookmarkShortcutTransfer } from './bookmark-shortcut-transfer';
 import type { BookmarkNode } from './bookmarks-store';
 import type { BookmarksRuntime } from './bookmarks-runtime';
 import { isShortcutFolder } from '../../domain/shortcuts/normalize';
 import * as NEWTAB_BOOKMARK_MOVE_HISTORY from './bookmark-move-history';
 import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
-import { DEFAULT_MAX_SHORTCUTS } from '../../domain/shortcuts/constants';
 import type { ShortcutList } from '../shortcuts/shortcut-list';
 import type { BookmarksShown } from './bookmarks-shown';
 import type { BookmarkSectionParts } from './bookmark-section-parts';
@@ -27,7 +26,6 @@ interface BookmarkMoveActionsDeps {
   bookmarksRuntime: BookmarksRuntime;
   bookmarkMoveHistory: BookmarkMoveHistory;
   transfer: Pick<BookmarkShortcutTransfer, 'applyBookmarkShortcutTransfer' | 'applyShortcutStack'>;
-  applyShortcutGroupDeleteRecord(record: ShortcutGroupDeleteRecord, isUndo: boolean): Promise<boolean>;
   persistShortcuts: PersistShortcuts;
   refreshShortcutFolderReferences(): Promise<unknown>;
   // Notes where the bookmark cards are, so the next render slides them; and
@@ -60,7 +58,6 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
     bookmarksRuntime,
     bookmarkMoveHistory,
     transfer,
-    applyShortcutGroupDeleteRecord,
     persistShortcuts,
     refreshShortcutFolderReferences,
     layoutAnimation,
@@ -255,7 +252,7 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         showToast(t('toast_error', 'Operation failed. Please try again.'), true);
         return true;
       }
-      persistShortcuts(next, '', undefined, { animateLayout: true }).then((saved) => {
+      persistShortcuts(next).then((saved) => {
         if (!saved) return;
         if (isUndo) bookmarkMoveHistory.commitUndo();
         else bookmarkMoveHistory.commitRedo();
@@ -299,62 +296,6 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         if (shortcutList.items.some((item) => isShortcutFolder(item))) return refreshShortcutFolderReferences();
         return undefined;
       });
-      return true;
-    }
-    if (record.kind === 'shortcut-group-delete') {
-      applyShortcutGroupDeleteRecord(record, isUndo).then((saved) => {
-        if (!saved) {
-          showToast(t('toast_error', 'Operation failed. Please try again.'), true);
-          return;
-        }
-        if (isUndo) bookmarkMoveHistory.commitUndo();
-        else bookmarkMoveHistory.commitRedo();
-        showToast(formatMessage(
-          isUndo ? 'newtab_shortcuts_group_delete_undone' : 'newtab_shortcuts_group_delete_redone',
-          isUndo ? 'Group restored · {shortcut} to redo' : 'Group deleted · {shortcut} to undo',
-          { shortcut: isUndo ? getBookmarkRedoShortcutLabel() : getBookmarkUndoShortcutLabel() }
-        ));
-      }).finally(() => { historyLock.release(); });
-      return true;
-    }
-    if (record.kind === 'shortcut-delete' || record.kind === 'shortcut-add') {
-      // Undoing a removal puts the shortcut back; undoing an addition takes it out.
-      const restores = (record.kind === 'shortcut-delete') === isUndo;
-      const snapshot = record.snapshot;
-      const exists = shortcutList.items.some((item) => item.id === snapshot.id ||
-        (isShortcutFolder(snapshot)
-          ? !snapshot.folderRef && isShortcutFolder(item) && !item.folderRef && item.folderId === snapshot.folderId
-          : !isShortcutFolder(item) && item.url === snapshot.url));
-      if (restores && (exists || shortcutList.items.length >= DEFAULT_MAX_SHORTCUTS)) {
-        historyLock.release();
-        showToast(t('toast_error', 'Operation failed. Please try again.'), true);
-        return true;
-      }
-      const next = shortcutList.items.slice();
-      if (restores) {
-        next.splice(Math.min(record.index, next.length), 0, snapshot);
-      } else {
-        const index = next.findIndex((item) => item.id === snapshot.id);
-        if (index >= 0) next.splice(index, 1);
-      }
-      const iconChange: ShortcutIconChange | undefined = restores && record.iconDataUrl
-        ? { shortcutId: snapshot.id, action: 'replace', dataUrl: record.iconDataUrl }
-        : undefined;
-      const messages = record.kind === 'shortcut-add'
-        ? (isUndo
-          ? ['newtab_shortcuts_add_undone', 'Shortcut add undone · {shortcut} to redo']
-          : ['newtab_shortcuts_add_redone', 'Shortcut added again · {shortcut} to undo'])
-        : (isUndo
-          ? ['newtab_shortcuts_remove_undone', 'Shortcut restored · {shortcut} to redo']
-          : ['newtab_shortcuts_remove_redone', 'Shortcut removed · {shortcut} to undo']);
-      persistShortcuts(next, '', iconChange, { animateLayout: true }).then((saved) => {
-        if (!saved) return;
-        if (isUndo) bookmarkMoveHistory.commitUndo();
-        else bookmarkMoveHistory.commitRedo();
-        showToast(formatMessage(messages[0], messages[1], {
-          shortcut: isUndo ? getBookmarkRedoShortcutLabel() : getBookmarkUndoShortcutLabel()
-        }));
-      }).finally(() => { historyLock.release(); });
       return true;
     }
     const keepCascadeOpen = Boolean(
@@ -412,6 +353,12 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
         historyLock.release();
       });
       return true;
+    }
+    if (record.kind === 'shortcut-delete') {
+      // Standalone shortcut snapshots exist only inside transfer and stack
+      // records; nothing pushes one on its own.
+      historyLock.release();
+      return false;
     }
     const source = isUndo ? record.to : record.from;
     const target = isUndo ? record.from : record.to;

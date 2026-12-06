@@ -4,9 +4,7 @@ import { simpleModeEnabled } from '../../domain/settings/appearance';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import {
   faviconEnhancedFetchEnabled,
-  faviconRequestBlacklist,
   numberShortcutInstantEnabled,
-  searchBlacklist,
   searchResultDisplayLimit,
   searchResultPriority
 } from '../../domain/settings/search';
@@ -65,7 +63,7 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
   settings.subscribe(numberShortcutInstantEnabled, () => {
     SuggestionNavigation.cancelNumberShortcuts(suggestionsContainer);
   });
-  settings.subscribe([faviconRequestBlacklist, faviconEnhancedFetchEnabled], () => {
+  settings.subscribe(faviconEnhancedFetchEnabled, () => {
     scheduleBookmarkReloadIfVisible();
     if (refreshThemeAwareFavicons) {
       refreshThemeAwareFavicons();
@@ -78,8 +76,6 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
   settings.subscribe([
     searchResultPriority,
     overlayTabPriority,
-    searchBlacklist,
-    faviconRequestBlacklist,
     faviconEnhancedFetchEnabled
   ], refreshSuggestions);
 }

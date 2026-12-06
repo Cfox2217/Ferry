@@ -1,30 +1,13 @@
 // Types the shortcut modules share with the bookmark surface that drops
 // sites onto the shortcuts.
 import type { LayoutRect, MarkerPosition } from '../cross-surface-drag';
-import type { ShortcutGroup, ShortcutItem } from '../../domain/shortcuts/types';
-
-// A change to a shortcut's own icon, saved with the shortcuts.
-type ShortcutIconChange =
-  | { shortcutId: string; action: 'replace'; dataUrl: string }
-  | { shortcutId: string; action: 'remove' };
-
-interface PersistShortcutsOptions {
-  // The groups to save with the items; the current ones when left out.
-  groups?: ShortcutGroup[];
-  // A shortcut that may go to the local overflow when sync is full.
-  syncOverflowShortcutId?: string;
-  animateLayout?: boolean;
-  // false saves without drawing the shortcuts again.
-  render?: boolean;
-}
+import type { ShortcutItem } from '../../domain/shortcuts/types';
 
 // Saves the shortcuts and shows a toast with `toastMessage`; resolves
 // whether they were saved.
 type PersistShortcuts = (
   items: readonly ShortcutItem[],
-  toastMessage?: string,
-  iconChange?: ShortcutIconChange | readonly ShortcutIconChange[],
-  options?: PersistShortcutsOptions
+  toastMessage?: string
 ) => Promise<boolean>;
 
 // Where a site would join the shortcuts under the pointer.
@@ -58,10 +41,8 @@ type ShortcutGroupMenuValues = Readonly<Record<
 
 export type {
   PersistShortcuts,
-  PersistShortcutsOptions,
   ShortcutContextTarget,
   ShortcutGroupMenuValues,
-  ShortcutIconChange,
   ShortcutInsertionSlot,
   ShortcutSite
 };

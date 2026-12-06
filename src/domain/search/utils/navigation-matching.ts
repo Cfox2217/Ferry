@@ -1,6 +1,5 @@
 // Matching open tabs and navigation results: comparable URLs, tab match
 // URLs, direct navigation matches and promoting a strong navigation match.
-import type { BlacklistRule } from '../../blacklist-utils';
 import type { SuggestionLike } from '../types';
 import { normalizeHost } from './direct-navigation';
 import { matchesSearchQueryText } from './query-intent';
@@ -8,9 +7,7 @@ import type { IntentItem, QueryTextContext } from './query-intent';
 import { findSearchLiteral, normalizeSearchText, splitSearchTerms } from './text-normalize';
 import type { TitleMatchOptions } from './text-matching';
 
-interface CollectMatchesOptions extends TitleMatchOptions {
-  isUrlBlockedBySearchBlacklist?: (url: string | undefined, blacklistItems: readonly BlacklistRule[]) => boolean;
-}
+type CollectMatchesOptions = TitleMatchOptions;
 
 interface DirectNavigationOptions {
   // The address the query names, when the caller already worked it out.
@@ -39,17 +36,10 @@ interface StrongNavigationOptions extends DirectNavigationOptions {
 function collectSearchMatches<T extends IntentItem>(
   items: readonly T[] | null | undefined,
   context: QueryTextContext,
-  searchBlacklistItems: readonly BlacklistRule[],
   options?: CollectMatchesOptions | null
 ): T[] {
   const settings: CollectMatchesOptions = options && typeof options === 'object' ? options : {};
-  const isUrlBlocked = typeof settings.isUrlBlockedBySearchBlacklist === 'function'
-    ? settings.isUrlBlockedBySearchBlacklist
-    : () => false;
-  return (items || []).filter((item) => (
-    matchesSearchQueryText(item, context, settings) &&
-    !isUrlBlocked(item && item.url, searchBlacklistItems)
-  ));
+  return (items || []).filter((item) => matchesSearchQueryText(item, context, settings));
 }
 
 // A hash that is the page's route ("#/container/1", "#!/inbox") names a

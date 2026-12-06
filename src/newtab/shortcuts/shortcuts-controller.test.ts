@@ -31,7 +31,6 @@ function createShortcutData(shortcutList: ShortcutList): ShortcutData {
     getShortcutFolderId: vi.fn(),
     getVisibleShortcuts: () => [],
     getShortcutTitle: vi.fn(),
-    getShortcutIconDataUrl: vi.fn(),
     getShortcutStoreOptions: () => ({}),
     refreshShortcutFolderReferences: vi.fn(),
     followStoredShortcutData: vi.fn(),
@@ -43,7 +42,6 @@ function createShortcutData(shortcutList: ShortcutList): ShortcutData {
     getLastShortcutGroupId: vi.fn(),
     getShortcutGroupDisplayTitle: vi.fn(),
     showGroupLimitToast: vi.fn(),
-    createShortcutLinkRecord: vi.fn(),
     createShortcutGroup: vi.fn(),
     renameShortcutGroup: vi.fn(),
     moveShortcutGroup: vi.fn(),
@@ -68,13 +66,7 @@ function createShortcutFavicons(): ShortcutFavicons {
     getFolderItemIconUrl: vi.fn(),
     getFolderItemIcon: vi.fn(),
     getFolderItemIconForShortcut: vi.fn(),
-    updateFolderItemIcons: vi.fn(),
-    getNextFolderItemIcon: vi.fn(),
-    getShortcutDialogOnlineIconUrl: vi.fn(),
-    getShortcutDialogBuiltinIconUrl: vi.fn(),
-    getShortcutDialogOnlineIconSource: vi.fn(),
-    isShortcutDialogIconSourceAvailable: vi.fn(),
-    refreshShortcutDialogOnlineIcon: vi.fn()
+    updateFolderItemIcons: vi.fn()
   };
 }
 
@@ -84,7 +76,6 @@ function createController() {
   const drag = { active: false };
   const controller = createShortcutsController({
     settings: createSettingsStore({ chromeApi: createBrowserFake(), settings: [] }),
-    shortcutFolderRuntime: { ready: Promise.resolve(), flush: async () => {}, getNode: vi.fn(), reconcile: vi.fn(), visibleItems: vi.fn() },
     shortcutLayoutAnimation: { change: (apply) => apply() },
     t: (_key, fallback) => fallback || '',
     hideShortcutTooltip: vi.fn(),
@@ -113,12 +104,10 @@ function createController() {
     handleShortcutContextMenu: vi.fn(),
     handleShortcutNativeDragStart: vi.fn(),
     openShortcutAddDialog: vi.fn(),
-    openShortcutGroupDialog: vi.fn(),
     openShortcutAddContextMenu: vi.fn(),
     handleShortcutDockPointerOver: vi.fn(),
     handleShortcutDockPointerMove: vi.fn(),
     syncShortcutDockFolderMenu: vi.fn(),
-    handleShortcutGroupMenu: vi.fn(),
     shortcutList,
     dragSessions: {
       get shortcutDragging() {

@@ -25,7 +25,6 @@ function createTransfersPart(ctx: PageContext, deps: TransfersPartDeps) {
     bookmarksShown
   } = deps.bookmarkStore;
   const {
-    applyShortcutGroupDeleteRecord,
     getFolderItemIcon,
     getShortcutFolderId,
     getShortcutGroups,
@@ -33,7 +32,6 @@ function createTransfersPart(ctx: PageContext, deps: TransfersPartDeps) {
     isWebDavBackingUpShortcuts,
     persistShortcuts,
     refreshShortcutFolderReferences,
-    shortcutFolderRuntime,
     shortcutList,
     updateFolderItemIcons
   } = deps.shortcutStore;
@@ -54,7 +52,6 @@ function createTransfersPart(ctx: PageContext, deps: TransfersPartDeps) {
     getShortcutRowFolderId: () => String(settings.get(shortcutFolderId) || ''),
     getShortcutGroups,
     bookmarkMoveHistory,
-    shortcutFolderRuntime,
     getFolderItemIcon,
     updateFolderItemIcons,
     persistShortcuts,
@@ -78,7 +75,6 @@ function createTransfersPart(ctx: PageContext, deps: TransfersPartDeps) {
     bookmarksRuntime,
     bookmarkMoveHistory,
     transfer: { applyBookmarkShortcutTransfer, applyShortcutStack },
-    applyShortcutGroupDeleteRecord,
     persistShortcuts,
     refreshShortcutFolderReferences,
     layoutAnimation: bookmarkLayoutAnimation,

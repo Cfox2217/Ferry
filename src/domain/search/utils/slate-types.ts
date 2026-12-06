@@ -13,7 +13,6 @@ interface AutocompleteCandidate {
 
 // What the overlay and the New Tab search box supply to rank a slate.
 interface SlateMatchers<T> {
-  filterSuggestions?: (items: T[]) => T[];
   promoteStrongNavigationMatch: (list: T[], rawQuery: string) => T | null;
   getAutocompleteCandidate: (suggestions: T[] | undefined, rawQuery: string) => AutocompleteCandidate | null;
   getUrlDisplay: (url: string | undefined) => string;

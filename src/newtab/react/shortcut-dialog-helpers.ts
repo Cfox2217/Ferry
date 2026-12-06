@@ -9,10 +9,6 @@ export interface ShortcutRecord {
   id?: string;
   title?: string;
   url?: string;
-  iconDataUrl?: string;
-  iconSource?: 'service' | 'favicon-is' | 'cache' | 'custom' | 'builtin';
-  iconPlate?: IconPlateMode;
-  iconPlateColor?: string;
 }
 
 // '' lets the artwork decide: see-through icons get a plate.

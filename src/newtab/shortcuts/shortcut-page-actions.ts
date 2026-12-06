@@ -11,18 +11,14 @@ import type { BookmarksRuntime } from '../bookmarks/bookmarks-runtime';
 import type { ShowToast, Translate } from '../newtab-types';
 import type { ShortcutContextTarget } from './shortcut-types';
 import { isShortcutFolder } from '../../domain/shortcuts/normalize';
-import type { ShortcutGroup, ShortcutItem, VisibleShortcutItem } from '../../domain/shortcuts/types';
-import * as ShortcutConstants from '../../domain/shortcuts/constants';
+import type { ShortcutItem, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import { FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE, SHORTCUT_CONTEXT_MENU_EDIT_VALUE, SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE, SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, SHORTCUT_GROUP_MENU_VALUES } from '../menu-values';
-import { DEFAULT_MAX_SHORTCUTS } from '../../domain/shortcuts/constants';
-import type { ShortcutList } from './shortcut-list';
 import type { ShortcutData } from './shortcut-data';
 import type { ShortcutDialogActions } from './shortcut-dialog-actions';
 
 
 interface ShortcutPageActionsDeps {
   t: Translate;
-  getShortcutGroups(): ShortcutGroup[];
   bookmarksRuntime: BookmarksRuntime;
   getShortcutFolderId: ShortcutData['getShortcutFolderId'];
   getShortcutById: ShortcutData['getShortcutById'];
@@ -33,17 +29,13 @@ interface ShortcutPageActionsDeps {
   // The tiles drawn now, kept in DOM order.
   openBookmarkEditor(target: BookmarkEditTarget): void;
   getShortcutTitle(shortcut: ShortcutItem): string;
-  getShortcutIconDataUrl(shortcutId: string): string;
-  shortcutList: Pick<ShortcutList, 'items'>;
   shortcutGrid: HTMLElement;
 }
 
 function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
   const {
     shortcutGrid,
-    shortcutList,
     t,
-    getShortcutGroups,
     bookmarksRuntime,
     getShortcutFolderId,
     getShortcutById,
@@ -52,16 +44,10 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
     openUrlFromNewtabCard,
     openShortcutDialog,
     openBookmarkEditor,
-    getShortcutTitle,
-    getShortcutIconDataUrl
+    getShortcutTitle
   } = deps;
 
   function getShortcutContextMenuOptions(target?: ShortcutContextTarget | null): SelectMenuOption[] {
-    const createGroupOption: SelectMenuOption = {
-      action: SHORTCUT_GROUP_MENU_VALUES.create,
-      value: SHORTCUT_GROUP_MENU_VALUES.create,
-      label: t('newtab_shortcuts_group_new', 'New group')
-    };
     if (target && target.kind === 'add') {
       return [
         {
@@ -69,39 +55,11 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
           value: SHORTCUT_GROUP_MENU_VALUES.addShortcut,
           label: t('newtab_shortcuts_add_site', 'Add site')
         },
-        { ...createGroupOption, disabled: getShortcutGroups().length >= ShortcutConstants.DEFAULT_MAX_SHORTCUT_GROUPS },
         {
           value: SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE,
           label: t('newtab_shortcuts_hide_add', 'Hide'),
           dividerBefore: true
         }
-      ];
-    }
-    if (target && target.kind === 'group') {
-      const groups = getShortcutGroups();
-      const index = groups.findIndex((group) => group.id === target.groupId);
-      const hasSites = shortcutList.items.some((item) => item.groupId === target.groupId);
-      const option = (value: string, label: string, extra?: Partial<SelectMenuOption>): SelectMenuOption => (
-        { action: value, value, label, ...(extra || {}) });
-      return [
-        option(SHORTCUT_GROUP_MENU_VALUES.rename, t('newtab_shortcuts_group_rename', 'Rename')),
-        option(SHORTCUT_GROUP_MENU_VALUES.addSite, t('newtab_shortcuts_group_add_site', 'Add site'), {
-          disabled: shortcutList.items.length >= DEFAULT_MAX_SHORTCUTS
-        }),
-        option(SHORTCUT_GROUP_MENU_VALUES.moveUp, t('newtab_shortcuts_group_move_up', 'Move up'), {
-          dividerBefore: true, disabled: index <= 0
-        }),
-        option(SHORTCUT_GROUP_MENU_VALUES.moveDown, t('newtab_shortcuts_group_move_down', 'Move down'), {
-          disabled: index < 0 || index >= groups.length - 1
-        }),
-        { ...createGroupOption, disabled: groups.length >= ShortcutConstants.DEFAULT_MAX_SHORTCUT_GROUPS },
-        option(SHORTCUT_GROUP_MENU_VALUES.delete, t('newtab_shortcuts_group_delete', 'Delete group'), {
-          dividerBefore: true, disabled: groups.length <= 1
-        }),
-        ...(hasSites ? [option(SHORTCUT_GROUP_MENU_VALUES.deleteWithSites,
-          t('newtab_shortcuts_group_delete_with_sites', 'Delete group and sites'), {
-            disabled: groups.length <= 1
-          })] : [])
       ];
     }
     const shortcut = target && target.kind === 'shortcut' ? getShortcutById(target.shortcutId) : null;
@@ -184,9 +142,11 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
     }
     openShortcutDialog({
       mode: 'edit',
+      itemType: 'bookmark',
       shortcut: {
-        ...shortcut,
-        iconDataUrl: getShortcutIconDataUrl(shortcut.id)
+        id: shortcut.id,
+        title: shortcut.title,
+        url: shortcut.url
       },
       sourceElement
     });

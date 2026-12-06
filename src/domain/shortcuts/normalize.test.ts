@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_MAX_SHORTCUTS, DEFAULT_MAX_SHORTCUT_GROUPS, SHORTCUT_GROUP_TITLE_MAX_LENGTH } from './constants';
+import { DEFAULT_MAX_SHORTCUTS } from './constants';
 import {
   createShortcutRecord,
-  getDefaultShortcutState,
-  isDefaultShortcutGroupLayout,
   normalizeShortcutItem,
-  normalizeShortcutState,
   normalizeShortcutUrl,
   normalizeShortcuts
 } from './normalize';
@@ -22,16 +19,6 @@ function createShortcutInputs(count: number) {
 }
 
 describe('shortcut records', () => {
-  it('creates a shortcut from a loose URL with a short id and no timestamps', () => {
-    const shortcut = createShortcutRecord({ title: ' Lumno ', url: 'lumno.kubai.design' }, {
-      now: 42,
-      sanitizeDisplayText: (value) => String(value || '').trim()
-    });
-
-    // Sync would only spend bytes on timestamps.
-    expect(shortcut).toEqual({ id: 's163q8b', title: 'Lumno', url: 'https://lumno.kubai.design/', host: 'lumno.kubai.design' });
-  });
-
   it('falls back to the host for an empty title', () => {
     const shortcut = createShortcutRecord({ title: '', url: 'https://www.example.com/tools?q=1' }, {
       now: 7,
@@ -42,14 +29,14 @@ describe('shortcut records', () => {
   });
 
   it('creates shortcuts to browser pages', () => {
-    expect(createShortcutRecord({ title: 'Inspect devices', url: ' chrome://inspect/#devices ' }, { now: 42 }))
-      .toMatchObject({ title: 'Inspect devices', url: 'chrome://inspect/#devices', host: 'inspect' });
+    expect(createShortcutRecord({ id: 'inspect', title: 'Inspect devices', url: ' chrome://inspect/#devices ' }, { now: 42 }))
+      .toMatchObject({ id: 'inspect', title: 'Inspect devices', url: 'chrome://inspect/#devices', host: 'inspect' });
     ['chrome', 'edge', 'brave', 'vivaldi', 'opera'].forEach((scheme) => {
       expect(normalizeShortcutUrl(`${scheme.toUpperCase()}://SETTINGS`)).toBe(`${scheme}://settings/`);
       expect(normalizeShortcutUrl(`${scheme}://settings/content?search=camera#permissions`))
         .toBe(`${scheme}://settings/content?search=camera#permissions`);
     });
-    expect(createShortcutRecord({ url: 'chrome://extensions/' })).toMatchObject({ title: 'extensions' });
+    expect(createShortcutRecord({ id: 'ext', url: 'chrome://extensions/' })).toMatchObject({ title: 'extensions' });
   });
 
   it.each([
@@ -66,7 +53,7 @@ describe('shortcut records', () => {
     'chrome://user:password@settings/',
     'chrome://settings:80/'
   ])('does not accept %j as a shortcut URL', (url) => {
-    expect(createShortcutRecord({ title: 'Bad', url })).toBeNull();
+    expect(createShortcutRecord({ title: 'Bad', id: 'bad', url })).toBeNull();
   });
 
   it('refers to a bookmark folder by its id, never by a URL', () => {
@@ -110,54 +97,5 @@ describe('shortcut lists', () => {
     expect(shortcuts).toHaveLength(200);
     expect(shortcuts[0].id).toBe('shortcut-1');
     expect(shortcuts[199].id).toBe('shortcut-200');
-  });
-
-  it('starts with the Lumno shortcut in one untitled group', () => {
-    const state = getDefaultShortcutState();
-
-    expect(state.groups).toEqual([{ id: 'g0', title: '' }]);
-    expect(state.items).toEqual([{
-      id: 'shortcut-lumno-default',
-      groupId: 'g0',
-      title: 'Lumno',
-      url: 'https://lumno.kubai.design/',
-      host: 'lumno.kubai.design'
-    }]);
-    expect(isDefaultShortcutGroupLayout(state.groups)).toBe(true);
-  });
-});
-
-describe('shortcut groups', () => {
-  it('drops duplicate and malformed groups and puts every item in a known group', () => {
-    const longTitle = '一二三四五六七八九十一二三四五六七八九十一二三四五六七八';
-    const state = normalizeShortcutState({
-      groups: [
-        { id: 'work', title: ` ${longTitle} ` },
-        { id: 'work', title: 'Duplicate' },
-        { id: 'bad id!', title: 'Invalid' },
-        { id: 'play', title: 'Play' }
-      ],
-      items: [
-        { id: 'a', title: 'A', url: 'https://a.example/', groupId: 'play' },
-        { id: 'b', title: 'B', url: 'https://b.example/' },
-        { id: 'c', title: 'C', url: 'https://c.example/', groupId: 'work' },
-        { id: 'd', title: 'D', url: 'https://d.example/', groupId: 'missing' }
-      ]
-    });
-
-    expect(state.groups.map((group) => group.id)).toEqual(['work', 'play']);
-    expect(Array.from(state.groups[0].title)).toHaveLength(SHORTCUT_GROUP_TITLE_MAX_LENGTH);
-    // Items follow group order and keep their order inside a group; one
-    // without a known group joins the one before it.
-    expect(state.items.map((item) => [item.id, item.groupId])).toEqual([['c', 'work'], ['d', 'work'], ['a', 'play'], ['b', 'play']]);
-  });
-
-  it('caps the number of groups and always keeps one to put shortcuts in', () => {
-    const capped = normalizeShortcutState({
-      groups: Array.from({ length: 25 }, (_, index) => ({ id: `g${index + 1}`, title: `${index + 1}` }))
-    });
-
-    expect(capped.groups).toHaveLength(DEFAULT_MAX_SHORTCUT_GROUPS);
-    expect(normalizeShortcutState({ groups: [] }).groups).toEqual([{ id: 'g0', title: '' }]);
   });
 });

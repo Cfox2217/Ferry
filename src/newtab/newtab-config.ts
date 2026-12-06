@@ -4,7 +4,6 @@
 import * as LumnoSettings from '../domain/settings';
 import * as SearchSettings from '../domain/settings/search';
 import { CONTENT_MAX_WIDTH_PX, STANDARD_SEARCH_MAX_WIDTH_PX } from './dom/layout';
-import { SHORTCUT_STORAGE_KEYS } from '../domain/shortcuts/constants';
 
 // What a site's own name is shown as, given its brand host.
 type Translate = (key: string, fallback: string) => string;
@@ -64,8 +63,6 @@ const NEWTAB_SEARCH_SETTINGS = [
   SearchSettings.numberShortcutInstantEnabled,
   SearchSettings.macosCtrlSuggestionNavigationEnabled,
   SearchSettings.tabRankScoreDebug,
-  SearchSettings.searchBlacklist,
-  SearchSettings.faviconRequestBlacklist,
   SearchSettings.faviconEnhancedFetchEnabled,
   LumnoSettings.overlayTabPriority,
   LumnoSettings.simpleModeEnabled,
@@ -106,10 +103,7 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.defaultSearchEngine.key,
   LumnoSettings.searchResultPriority.key,
   LumnoSettings.searchResultDisplayLimit.key,
-  LumnoSettings.searchBlacklist.key,
-  LumnoSettings.faviconRequestBlacklist.key,
   LumnoSettings.faviconEnhancedFetchEnabled.key,
-  ...SHORTCUT_STORAGE_KEYS,
   LumnoSettings.newtabShortcutsVisible.key,
   LumnoSettings.newtabShortcutAddVisible.key,
   LumnoSettings.newtabShortcutDockMagnificationEnabled.key,

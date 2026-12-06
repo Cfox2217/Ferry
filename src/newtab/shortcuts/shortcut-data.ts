@@ -1,33 +1,19 @@
 // The shortcut row as a view of one bookmarks folder: its children are the
 // tiles, and every edit the page makes is a chrome.bookmarks change.
-import {
-  NEWTAB_SHORTCUT_LIST_SETTINGS,
-  newtabShortcutIcons,
-  newtabShortcutsLocalOverflow,
-  shortcutFolderBindings,
-  shortcutFolderId
-} from '../../domain/settings/newtab-shortcuts';
-import * as ShortcutNormalize from '../../domain/shortcuts/normalize';
+import { shortcutFolderId } from '../../domain/settings/newtab-shortcuts';
 import { isShortcutFolder } from '../../domain/shortcuts/normalize';
-import type { StorageAreaLike } from '../../domain/storage-port';
+import type { SettingsStore } from '../../platform/settings-store';
 import type { BookmarkItem } from '../bookmarks/bookmarks-store';
 import type { BookmarksRuntime } from '../bookmarks/bookmarks-runtime';
-import type { ProviderStorageRuntime } from '../../platform/settings-storage';
-import type { SettingsStore } from '../../platform/settings-store';
-import type { FolderBindingRuntime } from '../../platform/bookmark-folder-bindings';
-import type { BookmarkMoveHistory } from '../bookmarks/bookmark-move-history';
 import type { MoveHistoryLock } from '../bookmarks/move-history-lock';
 import type { DragSessions } from '../drag-sessions';
-import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
-import type { ShortcutFavicons } from './shortcut-favicons';
-import type { ShortcutIconMap, ShortcutIconStore } from './shortcut-icon-store';
+import type { ShowToast, Translate } from '../newtab-types';
 import type { ShortcutList } from './shortcut-list';
-import type { PersistShortcutsOptions, ShortcutIconChange, ShortcutSite } from './shortcut-types';
+import type { ShortcutSite } from './shortcut-types';
 import type {
   ShortcutFolder,
   ShortcutGroup,
   ShortcutItem,
-  ShortcutLink,
   ShortcutNormalizeOptions,
   VisibleShortcutItem
 } from '../../domain/shortcuts/types';
@@ -35,20 +21,13 @@ import { shortcutEvents } from './shortcut-events';
 
 interface ShortcutDataDeps {
   settings: Pick<SettingsStore, 'get' | 'getStored' | 'include' | 'subscribe'>;
-  storageArea: StorageAreaLike | null;
-  providerStorageRuntime: Pick<ProviderStorageRuntime, 'getActiveAreaName'> | null;
-  shortcutList: Pick<ShortcutList, 'icons' | 'items' | 'replaceIcons' | 'replaceItems'>;
-  shortcutIconStore: Pick<ShortcutIconStore, 'readAll' | 'writeAll'>;
-  shortcutFavicons: Pick<ShortcutFavicons, 'loadShortcutFavicons' | 'pruneShortcutFavicons'>;
-  shortcutFolderRuntime: Pick<FolderBindingRuntime, 'ready' | 'flush' | 'getNode' | 'reconcile' | 'visibleItems'>;
+  shortcutList: Pick<ShortcutList, 'items' | 'replaceItems'>;
   bookmarksRuntime: Pick<BookmarksRuntime, 'getFolderItems' | 'ensureReady' | 'create' | 'update' | 'move' | 'remove' | 'runControlledMutation' | 'subscribe'>;
-  bookmarkMoveHistory: Pick<BookmarkMoveHistory, 'push'>;
   historyLock: Pick<MoveHistoryLock, 'busy' | 'hold' | 'release'>;
   dragSessions: Pick<DragSessions, 'shortcutDragging'>;
   normalizeHost: NonNullable<ShortcutNormalizeOptions['normalizeHost']>;
   sanitizeDisplayText(text: unknown): string;
   t: Translate;
-  formatMessage: FormatMessage;
   showToast: ShowToast;
   onError?(error: unknown): void;
 }
@@ -68,14 +47,13 @@ function toShortcutItem(item: BookmarkItem): ShortcutItem | null {
     return folder;
   }
   if (!item.url) return null;
-  const link: ShortcutLink = {
+  return {
     id: item.id,
     groupId: DEFAULT_GROUP_ID,
     title: item.title || item.host || item.url,
     url: item.url,
     host: item.host
   };
-  return link;
 }
 
 function createShortcutData(deps: ShortcutDataDeps) {
@@ -123,10 +101,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
     return isShortcutFolder(shortcut) ? '' : shortcut.host || shortcut.url;
   }
 
-  function getShortcutIconDataUrl(_shortcutId: unknown): string {
-    return '';
-  }
-
   function getShortcutStoreOptions(): ShortcutNormalizeOptions {
     return {
       normalizeHost: deps.normalizeHost,
@@ -153,11 +127,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
 
   function showGroupLimitToast(): void {}
 
-  function createShortcutLinkRecord(fields: Readonly<Record<string, unknown>>): ShortcutLink | null {
-    const record = ShortcutNormalize.createShortcutRecord(fields, getShortcutStoreOptions());
-    return record && !isShortcutFolder(record) ? record : null;
-  }
-
   function load(): Promise<ShortcutItem[]> {
     return bookmarksRuntime.ensureReady(false).then(() => {
       const folderId = getFolderId();
@@ -165,7 +134,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
         .map(toShortcutItem)
         .filter((item): item is ShortcutItem => Boolean(item));
       shortcutList.replaceItems(items);
-      shortcutList.replaceIcons({});
       loaded = true;
       shortcutEvents.emit('changed', { animateLayout: false });
       return items;
@@ -193,7 +161,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
       if (!loaded || dragSessions.shortcutDragging) return;
       void loadVisibleShortcuts();
     };
-    settings.subscribe([shortcutFolderId, newtabShortcutIcons, newtabShortcutsLocalOverflow, shortcutFolderBindings, ...NEWTAB_SHORTCUT_LIST_SETTINGS], reload);
+    settings.subscribe(shortcutFolderId, reload);
     bookmarksRuntime.subscribe(() => reload());
     void settings.include([shortcutFolderId]).then(() => {
       if (!loaded) void loadVisibleShortcuts();
@@ -206,9 +174,7 @@ function createShortcutData(deps: ShortcutDataDeps) {
 
   function persistShortcuts(
     items: readonly ShortcutItem[],
-    toastMessage?: string,
-    _iconChange?: ShortcutIconChange | readonly ShortcutIconChange[],
-    _options?: PersistShortcutsOptions
+    toastMessage?: string
   ): Promise<boolean> {
     const folderId = getFolderId();
     return bookmarksRuntime.ensureReady(false).then(() => bookmarksRuntime.runControlledMutation(async () => {
@@ -308,7 +274,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
     getShortcutFolderId,
     getVisibleShortcuts,
     getShortcutTitle,
-    getShortcutIconDataUrl,
     getShortcutStoreOptions,
     refreshShortcutFolderReferences,
     followStoredShortcutData,
@@ -320,7 +285,6 @@ function createShortcutData(deps: ShortcutDataDeps) {
     getLastShortcutGroupId,
     getShortcutGroupDisplayTitle,
     showGroupLimitToast,
-    createShortcutLinkRecord,
     createShortcutGroup,
     renameShortcutGroup,
     moveShortcutGroup,
@@ -335,9 +299,5 @@ function createShortcutData(deps: ShortcutDataDeps) {
 
 type ShortcutData = ReturnType<typeof createShortcutData>;
 
-function getShortcutIconMap(): ShortcutIconMap {
-  return {};
-}
-
-export { createShortcutData, getShortcutIconMap };
+export { createShortcutData };
 export type { ShortcutData, ShortcutDataDeps };

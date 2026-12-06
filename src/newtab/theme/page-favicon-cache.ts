@@ -6,20 +6,11 @@ import * as NEWTAB_FAVICON_CACHE from '../../platform/favicon-cache';
 import * as FaviconHostPolicy from '../../domain/favicon/host-policy';
 import * as FaviconUrlKinds from '../../domain/favicon/url-kinds';
 import { FAVICON_CACHE_BOOT_WAIT_MS } from '../newtab-config';
-import type { UrlPolicy } from '../url-policy';
 
-interface PageFaviconCacheDeps {
-  isUrlBlockedByFaviconRequestBlacklist: UrlPolicy['isUrlBlockedByFaviconRequestBlacklist'];
-}
-
-function createPageFaviconCache(deps: PageFaviconCacheDeps) {
-  const { isUrlBlockedByFaviconRequestBlacklist } = deps;
-
-  // A local or excluded icon is never fetched or kept.
+function createPageFaviconCache() {
+  // A local icon is never fetched or kept.
   function isBlockedLocalFaviconUrl(url: string): boolean {
-    const blockedByLocalRules = FaviconHostPolicy.isBlockedLocalFaviconUrl(url);
-    return blockedByLocalRules ||
-      (!FaviconHostPolicy.isAllowedFaviconProxyRequestUrl(url) && isUrlBlockedByFaviconRequestBlacklist(url));
+    return FaviconHostPolicy.isBlockedLocalFaviconUrl(url);
   }
 
   const faviconCacheRuntime = NEWTAB_FAVICON_CACHE.createFaviconCache({
@@ -85,4 +76,4 @@ function createPageFaviconCache(deps: PageFaviconCacheDeps) {
 type PageFaviconCache = ReturnType<typeof createPageFaviconCache>;
 
 export { createPageFaviconCache };
-export type { PageFaviconCache, PageFaviconCacheDeps };
+export type { PageFaviconCache };

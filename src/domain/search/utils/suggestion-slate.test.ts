@@ -140,7 +140,6 @@ describe('ranking the suggestion slate', () => {
       promoteStrongNavigationMatch: () => null,
       getAutocompleteCandidate: () => null,
       getUrlDisplay: urlDisplay,
-      filterSuggestions: (list) => list,
       ...overrides
     };
   }

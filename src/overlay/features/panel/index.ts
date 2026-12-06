@@ -47,7 +47,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
   const {
     getOverlayStrictFaviconReason,
     isOverlayEnhancedFaviconFetchEnabled,
-    filterOverlayBlacklistedSuggestions,
     normalizeSearchResultDisplayLimit,
     limitOverlaySuggestionsForDisplay,
     isLocalNetworkHost,
@@ -218,7 +217,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     destroyExistingOverlaySession,
     detectPageTheme,
     faviconRuntime,
-    filterOverlayBlacklistedSuggestions,
     finishOverlayResultActivation,
     getBrandAccentForUrl,
     getChromeFaviconUrl,

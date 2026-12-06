@@ -65,7 +65,7 @@ interface BookmarkDragControllerDeps {
   renderCurrentBookmarkPage(): void;
   // Scrolls the shortcuts while a drag rests near their edge.
   closeBookmarkContextMenu(): void;
-  shortcutList: Pick<ShortcutList, 'icons' | 'items'>;
+  shortcutList: Pick<ShortcutList, 'items'>;
   shortcutSection: HTMLElement;
   shortcutGrid: HTMLElement;
   bookmarksShown: Pick<BookmarksShown, 'allItems' | 'currentFolderId' | 'currentPage' | 'loadedOnce' | 'pageAnimating' | 'rootFolderId' | 'setItems'>;
@@ -448,7 +448,7 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
       ? ShortcutNormalize.createShortcutRecord(
         state.isFolder
           ? { type: 'folder', folderId: node.id, title: node.title }
-          : { title: node.title, url: node.url },
+          : { id: node.id, title: node.title, url: node.url },
         getShortcutStoreOptions()
       )
       : null;

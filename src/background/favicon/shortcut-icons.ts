@@ -2,8 +2,6 @@
 // the result.
 import * as BROWSER_PROFILE from '../../platform/browser-profile';
 import * as LumnoBrowserIcons from '../../platform/browser-icons';
-import { faviconEnhancedFetchEnabled, faviconRequestBlacklist } from '../../domain/settings';
-import { workerSettings } from '../worker-context';
 import * as BoundedCache from '../../domain/bounded-cache';
 import * as FaviconBrowserIconIndex from '../../domain/favicon/browser-icon-index';
 import * as FaviconCanonical from '../../domain/favicon/canonical';
@@ -11,7 +9,6 @@ import type { ShortcutFetchCandidate } from '../../domain/favicon/types';
 
 import { arrayBufferToBase64, getBackgroundFaviconUrlResolver, getFaviconTargetPolicy, isAllowedFaviconProxyRequestUrl } from './candidates';
 import { BACKGROUND_FAVICON_DATA_CACHE_MAX_ENTRIES, faviconDataCache } from './favicon-data';
-import { loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from './request-policy';
 import type { ShortcutIconResult, ShortcutResourceCandidate } from './types';
 import * as IconResources from '../../domain/favicon/shortcut-favicon/image-dimensions';
 import * as ShortcutIconCache from '../../domain/favicon/shortcut-favicon/persisted';
@@ -20,24 +17,11 @@ const shortcutFaviconDataCache = new Map<string, ShortcutIconResult>();
 
 const shortcutFaviconPending = new Map<string, Promise<ShortcutIconResult | null>>();
 
-let shortcutFaviconPolicyRevision = 0;
-
-
 const BACKGROUND_SHORTCUT_FAVICON_CACHE_MAX_ENTRIES = 64;
 
 const SHORTCUT_FAVICON_FETCH_TIMEOUT_MS = 6500;
 
 const SHORTCUT_FAVICON_RESOURCE_MAX_BYTES = 256 * 1024;
-
-function invalidateShortcutFaviconPolicyCache(): void {
-  shortcutFaviconPolicyRevision += 1;
-  shortcutFaviconDataCache.clear();
-  shortcutFaviconPending.clear();
-}
-
-// A changed blocklist or fetch setting changes which shortcut icons may be
-// fetched.
-workerSettings.subscribe([faviconRequestBlacklist, faviconEnhancedFetchEnabled], invalidateShortcutFaviconPolicyCache);
 
 
 function getShortcutFaviconPreferredTheme(value: unknown): 'dark' | 'light' | '' {
@@ -280,11 +264,7 @@ function fetchShortcutFaviconData(
     return pending;
   }
   const cachedResultAtStart = cachedResult;
-  const policyRevision = shortcutFaviconPolicyRevision;
-  const promise: Promise<ShortcutIconResult | null> = Promise.all([
-    loadFaviconRequestBlacklistItems(),
-    loadFaviconEnhancedFetchEnabled()
-  ]).then(() => {
+  const promise: Promise<ShortcutIconResult | null> = Promise.resolve().then(() => {
     const targetPolicy = getFaviconTargetPolicy(normalizedPageUrl, '');
     if (!targetPolicy.ok || targetPolicy.hardBlocked) {
       return null;
@@ -302,8 +282,7 @@ function fetchShortcutFaviconData(
       selectedSource
     ).finally(() => clearTimeout(timeoutId));
   }).then((result) => {
-    if (result && policyRevision === shortcutFaviconPolicyRevision &&
-        (refresh === true || shortcutFaviconDataCache.get(cacheKey) === cachedResultAtStart)) {
+    if (result && (refresh === true || shortcutFaviconDataCache.get(cacheKey) === cachedResultAtStart)) {
       BoundedCache.setBoundedCacheEntry(
         shortcutFaviconDataCache,
         cacheKey,
@@ -334,9 +313,7 @@ export {
   fetchShortcutFaviconResource,
   getFirefoxBrowserFaviconUrl,
   getShortcutFaviconPreferredTheme,
-  invalidateShortcutFaviconPolicyCache,
   resolveShortcutFaviconData,
   shortcutFaviconDataCache,
-  shortcutFaviconPending,
-  shortcutFaviconPolicyRevision
+  shortcutFaviconPending
 };

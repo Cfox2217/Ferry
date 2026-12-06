@@ -80,8 +80,6 @@ interface SuggestionsControllerDeps {
   quickNavigation: Pick<QuickNavigation, 'keywordRows'>;
   formatMessage: FormatMessage;
   getMatchedOpenTabIdForSuggestion: SearchNavigation['getMatchedOpenTabIdForSuggestion'];
-  // The suggestions the search blacklist does not leave out.
-  filterBlacklistedSuggestions(list: Suggestion[], query: string): Suggestion[];
   getUrlDisplay(url: string | undefined): string;
   // The rows the list shows; `uncapped` keeps every command.
   limitSuggestionsForDisplay(list: Suggestion[], options: { uncapped: boolean }): Suggestion[];
@@ -140,7 +138,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     quickNavigation,
     formatMessage,
     getMatchedOpenTabIdForSuggestion,
-    filterBlacklistedSuggestions,
     getUrlDisplay,
     limitSuggestionsForDisplay,
     t,
@@ -404,7 +401,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           delete item._xMatchedTabId;
         }
       });
-      allSuggestions = filterBlacklistedSuggestions(allSuggestions, query);
       const hasDirectUrlSuggestion = preSuggestions.some((suggestion) => (
         suggestion && suggestion.type === 'directUrl'
       ));
@@ -435,8 +431,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           matchers: {
             promoteStrongNavigationMatch: searchMatching.promoteStrongNavigationMatch,
             getAutocompleteCandidate: (list, rawQuery) => searchAutocomplete.getCandidate(list, rawQuery),
-            getUrlDisplay,
-            filterSuggestions: (list) => filterBlacklistedSuggestions(list, query)
+            getUrlDisplay
           }
         });
         allSuggestions = rankedSlate.suggestions;

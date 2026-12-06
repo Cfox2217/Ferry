@@ -1890,20 +1890,6 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   flex-direction: column;
   gap: 10px;
 }
-#_x_extension_blacklist_list_2026_unique_ {
-  margin-top: 6px;
-}
-
-#_x_extension_favicon_blacklist_editor_2026_unique_ {
-  display: flex;
-  flex-direction: column;
-  gap: var(--settings-content-gap);
-}
-#_x_extension_favicon_blacklist_editor_2026_unique_[aria-disabled="true"] {
-  opacity: 0.55;
-  pointer-events: none;
-  user-select: none;
-}
 ._x_extension_shortcut_group_2024_unique_ {
   display: flex;
   flex-direction: column;

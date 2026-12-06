@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEWTAB_SHORTCUTS_GROUP_KEYS, themeMode } from '../domain/settings';
+import { themeMode } from '../domain/settings';
 import type { StorageAreaLike, StorageItems, StorageKeys } from '../domain/storage-port';
 import { migrateLocalSettingsToSync, shouldSkipEntryMotion, writeSettingRepairs, writeStorageValues } from './settings-storage';
 
@@ -30,15 +30,13 @@ function createArea(values: StorageItems, read: (count: number) => StorageItems 
 }
 
 // Background and New Tab move local settings into sync through this one
-// helper. It never removes anything and treats grouped shortcuts as one save.
+// helper. It never removes anything.
 describe('moving local settings into sync', () => {
-  const [V2_HEAD, V2_CHUNK_2] = NEWTAB_SHORTCUTS_GROUP_KEYS;
   const PLAIN_KEY = themeMode.key;
-  const ALL_KEYS = [PLAIN_KEY, ...NEWTAB_SHORTCUTS_GROUP_KEYS];
 
   function migrate(sync: StorageItems, local: StorageItems, syncAfterFirstRead?: StorageItems): StorageItems[] {
     const syncArea = createArea(sync, (count) => (count > 1 && syncAfterFirstRead ? { ...sync, ...syncAfterFirstRead } : sync));
-    migrateLocalSettingsToSync(createArea(local).area, syncArea.area, ALL_KEYS);
+    migrateLocalSettingsToSync(createArea(local).area, syncArea.area, [PLAIN_KEY]);
     return syncArea.writes;
   }
 
@@ -52,24 +50,6 @@ describe('moving local settings into sync', () => {
 
   it('does not overwrite a value synced after the first read', () => {
     expect(migrate({}, { [PLAIN_KEY]: 'dark' }, { [PLAIN_KEY]: 'light' })).toEqual([]);
-  });
-
-  it('never moves a local shortcut chunk without its head', () => {
-    expect(migrate({}, { [V2_CHUNK_2]: ['b'] })).toEqual([]);
-  });
-
-  it('moves the whole local grouped save with its head, replacing a stray chunk in sync', () => {
-    expect(migrate({ [V2_CHUNK_2]: ['stray'] }, { [V2_HEAD]: { v: 2 }, [V2_CHUNK_2]: ['b'] }))
-      .toEqual([{ [V2_HEAD]: { v: 2 }, [V2_CHUNK_2]: ['b'] }]);
-  });
-
-  it('moves no local chunk next to a head sync already has', () => {
-    expect(migrate({ [V2_HEAD]: { v: 3 } }, { [V2_HEAD]: { v: 2 }, [V2_CHUNK_2]: ['b'] })).toEqual([]);
-  });
-
-  it('moves none of the local grouped save once another device synced one', () => {
-    expect(migrate({}, { [V2_HEAD]: { v: 2 }, [V2_CHUNK_2]: ['b'], [PLAIN_KEY]: 'dark' }, { [V2_HEAD]: { v: 3 } }))
-      .toEqual([{ [PLAIN_KEY]: 'dark' }]);
   });
 });
 

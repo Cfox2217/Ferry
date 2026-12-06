@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import * as settings from '../domain/settings';
-import { SHORTCUT_STORAGE_KEYS } from '../domain/shortcuts/constants';
 import { CONTENT_MAX_WIDTH_PX, STANDARD_SEARCH_MAX_WIDTH_PX } from './dom/layout';
 import {
   NEWTAB_WIDTH_MODE_CONFIGS,
@@ -37,7 +36,6 @@ describe('New Tab configuration', () => {
   it('moves each preference and the shortcuts to browser sync once', () => {
     expect(new Set(SYNCED_PAGE_STORAGE_KEYS).size).toBe(SYNCED_PAGE_STORAGE_KEYS.length);
     SYNCED_PAGE_STORAGE_KEYS.forEach((key) => expect(key.startsWith('_x_extension_')).toBe(true));
-    expect(SYNCED_PAGE_STORAGE_KEYS).toEqual(expect.arrayContaining([...SHORTCUT_STORAGE_KEYS]));
   });
 
   it('keeps device-only data on this device', () => {

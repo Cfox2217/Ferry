@@ -65,6 +65,36 @@ const REMOVED_SITE_SEARCH_CACHE_KEYS: readonly string[] = Object.freeze([
   '_x_extension_site_search_icon_cache_canonical_2026_unique_'
 ]);
 
+// The search and favicon request blacklists, removed with the feature: the
+// rules that left sites out of results and kept their icons from loading.
+const REMOVED_BLACKLIST_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_search_blacklist_2026_unique_',
+  '_x_extension_favicon_request_blacklist_2026_unique_'
+]);
+
+// The shortcut list the old data model stored: the grouped copy spread over
+// three browser sync items and the flat list older versions wrote there, and
+// this device's overflow record and folder bindings. The shortcut row is a
+// view of one bookmark folder now (shortcutFolderId), so none of it is read.
+const REMOVED_SHORTCUT_STORE_SYNC_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_shortcuts_v2_2026_unique_',
+  '_x_extension_newtab_shortcuts_v2_chunk_2_2026_unique_',
+  '_x_extension_newtab_shortcuts_v2_chunk_3_2026_unique_',
+  '_x_extension_newtab_shortcuts_2026_unique_',
+  '_x_extension_newtab_shortcuts_chunk_2_2026_unique_',
+  '_x_extension_newtab_shortcuts_chunk_3_2026_unique_'
+]);
+const REMOVED_SHORTCUT_STORE_DEVICE_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_shortcuts_local_overflow_2026_unique_',
+  '_x_extension_shortcut_folder_bindings_2026_unique_'
+]);
+
+// Icons the reader chose or uploaded, by shortcut: the custom icon editor
+// went away and tiles show favicons only.
+const REMOVED_SHORTCUT_ICON_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_shortcut_icons_2026_unique_'
+]);
+
 // The Bing wallpapers' caches on this device, kept for the removed online
 // wallpapers: the catalog, the day's photo and the chosen photos' credits.
 const REMOVED_BING_CACHE_KEYS: readonly string[] = Object.freeze([
@@ -83,7 +113,11 @@ const REMOVED_KEYS: readonly string[] = Object.freeze([
   ...REMOVED_ONLINE_WALLPAPER_KEYS,
   ...REMOVED_BING_CACHE_KEYS,
   ...REMOVED_SITE_SEARCH_KEYS,
-  ...REMOVED_SITE_SEARCH_CACHE_KEYS
+  ...REMOVED_SITE_SEARCH_CACHE_KEYS,
+  ...REMOVED_BLACKLIST_KEYS,
+  ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
+  ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS,
+  ...REMOVED_SHORTCUT_ICON_KEYS
 ]);
 
-export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };
+export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };

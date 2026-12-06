@@ -240,27 +240,6 @@ function getAutoPlateColors(accent: Rgb | null | undefined): PlateColors {
   return { light: rgbToCss(light), dark: rgbToCss(dark) };
 }
 
-// Plate colors a person can pick in the shortcut dialog: a soft and a
-// stronger tint of the artwork's main color, soft tints of its other
-// colors, then white and near-black.
-function getPlateColorChoices(analysis: IconAnalysis | null | undefined): string[] {
-  const palette = analysis && Array.isArray(analysis.palette) ? analysis.palette : [];
-  const candidates: Rgb[] = [];
-  palette.forEach((rgb, index) => {
-    candidates.push(pickPlate(rgb, [mixColor(rgb, LIGHT_BASE, 0.86), mixColor(rgb, DARK_BASE, 0.6)]));
-    if (index === 0) {
-      candidates.push(pickPlate(rgb, [mixColor(rgb, LIGHT_BASE, 0.68), mixColor(rgb, DARK_BASE, 0.4)]));
-    }
-  });
-  candidates.push(LIGHT_BASE, [28, 28, 30]);
-  const choices: Rgb[] = [];
-  candidates.forEach((rgb) => {
-    if (choices.some((color) => getColorDistance(color, rgb) < 24)) return;
-    choices.push(rgb);
-  });
-  return choices.map(rgbToHex);
-}
-
 // What a tile shows: null for no plate, else the plate colors per mode.
 function resolvePlate(input: {
   mode?: unknown;
@@ -294,7 +273,6 @@ export {
   analyzePixels,
   analyzeImage,
   getAutoPlateColors,
-  getPlateColorChoices,
   resolvePlate,
   rgbToHex,
   hexToRgb,

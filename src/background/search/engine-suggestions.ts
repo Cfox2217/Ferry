@@ -1,7 +1,6 @@
 // The search engine's suggestions merged into a local search's rows: on the
 // overlay below the pages, or after them for a search-first New Tab.
 import type { SearchPolicy, SearchQueryContext } from '../../domain/search/types';
-import { filterBlacklistedSuggestions, isSuggestionBlockedBySearchBlacklist, loadSearchBlacklistItems } from './blacklist';
 import { buildDefaultSearchUrl, defaultSearchEngineStateReady, getDefaultSearchEngineFaviconUrl } from './default-engine';
 import { fetchSearchEngineSuggestionsWithTimeout } from './engine-requests';
 import { takeRankedUniqueRows } from './suggestion-set';
@@ -78,18 +77,13 @@ async function getSearchEngineSuggestions(
     typeof settings.rawEngineSuggestionsPromise.then === 'function'
     ? settings.rawEngineSuggestionsPromise
     : fetchSearchEngineSuggestionsWithTimeout(String(query || ''), signal);
-  const [rawEngineSuggestions, blacklist] = await Promise.all([
-    rawEngineSuggestionsPromise,
-    loadSearchBlacklistItems()
-  ]);
+  const rawEngineSuggestions = await rawEngineSuggestionsPromise;
   if (signal && signal.aborted) {
     return localRows;
   }
   const searchFirst = settings.searchFirst === true;
-  const engineRows = buildEngineRows(rawEngineSuggestions, context, localRows, policy, searchFirst)
-    .filter((row) => !isSuggestionBlockedBySearchBlacklist(row, blacklist));
-  let rows = takeRankedUniqueRows([...localRows, ...engineRows], policy.candidatePoolLimit || 20);
-  rows = filterBlacklistedSuggestions(rows, blacklist);
+  const engineRows = buildEngineRows(rawEngineSuggestions, context, localRows, policy, searchFirst);
+  const rows = takeRankedUniqueRows([...localRows, ...engineRows], policy.candidatePoolLimit || 20);
   return composeSlate(rows, context, policy, searchFirst);
 }
 

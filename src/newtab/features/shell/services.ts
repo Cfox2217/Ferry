@@ -74,10 +74,8 @@ function createServicesPart(ctx: PageContext) {
     isLocalNetworkHost,
     shouldBlockFaviconForHost,
     shouldAvoidDirectFaviconForHost,
-    isUrlBlockedByFaviconRequestBlacklist,
     getNewtabStrictFaviconReason,
     isNewtabEnhancedFaviconFetchEnabled,
-    filterBlacklistedSuggestions,
     limitSuggestionsForDisplay,
   } = NEWTAB_URL_POLICY.createUrlPolicy({
     settings,
@@ -97,7 +95,7 @@ function createServicesPart(ctx: PageContext) {
     getPersistedFaviconDataEntry,
     setPersistedFaviconData,
     getPersistedSiteThemeEntry
-  } = createPageFaviconCache({ isUrlBlockedByFaviconRequestBlacklist });
+  } = createPageFaviconCache();
   const sanitizeDisplayText = SearchDirectNavigation.sanitizeDisplayText;
 
   const SITE_DISPLAY_NAME_OPTIONS = createSiteDisplayNameOptions(t);
@@ -183,7 +181,6 @@ function createServicesPart(ctx: PageContext) {
     dragSessions,
     faviconCacheRuntime,
     faviconParts,
-    filterBlacklistedSuggestions,
     firefoxBrowserIcons,
     getBrowserPageFaviconUrl,
     getChromeFaviconUrl,

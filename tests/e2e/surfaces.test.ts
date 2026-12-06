@@ -33,7 +33,6 @@ const SETTINGS_ROUNDS: Array<Record<string, unknown>> = [
     searchResultDisplayLimit: 6,
     newtabOpenInNewTab: true,
     numberShortcutInstantEnabled: true,
-    searchBlacklist: ['example.com'],
     faviconEnhancedFetchEnabled: true
   },
   {

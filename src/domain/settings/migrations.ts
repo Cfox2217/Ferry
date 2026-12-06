@@ -16,7 +16,11 @@ import {
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
   REMOVED_AI_SYNC_KEYS,
+  REMOVED_BLACKLIST_KEYS,
   REMOVED_BING_CACHE_KEYS,
+  REMOVED_SHORTCUT_ICON_KEYS,
+  REMOVED_SHORTCUT_STORE_DEVICE_KEYS,
+  REMOVED_SHORTCUT_STORE_SYNC_KEYS,
   REMOVED_SITE_SEARCH_CACHE_KEYS,
   REMOVED_SITE_SEARCH_KEYS
 } from './removed';
@@ -146,6 +150,16 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
     summary: 'Drop the removed site and aggregate searches, the search source order, and the site search icon cache.',
     reads: NO_READS,
     migrate: () => removeKeys({ sync: REMOVED_SITE_SEARCH_KEYS, local: REMOVED_SITE_SEARCH_KEYS.concat(REMOVED_SITE_SEARCH_CACHE_KEYS) })
+  },
+  {
+    version: 9,
+    summary: 'Drop the removed search and favicon request blacklists, the shortcut list the ' +
+      'bookmark-folder view replaced, and the custom shortcut icons.',
+    reads: NO_READS,
+    migrate: () => removeKeys({
+      sync: REMOVED_BLACKLIST_KEYS.concat(REMOVED_SHORTCUT_STORE_SYNC_KEYS),
+      local: REMOVED_SHORTCUT_STORE_DEVICE_KEYS.concat(REMOVED_SHORTCUT_ICON_KEYS)
+    })
   }
 ]);
 

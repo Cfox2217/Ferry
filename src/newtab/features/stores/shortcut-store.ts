@@ -1,14 +1,10 @@
-// The shortcuts and what keeps them: their list and stored data, their icon
-// snapshots and the icons of websites in shortcut folders, the folder
-// bindings, the shortcut dialog, and the tiles' slide and scrolling.
-import * as FOLDER_BINDINGS from '../../../platform/bookmark-folder-bindings';
+// The shortcuts and what keeps them: their list as a view of one bookmark
+// folder, the icons of websites in shortcut folders, the shortcut dialog,
+// and the tiles' slide and scrolling.
 import * as LumnoShortcutFaviconStore from '../../../platform/shortcut-favicon-store';
 import * as LumnoNewtabFolderItemIcons from '../../bookmarks/folder-item-icons';
-import * as NEWTAB_SHORTCUT_ICON_STORE from '../../shortcuts/shortcut-icon-store';
 import { normalizeHost } from '../../../domain/favicon/brand-accents';
 import type { ShortcutTileElement } from '../../react/shortcuts';
-import { shortcutFolderBindings } from '../../../domain/settings/newtab-shortcuts';
-import { createSettingsStore } from '../../../platform/settings-store';
 import { ShortcutList } from '../../shortcuts/shortcut-list';
 import { createShortcutFavicons } from '../../shortcuts/shortcut-favicons';
 import { createShortcutData } from '../../shortcuts/shortcut-data';
@@ -25,7 +21,7 @@ interface ShortcutStorePartDeps {
 }
 
 function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) {
-  const { formatMessage, localStorageArea, locale, providerStorageRuntime, settings, storageArea, t } = ctx;
+  const { formatMessage, localStorageArea, locale, settings, t } = ctx;
   const shortcutGrid = ctx.structure.shortcut.grid;
   const {
     bindShortcutDialogTooltip,
@@ -39,19 +35,14 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     sanitizeDisplayText,
     showToast
   } = deps.shell;
-  const { bookmarkMoveHistory, bookmarkParts, bookmarksRuntime } = deps.bookmarkStore;
+  const { bookmarkParts, bookmarksRuntime } = deps.bookmarkStore;
 
   // The slide the shortcut tiles make when the grid changes.
   const shortcutLayoutAnimation = new ShortcutLayoutAnimation(shortcutGrid);
   // The shortcut section's scrolling while a drag holds the pointer by its edge.
   const shortcutAreaScroll = new ShortcutAreaScroll(shortcutGrid);
-  // The shortcuts the page shows and their icons.
+  // The shortcuts the page shows.
   const shortcutList = new ShortcutList();
-  const shortcutIconStore = NEWTAB_SHORTCUT_ICON_STORE.createShortcutIconStore({
-    documentObj: document,
-    windowObj: window,
-    storageArea: localStorageArea
-  });
   const folderItemIconStore = LumnoNewtabFolderItemIcons.createStore({
     storageArea: localStorageArea
   });
@@ -61,7 +52,7 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     lockManager: window.navigator && window.navigator.locks
   });
 
-  // Shortcut icon snapshots and the icons of websites in shortcut folders.
+  // Icon snapshots and the icons of websites in shortcut folders.
   const shortcutFavicons = createShortcutFavicons({
     settings,
     shortcutList,
@@ -81,36 +72,22 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     getShortcutFaviconCandidateUrl
   } = shortcutFavicons;
 
-  const shortcutFolderRuntime = FOLDER_BINDINGS.createRuntime({
-    settingsStore: createSettingsStore({ chromeApi: chrome, settings: [shortcutFolderBindings] })
-  });
-  shortcutFolderRuntime.ready.catch((error) => {
-    console.warn('[Lumno] Could not load shortcut folder bindings.', error);
-  });
-  // The shortcuts and their groups, loaded, saved and kept in step with other pages.
+  // The shortcuts, loaded and saved as bookmark changes.
   const shortcutData = createShortcutData({
     settings,
-    storageArea,
-    providerStorageRuntime,
     shortcutList,
-    shortcutIconStore,
-    shortcutFavicons,
-    shortcutFolderRuntime,
     bookmarksRuntime,
-    bookmarkMoveHistory,
     historyLock,
     dragSessions,
     normalizeHost,
     sanitizeDisplayText,
     t,
-    formatMessage,
     showToast
   });
   const {
     getShortcutFolderId,
     getVisibleShortcuts,
     getShortcutTitle,
-    getShortcutIconDataUrl,
     getShortcutStoreOptions,
     refreshShortcutFolderReferences,
     followStoredShortcutData,
@@ -118,10 +95,6 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     persistShortcuts,
     isWebDavBackingUpShortcuts,
     getShortcutGroups,
-    moveShortcutGroup,
-    moveShortcutGroupToIndex,
-    deleteShortcutGroup,
-    applyShortcutGroupDeleteRecord,
     hasShortcutForSite,
     addSiteToShortcuts,
     removeShortcutById,
@@ -129,13 +102,11 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
   } = shortcutData;
   followStoredShortcutData();
 
-  // The shortcut dialog, which adds and edits shortcuts and names groups.
+  // The shortcut dialog, which adds and edits shortcuts and names folders.
   const {
     openShortcutDialog,
     closeShortcutDialog,
-    openShortcutAddDialog,
-    openShortcutGroupDialog,
-    confirmDeleteShortcutGroupWithSites
+    openShortcutAddDialog
   } = createShortcutDialogActions({
     settings,
     locale,
@@ -146,9 +117,6 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     bindShortcutDialogTooltip,
     hideShortcutDialogTooltip,
     shortcutList,
-    shortcutIconStore,
-    shortcutData,
-    shortcutFavicons,
     bookmarksRuntime,
     bookmarkParts
   });
@@ -159,10 +127,7 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
 
   return {
     addSiteToShortcuts,
-    applyShortcutGroupDeleteRecord,
     closeShortcutDialog,
-    confirmDeleteShortcutGroupWithSites,
-    deleteShortcutGroup,
     getFolderItemIcon,
     getFolderItemIconForShortcut,
     getFolderItemIconUrl,
@@ -171,25 +136,20 @@ function createShortcutStorePart(ctx: PageContext, deps: ShortcutStorePartDeps) 
     getShortcutFaviconDataUrl,
     getShortcutFolderId,
     getShortcutGroups,
-    getShortcutIconDataUrl,
     getShortcutStoreOptions,
     getShortcutTitle,
     getVisibleShortcuts,
     hasShortcutForSite,
     isWebDavBackingUpShortcuts,
     loadVisibleShortcuts,
-    moveShortcutGroup,
-    moveShortcutGroupToIndex,
     openShortcutAddDialog,
     openShortcutDialog,
-    openShortcutGroupDialog,
     persistShortcuts,
     refreshShortcutFolderReferences,
     removeShortcutById,
     shortcutAreaScroll,
     shortcutData,
     shortcutFavicons,
-    shortcutFolderRuntime,
     shortcutGroupHeaders,
     shortcutLayoutAnimation,
     shortcutList,

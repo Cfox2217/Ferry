@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBookmarkMoveActions } from './bookmark-move-actions';
 import { createBookmarksRuntime } from './bookmarks-runtime';
-import { createBookmarkMoveHistory, createShortcutAddRecord } from './bookmark-move-history';
+import { createBookmarkMoveHistory, createShortcutReorderRecord } from './bookmark-move-history';
 import { BookmarkSectionParts } from './bookmark-section-parts';
 import { BookmarksShown } from './bookmarks-shown';
 import { MoveHistoryLock } from './move-history-lock';
@@ -42,7 +42,6 @@ async function setUp() {
       applyBookmarkShortcutTransfer: () => Promise.resolve(false),
       applyShortcutStack: () => Promise.resolve(false)
     },
-    applyShortcutGroupDeleteRecord: () => Promise.resolve(false),
     persistShortcuts: (items) => {
       shortcutList.replaceItems(items.slice());
       return Promise.resolve(true);
@@ -117,18 +116,21 @@ describe('bookmark move actions', () => {
     await expect(actions.persistBookmarkCrossLevelMove(session, { kind: 'blocked', surface: 'folder' })).resolves.toBe(false);
   });
 
-  it('replays a shortcut addition on the same history, and nothing while a change runs', async () => {
+  it('replays a shortcut reorder on the same history, and nothing while a change runs', async () => {
     const { actions, historyLock, history, toasts, shortcutList, settle } = await setUp();
-    const snapshot = required(createShortcutRecord({ id: 's1', title: 'Alpha', url: 'https://alpha.example/' }));
-    shortcutList.replaceItems([snapshot]);
-    history.push(createShortcutAddRecord({ snapshot, index: 0 }));
+    const first = required(createShortcutRecord({ id: 's1', title: 'Alpha', url: 'https://alpha.example/' }));
+    const second = required(createShortcutRecord({ id: 's2', title: 'Beta', url: 'https://beta.example/' }));
+    // The reorder already happened: the list holds the record's `to` order.
+    shortcutList.replaceItems([second, first]);
+    const record = required(createShortcutReorderRecord({ fromOrder: ['s1', 's2'], toOrder: ['s2', 's1'] }));
+    history.push(record);
     actions.performBookmarkMoveHistoryAction('undo');
     await settle();
-    expect(shortcutList.items).toEqual([]);
-    expect(toasts).toEqual(['Shortcut add undone · ⇧⌘Z to redo']);
+    expect(shortcutList.items.map((item) => item.id)).toEqual(['s1', 's2']);
+    expect(toasts).toEqual([]);
     actions.performBookmarkMoveHistoryAction('redo');
     await settle();
-    expect(shortcutList.items.map((item) => item.id)).toEqual(['s1']);
+    expect(shortcutList.items.map((item) => item.id)).toEqual(['s2', 's1']);
     historyLock.hold();
     expect(actions.performBookmarkMoveHistoryAction('undo')).toBe(false);
   });

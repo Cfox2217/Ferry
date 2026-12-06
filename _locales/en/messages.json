@@ -71,9 +71,6 @@
   "settings_tab_shortcuts": {
     "message": "Search sources"
   },
-  "settings_tab_blacklist": {
-    "message": "Blacklist"
-  },
   "settings_tab_labs": {
     "message": "Labs"
   },
@@ -397,18 +394,6 @@
   },
   "settings_favicon_enhanced_fetch_desc": {
     "message": "If you see a local network access prompt, turn this off. Lumno will stop loading website images directly while keeping browser-cached icons and third-party icon services available."
-  },
-  "favicon_blacklist_section_desc": {
-    "message": "Exclude by website"
-  },
-  "favicon_blacklist_add": {
-    "message": "Add exclusion rule"
-  },
-  "favicon_blacklist_removed_toast": {
-    "message": "Removed from icon and theme exclusions"
-  },
-  "favicon_blacklist_clear": {
-    "message": "Clear exclusion rules"
   },
   "search_result_priority_autocomplete": {
     "message": "Autocomplete First"
@@ -1370,105 +1355,6 @@
   "shortcuts_group_custom": {
     "message": "Custom"
   },
-  "blacklist_section_title": {
-    "message": "Search and Recent Blacklist"
-  },
-  "blacklist_section_desc": {
-    "message": "Add websites to hide from search results and the new tab page."
-  },
-  "blacklist_group_custom": {
-    "message": "Block Globally"
-  },
-  "blacklist_label_url": {
-    "message": "URL rule"
-  },
-  "blacklist_label_domain": {
-    "message": "Site domain"
-  },
-  "blacklist_label_prefix": {
-    "message": "Site or path"
-  },
-  "blacklist_label_exact": {
-    "message": "Full URL"
-  },
-  "blacklist_label_suffix": {
-    "message": "Site domain"
-  },
-  "blacklist_match_label": {
-    "message": "Match type"
-  },
-  "blacklist_match_exact": {
-    "message": "This page"
-  },
-  "blacklist_match_prefix": {
-    "message": "This site path"
-  },
-  "blacklist_match_suffix": {
-    "message": "Whole site"
-  },
-  "blacklist_match_exact_tooltip": {
-    "message": "Blocks only this page\n────────\nFor example, if you enter x.com/home, only that page will be hidden while other pages stay visible."
-  },
-  "blacklist_match_prefix_tooltip": {
-    "message": "Blocks pages under this site and path only\n────────\nFor example, if you enter baidu.com/search, baidu.com/search and baidu.com/search/1 will be hidden, but baidu.com/news will stay visible."
-  },
-  "blacklist_match_suffix_tooltip": {
-    "message": "Blocks every page on this site, including its subdomains\n────────\nFor example, if you enter baidu.com, both baidu.com/search and tieba.baidu.com will be hidden."
-  },
-  "blacklist_preview_title": {
-    "message": "Actual match preview"
-  },
-  "blacklist_preview_match": {
-    "message": "Matches"
-  },
-  "blacklist_preview_miss": {
-    "message": "Won't match"
-  },
-  "blacklist_preview_www_note": {
-    "message": "The www. version is also covered, so baidu.com will also match www.baidu.com."
-  },
-  "blacklist_placeholder_url": {
-    "message": "Use the full address for This page, or a site domain for Whole site"
-  },
-  "blacklist_placeholder_domain": {
-    "message": "baidu.com"
-  },
-  "blacklist_placeholder_prefix": {
-    "message": "baidu.com or baidu.com/search"
-  },
-  "blacklist_placeholder_exact": {
-    "message": "x.com/home"
-  },
-  "blacklist_placeholder_suffix": {
-    "message": "e.g. baidu.com"
-  },
-  "blacklist_add": {
-    "message": "Add"
-  },
-  "blacklist_empty": {
-    "message": "No blacklisted URLs yet"
-  },
-  "blacklist_error_url": {
-    "message": "Enter a site domain or full URL."
-  },
-  "blacklist_error_match_mode": {
-    "message": "Select at least one match type."
-  },
-  "blacklist_error_suffix": {
-    "message": "Enter a site domain."
-  },
-  "blacklist_error_domain": {
-    "message": "Enter a site domain."
-  },
-  "blacklist_match_mode_prefix": {
-    "message": "Matches pages starting with this URL"
-  },
-  "blacklist_match_unset": {
-    "message": "No match type selected"
-  },
-  "blacklist_removed_toast": {
-    "message": "Removed from blacklist"
-  },
   "shortcuts_group_builtin": {
     "message": "Built-in"
   },
@@ -1565,20 +1451,11 @@
   "shortcuts_clear_custom": {
     "message": "Clear custom"
   },
-  "blacklist_clear": {
-    "message": "Clear hide rules"
-  },
   "toast_cleared": {
     "message": "Cleared"
   },
   "confirm_clear_custom": {
     "message": "Clear all custom searches?"
-  },
-  "confirm_clear_blacklist": {
-    "message": "Clear the hide rules?"
-  },
-  "confirm_clear_favicon_blacklist": {
-    "message": "Clear the exclusion rules?"
   },
   "confirm_reset_builtin": {
     "message": "Reset built-in list?"
@@ -2588,102 +2465,6 @@
   "newtab_shortcuts_icon_label": {
     "message": "Icon (optional)"
   },
-  "newtab_shortcuts_icon_mode_label": {
-    "message": "Icon source"
-  },
-  "newtab_shortcuts_icon_builtin": {
-    "message": "Built-in icon"
-  },
-  "newtab_shortcuts_icon_builtin_hint": {
-    "message": "Use Lumno’s built-in high-quality icons."
-  },
-  "newtab_shortcuts_icon_builtin_network_hint": {
-    "message": "No network request needed."
-  },
-  "newtab_shortcuts_icon_builtin_info_label": {
-    "message": "About built-in icons"
-  },
-  "newtab_shortcuts_icon_service": {
-    "message": "Gstatic (third-party icons)"
-  },
-  "newtab_shortcuts_icon_favicon_is": {
-    "message": "Favicon.is (third-party icons)"
-  },
-  "newtab_shortcuts_icon_favicon_is_hint": {
-    "message": "Send the domain to Favicon.is for a larger icon."
-  },
-  "newtab_shortcuts_icon_favicon_is_caution": {
-    "message": "Domain icons may differ from the current page’s icon."
-  },
-  "newtab_shortcuts_icon_cache": {
-    "message": "Browser cache"
-  },
-  "newtab_shortcuts_icon_service_hint": {
-    "message": "Send the site domain to Gstatic. Stable, high quality."
-  },
-  "newtab_shortcuts_icon_cache_hint": {
-    "message": "Fast, accurate website icons from the browser cache."
-  },
-  "newtab_shortcuts_icon_custom_hint": {
-    "message": "Saved on this device by default, outside browser sync."
-  },
-  "newtab_shortcuts_icon_service_caution": {
-    "message": "Some websites may not be recognized."
-  },
-  "newtab_shortcuts_icon_cache_caution": {
-    "message": "Site settings may add notification dots or reduce clarity."
-  },
-  "newtab_shortcuts_icon_plate_label": {
-    "message": "Add a background to irregular icons"
-  },
-  "newtab_shortcuts_icon_plate_color_label": {
-    "message": "Background color"
-  },
-  "newtab_shortcuts_icon_plate_color_auto": {
-    "message": "From the icon"
-  },
-  "newtab_shortcuts_icon_plate_color_custom": {
-    "message": "Custom color"
-  },
-  "newtab_shortcuts_icon_custom_sync_hint": {
-    "message": "Sync across devices with WebDAV."
-  },
-  "newtab_shortcuts_icon_refresh_success": {
-    "message": "Icon acquired"
-  },
-  "newtab_shortcuts_icon_cache_failed": {
-    "message": "No cached icon found. Visit this website, then refresh again."
-  },
-  "newtab_shortcuts_icon_source_unavailable": {
-    "message": "This source is unavailable. Choose browser cache or a custom icon."
-  },
-  "newtab_shortcuts_icon_online": {
-    "message": "Online icon"
-  },
-  "newtab_shortcuts_icon_custom": {
-    "message": "Custom icon"
-  },
-  "newtab_shortcuts_icon_current": {
-    "message": "Current icon"
-  },
-  "newtab_shortcuts_icon_refresh": {
-    "message": "Refresh"
-  },
-  "newtab_shortcuts_icon_refreshing": {
-    "message": "Refreshing…"
-  },
-  "newtab_shortcuts_icon_refresh_failed": {
-    "message": "Could not refresh the icon. Try again later."
-  },
-  "newtab_shortcuts_icon_custom_required": {
-    "message": "Choose an image for the custom icon."
-  },
-  "newtab_shortcuts_icon_online_info_label": {
-    "message": "About online icons"
-  },
-  "newtab_shortcuts_icon_online_info": {
-    "message": "Online icons stay fixed until you refresh and save. Refresh uses the icon service or browser cache."
-  },
   "newtab_shortcuts_icon_info_label": {
     "message": "About local shortcut icons"
   },
@@ -3566,12 +3347,6 @@
   "recent_progress_stop_tooltip": {
     "message": "Tracking progress\n────────\nReaching the next episode or chapter of this work moves the card there.\nClick to stop tracking."
   },
-  "newtab_shortcuts_group_new": {
-    "message": "New group"
-  },
-  "newtab_shortcuts_group_default_title": {
-    "message": "Shortcuts"
-  },
   "newtab_shortcuts_group_title_placeholder": {
     "message": "Add a title"
   },
@@ -3581,44 +3356,8 @@
   "newtab_shortcuts_group_untitled_name": {
     "message": "Untitled group"
   },
-  "newtab_shortcuts_group_rename": {
-    "message": "Rename"
-  },
   "newtab_shortcuts_group_add_site": {
     "message": "Add site"
-  },
-  "newtab_shortcuts_group_move_up": {
-    "message": "Move up"
-  },
-  "newtab_shortcuts_group_move_down": {
-    "message": "Move down"
-  },
-  "newtab_shortcuts_group_delete": {
-    "message": "Delete group"
-  },
-  "newtab_shortcuts_group_delete_with_sites": {
-    "message": "Delete group and sites"
-  },
-  "newtab_shortcuts_group_delete_confirm_title": {
-    "message": "Delete “{group}” and its sites?"
-  },
-  "newtab_shortcuts_group_delete_confirm_description": {
-    "message": "The group and its {count} sites will be deleted."
-  },
-  "newtab_shortcuts_group_delete_confirm_button": {
-    "message": "Delete"
-  },
-  "newtab_shortcuts_group_deleted_undo": {
-    "message": "Group deleted · {shortcut} to undo"
-  },
-  "newtab_shortcuts_group_delete_undone": {
-    "message": "Group restored · {shortcut} to redo"
-  },
-  "newtab_shortcuts_group_delete_redone": {
-    "message": "Group deleted · {shortcut} to undo"
-  },
-  "newtab_shortcuts_group_limit_reached": {
-    "message": "You can create up to {count} groups."
   },
   "options_shortcut_sync_all": {
     "message": "Shortcuts: all {count} sync with the browser."
@@ -3643,12 +3382,6 @@
   },
   "newtab_shortcuts_add_site": {
     "message": "Add site"
-  },
-  "newtab_shortcuts_group_dialog_rename_title": {
-    "message": "Rename group"
-  },
-  "newtab_shortcuts_group_name_placeholder": {
-    "message": "Optional; an untitled group only starts a new row"
   },
   "newtab_style_section_title": {
     "message": "Style"

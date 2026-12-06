@@ -2,7 +2,7 @@ import { Blob } from 'node:buffer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getCachedIconSource, isCachedIconForPage, normalizePageUrl } from '../../domain/favicon/shortcut-favicon/persisted';
 import { isFaviconIsUrl, isFaviconProxyUrl } from '../../domain/favicon/url-kinds';
-import { faviconEnhancedFetchEnabled, faviconRequestBlacklist } from '../../domain/settings';
+import { faviconEnhancedFetchEnabled } from '../../domain/settings';
 import { createBrowserFake } from '../../../tests/fakes/browser';
 import { createFaviconNetwork, dataUrl, png, type FaviconNetworkOptions } from '../../../tests/fakes/favicon-network';
 import { required } from '../../../tests/fakes/dom';
@@ -22,20 +22,17 @@ interface FirefoxIcons {
 
 interface WorkerOptions extends FaviconNetworkOptions {
   enhanced?: boolean;
-  excluded?: boolean;
   firefox?: FirefoxIcons;
 }
 
 // A freshly started worker. `enhanced: false` turns enhanced fetching off,
-// `excluded` adds the page's site to the favicon request exclusions and
-// `firefox` runs it as Firefox with the icons Firefox reports.
+// and `firefox` runs it as Firefox with the icons Firefox reports.
 async function startWorker(options: WorkerOptions = {}) {
   const firefox = options.firefox;
   const network = createFaviconNetwork(firefox ? { images: firefox.images } : options);
   const browser = createBrowserFake({
     sync: {
-      [faviconEnhancedFetchEnabled.key]: options.enhanced !== false,
-      ...(options.excluded ? { [faviconRequestBlacklist.key]: [{ pattern: 'chrome.com', matchModes: ['suffix'] }] } : {})
+      [faviconEnhancedFetchEnabled.key]: options.enhanced !== false
     }
   });
   vi.stubGlobal('chrome', firefox ? {
@@ -138,12 +135,6 @@ describe('shortcut icons from the icon services', () => {
     expect(await worker.icon(PAGE, false, 'favicon-is')).toBeNull();
   });
 
-  it.each([{ excluded: true }, { enhanced: false, excluded: true }])('asks Favicon.is nothing for an excluded site (%o)', async (options) => {
-    const worker = await startWorker(options);
-    expect(await worker.icon(PAGE, false, 'favicon-is')).toBeNull();
-    expect(worker.calls()).toHaveLength(0);
-  });
-
   it.each(['service', 'favicon-is'])('keeps %s available with enhanced fetching off', async (iconSource) => {
     const worker = await startWorker({ enhanced: false });
     expect(required(await worker.icon(PAGE, false, iconSource)).data.startsWith('data:image/png;base64,')).toBe(true);
@@ -167,12 +158,6 @@ describe('shortcut icons acquired automatically', () => {
     const result = required(await worker.icon(PAGE));
     expect(isBrowserUrl(result.sourceUrl)).toBe(true);
     expect(result.width).toBe(32);
-    expect(worker.calls().every((call) => call.url.startsWith('chrome-extension:'))).toBe(true);
-  });
-
-  it('still reads the browser cache for an excluded site', async () => {
-    const worker = await startWorker({ excluded: true });
-    expect(isBrowserUrl(required(await worker.icon(PAGE)).sourceUrl)).toBe(true);
     expect(worker.calls().every((call) => call.url.startsWith('chrome-extension:'))).toBe(true);
   });
 
@@ -286,11 +271,10 @@ function deferred() {
   return { promise, resolve: (image: Uint8Array) => resolve(image) };
 }
 
-// The worker caches shortcut icons by page. A miss is not cached, a hit is,
-// and changing the favicon policy drops what it has, including answers
-// still in flight. An explicit refresh never joins an older request.
+// The worker caches shortcut icons by page. A miss is not cached, a hit is.
+// An explicit refresh never joins an older request.
 describe('the worker\'s shortcut icon cache', () => {
-  it('retries a miss, answers a hit from the cache, and drops it when the favicon policy changes', async () => {
+  it('retries a miss, then answers a hit from the cache', async () => {
     const worker = await startPolicyWorker();
     worker.network.answer = () => null;
     expect(await worker.marker('https://temporary-miss.example/')).toBeNull();
@@ -299,38 +283,6 @@ describe('the worker\'s shortcut icon cache', () => {
     const afterHit = worker.requests.length;
     expect(await worker.marker('https://temporary-miss.example/')).toBe(2);
     expect(worker.requests).toHaveLength(afterHit);
-
-    worker.network.answer = () => png(64, 3);
-    worker.change({ [faviconRequestBlacklist.key]: [] });
-    expect(await worker.marker('https://temporary-miss.example/')).toBe(3);
-    worker.network.answer = () => png(64, 4);
-    worker.change({ [faviconEnhancedFetchEnabled.key]: false });
-    expect(await worker.marker('https://temporary-miss.example/')).toBe(4);
-  });
-
-  it('does not let an answer from before a policy change into the cache', async () => {
-    const worker = await startPolicyWorker();
-    const old = deferred();
-    worker.network.answer = () => old.promise;
-    const stale = worker.marker('https://stale.example/');
-    await worker.asked(1);
-    worker.change({ [faviconRequestBlacklist.key]: ['policy-1.example'] });
-    worker.network.answer = () => png(64, 5);
-    expect(await worker.marker('https://stale.example/')).toBe(5);
-    old.resolve(png(64, 6));
-    await stale;
-    expect(await worker.marker('https://stale.example/')).toBe(5);
-
-    const lone = deferred();
-    worker.network.answer = () => lone.promise;
-    const before = worker.requests.length;
-    const loneRequest = worker.marker('https://lone.example/');
-    await worker.asked(before + 1);
-    worker.change({ [faviconRequestBlacklist.key]: ['policy-2.example'] });
-    lone.resolve(png(64, 9));
-    await loneRequest;
-    worker.network.answer = () => png(64, 10);
-    expect(await worker.marker('https://lone.example/')).toBe(10);
   });
 
   it('does not join an older request on refresh, nor let its late answer overwrite the refreshed icon', async () => {

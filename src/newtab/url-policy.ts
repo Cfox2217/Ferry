@@ -1,24 +1,16 @@
-// URL classification, favicon source policy and the search/favicon blacklists
-// used by New Tab suggestions and favicons.
+// URL classification, favicon source policy and the display limit the New
+// Tab's suggestions and favicons read.
 import * as LumnoUrlGuards from '../platform/url-guards';
 import type { Translate } from './newtab-types';
-import * as FaviconCanonical from '../domain/favicon/canonical';
 import * as FaviconHostPolicy from '../domain/favicon/host-policy';
 import type { FaviconUrlResolver } from '../domain/favicon/resolver';
 import * as SearchBrandSuggestions from '../domain/search/utils/brand-suggestions';
-import { faviconEnhancedFetchEnabled, faviconRequestBlacklist, searchBlacklist, searchResultDisplayLimit } from '../domain/settings/search';
+import { faviconEnhancedFetchEnabled, searchResultDisplayLimit } from '../domain/settings/search';
 import type { SettingsStore } from '../platform/settings-store';
 import type { SuggestionLike } from '../domain/search/types';
 import * as EXTENSION_ROUTES from '../domain/extension-routes';
-import * as BLACKLIST_UTILS from '../domain/blacklist-utils';
 import * as FaviconDecisionLog from '../domain/favicon/decision-log';
 import * as FaviconResolver from '../domain/favicon/resolver';
-
-// What the search blacklist reads from a suggestion.
-interface BlacklistableSuggestion {
-  type?: string;
-  url?: string;
-}
 
 interface UrlPolicyDeps {
   settings: Pick<SettingsStore, 'get'>;
@@ -195,27 +187,8 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
     return FaviconHostPolicy.shouldAvoidDirectFaviconForHost(hostname);
   }
 
-  function getFaviconRequestMatchUrl(url: unknown): string {
-    const raw = String(url || '').trim();
-    if (!raw) {
-      return '';
-    }
-    return String(FaviconCanonical.getCanonicalPageUrlForFavicon(raw) || raw).trim();
-  }
-
-  function isUrlBlockedByFaviconRequestBlacklist(url: unknown): boolean {
-    const target = getFaviconRequestMatchUrl(url);
-    return Boolean(
-      target &&
-      BLACKLIST_UTILS.isUrlBlocked &&
-      BLACKLIST_UTILS.isUrlBlocked(target, BLACKLIST_UTILS.normalizeItems(settings.get(faviconRequestBlacklist), 'prefix'))
-    );
-  }
-
-  function getNewtabStrictFaviconReason(pageUrl: unknown): '' | 'exclusion' | 'global-off' {
-    if (isUrlBlockedByFaviconRequestBlacklist(pageUrl)) {
-      return 'exclusion';
-    }
+  // Why icon services are off for a page: 'global-off', or ''.
+  function getNewtabStrictFaviconReason(_pageUrl: unknown): '' | 'global-off' {
     if (!settings.get(faviconEnhancedFetchEnabled)) {
       return 'global-off';
     }
@@ -224,40 +197,6 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
 
   function isNewtabEnhancedFaviconFetchEnabled(pageUrl: unknown): boolean {
     return getNewtabStrictFaviconReason(pageUrl) === '';
-  }
-
-  function isUrlBlockedBySearchBlacklist(url: unknown): boolean {
-    return BLACKLIST_UTILS.isUrlBlocked
-      ? BLACKLIST_UTILS.isUrlBlocked(url, BLACKLIST_UTILS.normalizeItems(settings.get(searchBlacklist), 'prefix'))
-      : false;
-  }
-
-  function isSuggestionBlockedBySearchBlacklist(suggestion: BlacklistableSuggestion | null | undefined): boolean {
-    if (!suggestion) {
-      return false;
-    }
-    if (
-      suggestion.type === 'newtab' ||
-      suggestion.type === 'siteSearch' ||
-      suggestion.type === 'inlineSiteSearch' ||
-      suggestion.type === 'siteSearchPrompt'
-    ) {
-      return false;
-    }
-    if (suggestion.url && isUrlBlockedBySearchBlacklist(suggestion.url)) {
-      return true;
-    }
-    return false;
-  }
-
-  function filterBlacklistedSuggestions<T extends BlacklistableSuggestion>(
-    list: readonly T[] | null | undefined,
-    _queryForProvider?: unknown
-  ): T[] {
-    if (!list || list.length === 0) {
-      return [];
-    }
-    return list.filter((suggestion) => !isSuggestionBlockedBySearchBlacklist(suggestion));
   }
 
   function limitSuggestionsForDisplay<T extends SuggestionLike>(list: T[] | null | undefined, options?: { uncapped?: boolean } | null): T[] {
@@ -286,10 +225,8 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
     isLocalNetworkHost,
     shouldBlockFaviconForHost,
     shouldAvoidDirectFaviconForHost,
-    isUrlBlockedByFaviconRequestBlacklist,
     getNewtabStrictFaviconReason,
     isNewtabEnhancedFaviconFetchEnabled,
-    filterBlacklistedSuggestions,
     limitSuggestionsForDisplay,
   };
 }

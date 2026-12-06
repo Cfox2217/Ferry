@@ -71,9 +71,6 @@
   "settings_tab_shortcuts": {
     "message": "搜索源"
   },
-  "settings_tab_blacklist": {
-    "message": "黑名单"
-  },
   "settings_tab_labs": {
     "message": "实验室功能"
   },
@@ -397,18 +394,6 @@
   },
   "settings_favicon_enhanced_fetch_desc": {
     "message": "若遇到本地网络访问权限提示，可关闭此功能。关闭后不直接加载网站图片，仍可使用浏览器缓存、内置图标和第三方图标服务。"
-  },
-  "favicon_blacklist_section_desc": {
-    "message": "按网站排除"
-  },
-  "favicon_blacklist_add": {
-    "message": "添加排除规则"
-  },
-  "favicon_blacklist_removed_toast": {
-    "message": "已从图标与主题色排除中移除"
-  },
-  "favicon_blacklist_clear": {
-    "message": "清空排除规则"
   },
   "search_result_priority_autocomplete": {
     "message": "补全优先"
@@ -1370,105 +1355,6 @@
   "shortcuts_group_custom": {
     "message": "自定义"
   },
-  "blacklist_section_title": {
-    "message": "搜索与最近访问黑名单"
-  },
-  "blacklist_section_desc": {
-    "message": "添加需要从搜索结果和新标签页中隐藏的网址。"
-  },
-  "blacklist_group_custom": {
-    "message": "全局禁用"
-  },
-  "blacklist_label_url": {
-    "message": "URL 规则"
-  },
-  "blacklist_label_domain": {
-    "message": "网站域名"
-  },
-  "blacklist_label_prefix": {
-    "message": "站点或路径"
-  },
-  "blacklist_label_exact": {
-    "message": "完整 URL"
-  },
-  "blacklist_label_suffix": {
-    "message": "网站域名"
-  },
-  "blacklist_match_label": {
-    "message": "匹配方式"
-  },
-  "blacklist_match_exact": {
-    "message": "当前页面"
-  },
-  "blacklist_match_prefix": {
-    "message": "当前站点路径"
-  },
-  "blacklist_match_suffix": {
-    "message": "整个网站"
-  },
-  "blacklist_match_exact_tooltip": {
-    "message": "只屏蔽这一页\n────────\n例如，填 x.com/home 后，只有这一页不会出现，其他页面不受影响。"
-  },
-  "blacklist_match_prefix_tooltip": {
-    "message": "只屏蔽这个站点下这一路径的页面\n────────\n例如，填 baidu.com/search 后，baidu.com/search 和 baidu.com/search/1 不会出现，但 baidu.com/news 不受影响。"
-  },
-  "blacklist_match_suffix_tooltip": {
-    "message": "屏蔽这个网站的所有页面，也包括它的子网站\n────────\n例如，填 baidu.com 后，baidu.com/search 和 tieba.baidu.com 都不会出现。"
-  },
-  "blacklist_preview_title": {
-    "message": "实际匹配预览"
-  },
-  "blacklist_preview_match": {
-    "message": "会匹配"
-  },
-  "blacklist_preview_miss": {
-    "message": "不会匹配"
-  },
-  "blacklist_preview_www_note": {
-    "message": "已自动兼容 www. 版本，例如 baidu.com 也会匹配 www.baidu.com。"
-  },
-  "blacklist_placeholder_url": {
-    "message": "当前页面填完整地址；整个网站填网站域名"
-  },
-  "blacklist_placeholder_domain": {
-    "message": "baidu.com"
-  },
-  "blacklist_placeholder_prefix": {
-    "message": "baidu.com 或 baidu.com/search"
-  },
-  "blacklist_placeholder_exact": {
-    "message": "x.com/home"
-  },
-  "blacklist_placeholder_suffix": {
-    "message": "baidu.com"
-  },
-  "blacklist_add": {
-    "message": "添加"
-  },
-  "blacklist_empty": {
-    "message": "暂未添加黑名单 URL"
-  },
-  "blacklist_error_url": {
-    "message": "请输入站点域名或完整 URL。"
-  },
-  "blacklist_error_match_mode": {
-    "message": "请至少选择一种匹配方式。"
-  },
-  "blacklist_error_suffix": {
-    "message": "请输入网站域名。"
-  },
-  "blacklist_error_domain": {
-    "message": "请输入网站域名。"
-  },
-  "blacklist_match_mode_prefix": {
-    "message": "匹配以该 URL 开头的页面"
-  },
-  "blacklist_match_unset": {
-    "message": "未设置匹配方式"
-  },
-  "blacklist_removed_toast": {
-    "message": "已从黑名单移除"
-  },
   "shortcuts_group_builtin": {
     "message": "内置"
   },
@@ -1565,20 +1451,11 @@
   "shortcuts_clear_custom": {
     "message": "清空自定义"
   },
-  "blacklist_clear": {
-    "message": "清空隐藏规则"
-  },
   "toast_cleared": {
     "message": "已清空"
   },
   "confirm_clear_custom": {
     "message": "确认清空自定义搜索？"
-  },
-  "confirm_clear_blacklist": {
-    "message": "确认清空隐藏规则？"
-  },
-  "confirm_clear_favicon_blacklist": {
-    "message": "确认清空排除规则？"
   },
   "confirm_reset_builtin": {
     "message": "确认重置内置列表？"
@@ -2588,102 +2465,6 @@
   "newtab_shortcuts_icon_label": {
     "message": "图标（可选）"
   },
-  "newtab_shortcuts_icon_mode_label": {
-    "message": "图标来源"
-  },
-  "newtab_shortcuts_icon_builtin": {
-    "message": "内置图标"
-  },
-  "newtab_shortcuts_icon_builtin_hint": {
-    "message": "直接使用 Lumno 内置的高清图标。"
-  },
-  "newtab_shortcuts_icon_builtin_network_hint": {
-    "message": "无需联网获取。"
-  },
-  "newtab_shortcuts_icon_builtin_info_label": {
-    "message": "内置图标说明"
-  },
-  "newtab_shortcuts_icon_service": {
-    "message": "Gstatic（第三方图标服务）"
-  },
-  "newtab_shortcuts_icon_favicon_is": {
-    "message": "Favicon.is（第三方图标服务）"
-  },
-  "newtab_shortcuts_icon_favicon_is_hint": {
-    "message": "向 Favicon.is 发送域名，优先获取大尺寸图标。"
-  },
-  "newtab_shortcuts_icon_favicon_is_caution": {
-    "message": "按域名匹配，可能与当前页面图标不同。"
-  },
-  "newtab_shortcuts_icon_cache": {
-    "message": "浏览器缓存"
-  },
-  "newtab_shortcuts_icon_service_hint": {
-    "message": "向 Gstatic 发送域名获取图标，稳定、高清。"
-  },
-  "newtab_shortcuts_icon_cache_hint": {
-    "message": "读取浏览器缓存，快速、匹配准确。"
-  },
-  "newtab_shortcuts_icon_custom_hint": {
-    "message": "默认保存在本机，不参与浏览器同步。"
-  },
-  "newtab_shortcuts_icon_service_caution": {
-    "message": "部分网站可能无法识别。"
-  },
-  "newtab_shortcuts_icon_cache_caution": {
-    "message": "受网站设置影响，可能带通知红点或较模糊。"
-  },
-  "newtab_shortcuts_icon_plate_label": {
-    "message": "为不规则图标添加背景"
-  },
-  "newtab_shortcuts_icon_plate_color_label": {
-    "message": "背景颜色"
-  },
-  "newtab_shortcuts_icon_plate_color_auto": {
-    "message": "从图标取色"
-  },
-  "newtab_shortcuts_icon_plate_color_custom": {
-    "message": "自定义颜色"
-  },
-  "newtab_shortcuts_icon_custom_sync_hint": {
-    "message": "可通过 WebDAV 跨设备同步。"
-  },
-  "newtab_shortcuts_icon_refresh_success": {
-    "message": "获取成功"
-  },
-  "newtab_shortcuts_icon_cache_failed": {
-    "message": "未找到缓存图标。先访问这个网站，再点刷新。"
-  },
-  "newtab_shortcuts_icon_source_unavailable": {
-    "message": "此来源暂不可用，请选择浏览器缓存或自定义图标。"
-  },
-  "newtab_shortcuts_icon_online": {
-    "message": "在线图标"
-  },
-  "newtab_shortcuts_icon_custom": {
-    "message": "自定义图标"
-  },
-  "newtab_shortcuts_icon_current": {
-    "message": "当前图标"
-  },
-  "newtab_shortcuts_icon_refresh": {
-    "message": "刷新"
-  },
-  "newtab_shortcuts_icon_refreshing": {
-    "message": "刷新中…"
-  },
-  "newtab_shortcuts_icon_refresh_failed": {
-    "message": "图标刷新失败，请稍后重试。"
-  },
-  "newtab_shortcuts_icon_custom_required": {
-    "message": "请选择一张图片作为自定义图标。"
-  },
-  "newtab_shortcuts_icon_online_info_label": {
-    "message": "在线图标说明"
-  },
-  "newtab_shortcuts_icon_online_info": {
-    "message": "在线图标保持固定，刷新并保存后才会更新。刷新使用图标服务或浏览器缓存。"
-  },
   "newtab_shortcuts_icon_info_label": {
     "message": "本地图标说明"
   },
@@ -3566,12 +3347,6 @@
   "recent_progress_stop_tooltip": {
     "message": "正在跟踪观看进度\n────────\n在同一部作品里看到下一集或下一章时，这张卡片会自动更新。\n点击停止跟踪。"
   },
-  "newtab_shortcuts_group_new": {
-    "message": "新建分组"
-  },
-  "newtab_shortcuts_group_default_title": {
-    "message": "快捷方式"
-  },
   "newtab_shortcuts_group_title_placeholder": {
     "message": "添加标题"
   },
@@ -3581,44 +3356,8 @@
   "newtab_shortcuts_group_untitled_name": {
     "message": "未命名分组"
   },
-  "newtab_shortcuts_group_rename": {
-    "message": "重命名"
-  },
   "newtab_shortcuts_group_add_site": {
     "message": "添加网站"
-  },
-  "newtab_shortcuts_group_move_up": {
-    "message": "上移"
-  },
-  "newtab_shortcuts_group_move_down": {
-    "message": "下移"
-  },
-  "newtab_shortcuts_group_delete": {
-    "message": "删除分组"
-  },
-  "newtab_shortcuts_group_delete_with_sites": {
-    "message": "删除分组和网站"
-  },
-  "newtab_shortcuts_group_delete_confirm_title": {
-    "message": "删除“{group}”和其中的网站？"
-  },
-  "newtab_shortcuts_group_delete_confirm_description": {
-    "message": "分组和其中的 {count} 个网站都会被删除。"
-  },
-  "newtab_shortcuts_group_delete_confirm_button": {
-    "message": "删除"
-  },
-  "newtab_shortcuts_group_deleted_undo": {
-    "message": "已删除分组 · 按 {shortcut} 撤回"
-  },
-  "newtab_shortcuts_group_delete_undone": {
-    "message": "已恢复分组 · 按 {shortcut} 重做"
-  },
-  "newtab_shortcuts_group_delete_redone": {
-    "message": "已重新删除分组 · 按 {shortcut} 撤回"
-  },
-  "newtab_shortcuts_group_limit_reached": {
-    "message": "最多可创建 {count} 个分组。"
   },
   "options_shortcut_sync_all": {
     "message": "快捷方式：{count} 个都随浏览器同步。"
@@ -3643,12 +3382,6 @@
   },
   "newtab_shortcuts_add_site": {
     "message": "添加网站"
-  },
-  "newtab_shortcuts_group_dialog_rename_title": {
-    "message": "重命名分组"
-  },
-  "newtab_shortcuts_group_name_placeholder": {
-    "message": "可以留空，留空时只用来分隔"
   },
   "newtab_style_section_title": {
     "message": "风格"

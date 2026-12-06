@@ -43,7 +43,7 @@ interface ThemeSuggestion {
   type: 'shortcut';
   url: string;
   title: string;
-  customIconDataUrl: string;
+  customIconDataUrl?: string;
 }
 
 export interface ShortcutTileElement extends HTMLButtonElement {
@@ -62,7 +62,6 @@ export interface ShortcutsViewOptions {
   maxShortcuts?: number;
   getShortcutTitle?: (shortcut: VisibleShortcutItem) => string;
   getHostFromUrl?: (url: string) => string;
-  getShortcutIconDataUrl?: (shortcutId: string) => string;
   getShortcutFaviconDataUrl?: (pageUrl: string) => string;
   resolveShortcutFaviconDataUrl?: (pageUrl: string) => Promise<string>;
   getShortcutFaviconPolicyRevision?: () => number;
@@ -155,7 +154,6 @@ interface NormalizedOptions {
   maxShortcuts: number;
   getShortcutTitle: (shortcut: VisibleShortcutItem) => string;
   getHostFromUrl: (url: string) => string;
-  getShortcutIconDataUrl: (shortcutId: string) => string;
   getShortcutFaviconDataUrl: (pageUrl: string) => string;
   resolveShortcutFaviconDataUrl: (pageUrl: string) => Promise<string>;
   getShortcutFaviconPolicyRevision: () => number;
@@ -237,7 +235,6 @@ function normalizeOptions(
       : Number.POSITIVE_INFINITY,
     getShortcutTitle: options.getShortcutTitle || (() => ''),
     getHostFromUrl: options.getHostFromUrl || (() => ''),
-    getShortcutIconDataUrl: options.getShortcutIconDataUrl || (() => ''),
     getShortcutFaviconDataUrl:
       options.getShortcutFaviconDataUrl || (() => ''),
     resolveShortcutFaviconDataUrl:
@@ -300,19 +297,17 @@ function ShortcutFavicon({
   options: NormalizedOptions;
 }) {
   const imageRef = useRef<HTMLImageElement>(null);
-  const shortcutId = shortcut.id;
   const url = shortcut.url;
   const iconSource = shortcut.iconSource || '';
-  const localIconDataUrl = options.getShortcutIconDataUrl(shortcutId);
   const primaryFaviconUrl = options.getShortcutFaviconCandidateUrl(url);
-  const isBuiltinIcon = !localIconDataUrl && /\/assets\/images\/site-search\/glyph-[a-z0-9]+\.(?:svg|png)(?:[?#]|$)/.test(primaryFaviconUrl);
+  const isBuiltinIcon = /\/assets\/images\/site-search\/glyph-[a-z0-9]+\.(?:svg|png)(?:[?#]|$)/.test(primaryFaviconUrl);
   const isMonochromeBuiltinIcon = isBuiltinIcon && /\/glyph-(?:gh|gpt|mdn|wk|zw)\.svg(?:[?#]|$)/.test(primaryFaviconUrl);
   const cachedFaviconDataUrl = options.getShortcutFaviconDataUrl(url);
   const faviconPolicyRevision = options.getShortcutFaviconPolicyRevision();
   const [resolvedFavicon, setResolvedFavicon] = useState({ url, iconSource, dataUrl: cachedFaviconDataUrl });
   // Keyed by the artwork it was read from, so a changed URL or icon never
   // shows the previous icon's plate.
-  const iconKey = localIconDataUrl || url;
+  const iconKey = url;
   const [iconAnalysis, setIconAnalysis] = useState<{ key: string; src: string; analysis: IconPlateAnalysis | null }>({
     key: '', src: '', analysis: null
   });
@@ -329,7 +324,7 @@ function ShortcutFavicon({
 
   useEffect(() => {
     let cancelled = false;
-    if (localIconDataUrl || cachedFaviconDataUrl || primaryFaviconUrl) {
+    if (cachedFaviconDataUrl || primaryFaviconUrl) {
       setResolvedFavicon({ url, iconSource, dataUrl: cachedFaviconDataUrl });
       return () => {
         cancelled = true;
@@ -344,14 +339,11 @@ function ShortcutFavicon({
     return () => {
       cancelled = true;
     };
-  }, [cachedFaviconDataUrl, faviconPolicyRevision, iconSource, localIconDataUrl, options, primaryFaviconUrl, url]);
+  }, [cachedFaviconDataUrl, faviconPolicyRevision, iconSource, options, primaryFaviconUrl, url]);
 
   useLayoutEffect(() => {
     const image = imageRef.current;
     if (!image) {
-      return;
-    }
-    if (localIconDataUrl) {
       return;
     }
     options.attachFaviconWithFallbacks(image, url, host, {
@@ -360,7 +352,7 @@ function ShortcutFavicon({
       skipPersisted: true,
       sourceProfile: 'shortcut'
     });
-  }, [fallbackFaviconDataUrl, host, localIconDataUrl, options, primaryFaviconUrl, url]);
+  }, [fallbackFaviconDataUrl, host, options, primaryFaviconUrl, url]);
 
   // Read the artwork whenever it loads or the favicon runtime relabels it:
   // the runtime marks an image as a placeholder until its own load handler,
@@ -407,10 +399,8 @@ function ShortcutFavicon({
           alt=""
           loading="lazy"
           draggable={false}
-          src={localIconDataUrl || undefined}
         />
-        {/* A saved local icon needs no fallback; a new icon starts with a hidden one. */}
-        {localIconDataUrl ? null : <FaviconFallback key={`fallback:${iconKey}`} />}
+        <FaviconFallback key={`fallback:${iconKey}`} />
       </span>
     </span>
   );
@@ -440,19 +430,17 @@ function ShortcutTile({
   const [menuOpen, setMenuOpen] = useState(false);
   const folderOpen = isFolder && (menuOpen || contextMenuOpen);
   const folderOpenRef = useRef(false);
-  const localIconDataUrl = options.getShortcutIconDataUrl(shortcut.id);
   const themeSuggestion = useMemo<ThemeSuggestion>(() => ({
     type: 'shortcut',
     url,
-    title,
-    customIconDataUrl: localIconDataUrl
-  }), [localIconDataUrl, title, url]);
+    title
+  }), [title, url]);
 
   const immediateTheme = useMemo(() => options.getImmediateThemeForSuggestion(themeSuggestion), [options, themeSuggestion]);
   // Counts the icon snapshots saved for this page after the tile drew.
   const [snapshotCount, setSnapshotCount] = useState(0);
   useEffect(() => {
-    const pageUrl = !isFolder && !localIconDataUrl ? ShortcutIconCache.normalizePageUrl(url) : '';
+    const pageUrl = !isFolder ? ShortcutIconCache.normalizePageUrl(url) : '';
     return pageUrl
       ? shortcutIconEvents.on('snapshotSaved', (saved) => {
         if (saved.pageUrl === pageUrl) {
@@ -460,7 +448,7 @@ function ShortcutTile({
         }
       })
       : undefined;
-  }, [isFolder, localIconDataUrl, url]);
+  }, [isFolder, url]);
   useCardTheme(tileRef, {
     immediateTheme,
     host,
@@ -563,7 +551,6 @@ function ShortcutTile({
       aria-expanded={isFolder ? menuOpen : undefined}
       data-shortcut-folder-open={folderOpen ? 'true' : undefined}
       data-shortcut-context-menu-open={contextMenuOpen ? 'true' : undefined}
-      data-shortcut-custom-icon={localIconDataUrl ? 'true' : undefined}
       data-shortcut-from-bookmark={link && link.fromBookmark === true ? 'true' : undefined}
       data-tooltip={title}
       aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"

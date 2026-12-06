@@ -3,15 +3,17 @@ import { createViewHost } from '../dom/view-hosts';
 import type { ReactNode } from 'react';
 import { createViewStore } from '../../shared/react/view-store';
 import { BookmarkHeader, type BookmarkHeaderElements, type BookmarkHeaderModel, type BookmarkHeaderStore } from './bookmark-header';
-import { newtabShortcutsLegacy } from '../../domain/settings/newtab-shortcuts';
 import { getPagePortals } from '../app/portals';
+
+// The shortcut section's DOM id, as older pages named it.
+const SHORTCUT_SECTION_ID = '_x_extension_newtab_shortcuts_2026_unique_';
 
 export const PAGE_STRUCTURE_IDS = Object.freeze({
   suggestionsContainer:
     '_x_extension_newtab_suggestions_container_2024_unique_',
   suggestionsSurface: '_x_extension_newtab_suggestions_surface_2026_unique_',
   suggestionsOutline: '_x_extension_newtab_suggestions_outline_2026_unique_',
-  shortcutSection: newtabShortcutsLegacy.key,
+  shortcutSection: SHORTCUT_SECTION_ID,
   bookmarkSection: '_x_extension_newtab_bookmarks_2024_unique_',
   bookmarkGrid: '_x_extension_newtab_bookmarks_grid_2024_unique_',
   searchLayer: '_x_extension_newtab_search_layer_2024_unique_'

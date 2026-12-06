@@ -3,7 +3,7 @@ import type { SiteThemeColor } from '../../domain/messages';
 import type { ThemeRgb } from '../../domain/favicon/types';
 
 import { getFaviconTargetPolicy, logBlockedLocalFavicon } from './candidates';
-import { loadFaviconEnhancedFetchEnabled, loadFaviconRequestBlacklistItems } from './request-policy';
+import { loadFaviconEnhancedFetchEnabled } from './request-policy';
 
 // Theme colors by host, origin and theme ("host::origin::auto").
 const siteThemeColorCache = new Map<string, SiteThemeColor>();
@@ -31,10 +31,7 @@ function resolveSiteThemeColor(targetUrl: unknown, hostOverride: unknown, _prefe
   if (!inputUrl) {
     return Promise.resolve(null);
   }
-  return Promise.all([
-    loadFaviconRequestBlacklistItems(),
-    loadFaviconEnhancedFetchEnabled()
-  ]).then(([, enhancedFetchEnabled]) => {
+  return loadFaviconEnhancedFetchEnabled().then((enhancedFetchEnabled) => {
     const targetPolicy = getFaviconTargetPolicy(inputUrl, hostOverride);
     if (!targetPolicy.ok) {
       return null;
@@ -42,9 +39,7 @@ function resolveSiteThemeColor(targetUrl: unknown, hostOverride: unknown, _prefe
     logBlockedLocalFavicon(
       inputUrl,
       'theme-page',
-      !enhancedFetchEnabled
-        ? 'global-off'
-        : (targetPolicy.requestBlacklisted ? 'exclusion' : 'direct-network-disabled'),
+      !enhancedFetchEnabled ? 'global-off' : 'direct-network-disabled',
       inputUrl
     );
     return null;
