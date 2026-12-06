@@ -2,12 +2,10 @@
 // or picked wallpaper once it is ready, and saving the choice and whether
 // wallpapers are on, per mode.
 import type { WallpaperRecord } from '../../../shared/wallpaper-records';
-import type { WallpaperEffectPrefsRuntime } from './wallpaper-effect-prefs';
 import type { WallpaperSources } from './wallpaper-sources';
 import type { StoredValue, WallpaperStorage } from './wallpaper-storage';
 import type { WallpaperVisual } from './wallpaper-visual';
-import { newtabLocalWallpaper, newtabWallpaper, newtabWallpaperEffect } from '../../../domain/settings/newtab-wallpaper';
-import type { SettingsStore } from '../../../platform/settings-store';
+import { newtabLocalWallpaper, newtabWallpaper } from '../../../domain/settings/newtab-wallpaper';
 import { NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_MODES } from '../wallpaper-options';
 import type {
   WallpaperItem,
@@ -35,13 +33,8 @@ interface WallpaperSelectionDeps extends
     'getWallpaperModePreferenceOrder' | 'hasAnyWallpaperEnabled' | 'getFirstEnabledWallpaperIdForModes' |
     'getCopyableWallpaperLocalOverrideForId' | 'getWallpaperLocalOverrideForMode'>,
   Pick<WallpaperVisual,
-    'waitForWallpaperImageReady' | 'applyWallpaperVisualState' | 'scheduleWallpaperVisualRefresh' >,
-  Pick<WallpaperEffectPrefsRuntime,
-    'synchronizeWallpaperEffectPrefsWithWallpaperModes' | 'applyWallpaperEffectForResolvedMode' |
-    'getWallpaperEffectStorageValue' | 'getWallpaperEffectPrefsForEditMode' | 'setSharedWallpaperEffectPrefs' |
-    'getWallpaperEffectPrefsForMode'> {
+    'waitForWallpaperImageReady' | 'applyWallpaperVisualState' | 'scheduleWallpaperVisualRefresh' > {
   refreshWallpaperAdaptiveSampler(): void;
-  settings: Pick<SettingsStore, 'getStored' | 'include' | 'set'>;
   // Adds the upload the preload already read, if any, to the loaded ones.
   takePreloadedCustomWallpaper(): Promise<void>;
   warnWallpaperStoreFailure(message: string): (error: unknown) => void;
@@ -70,7 +63,6 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     getAppliedVisual,
     choice,
     library,
-    settings,
     getWallpaperById,
     waitForWallpaperImageReady,
     getWallpaperImageUrl,
@@ -86,12 +78,9 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     resolveLocalWallpaperOverride,
     applyLocalWallpaperMigrations,
     setWallpaperPrefs,
-    synchronizeWallpaperEffectPrefsWithWallpaperModes,
-    applyWallpaperEffectForResolvedMode,
     writeSyncedWallpaperValue,
     writeLocalWallpaperValue,
     buildLocalWallpaperStorageValue,
-    getWallpaperEffectStorageValue,
     readStoredSetting,
     takePreloadedCustomWallpaper,
     getStoredCustomWallpaperIds,
@@ -103,13 +92,10 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     getWritableLocalWallpaperOverrides,
     writeCurrentWallpaperPrefs,
     isCustomWallpaperId,
-    getWallpaperEffectPrefsForEditMode,
     getWallpaperModePreferenceOrder,
     hasAnyWallpaperEnabled,
     getFirstEnabledWallpaperIdForModes,
     getCopyableWallpaperLocalOverrideForId,
-    setSharedWallpaperEffectPrefs,
-    getWallpaperEffectPrefsForMode,
     getWallpaperLocalOverrideForMode
   } = deps;
   const events = createEventBus<WallpaperSelectionEvents>();
@@ -226,8 +212,6 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
     choice.setEditMode(syncedResolution.prefs.sameForModes
       ? choice.getResolvedWallpaperMode()
       : normalizeWallpaperMode(choice.state.editMode));
-    const didSyncWallpaperEffects = synchronizeWallpaperEffectPrefsWithWallpaperModes();
-    applyWallpaperEffectForResolvedMode();
     applyResolvedNewtabWallpaper();
     events.emit('chosen', null);
     if (syncedResolution.sanitizedValue !== null) {
@@ -238,9 +222,6 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
         choice.state.overrides,
         syncedResolution.prefs.sameForModes
       ));
-    }
-    if (didSyncWallpaperEffects) {
-      void settings.set(newtabWallpaperEffect, getWallpaperEffectStorageValue());
     }
   }
 
@@ -345,7 +326,6 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
       return;
     }
     if (!nextSameForModes) {
-      const sharedEffectPrefs = getWallpaperEffectPrefsForEditMode();
       const modeOrder = getWallpaperModePreferenceOrder();
       const sharedId = hasAnyWallpaperEnabled()
         ? getFirstEnabledWallpaperIdForModes(modeOrder)
@@ -364,10 +344,8 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
         overrides.dark = null;
       }
       choice.setEditMode(choice.getResolvedWallpaperMode());
-      setSharedWallpaperEffectPrefs(sharedEffectPrefs);
     } else {
       const sharedMode = choice.getWallpaperEditMode();
-      const sharedEffectPrefs = getWallpaperEffectPrefsForMode(sharedMode);
       const sharedId = getEffectiveWallpaperIdForMode(sharedMode);
       const sharedOverride = getWallpaperLocalOverrideForMode(sharedMode);
       prefs.sameForModes = true;
@@ -378,14 +356,11 @@ function createWallpaperSelection(deps: WallpaperSelectionDeps) {
       overrides.light = sharedOverride || null;
       overrides.dark = overrides.light;
       choice.setEditMode(choice.getResolvedWallpaperMode());
-      setSharedWallpaperEffectPrefs(sharedEffectPrefs);
     }
     setWallpaperPrefs(prefs, overrides);
-    applyWallpaperEffectForResolvedMode();
     applyResolvedNewtabWallpaper();
     events.emit('chosen', null);
     writeCurrentWallpaperPrefs({ showError: true });
-    void settings.set(newtabWallpaperEffect, getWallpaperEffectStorageValue());
   }
 
   function persistNewtabWallpaper(id: unknown): void {

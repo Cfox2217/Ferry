@@ -1,4 +1,4 @@
-// The New Tab wallpaper runtime: wires the wallpaper, effect, adaptive tone
+// The New Tab wallpaper runtime: wires the wallpaper, adaptive tone
 // and appearance panel parts in runtime/ together around one shared state.
 import * as LumnoExtensionRoutes from '../../domain/extension-routes';
 import * as SETTINGS from '../../domain/settings';
@@ -6,9 +6,7 @@ import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
 import type { AdaptiveToneTarget, ToneScheduleOptions } from './wallpaper-adaptive-tone';
-import type { WallpaperEffectPrefs, WallpaperEffectStoragePrefs } from '../dom/wallpaper-effects';
 import type { SearchWidthConfig, SliderConfig } from './runtime/panel-settings';
-import type { CrtParameterKey } from './runtime/panel-state';
 import type { SectionPanelSettings } from './runtime/panel-actions';
 import * as WALLPAPER_CUSTOM_WALLPAPERS from './runtime/custom-wallpapers';
 import * as WALLPAPER_PANEL_ACTIONS from './runtime/panel-actions';
@@ -20,7 +18,6 @@ import { WallpaperLibrary } from './runtime/wallpaper-library';
 import { WallpaperChoice } from './runtime/wallpaper-choice';
 import { InitialWallpaper } from './runtime/initial-wallpaper';
 import { WallpaperPanelView } from './runtime/panel-view';
-import * as WALLPAPER_WALLPAPER_EFFECT_PREFS from './runtime/wallpaper-effect-prefs';
 import { WallpaperOverlay } from './runtime/wallpaper-overlay';
 import * as WALLPAPER_WALLPAPER_SELECTION from './runtime/wallpaper-selection';
 import * as WALLPAPER_WALLPAPER_SOURCES from './runtime/wallpaper-sources';
@@ -28,33 +25,11 @@ import * as WALLPAPER_WALLPAPER_STORAGE from './runtime/wallpaper-storage';
 import * as WALLPAPER_PRELOAD_CACHE from './runtime/wallpaper-preload-cache';
 import * as WALLPAPER_WALLPAPER_VISUAL from './runtime/wallpaper-visual';
 import * as WALLPAPER_ADAPTIVE_TONE from './wallpaper-adaptive-tone';
-import * as WALLPAPER_EFFECTS from '../dom/wallpaper-effects';
-import type { WallpaperEffects } from '../dom/wallpaper-effects';
-import { createEventBus } from '../../shared/state/events';
 import * as WALLPAPER_LOCAL_STORE from '../../shared/wallpaper-local-store';
 import { readBootValue } from '../../platform/boot-handoff';
-import { newtabWallpaperEffect, newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
+import { newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
-import { CRT_PARAMETER_PHYSICAL_MAX } from './wallpaper-options';
-
-function getCrtParameterPercent(key: CrtParameterKey, value: unknown): number {
-  const physicalMax = CRT_PARAMETER_PHYSICAL_MAX[key];
-  const number = Number(value);
-  if (!Number.isFinite(physicalMax) || !Number.isFinite(number) || physicalMax <= 0) {
-    return 0;
-  }
-  return Math.round(Math.max(0, Math.min(100, (number / physicalMax) * 100)));
-}
-
-function getCrtParameterPhysicalValue(key: CrtParameterKey, percent: unknown): number {
-  const physicalMax = CRT_PARAMETER_PHYSICAL_MAX[key];
-  const number = Number(percent);
-  if (!Number.isFinite(physicalMax) || !Number.isFinite(number) || physicalMax <= 0) {
-    return 0;
-  }
-  return Math.round((Math.max(0, Math.min(100, number)) / 100) * physicalMax * 1000) / 1000;
-}
 
 // The longest the page's content waits for the wallpaper's tones.
 const WALLPAPER_TONE_REVEAL_WAIT_MAX_MS = 200;
@@ -66,14 +41,6 @@ function warnWallpaperFailure(message: string): (error: unknown) => void {
   return (error) => {
     console.warn(`[Lumno] ${message}`, error);
   };
-}
-
-function normalizeSingleWallpaperEffectPrefs(value: unknown, inheritedVersion?: unknown): WallpaperEffectPrefs {
-  return WALLPAPER_EFFECTS.normalizePrefs(value, inheritedVersion);
-}
-
-function normalizeWallpaperEffectStoragePrefs(value: unknown): WallpaperEffectStoragePrefs {
-  return WALLPAPER_EFFECTS.normalizeStoragePrefs(value);
 }
 
 // Whether a layout change is only shown or also saved.
@@ -385,86 +352,16 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     localWallpaperStore
   });
 
-  // The effects draw over the wallpaper; the tones follow each render.
-  const effectRenders = createEventBus<{ rendered: null }>();
-  const wallpaperEffectPreload = readBootValue('wallpaperEffectPreload') || null;
-  const wallpaperEffects = createPageWallpaperEffects();
-
-  function createPageWallpaperEffects(): WallpaperEffects {
-    const shouldAnimateTransition = () => Boolean(
-      documentObj.body &&
-      documentObj.body.getAttribute('data-nt-enter') === 'done'
-    );
-    const onRender = () => effectRenders.emit('rendered', null);
-    if (wallpaperEffectPreload && wallpaperEffectPreload.controller) {
-      wallpaperEffectPreload.attach({ onRender, shouldAnimateTransition });
-      return wallpaperEffectPreload.controller;
-    }
-    if (wallpaperEffectPreload) {
-      wallpaperEffectPreload.claimed = true;
-    }
-    return WALLPAPER_EFFECTS.createWallpaperEffects({
-      documentObj,
-      windowObj,
-      getCurrentWallpaper: () => getWallpaperById(choice.state.shownId),
-      getWallpaperImageUrl: getWallpaperImageUrl,
-      getWallpaperSample,
-      shouldAnimateTransition,
-      onRender
-    });
-  }
-
-  const {
-    store: effectPrefsStore,
-    getWallpaperEffectPrefsForMode,
-    getWallpaperEffectPrefsForEditMode,
-    getWallpaperEffectStorageValue,
-    setSharedWallpaperEffectPrefs,
-    synchronizeWallpaperEffectPrefsWithWallpaperModes,
-    getWallpaperEffectInkToneForUi,
-    getWallpaperEffectInkToneLabel,
-    getWallpaperEffectLabel,
-    applyWallpaperEffectForResolvedMode,
-    applyWallpaperEffectPrefs,
-    getWallpaperEffectControlVisibility,
-    getWallpaperEffectStrengthLabel,
-    getWallpaperEffectSizeLabel,
-    getWallpaperEffectSpacingLabel,
-    getWallpaperEffectTextureLabel,
-    persistWallpaperEffectPrefs,
-    bootstrapInitialWallpaperEffect,
-    waitForInitialWallpaperEffectVisual
-  } = WALLPAPER_WALLPAPER_EFFECT_PREFS.createWallpaperEffectPrefs({
-    wallpaperEffects,
-    initialWallpaper,
-    choice,
-    normalizeSingleWallpaperEffectPrefs,
-    normalizeWallpaperMode,
-    normalizeWallpaperEffectStoragePrefs,
-    t,
-    document,
-    settings: options.settings,
-    window
-  });
-
-  const { rememberWallpaperLuminance, writeWallpaperPreloadCache } = WALLPAPER_PRELOAD_CACHE.createWallpaperPreloadCache({
+  const { writeWallpaperPreloadCache } = WALLPAPER_PRELOAD_CACHE.createWallpaperPreloadCache({
     isCustomWallpaperId,
     getWallpaperById,
     getWallpaperRuntimePath,
-    getWallpaperImageUrl,
     getWallpaperSample,
     getEffectiveWallpaperIdForMode,
     window,
     getEffectiveThemeMode,
-    getWallpaperEffectStorageValue,
     choice,
     overlay
-  });
-  // The next page's preload paints the chosen effects.
-  effectPrefsStore.subscribe(() => {
-    if (choice.state.loaded) {
-      writeWallpaperPreloadCache();
-    }
   });
 
   // The preload already read the shown upload's record from the local wallpaper library;
@@ -497,7 +394,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     applyWallpaperVisualState,
     scheduleWallpaperVisualRefresh
   } = WALLPAPER_WALLPAPER_VISUAL.createWallpaperVisual({
-    wallpaperEffects,
     panelView,
     overlay,
     document,
@@ -505,9 +401,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getAdaptiveToneTargets,
     chrome,
     windowObj,
-    getWallpaperImageUrl,
-    getWallpaperSample,
-    wallpaperEffectPreload
+    getWallpaperImageUrl
   });
 
   const wallpaperAdaptiveTone = WALLPAPER_ADAPTIVE_TONE.createWallpaperAdaptiveTone({
@@ -519,16 +413,9 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperSample,
     getOverlayAlphaAtViewportY: getWallpaperOverlayAlphaAtViewportY,
     getOverlayLuminance: () => overlay.getResolvedMode() === 'dark' ? 0 : 1,
-    getEffectLuminanceAtViewport: (viewportX, viewportY, baseLuminance) => {
-      return typeof wallpaperEffects.getLuminanceAtViewport === 'function'
-        ? wallpaperEffects.getLuminanceAtViewport(viewportX, viewportY, baseLuminance)
-        : null;
-    },
-    onSamplerReady: rememberWallpaperLuminance,
     getPreloadedImage: takePreloadedDecodedImage
   });
 
-  effectRenders.on('rendered', () => wallpaperAdaptiveTone.schedule());
   visualEvents.on('settled', () => wallpaperAdaptiveTone.refresh());
 
   function scheduleWallpaperAdaptiveToneUpdate(scheduleOptions?: ToneScheduleOptions | Event | null): void {
@@ -583,13 +470,9 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     resolveLocalWallpaperOverride,
     applyLocalWallpaperMigrations,
     setWallpaperPrefs,
-    synchronizeWallpaperEffectPrefsWithWallpaperModes,
-    applyWallpaperEffectForResolvedMode,
     writeSyncedWallpaperValue,
     writeLocalWallpaperValue,
     buildLocalWallpaperStorageValue,
-    settings: options.settings,
-    getWallpaperEffectStorageValue,
     readStoredSetting,
     takePreloadedCustomWallpaper,
     getStoredCustomWallpaperIds,
@@ -601,13 +484,10 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWritableLocalWallpaperOverrides,
     writeCurrentWallpaperPrefs,
     isCustomWallpaperId,
-    getWallpaperEffectPrefsForEditMode,
     getWallpaperModePreferenceOrder,
     hasAnyWallpaperEnabled,
     getFirstEnabledWallpaperIdForModes,
     getCopyableWallpaperLocalOverrideForId,
-    setSharedWallpaperEffectPrefs,
-    getWallpaperEffectPrefsForMode,
     getWallpaperLocalOverrideForMode
   });
 
@@ -714,7 +594,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     drawWallpaperPanelState,
     getWallpaperStyleSliderValue
   } = WALLPAPER_PANEL_STATE.createPanelState({
-    effectPrefsStore,
     panelView,
     overlay,
     choice,
@@ -757,16 +636,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getShortcutLayoutDefault,
     getWallpaperThumbnailUrl,
     getWallpaperDisplayName,
-    getWallpaperEffectPrefsForEditMode,
-    getWallpaperEffectControlVisibility,
-    getCrtParameterPercent,
-    getWallpaperEffectLabel,
-    getWallpaperEffectInkToneForUi,
-    getWallpaperEffectInkToneLabel,
-    getWallpaperEffectStrengthLabel,
-    getWallpaperEffectSizeLabel,
-    getWallpaperEffectSpacingLabel,
-    getWallpaperEffectTextureLabel,
     hasAnyWallpaperEnabled,
     getWallpaperSelectionIdForUi,
     normalizeWallpaperMode,
@@ -791,11 +660,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     choice,
     panelUi,
     settings: options.settings,
-    getWallpaperEffectPrefsForEditMode,
-    getCrtParameterPercent,
     getWallpaperStyleSliderValue,
-    persistWallpaperEffectPrefs,
-    getCrtParameterPhysicalValue,
     persistNewtabWallpaper,
     showTopActionTooltip,
     hideTopActionTooltip,
@@ -861,13 +726,11 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
       choice.setEditMode(choice.getResolvedWallpaperMode());
     }
     applyResolvedNewtabWallpaper();
-    applyWallpaperEffectForResolvedMode();
     syncWallpaperSourceTabToEditMode();
   }
 
   // Another page's changes: custom files it added, the overlay, the chosen
-  // wallpaper, the effect and the tab icon. An invalid effect or icon is
-  // written back normalized.
+  // wallpaper and the tab icon. An invalid icon is written back normalized.
   function followStoredWallpaper(): void {
     const { settings } = options;
     settings.subscribe(SETTINGS.assetRevision, () => {
@@ -884,17 +747,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
       void loadStoredWallpaperState({
         shouldApply: () => choice.isLatestStorageChange(changeSeq)
       });
-    });
-    settings.subscribe(newtabWallpaperEffect, () => {
-      const raw = settings.getStored(newtabWallpaperEffect);
-      applyWallpaperEffectPrefs(raw);
-      if (choice.state.loaded) {
-        writeWallpaperPreloadCache();
-      }
-      const storedPrefs = getWallpaperEffectStorageValue();
-      if (raw && JSON.stringify(raw) !== JSON.stringify(storedPrefs)) {
-        void settings.set(newtabWallpaperEffect, storedPrefs);
-      }
     });
   }
   followStoredWallpaper();
@@ -937,8 +789,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     refreshCustomWallpapers,
     bootstrapInitialWallpaper,
     bootstrapInitialWallpaperOverlay: overlay.bootstrap,
-    bootstrapInitialWallpaperEffect,
-    waitForInitialWallpaperEffectVisual,
     waitForInitialWallpaperTone,
     handleThemeModeChange,
     scheduleAdaptiveToneUpdate: scheduleWallpaperAdaptiveToneUpdate
@@ -948,7 +798,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
 type WallpaperRuntime = ReturnType<typeof createWallpaperRuntime>;
 
 export {
-  normalizeWallpaperEffectStoragePrefs,
   createWallpaperRuntime
 };
 export type { WallpaperRuntime, WallpaperRuntimeOptions };

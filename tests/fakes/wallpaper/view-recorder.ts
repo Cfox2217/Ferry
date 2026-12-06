@@ -29,9 +29,7 @@ interface RecordingPanel {
 }
 
 const REF_NAMES = [
-  'appearanceOptions', 'builtInGrid', 'localGrid', 'modeRow',
-  'effectInkToneControl', 'effectStrengthControl', 'effectSizeControl', 'effectSpacingControl',
-  'effectTextureControl', 'effectCrtBloomControl', 'effectCrtRgbOffsetControl', 'effectCrtCurvatureControl'
+  'appearanceOptions', 'builtInGrid', 'localGrid', 'modeRow'
 ];
 
 const panels = new WeakMap<Element, RecordingPanel>();

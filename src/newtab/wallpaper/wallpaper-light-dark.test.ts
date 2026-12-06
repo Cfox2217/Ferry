@@ -18,7 +18,6 @@ import {
   shownWallpaperImage
 } from '../../../tests/fakes/wallpaper/runtime';
 import { installUploads, settleTasks, upload } from '../../../tests/fakes/wallpaper/uploads';
-import { createWallpaperAdaptiveTone } from './wallpaper-adaptive-tone';
 import type { WallpaperRuntime } from './wallpaper';
 import { createBrowserFake } from '../../../tests/fakes/browser';
 import { installCanvasFake, installImageFake } from '../../../tests/fakes/canvas';
@@ -27,17 +26,6 @@ import { required } from '../../../tests/fakes/dom';
 vi.mock('../react/wallpaper-view', async () => ({
   createWallpaperViewController: (await import('../../../tests/fakes/wallpaper/view-recorder')).createRecordingWallpaperView
 }));
-
-// The tones never hand the runtime a sampler of their own: a test hands it
-// the one it means, and a runtime left from an earlier test caches nothing.
-vi.mock('./wallpaper-adaptive-tone', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./wallpaper-adaptive-tone')>();
-  return {
-    ...actual,
-    createWallpaperAdaptiveTone: vi.fn((options: Parameters<typeof actual.createWallpaperAdaptiveTone>[0]) =>
-      actual.createWallpaperAdaptiveTone({ ...options, onSamplerReady: undefined }))
-  };
-});
 
 beforeEach(() => {
   installMatchMedia();
@@ -112,7 +100,7 @@ describe('matching light and dark mode', () => {
 });
 
 describe('separate light and dark wallpapers', () => {
-  // A dark page that opened the panel on Light took every filter change to
+  // A dark page that opened the panel on Light took every wallpaper change to
   // the light wallpaper, and the one on screen never changed.
   it('open the panel on the mode the page shows', async () => {
     document.body.setAttribute('data-theme', 'dark');
@@ -124,11 +112,9 @@ describe('separate light and dark wallpapers', () => {
     expect(wallpaper().mode.visible).toBe(true);
     expect(wallpaper().mode.tabs.active).toBe('dark');
 
-    panelActions(runtime).selectEffect('halftone');
-    expect(document.body.getAttribute('data-wallpaper-effect')).toBe('halftone');
-    await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.effect])
-      .toMatchObject({ dark: { type: 'halftone' } }));
-    expect(browser.storage.sync.values[STORAGE_KEYS.effect]).not.toMatchObject({ light: { type: 'halftone' } });
+    panelActions(runtime).selectWallpaper('dark-linocut-topographic');
+    await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.wallpaper])
+      .toEqual(splitPrefs('white-shanshui', 'dark-linocut-topographic')));
 
     panelActions(runtime).selectWallpaperMode('light');
     expect(wallpaper().mode.tabs.active).toBe('light');
@@ -214,48 +200,5 @@ describe('the preload cache', () => {
     await runtime.bootstrapInitialWallpaper();
 
     expect(readPreloadCache()).toMatchObject({ overlayStops: { light: { top: 0, mid: 0, bottom: 0 } } });
-  });
-
-  it('remembers how bright the shown wallpaper is, for the next page\'s blur frost', async () => {
-    document.body.setAttribute('data-theme', 'light');
-    const { runtime } = await createRuntime({ sync: { [STORAGE_KEYS.wallpaper]: 'dark-shanshui-moonlit' } });
-    await runtime.bootstrapInitialWallpaper();
-    await vi.waitFor(() => expect(shownWallpaperImage()).toContain('lumno-newtab-dark-shanshui-moonlit.webp'));
-    const shownUrl = shownWallpaperImage().replace(/^url\("|"\)$/g, '');
-    const toneOptions = vi.mocked(createWallpaperAdaptiveTone).mock.calls[0][0];
-    const onSamplerReady = required(required(toneOptions, 'the tone options').onSamplerReady, 'onSamplerReady');
-    const canvas = document.createElement('canvas');
-    // A mid-gray sample: luminance 0.5.
-    const sampler = {
-      url: shownUrl,
-      canvas,
-      context: required(canvas.getContext('2d'), 'a 2D context'),
-      imageData: new Uint8ClampedArray([128, 128, 128, 255, 127, 127, 127, 255]),
-      naturalWidth: 2,
-      naturalHeight: 1,
-      sampleScaleX: 1,
-      sampleScaleY: 1
-    };
-
-    onSamplerReady({ ...sampler, url: 'chrome-extension://lumno/stale.webp' });
-    expect(preloadEntry('light').luminance).toBeUndefined();
-
-    onSamplerReady(sampler);
-    ['light', 'dark'].forEach((mode) => {
-      const entry = preloadEntry(mode);
-      expect(entry.luminance).toBeCloseTo(0.5, 2);
-      expect(entry.luminanceKey).toBe('dark-shanshui-moonlit');
-      expect(String(entry.path)).toContain('lumno-newtab-dark-shanshui-moonlit.webp');
-      // No blurred copy is kept.
-      expect(entry).not.toHaveProperty('placeholder');
-      expect(entry).not.toHaveProperty('backdrop');
-    });
-    const remembered = preloadEntry('light').luminance;
-
-    // The next New Tab keeps the luminance it opened with until its own sample.
-    const next = await createRuntime({ sync: { [STORAGE_KEYS.wallpaper]: 'dark-shanshui-moonlit' } });
-    await next.runtime.bootstrapInitialWallpaper();
-    await settleTasks();
-    expect(preloadEntry('light').luminance).toBe(remembered);
   });
 });

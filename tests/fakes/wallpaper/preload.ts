@@ -6,7 +6,7 @@ import { readBootValue } from '../../../src/platform/boot-handoff';
 import type { WallpaperPreloadState } from '../../../src/newtab/wallpaper/wallpaper-preload-types';
 
 const WALLPAPER_PRELOAD_STORAGE_KEY = '_x_extension_newtab_wallpaper_preload_2026_unique_';
-const WALLPAPER_PRELOAD_STORAGE_VERSION = 4;
+const WALLPAPER_PRELOAD_STORAGE_VERSION = 5;
 
 // Stores what an earlier page cached for the preload.
 function cacheWallpaperPreload(value: unknown): void {

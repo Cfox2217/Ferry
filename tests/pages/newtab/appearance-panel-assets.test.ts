@@ -16,7 +16,7 @@ describe('the appearance panel styles', () => {
     });
   });
 
-  it('size the filter dropdown like the other row controls, as tall as the slider inputs', () => {
+  it('size row dropdowns like the other row controls, as tall as the slider inputs', () => {
     expect(rule('.x-nt-row-select').get('flex')).toBe('0 0 var(--x-nt-row-control-width)');
     expect(rule('.x-nt-row-select ._x_extension_select_trigger_2024_unique_').get('height')).toBe('30px');
   });

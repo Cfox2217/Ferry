@@ -31,7 +31,6 @@ const ENTRIES = [
 
   // New Tab
   { name: 'newtab-preload', kind: 'preload', source: 'src/newtab/newtab-preload-entry.ts' },
-  { name: 'wallpaper-effect-preload', kind: 'preload', source: 'src/newtab/wallpaper/wallpaper-effect-preload.ts' },
   { name: 'newtab', kind: 'page', source: 'src/newtab/newtab-entry.ts' },
   { name: 'newtab-route-redirect', kind: 'classic', source: 'src/newtab/newtab-route-redirect.ts' },
   { name: 'lumno-newtab', kind: 'classic', source: 'src/newtab/lumno-newtab.ts' },

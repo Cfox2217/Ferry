@@ -1,15 +1,12 @@
-// The built-in wallpapers, the wallpaper modes, and the overlay and effect
-// choices the wallpaper panel offers.
+// The built-in wallpapers, the wallpaper modes, and the overlay choices the
+// wallpaper panel offers.
 import type { WallpaperSourceTab } from '../react/wallpaper-panel/panel-model';
 import { CUSTOM_WALLPAPER_ID } from '../../shared/wallpaper-records';
 import type { BuiltInWallpaper, WallpaperMode, WallpaperOverlayStops } from './runtime/wallpaper-runtime-types';
-import * as WALLPAPER_EFFECTS from '../dom/wallpaper-effects';
-import type { EffectType } from '../dom/wallpaper-effects';
-import type { CrtParameterKey } from './runtime/panel-state';
 
 const NEWTAB_WALLPAPER_EXTENSION_DIRECTORY = 'assets/wallpapers';
 const NEWTAB_WALLPAPER_THUMBNAIL_SUFFIX = '-thumb.webp';
-// The small copy effects and adaptive tone sample (scripts/build/generate-wallpaper-samples.js).
+// The small copy the adaptive tone samples (scripts/build/generate-wallpaper-samples.js).
 const NEWTAB_WALLPAPER_SAMPLE_SUFFIX = '-sample.avif';
 // Every built-in wallpaper's full size; a small copy is sampled where these pixels would be.
 const NEWTAB_WALLPAPER_SOURCE_SIZE = Object.freeze({ width: 2048, height: 1152 });
@@ -137,31 +134,7 @@ const NEWTAB_WALLPAPER_OVERLAY_STOPS: WallpaperOverlayStops = {
   light: { top: 54, mid: 20, bottom: 38 },
   dark: { top: 44, mid: 20, bottom: 50 }
 };
-const NEWTAB_WALLPAPER_EFFECT_DEFAULTS = WALLPAPER_EFFECTS.DEFAULT_PREFS;
-const NEWTAB_WALLPAPER_EFFECT_TYPES: ReadonlyArray<{ type: EffectType; labelKey: string; fallback: string }> = [
-  { type: 'none', labelKey: 'newtab_wallpaper_effect_none', fallback: 'Off' },
-  { type: 'blur', labelKey: 'newtab_wallpaper_effect_blur', fallback: 'Glass blur' },
-  { type: 'grain', labelKey: 'newtab_wallpaper_effect_grain', fallback: 'Grain' },
-  { type: 'blocks', labelKey: 'newtab_wallpaper_effect_blocks', fallback: 'Blocks' },
-  { type: 'halftone', labelKey: 'newtab_wallpaper_effect_halftone', fallback: 'Halftone' },
-  { type: 'dither', labelKey: 'newtab_wallpaper_effect_dither', fallback: 'Dither' },
-  { type: 'ascii', labelKey: 'newtab_wallpaper_effect_ascii', fallback: 'ASCII' },
-  { type: 'crt', labelKey: 'newtab_wallpaper_effect_crt', fallback: 'CRT' }
-];
-const NEWTAB_WALLPAPER_EFFECT_INK_TONES: ReadonlyArray<{ tone: 'dark' | 'light'; labelKey: string; fallback: string }> = [
-  { tone: 'dark', labelKey: 'newtab_wallpaper_effect_ink_dark', fallback: 'Shadows' },
-  { tone: 'light', labelKey: 'newtab_wallpaper_effect_ink_light', fallback: 'Highlights' }
-];
 const WALLPAPER_SOURCE_TABS: readonly WallpaperSourceTab[] = ['built-in', 'local'];
-
-const WALLPAPER_EFFECT_MODE_STORAGE_VERSION = 11;
-const CRT_PARAMETER_PHYSICAL_MAX: Readonly<Record<CrtParameterKey, number>> = Object.freeze({
-  crtStrength: 20,
-  crtBloom: 20,
-  crtRgbOffset: 100,
-  crtCurvature: 35
-});
-const BLOCK_PARAMETER_MAX = 5;
 
 export {
   NEWTAB_WALLPAPER_EXTENSION_DIRECTORY,
@@ -178,11 +151,5 @@ export {
   NEWTAB_WALLPAPER_OPTIONS,
   NEWTAB_WALLPAPER_OVERLAY_DEFAULTS,
   NEWTAB_WALLPAPER_OVERLAY_STOPS,
-  NEWTAB_WALLPAPER_EFFECT_DEFAULTS,
-  NEWTAB_WALLPAPER_EFFECT_TYPES,
-  NEWTAB_WALLPAPER_EFFECT_INK_TONES,
-  WALLPAPER_SOURCE_TABS,
-  WALLPAPER_EFFECT_MODE_STORAGE_VERSION,
-  CRT_PARAMETER_PHYSICAL_MAX,
-  BLOCK_PARAMETER_MAX
+  WALLPAPER_SOURCE_TABS
 };

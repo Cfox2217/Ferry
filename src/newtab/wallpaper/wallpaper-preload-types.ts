@@ -1,12 +1,18 @@
-// What the wallpaper preload scripts hand the New Tab page: the wallpaper
-// painted before the page's own scripts run, and the effect layer already
-// drawing over it.
-import type { WallpaperEffectPrefs, WallpaperEffects, WallpaperSample } from '../dom/wallpaper-effects';
+// What the wallpaper preload script hands the New Tab page: the wallpaper
+// painted before the page's own scripts run.
 
 // The shape of the stored preload record; a record of another version is ignored.
-const PRELOAD_STORAGE_VERSION = 4;
+const PRELOAD_STORAGE_VERSION = 5;
 
 type WallpaperMode = 'light' | 'dark';
+
+// A small copy of the wallpaper, cropped the same way, with the full image's
+// width and height (0 when unknown).
+interface WallpaperSample {
+  url: string;
+  width: number;
+  height: number;
+}
 
 // An image record read from one of the page's IndexedDB stores, holding the
 // image as a data URL; its other fields are left for the page to read.
@@ -34,12 +40,6 @@ interface PreloadObjectUrl {
 }
 
 interface WallpaperPreloadState {
-  effectPrefsReady: Promise<WallpaperEffectPrefs>;
-  // The URL of the image this page preloaded, once known; the luminance
-  // belongs to it. Unlike imageUrl, the page never changes it.
-  initialImageUrl: string;
-  // The wallpaper's average luminance (0-1) measured on an earlier page.
-  luminance: number | null;
   mode: WallpaperMode;
   imageUrl: string;
   sample: WallpaperSample | null;
@@ -55,25 +55,14 @@ interface WallpaperPreloadState {
   runtimeApplied?: boolean;
 }
 
-// The effect layer the effect preload started, for the page to adopt.
-interface WallpaperEffectPreloadRuntime {
-  // Set by the page when it starts its own effect layer instead.
-  claimed: boolean;
-  controller: WallpaperEffects | null;
-  // When the preload revealed the wallpaper (performance.now()).
-  wallpaperShownAt: number;
-  attach(options?: { onRender?: () => void; shouldAnimateTransition?: () => boolean } | null): void;
-  updateSource(wallpaper: PreloadWallpaper | null | undefined, imageUrl: unknown, sample: WallpaperSample | null | undefined): void;
-}
-
 export type {
   PreloadDecodedImage,
   PreloadImageRecord,
   PreloadObjectUrl,
   PreloadWallpaper,
-  WallpaperEffectPreloadRuntime,
   WallpaperMode,
-  WallpaperPreloadState
+  WallpaperPreloadState,
+  WallpaperSample
 };
 
 export { PRELOAD_STORAGE_VERSION };

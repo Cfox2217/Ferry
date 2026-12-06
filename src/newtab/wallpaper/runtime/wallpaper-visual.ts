@@ -1,33 +1,29 @@
 // Putting a wallpaper on screen: CSS-safe image URLs, waiting for images
 // to decode, the cross-fade transition layer, and the visual refresh that
-// applies the current wallpaper, overlay and effect.
+// applies the current wallpaper and overlay.
 import type { AdaptiveToneTarget } from '../wallpaper-adaptive-tone';
-import type { PreloadObjectUrl, WallpaperEffectPreloadRuntime } from '../wallpaper-preload-types';
-import { getWallpaperOverlayStopPercent } from './wallpaper-overlay';
+import type { PreloadObjectUrl } from '../wallpaper-preload-types';
+import { clampNumber, getWallpaperOverlayStopPercent } from './wallpaper-overlay';
 import type { WallpaperOverlay } from './wallpaper-overlay';
-import { clampNumber } from '../wallpaper-effect-pixels';
 import type { WallpaperSources } from './wallpaper-sources';
 import type { WallpaperItem } from './wallpaper-runtime-types';
 import { readBootValue } from '../../../platform/boot-handoff';
 import { NEWTAB_WALLPAPER_OVERLAY_STOPS } from '../wallpaper-options';
 import type { WallpaperPanelView } from './panel-view';
 import { afterNextPaint } from './motion';
-import { WALLPAPER_FILTER_TRANSITION_MS, WALLPAPER_VISUAL_TRANSITION_MS } from '../../dom/wallpaper-transition-layer';
+import { WALLPAPER_VISUAL_TRANSITION_MS } from '../../dom/wallpaper-transition-layer';
 import { createEventBus } from '../../../shared/state/events';
-import type { WallpaperEffects } from '../../dom/wallpaper-effects';
 
 interface WallpaperVisualDeps extends
-  Pick<WallpaperSources, 'getWallpaperImageUrl' | 'getWallpaperSample'> {
+  Pick<WallpaperSources, 'getWallpaperImageUrl'> {
   document: Document;
   window: Window;
   // The page's own tone targets; the wallpaper button is added to them.
   getAdaptiveToneTargets?: () => ReadonlyArray<AdaptiveToneTarget | null | undefined>;
   chrome: { runtime?: { getURL?: (path: string) => string } } | null | undefined;
   windowObj: Window & typeof globalThis;
-  wallpaperEffectPreload: WallpaperEffectPreloadRuntime | null;
   overlay: Pick<WallpaperOverlay, 'getResolvedMode' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
-  wallpaperEffects: Pick<WallpaperEffects, 'refresh'>;
 }
 
 interface WallpaperVisualEvents {
@@ -37,7 +33,6 @@ interface WallpaperVisualEvents {
 
 function createWallpaperVisual(deps: WallpaperVisualDeps) {
   const {
-    wallpaperEffects,
     panelView,
     overlay,
     document,
@@ -45,9 +40,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     getAdaptiveToneTargets,
     chrome,
     windowObj,
-    getWallpaperImageUrl,
-    getWallpaperSample,
-    wallpaperEffectPreload
+    getWallpaperImageUrl
   } = deps;
   const events = createEventBus<WallpaperVisualEvents>();
 
@@ -93,13 +86,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
       iconButton: true
     });
     return targets;
-  }
-
-  function refreshWallpaperEffects(): Promise<void> {
-    if (wallpaperEffects) {
-      return wallpaperEffects.refresh();
-    }
-    return Promise.resolve();
   }
 
   function getRuntimeAssetUrl(path: unknown): string {
@@ -156,7 +142,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     if (previous) {
       // A transition layer may still be fading the old image out; free it once that is done.
       windowObj.setTimeout(() => windowObj.URL.revokeObjectURL(previous),
-        Math.max(WALLPAPER_VISUAL_TRANSITION_MS, WALLPAPER_FILTER_TRANSITION_MS) + 1000);
+        WALLPAPER_VISUAL_TRANSITION_MS + 1000);
     }
   }
 
@@ -282,9 +268,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     if (document.body) {
       document.body.setAttribute('data-wallpaper-active', wallpaper ? 'true' : 'false');
     }
-    if (wallpaperEffectPreload && typeof wallpaperEffectPreload.updateSource === 'function') {
-      wallpaperEffectPreload.updateSource(wallpaper, imageUrl, wallpaper ? getWallpaperSample(wallpaper) : null);
-    }
     return imageUrl;
   }
 
@@ -293,7 +276,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
       return;
     }
     events.emit('settled', null);
-    void refreshWallpaperEffects();
   }
 
   // Starts showing another wallpaper; returns its token. A change started

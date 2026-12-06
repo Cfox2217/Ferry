@@ -2,7 +2,7 @@
 // sources, and the files, URLs, thumbnails and names each resolves to.
 import type { WallpaperLocalStore } from '../../../shared/wallpaper-records';
 import type { Translate } from '../../newtab-types';
-import type { WallpaperSample } from '../../dom/wallpaper-effects';
+import type { WallpaperSample } from '../wallpaper-preload-types';
 import { NEWTAB_CUSTOM_WALLPAPER_ID, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_EXTENSION_DIRECTORY, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_MODE_LIGHT, NEWTAB_WALLPAPER_OPTIONS, NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION, NEWTAB_WALLPAPER_SAMPLE_SUFFIX, NEWTAB_WALLPAPER_SOURCE_SIZE, NEWTAB_WALLPAPER_THUMBNAIL_SUFFIX } from '../wallpaper-options';
 import type {
   LocalWallpaperOverrides,
@@ -181,8 +181,8 @@ function createWallpaperSources(deps: WallpaperSourcesDeps) {
   // A small local copy of the image the wallpaper shows, cropped the same way (the
   // copy saved for sampling, else for an older upload its thumbnail), as
   // { url, width, height }, or null when there is none. width and height are the full image's (0 when
-  // unknown). Effects and adaptive tone sample a few hundred pixels across, so they read this copy
-  // instead of decoding the full wallpaper, and place their samples by the full image's size.
+  // unknown). The adaptive tone samples a few hundred pixels across, so it reads this copy
+  // instead of decoding the full wallpaper, and places its samples by the full image's size.
   function getWallpaperSample(item: WallpaperItem | null | undefined): WallpaperSample | null {
     const url = getWallpaperImageUrl(item);
     if (!url) {

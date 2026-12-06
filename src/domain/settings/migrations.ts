@@ -21,6 +21,7 @@ import {
   REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
   REMOVED_NEWTAB_FAVICON_KEYS,
   REMOVED_NEWTAB_LAYOUT_KEYS,
+  REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS,
   REMOVED_OVERLAY_FONT_KEYS,
   REMOVED_OVERLAY_TUNING_KEYS,
   REMOVED_RELEASE_PAGE_KEYS,
@@ -205,6 +206,12 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
     summary: 'Drop the overlay local font choice, which the system font replaced.',
     reads: NO_READS,
     migrate: () => removeKeys({ local: REMOVED_OVERLAY_FONT_KEYS })
+  },
+  {
+    version: 13,
+    summary: 'Drop the wallpaper filter preferences, which the always-unfiltered wallpaper replaced.',
+    reads: NO_READS,
+    migrate: () => removeKeys({ sync: REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS, local: REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS })
   }
 ]);
 

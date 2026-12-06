@@ -31,15 +31,14 @@ beforeEach(() => {
 
 const DRAGGED = Object.freeze({ dragging: true, final: false });
 
-describe('the mask and filter sliders', () => {
-  it('snap to their marks only while dragged, and the mask saves once it settles', async () => {
+describe('the mask slider', () => {
+  it('snaps to its marks only while dragged, and saves once it settles', async () => {
     installImageFake();
     const { runtime, browser } = await createRuntime();
     const syncWrites = vi.spyOn(browser.storage.local, 'set');
     runtime.createControls();
     openPanel(runtime);
     await runtime.bootstrapInitialWallpaperOverlay();
-    await runtime.bootstrapInitialWallpaperEffect();
     const actions = panelActions(runtime);
     const overlay = () => panelState(runtime).wallpaper.overlay;
     expect([overlay().label, overlay().value, overlay().min, overlay().max]).toEqual(['Mask effect', 50, 0, 100]);
@@ -58,12 +57,6 @@ describe('the mask and filter sliders', () => {
     await vi.waitFor(() => expect(browser.storage.sync.values[STORAGE_KEYS.overlay]).toEqual({ version: 2, light: 100, dark: 50 }));
     await settleTasks();
     expect(syncWrites.mock.calls.filter(([items]) => STORAGE_KEYS.overlay in items)).toHaveLength(1);
-
-    actions.selectEffect('grain');
-    actions.setEffectParameter('strength', 47, DRAGGED);
-    expect(panelState(runtime).wallpaper.effect.sliders.strength.value).toBe(50);
-    actions.setEffectParameter('spacing', 47, DRAGGED);
-    expect(panelState(runtime).wallpaper.effect.sliders.spacing.value).toBe(47);
   });
 });
 

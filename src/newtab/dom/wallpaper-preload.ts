@@ -1,18 +1,16 @@
 // Paints the cached wallpaper before the page's own scripts run, from what
 // an earlier page saved on this device.
-import * as LumnoNewtabWallpaperEffects from './wallpaper-effects';
-import type { WallpaperEffectPrefs, WallpaperSample } from './wallpaper-effects';
 import type {
   PreloadDecodedImage,
   PreloadImageRecord,
   PreloadObjectUrl,
   WallpaperMode,
-  WallpaperPreloadState
+  WallpaperPreloadState,
+  WallpaperSample
 } from '../wallpaper/wallpaper-preload-types';
 import { PRELOAD_STORAGE_VERSION } from '../wallpaper/wallpaper-preload-types';
 import { publishBootValue } from '../../platform/boot-handoff';
-import { newtabWallpaperEffect, newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
-import * as ProviderStorage from '../../platform/provider-storage';
+import { newtabWallpaperPreload } from '../../domain/settings/newtab-wallpaper';
 
 type OverlayPosition = 'top' | 'mid' | 'bottom';
 type OverlayStops = Record<WallpaperMode, Record<OverlayPosition, number>>;
@@ -31,7 +29,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 (function() {
-  const providerStorageRuntime = ProviderStorage.createProviderStorageRuntime(window.chrome);
   // Only bundled files paint on the first frame. Uploads paint from the local wallpaper
   // library's IndexedDB record as soon as it is read, so a slow store never holds the tab's
   // spinner or blanks the page.
@@ -69,38 +66,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     }
   }
 
-  function normalizeEffectPrefs(value: unknown, inheritedVersion?: unknown): WallpaperEffectPrefs {
-    const effects = LumnoNewtabWallpaperEffects;
-    return effects.normalizePrefs(value, inheritedVersion);
-  }
-
-  function getEffectPrefsForMode(value: unknown, mode: WallpaperMode): WallpaperEffectPrefs {
-    const effects = LumnoNewtabWallpaperEffects;
-    return effects.normalizeStoragePrefs(value)[mode];
-  }
-
-  function readStoredEffectPrefs(mode: WallpaperMode, cachedPrefs: WallpaperEffectPrefs | null): Promise<WallpaperEffectPrefs> {
-    if (cachedPrefs) {
-      return Promise.resolve(cachedPrefs);
-    }
-    const storage = providerStorageRuntime.area;
-    if (!storage || typeof storage.get !== 'function') {
-      return Promise.resolve(normalizeEffectPrefs(null));
-    }
-    return new Promise((resolve) => {
-      try {
-        void storage.get([newtabWallpaperEffect.key], (result) => {
-          resolve(getEffectPrefsForMode(
-            result && result[newtabWallpaperEffect.key],
-            mode
-          ));
-        });
-      } catch {
-        resolve(normalizeEffectPrefs(null));
-      }
-    });
-  }
-
   function readCachedWallpaper() {
     try {
       const raw = window.localStorage ? window.localStorage.getItem(newtabWallpaperPreload.key) : '';
@@ -128,9 +93,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
         path: WALLPAPER_PATH_PATTERN.test(path) ? path : '',
         sourceSize: normalizeSourceSize(entry),
         customImage: normalizeCustomImage(entry && entry.customImage),
-        luminance: normalizeLuminance(entry && entry.luminance),
-        overlayStops,
-        effectPrefs: getEffectPrefsForMode(data.wallpaperEffects, mode)
+        overlayStops
       };
     } catch {
       return null;
@@ -150,12 +113,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     const id = typeof source.id === 'string' ? source.id : '';
     const key = typeof source.key === 'string' && source.key ? source.key : id;
     return CUSTOM_WALLPAPER_ID_PATTERN.test(id) && key ? { id, key } : null;
-  }
-
-  // The wallpaper's average luminance (0–1), which the blur effect's frost blends by.
-  function normalizeLuminance(value: unknown): number | null {
-    const luminance = typeof value === 'number' ? value : NaN;
-    return Number.isFinite(luminance) && luminance >= 0 && luminance <= 1 ? luminance : null;
   }
 
   // Reads one record from an IndexedDB store wallpaper.ts keeps, and only one holding an image.
@@ -328,20 +285,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   // Narrowed here, for the functions below.
   const cached = cachedWallpaper;
   function createPreloadState(
-    fields: Omit<WallpaperPreloadState, 'effectPrefsReady' | 'initialImageUrl' | 'luminance' | 'mode'> &
-      Partial<Pick<WallpaperPreloadState, 'initialImageUrl'>>
+    fields: Omit<WallpaperPreloadState, 'mode'>
   ): WallpaperPreloadState {
     return {
-      effectPrefsReady: readStoredEffectPrefs(cached.mode, cached.effectPrefs),
-      // The URL of the image this page preloaded, once known; the luminance belongs to it. Unlike
-      // imageUrl, wallpaper.ts never changes it.
-      initialImageUrl: '',
-      luminance: cached.luminance,
       mode: cached.mode,
       ...fields
     };
   }
-  // A bundled wallpaper's small copy, which wallpaper.ts and the effects sample instead of the full
+  // A bundled wallpaper's small copy, which wallpaper.ts samples instead of the full
   // file (getWallpaperSample in wallpaper-sources.ts).
   function getBundledSamplePath(path: string): string {
     return /^assets\/wallpapers\/[-.\w]+\.webp$/.test(path) && !/-thumb\.webp$/.test(path)
@@ -397,7 +348,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       : null;
     publishBootValue('wallpaperPreload', createPreloadState({
       imageUrl: url,
-      initialImageUrl: url,
       sample,
       decodedImage: decodeWallpaperImage(sample ? sample.url : url, url),
       wallpaper: {
@@ -446,7 +396,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       return '';
     }
     preloadState.imageUrl = record.imageDataUrl;
-    preloadState.initialImageUrl = record.imageDataUrl;
     preloadState.sample = getRecordSample(record);
     preloadState.cssObjectUrl = cssImage.objectUrl;
     preloadState.decodedImage = decodeWallpaperImage(

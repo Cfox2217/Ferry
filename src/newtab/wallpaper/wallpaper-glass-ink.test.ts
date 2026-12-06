@@ -119,7 +119,6 @@ async function openPage(pixel: RgbColor, targets: AdaptiveToneTarget[], leftPixe
     getWallpaperImageUrl: (wallpaper) => wallpaper.url,
     getOverlayAlphaAtViewportY: () => 0,
     getOverlayLuminance: () => 1,
-    getEffectLuminanceAtViewport: () => null
   });
   runtime.refresh();
   await vi.advanceTimersByTimeAsync(100);

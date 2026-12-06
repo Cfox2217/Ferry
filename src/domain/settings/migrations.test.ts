@@ -5,7 +5,7 @@ import type { SettingsMigration, SettingsSnapshot } from './migrations';
 import { REMOVED_OVERLAY_FONT_KEYS } from './removed';
 import { BROWSER_SYNC_KEYS } from './registry';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
-import { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_APPEARANCE_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_NEWTAB_CLOCK_LOOK_KEYS, REMOVED_NEWTAB_FAVICON_KEYS, REMOVED_NEWTAB_LAYOUT_KEYS, REMOVED_OVERLAY_TUNING_KEYS, REMOVED_RELEASE_PAGE_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS } from './removed';
+import { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_APPEARANCE_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_NEWTAB_CLOCK_LOOK_KEYS, REMOVED_NEWTAB_FAVICON_KEYS, REMOVED_NEWTAB_LAYOUT_KEYS, REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS, REMOVED_OVERLAY_TUNING_KEYS, REMOVED_RELEASE_PAGE_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS } from './removed';
 import { settingsSchemaVersion } from './sync-state';
 import { AI_SEARCH_LOCAL, AI_SEARCH_SYNC, BOOKMARK_TOPBAR_SYNC, LANGUAGE_MESSAGES_CACHE, LEGACY_ICON_CACHES, OVERLAY_FONT_SYNC, SHARED_SYNC_PREFERENCES } from '../../../tests/fakes/older-device-settings';
 
@@ -21,6 +21,7 @@ const V11_KEYS = [
   ...REMOVED_RELEASE_PAGE_KEYS
 ];
 const V12_KEYS = [...REMOVED_OVERLAY_FONT_KEYS];
+const V13_KEYS = [...REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS];
 
 describe('settings migrations', () => {
   it('numbers the migrations 1, 2, 3... so every device runs each once, and says why each exists', () => {
@@ -50,13 +51,13 @@ describe('settings migrations', () => {
     expect(new Set(plan.patch.sync.remove)).toEqual(new Set([
       LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_SYNC_KEYS, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...REMOVED_OVERLAY_FONT_KEYS, NEWTAB_GLASS_THEME_KEY,
       ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_BLACKLIST_KEYS, ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
-      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS
+      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS, ...V13_KEYS
     ]));
     expect(new Set(plan.patch.local.remove)).toEqual(new Set([
       LANGUAGE_MESSAGES_KEY, ...REMOVED_AI_LOCAL_KEYS, ...LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY,
       ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS,
       ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS, ...REMOVED_SHORTCUT_ICON_KEYS,
-      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS
+      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS, ...V13_KEYS
     ]));
     Object.keys(SHARED_SYNC_PREFERENCES).forEach((key) => {
       expect(plan.patch.sync.remove).not.toContain(key);
@@ -69,18 +70,18 @@ describe('settings migrations', () => {
     expect(partial.patch.local.remove.slice().sort())
       .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS,
         ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS, ...REMOVED_SHORTCUT_ICON_KEYS,
-        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS].sort());
+        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS, ...V13_KEYS].sort());
     expect(partial.patch.sync.remove.slice().sort())
       .toEqual([NEWTAB_GLASS_THEME_KEY, ...BOOKMARK_TOPBAR_SURFACE_KEYS, ...REMOVED_OVERLAY_FONT_KEYS, ...REMOVED_SITE_SEARCH_KEYS,
         ...REMOVED_BLACKLIST_KEYS, ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
-        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS].sort());
+        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS, ...V13_KEYS].sort());
     expect(planSettingsMigrations(SETTINGS_SCHEMA_VERSION, EMPTY).patch).toEqual({ sync: { set: {}, remove: [] }, local: { set: {}, remove: [] } });
   });
 
   it('turns a material held light or dark into the New Tab\'s own theme with the glass not adapting', () => {
     const held = planSettingsMigrations(5, { sync: { [NEWTAB_GLASS_THEME_KEY]: 'dark', [newtabGlassStyle.key]: 'liquid' }, local: {} });
     const glassKeyRemove = [NEWTAB_GLASS_THEME_KEY, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_BLACKLIST_KEYS, ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
-      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS];
+      ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS, ...V13_KEYS];
     expect(held.patch.sync).toEqual({
       set: { [newtabGlassAdaptive.key]: false, [newtabThemeMode.key]: 'dark', [newtabThemeScope.key]: 'home' },
       remove: glassKeyRemove
@@ -103,9 +104,9 @@ describe('settings migrations', () => {
     expect(plan.patch.local.remove.slice().sort())
       .toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_BING_CACHE_KEYS, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_SITE_SEARCH_CACHE_KEYS,
         ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS, ...REMOVED_SHORTCUT_ICON_KEYS,
-        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS].sort());
+        ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, ...V11_KEYS, ...V12_KEYS, ...V13_KEYS].sort());
     expect(plan.patch.sync.remove.slice().sort()).toEqual([NEWTAB_GLASS_THEME_KEY, ...REMOVED_SITE_SEARCH_KEYS, ...REMOVED_BLACKLIST_KEYS,
-      ...REMOVED_SHORTCUT_STORE_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS].sort());
+      ...REMOVED_SHORTCUT_STORE_SYNC_KEYS, ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS, ...V13_KEYS].sort());
     expect(getSettingsMigrationReads(SETTINGS_MIGRATIONS.filter((migration) => migration.version === 6)).local)
       .toEqual([NEWTAB_GLASS_THEME_KEY, newtabGlassStyle.key]);
   });

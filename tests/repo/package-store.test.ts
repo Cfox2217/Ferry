@@ -102,7 +102,7 @@ describe('store package', () => {
     expect(sourceHtml).toContain(`<script type="module" src="../../build/${entry}.js"></script>`);
   });
 
-  it('keeps the wallpaper effect preload as the first body script of newtab.html', () => {
-    expect(readArchive('newtab.html')).toMatch(/<body\b[^>]*>\s*<script src="\.\.\/\.\.\/build\/wallpaper-effect-preload\.js"><\/script>/);
+  it('ships newtab.html without the removed wallpaper effect preload', () => {
+    expect(readArchive('newtab.html')).not.toContain('wallpaper-effect-preload.js');
   });
 });

@@ -1,18 +1,15 @@
 // The wallpaper section: per-mode wallpapers, the source tabs (built-in and
-// local) with their tiles, the overlay and the effect controls.
+// local) with their tiles, and the overlay.
 import type { ChangeEvent } from 'react';
 import { ref, Switch, SegmentedChoice, PanelSlider } from './panel-primitives';
-import { SectionTrigger, PanelSelect } from './panel-controls';
+import { SectionTrigger } from './panel-controls';
 import {
   controlVisibility,
   collapsible,
   type WallpaperSourceTab,
   sourceTabId,
   sourcePanelId,
-  SOURCE_TAB_REFS,
-  EFFECT_SELECT_ID,
-  EFFECT_SLIDER_KEYS,
-  EFFECT_SLIDER_REFS
+  SOURCE_TAB_REFS
 } from './panel-model';
 import { WallpaperTile, activateOnKey, CustomWallpaperTile } from './wallpaper-tiles';
 import type { WallpaperPanelContext } from './use-wallpaper-panel';
@@ -32,10 +29,7 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
     local,
     openFilePicker,
     showUploadTooltip,
-    documentObj,
-    registerSelect,
-    sliderBubble,
-    effect
+    sliderBubble
   } = panel;
   return (
     <div className="x-nt-wallpaper-section">
@@ -189,81 +183,20 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
           ))}
         </div>
         <div className="x-nt-panel-divider x-nt-panel-divider--inset" />
-        <div className="x-nt-effect-control">
-          <div
-            {...ref('overlayControl')}
-            {...controlVisibility(true)}
-            className="x-nt-overlay-control x-nt-overlay-control--effect"
-          >
-            <PanelSlider
-              bubble={sliderBubble}
-              labelClass="x-nt-appearance-setting-title x-nt-effect-slider-label"
-              labelRef="overlayLabel"
-              marks={[50]}
-              name="overlaySlider"
-              onChange={actions.setOverlay}
-              slider={wallpaper.overlay}
-            />
-          </div>
-          <div className="x-nt-appearance-setting-row x-nt-effect-control-header">
-            <span {...ref('effectLabel')} className="x-nt-appearance-setting-title x-nt-effect-label">
-              {effect.label}
-            </span>
-            <PanelSelect
-              documentObj={documentObj}
-              hostRef="effectSelectHost"
-              id={EFFECT_SELECT_ID}
-              registerControls={registerSelect}
-              select={{ ...effect.select, onChange: actions.selectEffect }}
-            />
-          </div>
-          <div
-            {...ref('effectInkToneControl')}
-            {...collapsible(effect.inkTone.visible)}
-            className="x-nt-effect-slider-control x-nt-effect-ink-tone-control x-nt-panel-collapsible"
-          >
-            <div className="x-nt-appearance-setting-row">
-              <span {...ref('effectInkToneLabel')} className="x-nt-appearance-setting-title">
-                {effect.inkTone.label}
-              </span>
-              <SegmentedChoice
-                buttonClassName="x-nt-segmented-tab x-nt-effect-option x-nt-effect-ink-tone-option"
-                className="x-nt-effect-options x-nt-effect-ink-tone-options x-nt-row-tabs"
-                indicatorClassName="x-nt-effect-indicator"
-                indicatorRef="effectInkToneIndicator"
-                name="effectInkToneOptions"
-                onSelect={actions.selectInkTone}
-                role="group"
-                segment={effect.inkTone.tabs}
-                valueAttribute="data-wallpaper-effect-ink-tone"
-                visible={state.open && wallpaperOpen && effect.inkTone.visible}
-              />
-            </div>
-          </div>
-          {EFFECT_SLIDER_KEYS.map((key) => {
-            const entry = effect.sliders[key];
-            const refName = EFFECT_SLIDER_REFS[key];
-            return (
-              <div
-                {...ref(`${refName}Control`)}
-                {...collapsible(entry.visible)}
-                className="x-nt-effect-slider-control x-nt-panel-collapsible"
-                key={key}
-              >
-                <PanelSlider
-                  bubble={sliderBubble}
-                  className="x-nt-overlay-slider-wrap x-nt-effect-slider-wrap"
-                  inputClass="x-nt-overlay-slider x-nt-effect-slider"
-                  labelClass="x-nt-appearance-setting-title x-nt-effect-slider-label"
-                  labelRef={`${refName}Label`}
-                  marks={[50]}
-                  name={`${refName}Slider`}
-                  onChange={(value, change) => actions.setEffectParameter(key, value, change)}
-                  slider={entry}
-                />
-              </div>
-            );
-          })}
+        <div
+          {...ref('overlayControl')}
+          {...controlVisibility(true)}
+          className="x-nt-overlay-control"
+        >
+          <PanelSlider
+            bubble={sliderBubble}
+            labelClass="x-nt-appearance-setting-title"
+            labelRef="overlayLabel"
+            marks={[50]}
+            name="overlaySlider"
+            onChange={actions.setOverlay}
+            slider={wallpaper.overlay}
+          />
         </div>
       </div>
     </div>

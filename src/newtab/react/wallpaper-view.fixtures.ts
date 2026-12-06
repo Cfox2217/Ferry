@@ -20,15 +20,12 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     resetShortcutGap: make(),
     resetShortcutSize: make(),
     resetTimeFontSize: make(),
-    selectEffect: make(),
-    selectInkTone: make(),
     selectSourceTab: make(),
     selectThemeMode: make(),
     selectThemeScope: make(),
     selectTopContent: make(),
     selectWallpaper: make(),
     selectWallpaperMode: make(),
-    setEffectParameter: make(),
     setGlassStyle: make(),
     setInputAutoFocus: make(),
     setGlassAdaptive: make(),
@@ -71,7 +68,6 @@ const slider = (label: string, value: number, min: number, max: number, extra: P
 const toggle = (label: string, checked = false): ToggleState => ({ checked, label });
 
 export function createDefaultPanelState(): WallpaperPanelState {
-  const effectSlider = (label: string) => ({ ...slider(label, 50, 0, 100, { disabled: true }), visible: false });
   return {
     actions: createNoopActions(),
     button: { active: false, label: 'Appearance' },
@@ -167,30 +163,6 @@ export function createDefaultPanelState(): WallpaperPanelState {
     wallpaper: {
       activeTab: 'built-in',
       builtIn: { label: 'Built-in', tiles: [] },
-      effect: {
-        inkTone: {
-          label: 'Sample tones',
-          tabs: {
-            active: 'dark',
-            options: [
-              { label: 'Shadows', value: 'dark' },
-              { label: 'Highlights', value: 'light' }
-            ]
-          },
-          visible: false
-        },
-        label: 'Wallpaper filter',
-        select: { ariaLabel: 'Wallpaper filter', options: [], value: 'none' },
-        sliders: {
-          crtBloom: effectSlider('Bloom'),
-          crtCurvature: effectSlider('Screen curvature'),
-          crtRgbOffset: effectSlider('RGB offset'),
-          size: effectSlider('Size'),
-          spacing: effectSlider('Spacing'),
-          strength: effectSlider('Sampling strength'),
-          texture: effectSlider('Texture')
-        }
-      },
       enabled: true,
       local: {
         deleteLabel: '',

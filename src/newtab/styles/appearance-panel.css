@@ -319,6 +319,10 @@
       var(--x-nt-segmented-tabs-inset)
   );
 }
+.x-nt-segmented-tabs-indicator,
+.x-nt-segmented-tab {
+  border-radius: var(--x-nt-segmented-tabs-inner-radius);
+}
 .x-nt-wallpaper-tabs {
   min-width: 0;
   display: flex;
@@ -390,16 +394,14 @@
 /* Segmented controls on the right of a setting row hug their labels instead of splitting a fixed width. */
 .x-nt-top-content-tabs,
 .x-nt-appearance-scope-tabs,
-.x-nt-wallpaper-tabs.x-nt-row-tabs,
-.x-nt-effect-options.x-nt-row-tabs {
+.x-nt-wallpaper-tabs.x-nt-row-tabs {
   flex: 0 1 auto;
   gap: 0;
   min-height: 30px;
 }
 .x-nt-top-content-tab,
 .x-nt-appearance-scope-tab,
-.x-nt-row-tabs .x-nt-wallpaper-tab,
-.x-nt-row-tabs .x-nt-effect-option {
+.x-nt-row-tabs .x-nt-wallpaper-tab {
   flex: 0 0 auto;
   height: 28px;
   padding: 0 8px;
@@ -656,25 +658,9 @@ body[data-glass-style] .x-nt-range-slider-row[data-glass-ink-theme="dark"] .x-ra
   display: flex;
   flex-direction: column;
   gap: var(--x-nt-panel-field-gap);
-  padding: 0 0 0 2px;
-}
-.x-nt-overlay-control--effect {
-  padding: 0 0 2px;
-}
-.x-nt-effect-control {
-  --x-nt-effect-block-gap: var(--x-nt-panel-item-gap);
-  --x-nt-effect-control-gap: var(--x-nt-panel-control-gap);
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
   padding: 0 0 2px 2px;
 }
-.x-nt-effect-control-header {
-  margin-top: var(--x-nt-effect-block-gap);
-  padding-left: 0;
-}
-/* Dropdowns on the right of a setting row (wallpaper filter).
+/* Dropdowns on the right of a setting row.
    The page-level control fills are translucent white for wallpapers; inside the
    panel the trigger takes the filled field look the Options page uses. */
 .x-nt-row-select {
@@ -707,100 +693,6 @@ body[data-glass-style] .x-nt-row-select[data-glass-ink-theme="dark"] {
   font-size: var(--lumno-font-size-sm);
   line-height: 1.25;
   font-weight: 400;
-}
-.x-nt-effect-options {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--x-nt-panel-tab-gap);
-  margin-top: var(--x-nt-effect-control-gap);
-  padding: var(--x-nt-segmented-tabs-inset);
-  border-radius: var(--x-nt-segmented-tabs-radius);
-  border: var(--x-nt-segmented-tabs-border-width) solid var(--x-nt-segmented-border);
-  background: var(--x-nt-segmented-bg);
-  min-height: 30px;
-  position: relative;
-  box-sizing: border-box;
-}
-.x-nt-effect-indicator {
-  position: absolute;
-  top: var(--x-nt-segmented-tabs-inset);
-  left: var(--x-nt-segmented-tabs-inset);
-  z-index: 0;
-  width: 0;
-  height: calc(
-    100% - var(--x-nt-segmented-tabs-inset) - var(--x-nt-segmented-tabs-inset)
-  );
-  background: var(--x-nt-segmented-indicator-bg);
-  box-shadow: var(--x-nt-segmented-indicator-shadow);
-  transition: transform var(--lumno-slide),
-    width var(--lumno-slide);
-  pointer-events: none;
-}
-.x-nt-effect-option {
-  all: unset;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 28px;
-  padding: 0 10px;
-  color: var(--x-nt-panel-muted-ink);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  cursor: pointer;
-  font-size: var(--lumno-font-size-sm);
-  line-height: 1;
-  font-weight: 400;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background-color 150ms ease, color 150ms ease, transform var(--lumno-duration-2xs) ease,
-    filter var(--lumno-duration-2xs) ease;
-  position: relative;
-  z-index: 1;
-}
-.x-nt-effect-option:hover:not([data-active="true"]) {
-  background: var(--x-nt-segmented-hover-bg);
-  color: var(--x-nt-text, #111827);
-}
-.x-nt-effect-option:active {
-  transform: scale(0.97);
-}
-.x-nt-effect-option:focus-visible {
-  outline: 2px solid var(--lumno-color-focus-ring);
-  outline-offset: 2px;
-}
-.x-nt-effect-option[data-active="true"] {
-  color: var(--x-nt-segmented-active-ink);
-}
-.x-nt-segmented-tabs-indicator,
-.x-nt-segmented-tab {
-  border-radius: var(--x-nt-segmented-tabs-inner-radius);
-}
-.x-nt-effect-slider-control {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--x-nt-panel-field-gap);
-  margin-top: var(--x-nt-effect-block-gap);
-}
-/* Spaced by its own margin, so a collapsed control just drops that margin. */
-.x-nt-effect-slider-control.x-nt-panel-collapsible {
-  --x-nt-collapsible-gap: 0px;
-}
-.x-nt-effect-ink-tone-control {
-  margin-top: var(--x-nt-effect-control-gap);
-}
-.x-nt-effect-ink-tone-control .x-nt-appearance-setting-row {
-  padding-left: 0;
-}
-.x-nt-effect-ink-tone-options {
-  margin-top: 0;
-}
-.x-nt-effect-slider-wrap[data-disabled="true"] {
-  opacity: 0.46;
 }
 .x-nt-appearance-option {
   all: unset;

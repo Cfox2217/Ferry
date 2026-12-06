@@ -71,7 +71,6 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.newtabThemeScope.key,
   LumnoSettings.newtabWallpaper.key,
   LumnoSettings.newtabWallpaperOverlay.key,
-  LumnoSettings.newtabWallpaperEffect.key,
   LumnoSettings.bookmarkCount.key,
   LumnoSettings.bookmarkColumns.key,
   LumnoSettings.bookmarkViewMode.key,

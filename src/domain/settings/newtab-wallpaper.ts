@@ -28,13 +28,6 @@ const newtabWallpaperOverlay = defineSetting({
   schema: opaque()
 });
 
-const newtabWallpaperEffect = defineSetting({
-  key: '_x_extension_newtab_wallpaper_effect_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
 // What the next New Tab paints before its scripts load: the wallpaper and
 // the ink the glass plates take over it.
 const newtabWallpaperPreload = defineSetting({
@@ -53,7 +46,6 @@ export {
   newtabGlassInkHint,
   newtabLocalWallpaper,
   newtabWallpaper,
-  newtabWallpaperEffect,
   newtabWallpaperOverlay,
   newtabWallpaperPreload
 };

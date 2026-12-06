@@ -21,10 +21,9 @@ const STORAGE_KEYS = Object.freeze({
   wallpaper: '_x_extension_newtab_wallpaper_2026_unique_',
   localWallpaper: '_x_extension_newtab_local_wallpaper_2026_unique_',
   overlay: '_x_extension_newtab_wallpaper_overlay_2026_unique_',
-  effect: '_x_extension_newtab_wallpaper_effect_2026_unique_',
   wallpaperPreload: '_x_extension_newtab_wallpaper_preload_2026_unique_'
 });
-const WALLPAPER_PRELOAD_STORAGE_VERSION = 4;
+const WALLPAPER_PRELOAD_STORAGE_VERSION = 5;
 const DEFAULT_WALLPAPER_ID = 'monet-coastal-white';
 const WALLPAPER_PREFS_STORAGE_VERSION = 2;
 const CUSTOM_WALLPAPER_ID_PREFIX = 'custom-wallpaper-';

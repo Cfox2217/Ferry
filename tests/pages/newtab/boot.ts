@@ -84,7 +84,6 @@ export async function bootNewtab(browser: BrowserFake, options: NewtabBootOption
   vi.stubGlobal('fetch', vi.fn(options.fetch || (async () => ({ ok: true, json: async () => enMessages }))));
   vi.resetModules();
   await runPageBundle('newtab-preload');
-  await runPageBundle('wallpaper-effect-preload');
   await act(async () => {
     await runPageBundle('newtab');
   });

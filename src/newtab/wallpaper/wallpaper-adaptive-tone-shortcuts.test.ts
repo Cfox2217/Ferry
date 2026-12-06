@@ -113,7 +113,6 @@ async function toneOver(pixel: Pixel, tileBackground: string, overlayLuminance: 
     getWallpaperImageUrl: () => 'test://wallpaper',
     getOverlayAlphaAtViewportY: () => 0,
     getOverlayLuminance: () => overlayLuminance,
-    getEffectLuminanceAtViewport: () => null
   });
   runtime.refresh();
   images.pending('test://wallpaper').load();

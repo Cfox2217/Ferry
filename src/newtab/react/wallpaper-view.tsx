@@ -26,8 +26,7 @@ import { createStore } from '../../shared/state/store';
 import type { Store } from '../../shared/state/store';
 import { getWallpaperPanelRef, getWallpaperPanelRefTag, getWallpaperPanelRefs } from '../dom/wallpaper-panel-refs';
 import { getSelectMenuByOwner, getSelectTrigger } from '../dom/select-menus';
-export { EFFECT_SLIDER_KEYS } from './wallpaper-panel/panel-model';
-export type { WallpaperSourceTab, WallpaperMode, ThemeScope, TopContentMode, EffectSliderKey, WallpaperPanelModel, TileState, PanelSelectModel, WallpaperPanelActions, WallpaperPanelState, SectionSettingsActions, SectionSettingsModel, WallpaperPanelStateSlot, SectionSettingsSlot } from './wallpaper-panel/panel-model';
+export type { WallpaperSourceTab, WallpaperMode, ThemeScope, TopContentMode, WallpaperPanelModel, TileState, PanelSelectModel, WallpaperPanelActions, WallpaperPanelState, SectionSettingsActions, SectionSettingsModel, WallpaperPanelStateSlot, SectionSettingsSlot } from './wallpaper-panel/panel-model';
 
 function WallpaperPanel(props: WallpaperPanelProps) {
   const panel = useWallpaperPanel(props);

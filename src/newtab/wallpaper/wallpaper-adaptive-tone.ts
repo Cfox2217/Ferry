@@ -1,7 +1,7 @@
 // Wallpaper-adaptive tones: samples the wallpaper under each text, icon and
 // glass surface of the New Tab page and sets the ink and colors that read on it.
 import { createCanvas } from '../../shared/dom/canvas';
-import type { WallpaperSample } from '../dom/wallpaper-effects';
+import type { WallpaperSample } from './wallpaper-preload-types';
 import { newtabGlassInkHint } from '../../domain/settings/newtab-wallpaper';
 import { getGlassTintFloor } from '../../domain/glass-legibility';
 import { adaptiveToneEvents } from './tone-requests';
@@ -120,7 +120,6 @@ interface WallpaperAdaptiveToneOptions<W> {
   getOverlayAlphaAtViewportY?: (viewportY: number) => number;
   // The mask's luminance: 0 black, 1 white.
   getOverlayLuminance?: () => number;
-  getEffectLuminanceAtViewport?: (viewportX: number, viewportY: number, baseLuminance: number) => number | null | undefined;
   // Hears each new sampler, whose canvas holds the shown image scaled down.
   onSamplerReady?: (sampler: AdaptiveToneSampler) => void;
   // An image another script already loaded and decoded to sample this URL's
@@ -184,13 +183,11 @@ const TONE_DARK_TARGET: RgbColor = { red: 15, green: 23, blue: 42 };
 const TOPBAR_MASK_POLARITY_MIN_ALPHA = 0.36;
 // Chrome drops a hidden window's last frame (a minimized one, say) and, once the window is shown
 // again, fills it with the page's background color until the wallpaper is drawn anew. The wallpaper
-// covers that color at every other moment, so it takes the mean of what the wallpaper shows, mask
-// and effect included, and the gap no longer flashes white or black (styles/page.css reads it).
+// covers that color at every other moment, so it takes the mean of what the wallpaper shows with the
+// mask over it, and the gap no longer flashes white or black (styles/page.css reads it).
 const PAGE_BASE_COLOR_PROP = '--x-nt-wallpaper-base-color';
 const PAGE_BASE_COLOR_COLUMNS = 8;
 const PAGE_BASE_COLOR_ROWS = 6;
-const BLACK: RgbColor = { red: 0, green: 0, blue: 0 };
-const WHITE: RgbColor = { red: 255, green: 255, blue: 255 };
 
 function mixNumber(start: number, end: number, amount: number): number {
   return start + ((end - start) * clampNumber(amount, 0, 1));
@@ -242,19 +239,6 @@ function mixColor(color: RgbColor, target: RgbColor, amount: number): RgbColor {
     green: mixChannel(color.green, target.green, amount),
     blue: mixChannel(color.blue, target.blue, amount)
   };
-}
-
-// Moves a color toward black or white until it has the given luminance, keeping its hue.
-function matchColorLuminance(color: RgbColor, luminance: number): RgbColor {
-  const current = getColorLuminance(color);
-  const target = clampNumber(luminance, 0, 1);
-  if (target < current) {
-    return mixColor(color, BLACK, 1 - (target / current));
-  }
-  if (target > current) {
-    return mixColor(color, WHITE, (target - current) / (1 - current));
-  }
-  return color;
 }
 
 function smoothstep(value: number): number {
@@ -334,26 +318,18 @@ function getWordmarkTint(color: RgbColor): { hue: number; saturation: number } {
 
 function getWordmarkInkColor(
   color: Partial<RgbColor> | null | undefined,
-  luminance: number,
   ink: string,
   overlayAlpha: number,
   overlayLuminance: number,
-  textureContrast: number | null | undefined,
-  effectType: string | null | undefined
+  textureContrast: number | null | undefined
 ): RgbColor {
   const resolvedOverlayAlpha = clampNumber(overlayAlpha, 0, 1);
   if (isWallpaperOverlayCovered(resolvedOverlayAlpha)) {
     return getWallpaperOffWordmarkColor(clampNumber(overlayLuminance, 0, 1));
   }
   const baseColor = getValidToneColor(color);
-  const highTexture = isHighTextureTone(textureContrast, effectType, 0.16);
-  const background = effectType && effectType !== 'none'
-    ? {
-        red: clampNumber(luminance, 0, 1) * 255,
-        green: clampNumber(luminance, 0, 1) * 255,
-        blue: clampNumber(luminance, 0, 1) * 255
-      }
-    : baseColor;
+  const highTexture = isHighTextureTone(textureContrast, 0.16);
+  const background = baseColor;
   const dark = ink === 'dark';
   const tint = getWordmarkTint(baseColor);
   const saturation = dark ? tint.saturation : tint.saturation * 0.5;
@@ -415,27 +391,20 @@ function mixColorToMinLuminance(color: RgbColor, target: RgbColor, minLuminance:
   return best;
 }
 
-function isTexturedWallpaperEffect(effectType: string | null | undefined): boolean {
-  return effectType === 'ascii' || effectType === 'dither' || effectType === 'halftone';
-}
-
 function isHighTextureTone(
   textureContrast: number | null | undefined,
-  effectType: string | null | undefined,
   threshold: number
 ): boolean {
-  return isTexturedWallpaperEffect(effectType) ||
-    (typeof textureContrast === 'number' && Number.isFinite(textureContrast) && textureContrast >= threshold);
+  return typeof textureContrast === 'number' && Number.isFinite(textureContrast) && textureContrast >= threshold;
 }
 
 // How much help ink needs beyond its color: busy textures and mid tones near
 // the light/dark threshold are where a flat color alone stops reading.
 function getToneProtection(
   luminance: number,
-  textureContrast: number | null | undefined,
-  effectType: string | null | undefined
+  textureContrast: number | null | undefined
 ): number {
-  const textureRisk = isHighTextureTone(textureContrast, effectType, 0.16)
+  const textureRisk = isHighTextureTone(textureContrast, 0.16)
     ? 1
     : clampNumber((Number(textureContrast) || 0) / 0.2, 0, 1);
   const middleLuminanceRisk = 1 - Math.min(1, Math.abs(luminance - 0.52) / 0.48);
@@ -460,13 +429,12 @@ function chooseSurfaceInk(overlayAlpha: number, overlayLuminance: number, fallba
 function shouldUseIconSolidBackground(
   luminance: number,
   overlayAlpha: number,
-  textureContrast: number,
-  effectType: string
+  textureContrast: number
 ): boolean {
   if (clampNumber(overlayAlpha, 0, 1) >= 0.9) {
     return false;
   }
-  if (isHighTextureTone(textureContrast, effectType, 0.1)) {
+  if (isHighTextureTone(textureContrast, 0.1)) {
     return true;
   }
   return luminance > 0.08 && luminance < 0.96;
@@ -667,15 +635,14 @@ function applyIconSolidBackgroundStyles(
   ink: ToneInk,
   color: RgbColor,
   overlayAlpha: number,
-  textureContrast: number,
-  effectType: string
+  textureContrast: number
 ): void {
   if (!element) {
     return;
   }
   const overlayCovered = isWallpaperOverlayCovered(overlayAlpha);
   element.setAttribute('data-wallpaper-overlay-cover', overlayCovered ? 'true' : 'false');
-  const enabled = shouldUseIconSolidBackground(luminance, overlayAlpha, textureContrast, effectType);
+  const enabled = shouldUseIconSolidBackground(luminance, overlayAlpha, textureContrast);
   element.setAttribute('data-wallpaper-icon-bg', enabled ? 'true' : 'false');
   if (!enabled) {
     element.style.removeProperty('--x-nt-wallpaper-icon-solid-bg');
@@ -763,21 +730,6 @@ function ensureTranslucentToneReadable(
   return best;
 }
 
-// Filters repaint the wallpaper, so their luminance stands in for the sampled color.
-function getAdaptiveToneBackground(
-  luminance: number,
-  color: Partial<RgbColor> | null | undefined,
-  effectType: string | null | undefined
-): RgbColor {
-  return effectType && effectType !== 'none'
-    ? {
-        red: clampNumber(luminance, 0, 1) * 255,
-        green: clampNumber(luminance, 0, 1) * 255,
-        blue: clampNumber(luminance, 0, 1) * 255
-      }
-    : getValidToneColor(color);
-}
-
 // The luminance thresholds pick an ink family with some hysteresis. On mid
 // tones the family they keep may be unable to reach the small-text floor even
 // fully opaque; then the other family is used when it reads better, and
@@ -785,10 +737,9 @@ function getAdaptiveToneBackground(
 function chooseReadableInk(
   ink: ToneInk,
   luminance: number,
-  color: Partial<RgbColor> | null | undefined,
-  effectType: string | null | undefined
+  color: Partial<RgbColor> | null | undefined
 ): ToneInk {
-  const background = getAdaptiveToneBackground(luminance, color, effectType);
+  const background = getValidToneColor(color);
   const own = getContrastRatio(ink === 'dark' ? TONE_DARK_TARGET : TONE_LIGHT_TARGET, background);
   if (own >= ADAPTIVE_INK_MIN_CONTRAST) {
     return ink;
@@ -801,10 +752,9 @@ function chooseReadableInk(
 function getAdaptiveInkTones(
   luminance: number,
   ink: string,
-  color: Partial<RgbColor> | null | undefined,
-  effectType: string | null | undefined
+  color: Partial<RgbColor> | null | undefined
 ) {
-  const background = getAdaptiveToneBackground(luminance, color, effectType);
+  const background = getValidToneColor(color);
   let inkTone: Tone;
   let mutedTone: Tone;
   let amount: number;
@@ -849,25 +799,22 @@ function applyAdaptiveToneStyles(
   color: RgbColor,
   overlayAlpha: number,
   overlayLuminance: number,
-  textureContrast: number,
-  effectType: string
+  textureContrast: number
 ): void {
   if (!element || !Number.isFinite(luminance)) {
     return;
   }
-  const protection = getToneProtection(luminance, textureContrast, effectType);
+  const protection = getToneProtection(luminance, textureContrast);
   const wordmarkInk = getWordmarkInkColor(
     color,
-    luminance,
     ink,
     overlayAlpha,
     overlayLuminance,
-    textureContrast,
-    effectType
+    textureContrast
   );
   setStyleProperty(element, '--x-nt-wallpaper-wordmark-ink', formatSolidRgb(wordmarkInk));
   applyWordmarkToneStyles(element, ink, protection, color);
-  const tones = getAdaptiveInkTones(luminance, ink, color, effectType);
+  const tones = getAdaptiveInkTones(luminance, ink, color);
   const amount = tones.amount;
   const hover = tones.hoverColor;
   setStyleProperty(element, '--x-nt-wallpaper-adaptive-ink', formatToneRgb(tones.ink));
@@ -893,8 +840,7 @@ function applySurfaceToneStyles(
   luminance: number,
   ink: ToneInk,
   color: RgbColor,
-  textureContrast: number,
-  effectType: string
+  textureContrast: number
 ): void {
   const sourceColor = getValidToneColor(color);
   const neutralColor = ink === 'dark'
@@ -906,7 +852,7 @@ function applySurfaceToneStyles(
     sourceColor,
     mixNumber(0.08, 0.18, hueStrength)
   );
-  const protection = getToneProtection(luminance, textureContrast, effectType);
+  const protection = getToneProtection(luminance, textureContrast);
   const mistAlpha = mixNumber(ink === 'dark' ? 64 : 62, 74, protection);
   // The clear surface is liquid glass: a light tint, raised only where texture threatens the ink.
   const clearAlpha = mixNumber(ink === 'dark' ? 16 : 22, 38, protection);
@@ -1004,7 +950,6 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
   const getWallpaperSample = config.getWallpaperSample || (() => null);
   const getOverlayAlphaAtViewportY = config.getOverlayAlphaAtViewportY || (() => 0);
   const getOverlayLuminance = config.getOverlayLuminance || (() => 1);
-  const getEffectLuminanceAtViewport = config.getEffectLuminanceAtViewport || (() => null);
   const onSamplerReady = config.onSamplerReady || (() => {});
   const getPreloadedImage = config.getPreloadedImage || (() => null);
 
@@ -1339,7 +1284,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
 
   // The mean color of the whole screen as shown; null for a see-through wallpaper, whose clear
   // parts show the page color itself.
-  function samplePageBaseColor(sourceSampler: AdaptiveToneSampler, overlayLuminance: number, effectType: string): RgbColor | null {
+  function samplePageBaseColor(sourceSampler: AdaptiveToneSampler, overlayLuminance: number): RgbColor | null {
     const viewport = getViewportSize();
     const metrics = getRenderedMetrics(sourceSampler);
     const total = { red: 0, green: 0, blue: 0 };
@@ -1351,14 +1296,8 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
         if (sourceColor.alpha < 1) {
           return null;
         }
-        const effectLuminance = effectType && effectType !== 'none'
-          ? getEffectLuminanceAtViewport(viewportX, viewportY, getColorLuminance(sourceColor))
-          : null;
-        const effectColor = typeof effectLuminance === 'number' && Number.isFinite(effectLuminance)
-          ? matchColorLuminance(sourceColor, effectLuminance)
-          : sourceColor;
         const overlayAlpha = clampNumber(getOverlayAlphaAtViewportY(viewportY), 0, 1);
-        const color = applyOverlayToColor(effectColor, overlayAlpha, overlayLuminance).color;
+        const color = applyOverlayToColor(sourceColor, overlayAlpha, overlayLuminance).color;
         total.red += color.red;
         total.green += color.green;
         total.blue += color.blue;
@@ -1372,10 +1311,10 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
     };
   }
 
-  function applyPageBaseColor(sourceSampler: AdaptiveToneSampler, overlayLuminance: number, effectType: string): void {
+  function applyPageBaseColor(sourceSampler: AdaptiveToneSampler, overlayLuminance: number): void {
     let color: RgbColor | null = null;
     try {
-      color = samplePageBaseColor(sourceSampler, overlayLuminance, effectType);
+      color = samplePageBaseColor(sourceSampler, overlayLuminance);
     } catch {
       color = null;
     }
@@ -1390,8 +1329,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
     sourceSampler: AdaptiveToneSampler | null,
     rect: SampleRect | null,
     target: AdaptiveToneTarget,
-    overlayLuminance: number,
-    effectType: string
+    overlayLuminance: number
   ): ToneSample | null {
     if (!sourceSampler || !sourceSampler.canvas || !sourceSampler.context || !rect) {
       return null;
@@ -1413,12 +1351,6 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
           const viewportY = rect.top + (rect.height * yRatio);
           const sourceColor = getSamplePixelAtViewport(sourceSampler, metrics, viewportX, viewportY);
           const sourceLuminance = getColorLuminance(sourceColor);
-          const effectLuminance = effectType && effectType !== 'none'
-            ? getEffectLuminanceAtViewport(viewportX, viewportY, sourceLuminance)
-            : null;
-          const resolvedLuminance = typeof effectLuminance === 'number' && Number.isFinite(effectLuminance)
-            ? effectLuminance
-            : sourceLuminance;
           const overlayAlpha = ignoresOverlay
             ? 0
             : clampNumber(getOverlayAlphaAtViewportY(viewportY), 0, 1);
@@ -1427,8 +1359,8 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
             : applyOverlayToColor(sourceColor, overlayAlpha, overlayLuminance);
           values.push({
             luminance: ignoresOverlay
-              ? resolvedLuminance
-              : applyOverlayToLuminance(resolvedLuminance, overlayAlpha, overlayLuminance),
+              ? sourceLuminance
+              : applyOverlayToLuminance(sourceLuminance, overlayAlpha, overlayLuminance),
             color: overlayColor.color,
             overlayAlpha: overlayColor.alpha
           });
@@ -1495,10 +1427,9 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
       return;
     }
     const viewport = getViewportSize();
-    const effectType = documentObj.body.getAttribute('data-wallpaper-effect') || '';
     const overlayLuminance = clampNumber(getOverlayLuminance(), 0, 1);
     const themeMode = getDocumentThemeMode();
-    applyPageBaseColor(sampler, overlayLuminance, effectType);
+    applyPageBaseColor(sampler, overlayLuminance);
     const glassSamples: Array<{ target: AdaptiveToneTarget & { element: HTMLElement }; sample: ToneSample }> = [];
     // Targets in one tone group read a single sample over all their elements and
     // keep one ink, so a caption never takes a different color from its heading.
@@ -1539,7 +1470,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
       const shared = target.toneGroup ? toneGroups.get(target.toneGroup) : null;
       const sample = shared
         ? shared.sample
-        : sampleToneForRect(sampler, getSampleRect(rect, target), target, overlayLuminance, effectType);
+        : sampleToneForRect(sampler, getSampleRect(rect, target), target, overlayLuminance);
       const sampled = sample && Number.isFinite(sample.luminance) ? sample : null;
       if (target.glass) {
         if (sampled) {
@@ -1567,7 +1498,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
               overlayLuminance,
               chooseInk(luminance, currentInk)
             )
-          : chooseReadableInk(chooseInk(luminance, currentInk), luminance, sampled.color, effectType);
+          : chooseReadableInk(chooseInk(luminance, currentInk), luminance, sampled.color);
       // An ink the user fixed (the clock's) is its own; the rest of its group keeps the sampled one.
       const nextInk = target.ink || sampledInk;
       if (target.toneGroup && !shared) {
@@ -1584,8 +1515,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
         sampled.color,
         sampled.overlayAlpha,
         overlayLuminance,
-        sampled.textureContrast,
-        effectType
+        sampled.textureContrast
       );
       if (target.surface === 'topbar') {
         applySurfaceToneStyles(
@@ -1593,8 +1523,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
           luminance,
           nextInk,
           sampled.color,
-          sampled.textureContrast,
-          effectType
+          sampled.textureContrast
         );
       }
       if (target.iconButton) {
@@ -1604,8 +1533,7 @@ function createWallpaperAdaptiveTone<W>(options?: WallpaperAdaptiveToneOptions<W
           nextInk,
           sampled.color,
           sampled.overlayAlpha,
-          sampled.textureContrast,
-          effectType
+          sampled.textureContrast
         );
       } else {
         target.element.removeAttribute('data-wallpaper-icon-bg');

@@ -31,8 +31,8 @@ describe('adaptive ink contrast', () => {
       getContrastRatio({ red: 15, green: 23, blue: 42 }, background)
     );
     INKS.forEach((startInk) => {
-      const ink = chooseReadableInk(startInk, luminance, background, 'none');
-      const tones = getAdaptiveInkTones(luminance, ink, background, 'none');
+      const ink = chooseReadableInk(startInk, luminance, background);
+      const tones = getAdaptiveInkTones(luminance, ink, background);
       expect(getTranslucentToneContrast(tones.ink, background)).toBeGreaterThanOrEqual(Math.min(4.5, bestPossible) - 0.05);
       expect(getTranslucentToneContrast(tones.muted, background)).toBeGreaterThanOrEqual(3 - 0.05);
     });
@@ -42,26 +42,26 @@ describe('adaptive ink contrast', () => {
   it('turns the whole family dark where light ink cannot reach the floor, and never mixes families', () => {
     const background = gray(150);
     const luminance = sampledLuminance(background);
-    expect(chooseReadableInk('light', luminance, background, 'none')).toBe('dark');
-    expect(getTranslucentToneContrast(getAdaptiveInkTones(luminance, 'dark', background, 'none').ink, background))
+    expect(chooseReadableInk('light', luminance, background)).toBe('dark');
+    expect(getTranslucentToneContrast(getAdaptiveInkTones(luminance, 'dark', background).ink, background))
       .toBeGreaterThanOrEqual(4.45);
-    expect(getAdaptiveInkTones(luminance, 'light', background, 'none').ink.color.red).toBeGreaterThan(200);
+    expect(getAdaptiveInkTones(luminance, 'light', background).ink.color.red).toBeGreaterThan(200);
   });
 
   it('keeps a family that already reads on a clearly light or dark wallpaper', () => {
-    expect(chooseReadableInk('light', sampledLuminance(gray(30)), gray(30), 'none')).toBe('light');
-    expect(chooseReadableInk('dark', sampledLuminance(gray(230)), gray(230), 'none')).toBe('dark');
+    expect(chooseReadableInk('light', sampledLuminance(gray(30)), gray(30))).toBe('light');
+    expect(chooseReadableInk('dark', sampledLuminance(gray(230)), gray(230))).toBe('dark');
   });
 
   it('keeps tones that already read translucent', () => {
     const dark = gray(20);
-    const onDark = getAdaptiveInkTones(sampledLuminance(dark), 'light', dark, 'none');
+    const onDark = getAdaptiveInkTones(sampledLuminance(dark), 'light', dark);
     expect(onDark.ink.alpha).toBeLessThan(1);
     expect(onDark.muted.alpha).toBeLessThan(1);
     expect(getTranslucentToneContrast(onDark.ink, dark)).toBeGreaterThanOrEqual(4.5);
 
     const bright = gray(240);
-    const onBright = getAdaptiveInkTones(sampledLuminance(bright), 'dark', bright, 'none');
+    const onBright = getAdaptiveInkTones(sampledLuminance(bright), 'dark', bright);
     expect(onBright.ink.alpha).toBeLessThan(1);
     expect(getTranslucentToneContrast(onBright.ink, bright)).toBeGreaterThanOrEqual(4.5);
   });
@@ -71,20 +71,13 @@ describe('adaptive ink contrast', () => {
     expect(getTranslucentToneContrast({ color: gray(20), alpha: 0.5 }, background))
       .toBeLessThan(getTranslucentToneContrast({ color: gray(20), alpha: 1 }, background));
   });
-
-  it('reads a filtered wallpaper by its luminance, not the sampled hue', () => {
-    const saturated = { red: 220, green: 40, blue: 40 };
-    const ink = chooseReadableInk('dark', 0.5, saturated, 'dither');
-    const tones = getAdaptiveInkTones(0.5, ink, saturated, 'dither');
-    expect(getTranslucentToneContrast(tones.ink, gray(Math.round(0.5 * 255)))).toBeGreaterThanOrEqual(4.45);
-  });
 });
 
 // The wordmark and clock ink keeps the wallpaper's hue at a decisive
 // lightness: never the washed grey that sat right at a 3.25:1 floor.
 describe('the wordmark ink', () => {
-  const wordmarkInk = (color: RgbColor, ink: ToneInk, effectType = 'none', textureContrast = 0.05) =>
-    getWordmarkInkColor(color, sampledLuminance(color), ink, 0, 0, textureContrast, effectType);
+  const wordmarkInk = (color: RgbColor, ink: ToneInk, textureContrast = 0.05) =>
+    getWordmarkInkColor(color, ink, 0, 0, textureContrast);
   const paleSky = { red: 200, green: 214, blue: 228 };
 
   it('clears 5.5:1 in dark ink and keeps the wallpaper\'s hue', () => {
@@ -104,7 +97,7 @@ describe('the wordmark ink', () => {
 
   it('raises the dark floor over a busy texture', () => {
     const busy = { red: 210, green: 214, blue: 220 };
-    expect(getContrastRatio(wordmarkInk(busy, 'dark', 'dither'), gray(Math.round(sampledLuminance(busy) * 255))))
+    expect(getContrastRatio(wordmarkInk(busy, 'dark', 0.2), gray(Math.round(sampledLuminance(busy) * 255))))
       .toBeGreaterThanOrEqual(7);
   });
 
@@ -114,6 +107,6 @@ describe('the wordmark ink', () => {
   });
 
   it('keeps the plain off-wallpaper color on a fully covered wallpaper', () => {
-    expect({ ...getWordmarkInkColor(paleSky, 0.8, 'dark', 1, 0.9, 0, 'none') }).toEqual({ red: 242, green: 242, blue: 242 });
+    expect({ ...getWordmarkInkColor(paleSky, 'dark', 1, 0.9, 0) }).toEqual({ red: 242, green: 242, blue: 242 });
   });
 });

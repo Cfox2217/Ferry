@@ -1,5 +1,5 @@
 // The appearance panel's model, state and actions types, and the ids and
-// refs its tabs, selects and effect sliders are found by.
+// refs its tabs and selects are found by.
 import type {
   ToggleState,
   TooltipActions,
@@ -21,24 +21,6 @@ export type ThemeScope = 'global' | 'home';
 export type TopContentMode = 'brand' | 'time' | 'off';
 // The theme a liquid glass tint slider sets.
 export type LiquidGlassTintTheme = 'light' | 'dark';
-export type EffectSliderKey =
-  | 'strength'
-  | 'size'
-  | 'spacing'
-  | 'texture'
-  | 'crtBloom'
-  | 'crtRgbOffset'
-  | 'crtCurvature';
-
-export const EFFECT_SLIDER_KEYS: EffectSliderKey[] = [
-  'strength',
-  'size',
-  'spacing',
-  'texture',
-  'crtBloom',
-  'crtRgbOffset',
-  'crtCurvature'
-];
 
 type WallpaperItem = {
   id: string;
@@ -108,15 +90,12 @@ export interface WallpaperPanelActions extends TooltipActions {
   resetShortcutGap(): void;
   resetShortcutSize(): void;
   resetTimeFontSize(): void;
-  selectEffect(type: string): void;
-  selectInkTone(tone: string): void;
   selectSourceTab(tab: WallpaperSourceTab): void;
   selectThemeMode(mode: string): void;
   selectThemeScope(scope: ThemeScope): void;
   selectTopContent(mode: TopContentMode): void;
   selectWallpaper(id: string): void;
   selectWallpaperMode(mode: WallpaperMode): void;
-  setEffectParameter(key: EffectSliderKey, value: number, change: SliderChange): void;
   setInputAutoFocus(enabled: boolean): void;
   setGlassAdaptive(enabled: boolean): void;
   setLiquidGlassTint(theme: LiquidGlassTintTheme, value: number, change: SliderChange): void;
@@ -204,12 +183,6 @@ export interface WallpaperPanelState {
   wallpaper: {
     activeTab: WallpaperSourceTab;
     builtIn: { label: string; tiles: TileState[] };
-    effect: {
-      inkTone: { label: string; tabs: SegmentState; visible: boolean };
-      label: string;
-      select: { ariaLabel: string; options: SelectMenuOption[]; value: string };
-      sliders: Record<EffectSliderKey, SliderState & { visible: boolean }>;
-    };
     enabled: boolean;
     local: {
       deleteLabel: string;
@@ -234,7 +207,6 @@ export const SOURCE_TAB_REFS: Record<WallpaperSourceTab, string> = {
 export const sourceTabId = (tab: string) => `_x_extension_newtab_wallpaper_tab_${tab}_2026_unique_`;
 export const sourcePanelId = (tab: string) => `_x_extension_newtab_wallpaper_panel_${tab}_2026_unique_`;
 
-export const EFFECT_SELECT_ID = 'x-nt-wallpaper-effect';
 export const BOOKMARK_VIEW_MODE_SELECT_ID = 'x-nt-bookmark-view-mode';
 export const BOOKMARK_TOPBAR_SURFACE_SELECT_ID = 'x-nt-bookmark-topbar-surface';
 export const GLASS_STYLE_SELECT_ID = 'x-nt-glass-style';
@@ -242,22 +214,11 @@ export const TIME_FONT_SELECT_ID = 'x-nt-time-font';
 export const SELECT_HOST_REFS: Record<string, string> = {
   [GLASS_STYLE_SELECT_ID]: 'glassStyleSelectHost',
   [TIME_FONT_SELECT_ID]: 'timeFontSelectHost',
-  [EFFECT_SELECT_ID]: 'effectSelectHost',
   [BOOKMARK_VIEW_MODE_SELECT_ID]: 'bookmarkViewModeSelectHost',
   [BOOKMARK_TOPBAR_SURFACE_SELECT_ID]: 'bookmarkTopbarSurfaceSelectHost'
 };
 export const SELECT_IDS = Object.keys(SELECT_HOST_REFS);
 
-
-export const EFFECT_SLIDER_REFS: Record<EffectSliderKey, string> = {
-  strength: 'effectStrength',
-  size: 'effectSize',
-  spacing: 'effectSpacing',
-  texture: 'effectTexture',
-  crtBloom: 'effectCrtBloom',
-  crtRgbOffset: 'effectCrtRgbOffset',
-  crtCurvature: 'effectCrtCurvature'
-};
 
 export function controlVisibility(visible: boolean) {
   return {

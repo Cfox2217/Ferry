@@ -222,10 +222,8 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().moreSettingsLink.querySelector('.ri-external-link-line')).not.toBeNull();
     expect(refs().builtInTab.textContent).toBe('Built-in');
     expect(refs().localTab.textContent).toBe('Local');
-    expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
-      .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
-    expect(sliderRows).toHaveLength(17);
+    expect(sliderRows).toHaveLength(10);
     sliderRows.forEach((row) => {
       const slider = queryHtmlTag(row, 'input[type="range"]', 'input');
       const valueInput = queryHtmlTag(row, 'input[type="number"]', 'input');
@@ -234,7 +232,7 @@ describe('New Tab React wallpaper view', () => {
       expect(valueInput?.max).toBe(slider?.max);
       expect(valueInput?.classList.contains('_x_extension_range_slider_value_input_2026_unique_')).toBe(true);
     });
-    [refs().effectInkToneOptions, refs().topContentTabs, refs().modeTabs, refs().tabs].forEach((group) => {
+    [refs().topContentTabs, refs().modeTabs, refs().tabs].forEach((group) => {
       expect(group.classList.contains('x-nt-segmented-tabs')).toBe(true);
       expect(group.querySelector('.x-nt-segmented-tabs-indicator')).not.toBeNull();
     });
@@ -264,13 +262,6 @@ describe('New Tab React wallpaper view', () => {
       draft.search.seconds = { ...draft.search.seconds, visible: true, toggle: { checked: true, label: 'Show seconds' } };
       draft.search.twelveHour = { ...draft.search.twelveHour, visible: true, toggle: { checked: false, label: '12-hour clock' } };
       draft.wallpaper.overlay = { ...draft.wallpaper.overlay, value: 72 };
-      draft.wallpaper.effect.sliders.spacing = {
-        ...draft.wallpaper.effect.sliders.spacing,
-        suffix: '%',
-        value: 40,
-        valueText: '40%',
-        visible: true
-      };
       draft.wallpaper.builtIn.tiles = draft.wallpaper.builtIn.tiles.map((tile) => ({
         ...tile,
         selected: tile.id === 'field'
@@ -299,10 +290,6 @@ describe('New Tab React wallpaper view', () => {
     expect(next.actions.setTime12Hour).toHaveBeenCalledWith(true);
     expect((expectTag(refs().overlaySlider, 'input')).value).toBe('72');
     expect((expectTag(refs().overlaySliderValueInput, 'input')).value).toBe('72');
-    expect(refs().effectSpacingControl.dataset.visible).toBe('true');
-    expect(refs().effectSpacingSlider.getAttribute('aria-valuetext')).toBe('40%');
-    expect(refs().effectSpacingSlider.closest('.x-nt-range-slider-row')?.getAttribute('data-value-suffix')).toBe('%');
-    expect(refs().effectSizeSlider.parentElement?.dataset.disabled).toBe('true');
     const selectedTiles = Array.from(
       getElements(refs().builtInGrid, '.x-nt-wallpaper-tile'),
       (tile) => [tile.dataset.wallpaperId, tile.dataset.selected, tile.getAttribute('aria-pressed')]
@@ -340,8 +327,6 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.selectThemeScope).toHaveBeenCalledWith('home');
     act(() => getElement(refs().appearanceOptions, '[data-theme-mode="dark"]').click());
     expect(actions.selectThemeMode).toHaveBeenCalledWith('dark');
-    act(() => getElement(refs().effectInkToneOptions, '[data-wallpaper-effect-ink-tone="light"]').click());
-    expect(actions.selectInkTone).toHaveBeenCalledWith('light');
     act(() => refs().topContentTimeTab.click());
     expect(actions.selectTopContent).toHaveBeenCalledWith('time');
     act(() => (expectTag(refs().inputAutoFocusToggle, 'input')).click());
@@ -367,24 +352,6 @@ describe('New Tab React wallpaper view', () => {
     act(() => refs().uploadTile.click());
     expect(actions.showLocalWallpaperLimit).toHaveBeenCalled();
     expect(pick).not.toHaveBeenCalled();
-  });
-
-  it('selects the filter from the state and reports a new one', () => {
-    const { actions, state } = createState((draft) => {
-      draft.wallpaper.effect.select = {
-        ariaLabel: 'Wallpaper filter',
-        options: [{ value: 'none', label: 'Off' }, { value: 'grain', label: 'Grain' }],
-        value: 'none'
-      };
-    });
-    mount(state);
-    const host = refs().effectSelectHost;
-    expect(host.querySelector('select')?.value).toBe('none');
-    expect(host.querySelector('._x_extension_select_label_2024_unique_')?.textContent).toBe('Off');
-    const grainOption = queryHtmlElement(document, '[data-react-select-owner="x-nt-wallpaper-effect"] [data-value="grain"]');
-    expect(required(controller, 'controller').containsSelectMenuTarget(grainOption)).toBe(true);
-    act(() => grainOption?.click());
-    expect(actions.selectEffect).toHaveBeenCalledWith('grain');
   });
 
   it('moves between source tabs with the arrow keys as one tab stop', () => {
@@ -693,24 +660,18 @@ describe('New Tab React wallpaper view', () => {
   });
 
   it('closes an open select menu on request', () => {
-    const { state } = createState((draft) => {
-      draft.wallpaper.effect.select = {
-        ariaLabel: 'Wallpaper filter',
-        options: [{ value: 'none', label: 'Off' }, { value: 'grain', label: 'Grain' }],
-        value: 'none'
-      };
-    });
+    const { state } = createState();
     mount(state);
     expect(required(controller, 'controller').closeOpenSelect()).toBe(false);
-    act(() => getTag(refs().effectSelectHost, 'button', 'button').click());
-    expect(refs().effectSelectHost.dataset.open).toBe('true');
+    act(() => getTag(refs().glassStyleSelectHost, 'button', 'button').click());
+    expect(refs().glassStyleSelectHost.dataset.open).toBe('true');
     let closed = false;
     act(() => {
       closed = required(controller, 'controller').closeOpenSelect({ restoreFocus: true });
     });
     expect(closed).toBe(true);
-    expect(refs().effectSelectHost.dataset.open).toBe('false');
-    expect(document.activeElement).toBe(refs().effectSelectHost.querySelector('button'));
+    expect(refs().glassStyleSelectHost.dataset.open).toBe('false');
+    expect(document.activeElement).toBe(refs().glassStyleSelectHost.querySelector('button'));
   });
 
   it('preserves zero as an explicit shortcut spacing value', () => {

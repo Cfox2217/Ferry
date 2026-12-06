@@ -1,5 +1,5 @@
 // The appearance panel's view model: the panel header, the theme, search
-// and shortcut sections, the wallpaper sources' tiles and effects, and
+// and shortcut sections, the wallpaper sources' tiles and the overlay, and
 // drawing the model into the React view.
 import type * as LumnoExtensionRoutes from '../../../domain/extension-routes';
 import type { FormatMessage, Translate } from '../../newtab-types';
@@ -12,12 +12,10 @@ import type {
   WallpaperPanelState,
   WallpaperSourceTab
 } from '../../react/wallpaper-panel/panel-model';
-import type { SegmentOption, SliderChange, SliderState, ToggleState } from '../../react/wallpaper-panel/panel-primitives';
+import type { SegmentOption, SliderChange, ToggleState } from '../../react/wallpaper-panel/panel-primitives';
 import type { PanelSettings, SliderConfig } from './panel-settings';
-import type { WallpaperEffectPrefsRuntime } from './wallpaper-effect-prefs';
 import { normalizeWallpaperOverlayOpacity, snapWallpaperOverlaySliderValue } from './wallpaper-overlay';
 import type { WallpaperOverlay } from './wallpaper-overlay';
-import { clampNumber } from '../wallpaper-effect-pixels';
 import type { WallpaperSources } from './wallpaper-sources';
 import type { WallpaperStorage } from './wallpaper-storage';
 import type {
@@ -28,7 +26,7 @@ import type { SettingsStore } from '../../../platform/settings-store';
 import type { SettingPreview } from '../../setting-preview';
 import { NEWTAB_TOP_CONTENT_SETTINGS, newtabTime12Hour, newtabTimeFont, newtabTimeFontSize, newtabTimeSecondsVisible, newtabTopContentMode } from '../../../domain/settings/newtab-time';
 import * as SETTINGS from '../../../domain/settings';
-import { BLOCK_PARAMETER_MAX, NEWTAB_WALLPAPER_EFFECT_INK_TONES, NEWTAB_WALLPAPER_EFFECT_TYPES, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_OPTIONS } from '../wallpaper-options';
+import { NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_OPTIONS } from '../wallpaper-options';
 import type { WallpaperPanelUi } from './panel-ui';
 import type { WallpaperLibrary } from './wallpaper-library';
 import type { WallpaperChoice } from './wallpaper-choice';
@@ -41,9 +39,6 @@ import { getAppearanceModeLabels } from './appearance-labels';
 import { NEWTAB_SHORTCUT_GRID_SETTINGS } from '../../../domain/settings/newtab-shortcuts';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth } from '../../../domain/settings/newtab-page';
 
-// The CRT settings stored as physical values and shown as percentages.
-type CrtParameterKey = 'crtStrength' | 'crtBloom' | 'crtRgbOffset' | 'crtCurvature';
-
 interface PanelStateDeps extends
   Pick<PanelSettings,
     'getSearchWidthSnapPoints' | 'getSearchWidthPercent' | 'getShortcutColumnsTickValues' |
@@ -54,10 +49,6 @@ interface PanelStateDeps extends
   Pick<WallpaperSources,
     'getWallpaperThumbnailUrl' | 'getWallpaperDisplayName' | 'normalizeWallpaperMode' |
     'getWallpaperLocalPath'>,
-  Pick<WallpaperEffectPrefsRuntime,
-    'getWallpaperEffectPrefsForEditMode' | 'getWallpaperEffectControlVisibility' | 'getWallpaperEffectLabel' |
-    'getWallpaperEffectInkToneForUi' | 'getWallpaperEffectInkToneLabel' | 'getWallpaperEffectStrengthLabel' |
-    'getWallpaperEffectSizeLabel' | 'getWallpaperEffectSpacingLabel' | 'getWallpaperEffectTextureLabel'>,
   Pick<WallpaperStorage,
     'hasAnyWallpaperEnabled' | 'getWallpaperSelectionIdForUi' | 'getWallpaperModeLabel'> {
   t: Translate;
@@ -82,7 +73,6 @@ interface PanelStateDeps extends
   getShortcutColumns(): unknown;
   getGlassStyle(): string;
   getGlassAdaptive(): unknown;
-  getCrtParameterPercent(key: CrtParameterKey, value: unknown): number;
   // Runs a change to the open panel while animating its height.
   animateWallpaperPanelResize(mutate: () => void): void;
   document: Document;
@@ -94,7 +84,6 @@ interface PanelStateDeps extends
   choice: WallpaperChoice;
   overlay: Pick<WallpaperOverlay, 'store' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
-  effectPrefsStore: WallpaperEffectPrefsRuntime['store'];
 }
 
 const WALLPAPER_APPEARANCE_MODES: readonly AppearanceMode[] = ['system', 'light', 'dark'];
@@ -102,7 +91,6 @@ const THEME_SCOPES: readonly ThemeScope[] = ['global', 'home'];
 
 function createPanelState(deps: PanelStateDeps) {
   const {
-    effectPrefsStore,
     panelView,
     overlay,
     choice,
@@ -145,16 +133,6 @@ function createPanelState(deps: PanelStateDeps) {
     getShortcutLayoutDefault,
     getWallpaperThumbnailUrl,
     getWallpaperDisplayName,
-    getWallpaperEffectPrefsForEditMode,
-    getWallpaperEffectControlVisibility,
-    getCrtParameterPercent,
-    getWallpaperEffectLabel,
-    getWallpaperEffectInkToneForUi,
-    getWallpaperEffectInkToneLabel,
-    getWallpaperEffectStrengthLabel,
-    getWallpaperEffectSizeLabel,
-    getWallpaperEffectSpacingLabel,
-    getWallpaperEffectTextureLabel,
     hasAnyWallpaperEnabled,
     getWallpaperSelectionIdForUi,
     normalizeWallpaperMode,
@@ -446,106 +424,6 @@ function createPanelState(deps: PanelStateDeps) {
     };
   }
 
-  function buildWallpaperEffectSliderState(
-    labelInfo: { labelKey: string; fallback: string },
-    value: unknown,
-    visible: boolean,
-    max: number,
-    percent: boolean
-  ): SliderState & { visible: boolean } {
-    const number = Number(value);
-    const normalizedValue = Number.isFinite(number) ? number : 0;
-    return {
-      label: t(labelInfo.labelKey, labelInfo.fallback),
-      value: normalizedValue,
-      min: 0,
-      max,
-      visible,
-      disabled: !visible,
-      suffix: percent ? '%' : '',
-      valueText: percent ? `${normalizedValue}%` : String(normalizedValue)
-    };
-  }
-
-  function buildWallpaperEffectState(): WallpaperPanelState['wallpaper']['effect'] {
-    const prefs = getWallpaperEffectPrefsForEditMode();
-    const visibility = getWallpaperEffectControlVisibility(prefs);
-    const title = t('newtab_wallpaper_effect_title', 'Wallpaper filter');
-    const inkTitle = t('newtab_wallpaper_effect_ink_title', 'Sample tones');
-    const blockMax = prefs.type === 'blocks' ? BLOCK_PARAMETER_MAX : 100;
-    const crtSlider = (key: 'crtBloom' | 'crtRgbOffset' | 'crtCurvature', labelKey: string, fallback: string) => buildWallpaperEffectSliderState(
-      { labelKey, fallback },
-      getCrtParameterPercent(key, prefs[key]),
-      visibility[key],
-      100,
-      true
-    );
-    return {
-      label: title,
-      select: {
-        ariaLabel: title,
-        value: prefs.type,
-        options: NEWTAB_WALLPAPER_EFFECT_TYPES.map((item) => ({
-          value: item.type,
-          label: getWallpaperEffectLabel(item.type)
-        }))
-      },
-      inkTone: {
-        visible: visibility.inkTone,
-        label: inkTitle,
-        tabs: {
-          active: getWallpaperEffectInkToneForUi(prefs),
-          label: inkTitle,
-          options: NEWTAB_WALLPAPER_EFFECT_INK_TONES.map((item) => {
-            const label = getWallpaperEffectInkToneLabel(item.tone);
-            return {
-              value: item.tone,
-              label,
-              ariaLabel: formatMessage(
-                'newtab_wallpaper_effect_ink_select_label',
-                'Sample {tone} for dots or characters',
-                { tone: label }
-              )
-            };
-          })
-        }
-      },
-      sliders: {
-        strength: buildWallpaperEffectSliderState(
-          getWallpaperEffectStrengthLabel(prefs),
-          prefs.type === 'crt' ? getCrtParameterPercent('crtStrength', prefs.crtStrength) : prefs.strength,
-          visibility.strength,
-          100,
-          prefs.type === 'crt'
-        ),
-        size: buildWallpaperEffectSliderState(
-          getWallpaperEffectSizeLabel(prefs),
-          prefs.type === 'blocks' ? prefs.blockSize : prefs.size,
-          visibility.size,
-          blockMax,
-          false
-        ),
-        spacing: buildWallpaperEffectSliderState(
-          getWallpaperEffectSpacingLabel(prefs),
-          Math.round(clampNumber(prefs.spacing, 0, prefs.type === 'blocks' ? 5 : 100)),
-          visibility.spacing,
-          blockMax,
-          true
-        ),
-        texture: buildWallpaperEffectSliderState(
-          getWallpaperEffectTextureLabel(),
-          prefs.texture,
-          visibility.texture,
-          100,
-          false
-        ),
-        crtBloom: crtSlider('crtBloom', 'newtab_wallpaper_effect_crt_bloom', 'Bloom'),
-        crtRgbOffset: crtSlider('crtRgbOffset', 'newtab_wallpaper_effect_crt_rgb_offset', 'RGB offset'),
-        crtCurvature: crtSlider('crtCurvature', 'newtab_wallpaper_effect_crt_curvature', 'Screen curvature')
-      }
-    };
-  }
-
   function buildWallpaperSectionState(): WallpaperPanelState['wallpaper'] {
     const enabled = hasAnyWallpaperEnabled();
     const selectedId = getWallpaperSelectionIdForUi();
@@ -608,8 +486,7 @@ function createPanelState(deps: PanelStateDeps) {
         value: overlay.getOpacityForCurrentMode(),
         min: 0,
         max: 100
-      },
-      effect: buildWallpaperEffectState()
+      }
     };
   }
 
@@ -768,7 +645,7 @@ function createPanelState(deps: PanelStateDeps) {
     const layoutChanged = Boolean(previous) && layoutKey !== drawnLayoutKey;
     drawnState = state;
     drawnLayoutKey = layoutKey;
-    // Rows that show or hide (mode, effect controls) animate their own height
+    // Rows that show or hide (the mode row) animate their own height
     // through .x-nt-panel-collapsible.
     const apply = () => stateStore.setState({ state });
     if (layoutChanged) {
@@ -782,7 +659,7 @@ function createPanelState(deps: PanelStateDeps) {
     return panelView.controller ? panelView.controller.getRefs() : {};
   }
 
-  // Overlay and filter sliders snap to their marks while dragged.
+  // The overlay slider snaps to its marks while dragged.
   function getWallpaperStyleSliderValue(
     value: unknown,
     fallbackValue: unknown,
@@ -814,7 +691,6 @@ function createPanelState(deps: PanelStateDeps) {
   library.store.subscribe(() => renderWallpaperPanelState());
   choice.store.subscribe(() => renderWallpaperPanelState());
   overlay.store.subscribe(() => renderWallpaperPanelState());
-  effectPrefsStore.subscribe(() => renderWallpaperPanelState());
   // The settings the panel shows, whoever changed them, and the sliders' previews.
   settings.subscribe(
     [
@@ -847,4 +723,4 @@ function createPanelState(deps: PanelStateDeps) {
 type PanelState = ReturnType<typeof createPanelState>;
 
 export { createPanelState };
-export type { CrtParameterKey, PanelState, PanelStateDeps };
+export type { PanelState, PanelStateDeps };

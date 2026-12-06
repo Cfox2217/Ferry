@@ -34,17 +34,11 @@ describe('the New Tab head', () => {
     expect(precedes(preload, expectElement(page.querySelector('link[rel="stylesheet"]'), 'the first stylesheet'))).toBe(true);
   });
 
-  it('starts the wallpaper effect before the New Tab content boots', () => {
-    const effectPreload = expectElement(page.querySelector('script[src="../../build/wallpaper-effect-preload.js"]'), 'the effect preload');
-    const root = expectElement(page.getElementById('_x_extension_newtab_root_2024_unique_'), 'the New Tab root');
-    expect(precedes(effectPreload, root)).toBe(true);
-  });
-
   it('paints the cached wallpaper from its preload', async () => {
     vi.stubGlobal('chrome', createBrowserFake());
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
     localStorage.setItem('_x_extension_newtab_wallpaper_preload_2026_unique_', JSON.stringify({
-      version: 4,
+      version: 5,
       mode: 'light',
       themeMode: 'light',
       overlayStops: { light: { top: 0, mid: 0, bottom: 0 }, dark: { top: 0, mid: 0, bottom: 0 } },

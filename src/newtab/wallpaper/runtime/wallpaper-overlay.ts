@@ -6,9 +6,17 @@ import { newtabWallpaperOverlay } from '../../../domain/settings/newtab-wallpape
 import type { SettingsStore } from '../../../platform/settings-store';
 import { createStore } from '../../../shared/state/store';
 import type { Store } from '../../../shared/state/store';
-import { clampNumber } from '../wallpaper-effect-pixels';
 import { NEWTAB_WALLPAPER_OVERLAY_DEFAULTS, NEWTAB_WALLPAPER_OVERLAY_STOPS } from '../wallpaper-options';
 import { createDebouncedSaver } from './debounced-saver';
+
+// A number inside [min, max]; anything else becomes min.
+function clampNumber(value: unknown, min: number, max: number): number {
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    return min;
+  }
+  return Math.min(max, Math.max(min, number));
+}
 
 // The saved overlay: a slider value (0-100) per mode.
 interface WallpaperOverlayPrefs {
@@ -174,6 +182,7 @@ class WallpaperOverlay {
 
 export {
   WallpaperOverlay,
+  clampNumber,
   getWallpaperOverlayStopPercent,
   normalizeWallpaperOverlayOpacity,
   snapWallpaperOverlaySliderValue

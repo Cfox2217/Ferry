@@ -122,7 +122,6 @@ describe('the wallpaper tone sampler', () => {
       getWallpaperImageUrl: (wallpaper) => wallpaper.url,
       getOverlayAlphaAtViewportY: () => page.overlayAlpha,
       getOverlayLuminance: () => page.overlayLuminance,
-      getEffectLuminanceAtViewport: () => null,
       onSamplerReady: (sampler) => readySamplers.push(sampler)
     });
     // Shows a wallpaper of one pixel color and lets its sample apply.
@@ -237,22 +236,6 @@ describe('the wallpaper tone sampler', () => {
     page.overlayLuminance = 0;
     await show('bright-wallpaper-under-transparent-topbar', { red: 255, green: 255, blue: 255 });
     expect(ink(target)).toBe('dark');
-  });
-
-  it('backs light wordmark ink on a textured mid tone with a deep shadow and the full halo', async () => {
-    const { page, show, target } = setup();
-    page.preferOverlayPolarity = false;
-    document.body.setAttribute('data-theme', 'light');
-    document.body.setAttribute('data-wallpaper-effect', 'dither');
-    await show('mid-tone-textured-wallpaper', { red: 120, green: 120, blue: 120 });
-    expect(ink(target)).toBe('light');
-    expect(Math.min(...rgbChannels(prop(target, '--x-nt-wallpaper-wordmark-ink')))).toBeGreaterThan(200);
-    const shadow = prop(target, '--x-nt-wallpaper-wordmark-shadow');
-    expect(Math.max(...rgbChannels(shadow))).toBeLessThan(40);
-    expect(shadow).toMatch(/ \/ 30%\)$/);
-    expect(prop(target, '--x-nt-wallpaper-wordmark-halo')).toMatch(/ \/ 20%\)$/);
-    // Light ink at the threshold does not get the weakest shadow.
-    expect(prop(target, '--x-nt-wallpaper-adaptive-shadow')).toBe('rgb(15 23 42 / 42%)');
   });
 
   it('gives dark wordmark ink on a calm bright wallpaper only a faint halo and no offset shadow', async () => {

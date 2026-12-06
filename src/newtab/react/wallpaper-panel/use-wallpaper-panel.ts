@@ -47,7 +47,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
 
   const sliderBubble: SliderBubble = bubble;
   const local = wallpaper.local;
-  const effect = wallpaper.effect;
   const sourceTabPanel = (tab: WallpaperSourceTab) => ({
     'aria-hidden': wallpaper.activeTab === tab ? 'false' as const : 'true' as const,
     'aria-labelledby': sourceTabId(tab),
@@ -101,7 +100,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
     wallpaperOpen,
     sliderBubble,
     local,
-    effect,
     sourceTabPanel,
     openFilePicker,
     showUploadTooltip

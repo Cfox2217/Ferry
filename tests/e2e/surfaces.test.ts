@@ -64,8 +64,7 @@ const WALK_APPEARANCE_PANEL = `(async () => {
   for (const [selector, limit] of [
     ['[data-wallpaper-tab]', 8],
     ['[data-wallpaper-mode]', 3],
-    ['[data-wallpaper-id]', 2],
-    ['[data-wallpaper-effect-ink-tone]', 2]
+    ['[data-wallpaper-id]', 2]
   ]) {
     for (const element of Array.from(document.querySelectorAll(selector)).slice(0, limit)) {
       element.click();

@@ -4,7 +4,7 @@
 // registry (src/platform/content-registry.ts) and the worker's lazy module
 // registry (src/platform/worker-lazy.ts, untyped here: its scripts publish
 // unchecked values the worker narrows).
-import type { WallpaperEffectPreloadRuntime, WallpaperPreloadState } from '../newtab/wallpaper/wallpaper-preload-types';
+import type { WallpaperPreloadState } from '../newtab/wallpaper/wallpaper-preload-types';
 import type { HeldViewTransition } from '../newtab/focus-resume';
 import type { StorageReadPrefetch } from '../platform/settings-storage';
 
@@ -32,9 +32,8 @@ declare global {
     // src/newtab/newtab-storage-prefetch.ts before the page's scripts load.
     localePrefetch?: { locale: string; messages: Promise<unknown> };
     // Set by src/newtab/wallpaper/wallpaper-preload.ts when it painted a
-    // wallpaper, and by wallpaper-effect-preload.ts when it started the effect.
+    // wallpaper.
     wallpaperPreload?: WallpaperPreloadState;
-    wallpaperEffectPreload?: WallpaperEffectPreloadRuntime;
     // Storage reads a preload started, by the storage area they read
     // (src/platform/settings-storage.ts).
     storageReadPrefetches?: WeakMap<object, StorageReadPrefetch>;

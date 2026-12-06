@@ -131,6 +131,7 @@ describe('settings registry', () => {
       '_x_extension_newtab_time_font_weight_2026_unique_',
       '_x_extension_newtab_time_ink_2026_unique_',
       '_x_extension_newtab_time_opacity_2026_unique_',
+      '_x_extension_newtab_wallpaper_effect_2026_unique_',
       '_x_extension_newtab_width_mode_2026_unique_',
       '_x_extension_newtab_zen_mode_2026_unique_',
       '_x_extension_number_shortcut_instant_enabled_2026_unique_',

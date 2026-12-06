@@ -1,11 +1,11 @@
 'use strict';
 
 // Writes each built-in wallpaper's small copy (<name>-sample.avif next to it), which the New Tab's
-// effects and adaptive tone sample instead of decoding the full image. Each copy is the image the
-// sampler in wallpaper-effects.ts would build from the full file: drawn into a canvas of
+// adaptive tone samples instead of decoding the full image. Each copy is the image the sampler in
+// wallpaper-adaptive-tone.ts would build from the full file: drawn into a canvas of
 // getSamplerSize() in Chrome the way the sampler draws it, then encoded by avifenc as AVIF with
 // full-resolution colour (4:4:4) at quality 95. Lossy WebP keeps colour at half resolution, which
-// wiped out the fine colour specks dither, halftone and ASCII pick up from painted wallpapers.
+// blurs the fine colour variation the tone sampler reads from painted wallpapers.
 //
 //   node scripts/build/generate-wallpaper-samples.js
 //

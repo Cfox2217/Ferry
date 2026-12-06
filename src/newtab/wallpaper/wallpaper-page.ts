@@ -1,5 +1,5 @@
 // The page's wallpaper: the wallpaper runtime and its panel controls, and
-// the first wallpaper, overlay and effect shown at startup.
+// the first wallpaper and overlay shown at startup.
 import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
@@ -8,7 +8,6 @@ import * as NEWTAB_WALLPAPER from './wallpaper';
 import type { SectionPanelSettings } from './runtime/panel-actions';
 import type { AppliedThemeMode } from '../theme/applied-theme-mode';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
-import { readBootValue } from '../../platform/boot-handoff';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
 import { themeMode } from '../../domain/settings/appearance';
@@ -167,12 +166,6 @@ function createWallpaperPage(deps: WallpaperPageDeps) {
     if (document.body.getAttribute('data-nt-wallpaper-ready') !== '1') {
       document.body.setAttribute('data-nt-wallpaper-ready', '1');
       wallpaperShownAt = performance.now();
-      return;
-    }
-    // The preload revealed it already.
-    const effectPreload = readBootValue('wallpaperEffectPreload');
-    if (!wallpaperShownAt && effectPreload && effectPreload.wallpaperShownAt) {
-      wallpaperShownAt = effectPreload.wallpaperShownAt;
     }
   }
 

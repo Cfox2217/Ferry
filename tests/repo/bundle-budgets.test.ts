@@ -30,7 +30,7 @@ import { REPO_ROOT, routeFiles } from './repository';
 const BUILD_DIRECTORY = 'dist/chrome/build';
 
 const ROUTES: Record<string, string[]> = {
-  'the New Tab page': ['newtab-preload.js', 'wallpaper-effect-preload.js', 'newtab.js'],
+  'the New Tab page': ['newtab-preload.js', 'newtab.js'],
   'the Options page': ['options-preload.js', 'options.js'],
   // Injected into web pages.
   'the injected overlay': ['injected/icon-font-preload.js', 'injected/overlay.js'],

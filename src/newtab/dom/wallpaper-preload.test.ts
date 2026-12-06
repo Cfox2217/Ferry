@@ -57,17 +57,9 @@ describe('the wallpaper preload', () => {
       wallpapers: {
         light: { id: 'monet-coastal-white', path: 'assets/wallpapers/lumno-newtab-monet-coastal-white.webp' },
         dark: { id: 'dark-shanshui-moonlit', path: 'assets/wallpapers/lumno-newtab-dark-shanshui-moonlit.webp' }
-      },
-      wallpaperEffects: {
-        light: { type: 'grain', spacing: -20, crtSpacing: 73, crtGrain: 9 },
-        dark: { type: 'grain', spacing: 240, crtSpacing: 73, crtGrain: 9 }
       }
     });
-    const preload = required(await runWallpaperPreload(), 'the preload state');
-    const effectPrefs = await preload.effectPrefsReady;
-    expect(effectPrefs.spacing).toBe(100);
-    expect(effectPrefs).not.toHaveProperty('crtSpacing');
-    expect(effectPrefs).not.toHaveProperty('crtGrain');
+    await runWallpaperPreload();
     expect(shownImage()).toContain('lumno-newtab-dark-shanshui-moonlit.webp');
     expect(shownImage()).not.toContain('monet-coastal-white');
     expect(root.getAttribute('data-wallpaper-preload-theme')).toBe('dark');
@@ -140,12 +132,9 @@ describe('what the wallpaper preload hands the page', () => {
     path: 'assets/wallpapers/lumno-newtab-dark-shanshui-moonlit.webp',
     width: 2048,
     height: 1152,
-    luminance: 0.31,
-    luminanceKey: 'dark-shanshui-moonlit',
     placeholder: 'data:image/webp;base64,cGxhY2Vob2xkZXI=',
     backdrop: 'data:image/webp;base64,YmFja2Ryb3A='
   };
-  const blurEffects = { wallpaperEffects: { light: { type: 'blur' }, dark: { type: 'blur' } } };
   const uploadId = 'custom-wallpaper-decoded';
   const dataUrl = 'data:image/webp;base64,dXBsb2Fk';
   const thumbnailDataUrl = 'data:image/webp;base64,dGh1bWI=';
@@ -157,32 +146,25 @@ describe('what the wallpaper preload hands the page', () => {
 
   async function runForUpload(record: Record<string, unknown>) {
     seedUpload(record);
-    cacheWallpaperPreload(lightPreloadCache({ id: uploadId, customImage: { id: uploadId } }, blurEffects));
+    cacheWallpaperPreload(lightPreloadCache({ id: uploadId, customImage: { id: uploadId } }));
     return required(await runWallpaperPreload(), 'the preload state');
   }
 
-  it('hands over the remembered luminance and the decoded small copy of a bundled wallpaper', async () => {
+  it('hands over the decoded small copy of a bundled wallpaper', async () => {
     installImageFake();
-    cacheWallpaperPreload(lightPreloadCache(bundled, blurEffects));
+    cacheWallpaperPreload(lightPreloadCache(bundled));
     const preload = required(await runWallpaperPreload(), 'the preload state');
-    expect(preload.luminance).toBe(0.31);
-    expect(preload.initialImageUrl).toBe('chrome-extension://lumno/assets/wallpapers/lumno-newtab-dark-shanshui-moonlit.webp');
+    expect(preload.imageUrl).toBe('chrome-extension://lumno/assets/wallpapers/lumno-newtab-dark-shanshui-moonlit.webp');
     expect(preload.sample).toEqual({
       url: 'chrome-extension://lumno/assets/wallpapers/lumno-newtab-dark-shanshui-moonlit-sample.avif',
       width: 2048,
       height: 1152
     });
     const decoded = required(preload.decodedImage, 'the decoded image');
-    expect(decoded.url).toBe(preload.initialImageUrl);
+    expect(decoded.url).toBe(preload.imageUrl);
     expect(required(await decoded.ready).src).toBe(required(preload.sample).url);
     expect(root.style.getPropertyValue('--x-nt-wallpaper-backdrop')).toBe('');
     expect(root.style.getPropertyValue('--x-nt-wallpaper-placeholder')).toBe('');
-  });
-
-  it('drops a remembered luminance outside 0-1', async () => {
-    cacheWallpaperPreload(lightPreloadCache({ ...bundled, luminance: 4 }, blurEffects));
-    const preload = required(await runWallpaperPreload(), 'the preload state');
-    expect(preload.luminance).toBeNull();
   });
 
   it('decodes an upload once it is read, sampling the upload itself without a small copy', async () => {
@@ -190,7 +172,6 @@ describe('what the wallpaper preload hands the page', () => {
     const preload = await runForUpload({});
     expect(preload.decodedImage).toBeNull();
     expect(await preload.imageReady).toBe(dataUrl);
-    expect(preload.initialImageUrl).toBe(dataUrl);
     expect(preload.sample).toBeNull();
     expect(required(await required(preload.decodedImage).ready).src).toBe(dataUrl);
   });

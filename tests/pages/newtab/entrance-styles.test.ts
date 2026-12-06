@@ -21,11 +21,6 @@ function expectRule(selector: string, expected: Record<string, string | RegExp>,
 }
 
 describe('the New Tab entrance', () => {
-  it('keeps the wallpaper effect layers free of transitions throughout', () => {
-    ['body:not([data-nt-enter="done"]) .x-nt-wallpaper-effect-canvas', 'body:not([data-nt-enter="done"])::after']
-      .forEach((selector) => expectRule(selector, { transition: 'none' }));
-  });
-
   it('hides the corner controls until their entrance state is installed', () => {
     ['.x-nt-wallpaper-control', '.x-nt-feedback-control', '.x-nt-bookmark-cascade-debug-control']
       .forEach((control) => expectRule(`body:not([data-nt-ready="1"]) ${control}`, { visibility: 'hidden' }));

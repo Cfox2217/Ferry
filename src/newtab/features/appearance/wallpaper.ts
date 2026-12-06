@@ -155,9 +155,8 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
   const initialWallpaperVisualReadyTask = Promise.all([
     followTheme(),
     initialWallpaperOverlayReadyTask.then(() => bootstrapInitialWallpaper()),
-    initialWallpaperOverlayReadyTask,
-    wallpaperRuntime.bootstrapInitialWallpaperEffect()
-  ]).then(() => wallpaperRuntime.waitForInitialWallpaperEffectVisual()).catch((error) => {
+    initialWallpaperOverlayReadyTask
+  ]).catch((error) => {
     console.warn('[Lumno] Initial new tab wallpaper setup failed.', error);
   }).then(() => {
     markInitialWallpaperVisualReady();
