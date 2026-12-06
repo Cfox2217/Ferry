@@ -49,7 +49,6 @@ const ENTRIES = [
   // (src/platform/injection.ts, src/domain/injected-commands.ts)
   { name: 'icon-font-preload', kind: 'injected', source: 'src/shared/icon-font-preload.ts' },
   { name: 'overlay', kind: 'injected', source: 'src/overlay/overlay-app.ts' },
-  { name: 'page-shortcut-toast', kind: 'injected', source: 'src/content/page-shortcut-toast.ts' },
   { name: 'ai-prompt-submit', kind: 'injected', source: 'src/content/ai-prompt-submit.ts' },
 
 

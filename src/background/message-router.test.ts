@@ -117,10 +117,9 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
   'runAggregateSearchQuery',
-  'getWebAppearance', 'setWebAppearance',
   'getLocaleMessages', 'getFileSchemeAccessStatus',
   'openOptionsPage', 'openExtensionShortcutsPage', 'openSiteSearchOptionsPage',
-  'openReleasePage', 'openBookmarkManager', 'openBookmarkFolderInNewTabGroup', 'createTab', 'openNewTab',
+  'openReleasePage', 'openBookmarkManager', 'createTab', 'openNewTab',
   'openExtensionDetailsPage', 'checkGraphicsRendering', 'openGraphicsSettings', 'probeProgressSeries',
   'resolveFaviconCandidates', 'getFaviconData', 'getShortcutFaviconData', 'resolveSiteThemeColor'
 ];
@@ -143,13 +142,6 @@ describe("the worker's message routes", () => {
   });
 
 
-  it("keeps Chromium's website appearance unsupported and takes only Firefox's three values", async () => {
-    const fake = await bootRoutes();
-
-    expect(await fake.sendMessage({ action: 'getWebAppearance' }, webPageSender)).toEqual({ supported: false, mode: 'auto', controllable: false });
-    expect(await fake.sendMessage({ action: 'setWebAppearance', mode: 'sepia' }, webPageSender))
-      .toEqual({ ok: false, reason: 'argument-not-allowed' });
-  });
 
   it.each([
     'bookmarkSync', 'openBookmarkManager', 'getShortcutFaviconData', 'resolveFaviconCandidates', 'openExtensionDetailsPage',

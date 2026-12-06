@@ -17,9 +17,6 @@ function parseHtml(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
 }
 
-function readRoute(entry: string): string {
-  return requireRoute([`${entry}.js`]).map((file) => readFileSync(join(BUILD_DIR, file), 'utf8')).join('\n');
-}
 
 function listScripts(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

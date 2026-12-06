@@ -1,15 +1,10 @@
 // Bookmark actions started from the page: editing a bookmark in the
-// shortcut dialog, opening a folder as a tab group after confirmation, and
-// the bookmark context menu's copy.
+// shortcut dialog.
 import { isShortcutFolderAnchor } from '../dom/shortcut-tiles';
-import type { BookmarkTabGroupReply } from '../../domain/messages';
-import * as LumnoMessaging from '../../platform/messaging';
-import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ShortcutDialogOpenOptions } from '../react/shortcut-dialog';
 import type { BookmarkContextTarget } from './bookmark-context-menu';
 import type { BookmarksRuntime } from './bookmarks-runtime';
 import type { FolderItemIcon } from './folder-item-icons';
-import * as NEWTAB_BOOKMARKS_STORE from './bookmarks-store';
 import { SHORTCUT_DIALOG_ITEM_BOOKMARK, SHORTCUT_DIALOG_ITEM_FOLDER } from '../menu-values';
 import type { BookmarkSectionParts } from './bookmark-section-parts';
 
@@ -19,11 +14,8 @@ type BookmarkEditTarget = Pick<BookmarkContextTarget, 'bookmarkId' | 'isFolder' 
 
 
 interface BookmarkActionsDeps {
-  t: Translate;
   bookmarksRuntime: BookmarksRuntime;
   openShortcutDialog(options: ShortcutDialogOpenOptions): unknown;
-  formatMessage: FormatMessage;
-  showToast: ShowToast;
   getFolderItemIcon(bookmarkId: string): FolderItemIcon | null;
   getFolderItemIconUrl(bookmarkId: string, url: string): string;
   getBrowserPageFaviconUrl(url: string): string;
@@ -33,83 +25,13 @@ interface BookmarkActionsDeps {
 function createBookmarkActions(deps: BookmarkActionsDeps) {
   const {
     bookmarkParts,
-    t,
     bookmarksRuntime,
     openShortcutDialog,
-    formatMessage,
-    showToast,
     getFolderItemIcon,
     getFolderItemIconUrl,
     getBrowserPageFaviconUrl
   } = deps;
 
-
-  function requestBookmarkFolderTabGroup(folderId: string, title: string): Promise<BookmarkTabGroupReply> {
-    return new Promise((resolve) => {
-      if (!chrome || !chrome.runtime || typeof chrome.runtime.sendMessage !== 'function') {
-        resolve({ ok: false, reason: 'runtime-unavailable' });
-        return;
-      }
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, {
-        action: 'openBookmarkFolderInNewTabGroup',
-        folderId,
-        title
-      }, (response) => {
-        const error = chrome.runtime && chrome.runtime.lastError
-          ? chrome.runtime.lastError.message || 'runtime-error'
-          : '';
-        resolve(error ? { ok: false, reason: error } : (response || { ok: false }));
-      });
-    });
-  }
-
-  function openBookmarkFolderTabGroupConfirmation(target: BookmarkEditTarget | null): void {
-    if (!target || !target.isFolder || !target.bookmarkId) {
-      return;
-    }
-    const node = bookmarksRuntime.getNode(target.bookmarkId);
-    const count = NEWTAB_BOOKMARKS_STORE.collectFolderBookmarkUrls(node).length;
-    if (count <= 0) {
-      return;
-    }
-    const folderTitle = String((node && node.title) || target.title || '').trim() ||
-      t('bookmarks_untitled_folder', 'Untitled folder');
-    openShortcutDialog({
-      sourceElement: target.element,
-      confirmationTitle: formatMessage(
-        'bookmarks_open_group_confirm_title',
-        'Open {count} tabs?',
-        { count }
-      ),
-      confirmationDescription: formatMessage(
-        'bookmarks_open_group_confirm_description',
-        'All bookmarks in “{folder}” and its subfolders will open in one tab group.',
-        { folder: folderTitle }
-      ),
-      confirmLabel: t('bookmarks_open_group_confirm_button', 'Open'),
-      async onConfirm() {
-        const response = await requestBookmarkFolderTabGroup(
-          String(target.bookmarkId),
-          folderTitle
-        );
-        const openedCount = Math.max(0, Number(response && response.openedCount) || 0);
-        const failedCount = Math.max(0, Number(response && response.failedCount) || 0);
-        if (openedCount > 0 && failedCount > 0) {
-          showToast(formatMessage(
-            'bookmarks_open_group_partial_failed',
-            'Opened {openedCount} tabs; {failedCount} could not be opened.',
-            { openedCount, failedCount }
-          ), true);
-        } else if (!response || response.ok !== true) {
-          showToast(t(
-            'bookmarks_open_group_failed',
-            'Could not open the bookmark folder'
-          ), true);
-        }
-        return true;
-      }
-    });
-  }
 
   function openBookmarkEditor(target: BookmarkEditTarget | null): void {
     if (!target || !target.bookmarkId) {
@@ -141,7 +63,6 @@ function createBookmarkActions(deps: BookmarkActionsDeps) {
   }
 
   return {
-    openBookmarkFolderTabGroupConfirmation,
     openBookmarkEditor
   };
 }

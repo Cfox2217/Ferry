@@ -2,8 +2,7 @@
 // was asked from cannot take it, and the Firefox focus swap for a New Tab.
 import * as LumnoBrowserProfile from '../platform/browser-profile';
 import * as LumnoExtensionRoutes from '../domain/extension-routes';
-import * as LumnoBackgroundTabGroups from './tab-groups';
-import type { CreatedTabCallback, TabLike } from './tab-groups';
+import type { CreatedTabCallback, TabLike } from './open-tab';
 import type { OkReply } from '../domain/messages';
 
 interface FallbackOptions {
@@ -30,7 +29,22 @@ function createTab(
     done(null, { ok: false, reason: 'tabs-api-unavailable', grouped: false });
     return;
   }
-  LumnoBackgroundTabGroups.createTabInSourceGroup(chromeApi, options.createProperties, options.sourceTab || null, done);
+  try {
+    chromeApi.tabs.create(options.createProperties, (tab) => {
+      const error = chromeApi.runtime && chromeApi.runtime.lastError;
+      done(error || !tab ? null : tab, {
+        ok: !error && Boolean(tab),
+        reason: error ? String(error.message || 'tab-create-failed') : '',
+        grouped: false
+      });
+    });
+  } catch (error) {
+    done(null, {
+      ok: false,
+      reason: error instanceof Error ? error.message : 'tab-create-failed',
+      grouped: false
+    });
+  }
 }
 
 // File URLs, and pages that are likely files (PDF, saved HTML), need the

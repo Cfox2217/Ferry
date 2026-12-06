@@ -1,16 +1,14 @@
 // Opening the extension's own pages, bookmark folders and new tabs.
-import * as BOOKMARK_TAB_GROUPS from '../bookmark-tab-groups';
 import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage, openReleasePage, openSiteSearchOptionsPage } from '../extension-pages';
 import { isProgressTrackingEnabled, progressTracker } from '../worker-controllers';
-import { createTabWithSourceGroup } from '../browser-urls-service';
-import { openSearchResultTab } from '../split-view-tabs';
+import { createTabWithSourceGroup, openSearchResultTab } from '../browser-urls-service';
 import type { HandlersFor } from '../message-router';
-import { getErrorMessage, readDisposition, readString } from './readers';
+import { readDisposition, readString } from './readers';
 
 type ExtensionPageAction =
   | 'probeProgressSeries' | 'openOptionsPage' | 'openReleasePage'
   | 'openExtensionShortcutsPage' | 'openSiteSearchOptionsPage' | 'openBookmarkManager'
-  | 'openBookmarkFolderInNewTabGroup' | 'createTab' | 'openNewTab' | 'openExtensionDetailsPage';
+  | 'createTab' | 'openNewTab' | 'openExtensionDetailsPage';
 
 // Extension pages, tab creation and progress probes.
 const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object.freeze({
@@ -55,25 +53,6 @@ const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object
       sendResponse({ ok: true, url: url });
     }).catch(() => {
       sendResponse({ ok: false });
-    });
-    return true;
-  },
-  openBookmarkFolderInNewTabGroup(request, sender, sendResponse) {
-    const sourceTab = sender && sender.tab ? sender.tab : null;
-    BOOKMARK_TAB_GROUPS.openBookmarkFolderInNewTabGroup(chrome, {
-      folderId: request.folderId,
-      title: request.title,
-      windowId: sourceTab && typeof sourceTab.windowId === 'number'
-        ? sourceTab.windowId
-        : undefined,
-      insertIndex: sourceTab && typeof sourceTab.index === 'number'
-        ? sourceTab.index + 1
-        : undefined
-    }).then(sendResponse).catch((error: unknown) => {
-      sendResponse({
-        ok: false,
-        reason: getErrorMessage(error, 'bookmark-tab-group-failed')
-      });
     });
     return true;
   },

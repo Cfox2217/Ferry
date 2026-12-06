@@ -7,20 +7,16 @@
 // runs.
 
 import * as LumnoUrlGuards from '../platform/url-guards';
-import * as BACKGROUND_TAB_GROUPS from './tab-groups';
 import * as EXTENSION_ROUTES from '../domain/extension-routes';
-import * as SEARCH_RESULT_TABS from './search-result-tabs';
-import * as SETTINGS from '../domain/settings';
 import {
   areBackgroundSettingsLoaded,
   isRestrictedActionAutoBrowserSettingDone,
   logHotkeyDebug,
   markRestrictedActionAutoSelected,
   whenBackgroundSettingsReady,
-  workerSettings
 } from './worker-context';
-import type { CreatedTabCallback, TabGroupContext, TabLike } from './tab-groups';
-import type { TabPlacement } from './search-result-tabs';
+import { openTab } from './open-tab';
+import type { CreatedTabCallback, TabLike } from './open-tab';
 
 // Which page a browser's fresh tab shows: Lumno's New Tab, another
 // extension's, or the browser's own.
@@ -89,55 +85,31 @@ export function getResolvedTabUrl(tab: UrlTabLike | null | undefined): string {
   return pendingUrl;
 }
 
-export function getSourceTabGroupContext(tab: TabLike | null | undefined): TabGroupContext | null {
-  return BACKGROUND_TAB_GROUPS.getSourceTabGroupContext(tab, chrome);
-}
-
 export function createTabWithSourceGroup(
   createProperties: chrome.tabs.CreateProperties,
-  sourceTab: TabLike | null | undefined,
+  _sourceTab: TabLike | null | undefined,
   callback?: CreatedTabCallback | null
 ): void {
-  const done: CreatedTabCallback = typeof callback === 'function' ? callback : () => {};
-  BACKGROUND_TAB_GROUPS.createTabInSourceGroup(chrome, createProperties, sourceTab, done);
+  openTab(createProperties, callback);
 }
 
-export function resolveSearchResultTabPlacement(sourceTab: chrome.tabs.Tab | null | undefined): Promise<TabPlacement> {
-  return workerSettings.ready.then(() => SEARCH_RESULT_TABS.resolvePlacement(
-    chrome,
-    sourceTab,
-    workerSettings.get(SETTINGS.searchResultTabPosition)
-  ));
+// Opens a result tab where its disposition asks: in the background or in
+// front. Callers load the current tab themselves.
+export function openSearchResultTab(
+  url: string,
+  disposition: string | undefined,
+  _sourceTab: chrome.tabs.Tab | null | undefined,
+  callback?: CreatedTabCallback | null
+): void {
+  openTab({ url, active: disposition !== 'backgroundTab' }, callback);
 }
 
-// Opens a result tab where the person chose (next to the source tab or at
-// the end), in the source tab's group.
 export function createSearchResultTab(
   createProperties: chrome.tabs.CreateProperties,
   sourceTab: chrome.tabs.Tab | null | undefined,
-  callback?: CreatedTabCallback | null,
-  resolvedPlacement?: TabPlacement | null
+  callback?: CreatedTabCallback | null
 ): void {
-  const placementTask = resolvedPlacement
-    ? Promise.resolve(resolvedPlacement)
-    : resolveSearchResultTabPlacement(sourceTab);
-  placementTask.then((placement) => {
-    const props: chrome.tabs.CreateProperties = { ...createProperties };
-    if (typeof placement.index === 'number') {
-      props.index = placement.index;
-      props.windowId = placement.windowId;
-    }
-    createTabWithSourceGroup(props, placement.sourceTab, callback);
-  });
-}
-
-export function moveTabToSourceGroupContext(
-  tab: TabLike | null | undefined,
-  sourceContext: unknown,
-  callback?: ((grouped: boolean, reason: string) => void) | null,
-  createProperties?: { pinned?: boolean } | null
-): void {
-  BACKGROUND_TAB_GROUPS.moveTabToSourceGroupContext(chrome, tab, sourceContext, callback, createProperties);
+  createTabWithSourceGroup(createProperties, sourceTab, callback);
 }
 
 export function isLumnoNewtabUrl(url: unknown): boolean {

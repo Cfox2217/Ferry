@@ -13,8 +13,7 @@ import type { ShortcutContextTarget } from './shortcut-types';
 import { isShortcutFolder } from '../../domain/shortcuts/normalize';
 import type { ShortcutGroup, ShortcutItem, VisibleShortcutItem } from '../../domain/shortcuts/types';
 import * as ShortcutConstants from '../../domain/shortcuts/constants';
-import * as NEWTAB_BOOKMARKS_STORE from '../bookmarks/bookmarks-store';
-import { BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE, FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE, SHORTCUT_CONTEXT_MENU_EDIT_VALUE, SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE, SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, SHORTCUT_GROUP_MENU_VALUES } from '../menu-values';
+import { FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE, SHORTCUT_CONTEXT_MENU_EDIT_VALUE, SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE, SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, SHORTCUT_GROUP_MENU_VALUES } from '../menu-values';
 import { DEFAULT_MAX_SHORTCUTS } from '../../domain/shortcuts/constants';
 import type { ShortcutList } from './shortcut-list';
 import type { ShortcutData } from './shortcut-data';
@@ -110,11 +109,6 @@ function createShortcutPageActions(deps: ShortcutPageActionsDeps) {
       return [
         { action: NEWTAB_CONTEXT_MENU_OPEN_VALUE, value: NEWTAB_CONTEXT_MENU_OPEN_VALUE,
           label: t('newtab_shortcuts_open_folder', 'Open folder') },
-        { action: BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE, value: BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE,
-          label: t('bookmarks_open_in_new_tab_group', 'Open in new tab group'),
-          disabled: NEWTAB_BOOKMARKS_STORE.collectFolderBookmarkUrls(
-            bookmarksRuntime.getNode(getShortcutFolderId(shortcut))
-          ).length <= 0 },
         { action: SHORTCUT_CONTEXT_MENU_EDIT_VALUE, value: SHORTCUT_CONTEXT_MENU_EDIT_VALUE,
           label: t('folder_rename', 'Rename'), dividerBefore: true },
         { action: FOLDER_COLOR_CONTEXT_MENU_VALUE, value: FOLDER_COLOR_CONTEXT_MENU_VALUE,

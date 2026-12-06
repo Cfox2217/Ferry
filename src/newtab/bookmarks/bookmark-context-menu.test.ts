@@ -21,7 +21,6 @@ function setUp() {
     openFolderColorPicker: () => Promise.resolve(),
     openExternalNewTabUrl() {},
     openBookmarkEditor() {},
-    openBookmarkFolderTabGroupConfirmation() {},
     deleteBookmarkFromContextTarget: () => false,
     hasShortcutForSite: () => false,
     addSiteToShortcuts() {},

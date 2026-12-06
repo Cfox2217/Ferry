@@ -24,7 +24,7 @@ interface BookmarkMenusPartDeps {
 }
 
 function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) {
-  const { formatMessage, locale, settings, t } = ctx;
+  const { locale, settings, t } = ctx;
   const pageStructureRuntime = ctx.structure;
   const shortcutGrid = ctx.structure.shortcut.grid;
   const {
@@ -57,15 +57,11 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
   const { openExternalNewTabUrl } = deps.navigation;
 
   const {
-    openBookmarkFolderTabGroupConfirmation,
     openBookmarkEditor
   } = NEWTAB_BOOKMARK_ACTIONS.createBookmarkActions({
     bookmarkParts,
-    t,
     bookmarksRuntime,
     openShortcutDialog,
-    formatMessage,
-    showToast,
     getFolderItemIcon,
     getFolderItemIconUrl,
     getBrowserPageFaviconUrl
@@ -120,7 +116,6 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
     openFolderColorPicker,
     openExternalNewTabUrl,
     openBookmarkEditor,
-    openBookmarkFolderTabGroupConfirmation,
     deleteBookmarkFromContextTarget,
     hasShortcutForSite,
     addSiteToShortcuts,
@@ -168,7 +163,6 @@ function createBookmarkMenusPart(ctx: PageContext, deps: BookmarkMenusPartDeps) 
     loadFolderColors,
     openBookmarkCascadeMenu,
     openBookmarkEditor,
-    openBookmarkFolderTabGroupConfirmation,
     openFolderColorPicker,
     positionBookmarkCascadeLevels,
     scheduleFolderColorSync,

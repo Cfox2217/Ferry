@@ -7,7 +7,6 @@
 const INJECTED_APP_PATHS = Object.freeze({
   'icon-font-preload': 'build/injected/icon-font-preload.js',
   overlay: 'build/injected/overlay.js',
-  'page-shortcut-toast': 'build/injected/page-shortcut-toast.js',
   'ai-prompt-submit': 'build/injected/ai-prompt-submit.js'
 });
 
@@ -32,14 +31,6 @@ interface OverlayReply {
   overlayOpen?: boolean;
 }
 
-interface PageShortcutToastCommand {
-  type: 'show';
-  message: string;
-  error: boolean;
-  duration: number | undefined;
-  themeMode: string;
-}
-
 // Starts a script whose work then runs on messages and page events.
 interface StartCommand {
   type: 'start';
@@ -56,20 +47,6 @@ function readOverlayCommand(value: unknown): OverlayToggleCommand | null {
   return { type: 'toggle', tabs: value.tabs, context: value.context };
 }
 
-function readPageShortcutToastCommand(value: unknown): PageShortcutToastCommand | null {
-  if (!isRecord(value) || value.type !== 'show' || typeof value.message !== 'string' || !value.message) {
-    return null;
-  }
-  const duration = typeof value.duration === 'number' && Number.isFinite(value.duration) ? value.duration : undefined;
-  return {
-    type: 'show',
-    message: value.message,
-    error: value.error === true,
-    duration,
-    themeMode: typeof value.themeMode === 'string' ? value.themeMode : 'system'
-  };
-}
-
 function readStartCommand(value: unknown): StartCommand | null {
   return isRecord(value) && value.type === 'start' ? { type: 'start' } : null;
 }
@@ -79,13 +56,11 @@ export {
   OVERLAY_HOST_ID,
   OVERLAY_PANEL_ID,
   readOverlayCommand,
-  readPageShortcutToastCommand,
   readStartCommand,
 };
 export type {
   InjectedAppName,
   OverlayReply,
   OverlayToggleCommand,
-  PageShortcutToastCommand,
   StartCommand,
 };

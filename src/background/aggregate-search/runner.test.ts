@@ -104,7 +104,6 @@ describe('running a stored aggregate search', () => {
     let now = 1000;
     const loadSiteSearchProviders = vi.fn(async () => [google, docs]);
     const openSearch = openRecorder();
-    const resolveTabPlacement = vi.fn(async () => ({ windowId: 7, index: 4 }));
     const run = createAggregateSearchQueryRunner({
       aggregateSearchStore: aggregateStore,
       loadAggregateSearches: storedAggregateSearches([{
@@ -115,7 +114,6 @@ describe('running a stored aggregate search', () => {
       }]),
       loadSiteSearchProviders,
       loadAggregateSearchAutoGroupEnabled: async () => false,
-      resolveTabPlacement,
       openAggregateSearch: openSearch,
       getEntryUrl,
       now: () => now,
@@ -128,13 +126,11 @@ describe('running a stored aggregate search', () => {
     expect(duplicate).toBe(first);
     expect((await first).ok).toBe(true);
     expect(loadSiteSearchProviders).toHaveBeenCalledTimes(1);
-    expect(resolveTabPlacement).toHaveBeenCalledWith(sourceTab);
     expect(openSearch).toHaveBeenCalledTimes(1);
     expect(openSearch.mock.calls[0][1]).toMatchObject({
       providers: [google, docs],
       autoCreateTabGroup: false,
-      windowId: 7,
-      insertIndex: 4
+      windowId: 7
     });
 
     await run('research', 'stored trust boundary', sender, 'currentTab');

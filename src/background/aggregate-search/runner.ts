@@ -3,7 +3,6 @@
 import type { AggregateSearchAvailability } from '../../domain/search/aggregate-search-store';
 import type { AggregateSearchReply, OpenDisposition } from '../../domain/messages';
 import type { MessageSender } from '../message-router';
-import type { TabPlacement } from '../search-result-tabs';
 import { openAggregateSearch } from './open';
 import { DEFAULT_DEDUPE_WINDOW_MS, hasOwn, isRecord } from './tabs';
 import type { AggregateSearchQueryRunner, AggregateSearchQueryRunnerConfig, AggregateSearchStoreLike, OpenAggregateSearch, RequestEntry } from './types';
@@ -96,19 +95,13 @@ async function runAggregateSearch(config: AggregateSearchQueryRunnerConfig, run:
     };
   }
   const sourceTab = run.sender && run.sender.tab ? run.sender.tab : null;
-  const placement: Partial<TabPlacement> = typeof config.resolveTabPlacement === 'function'
-    ? await config.resolveTabPlacement(sourceTab)
-    : {};
   return run.openSearch(config.chromeApi, {
     definition: availability.definition,
     query: run.query,
     providers: availability.providers,
     unavailableSourceCount,
     autoCreateTabGroup: resolveAggregateSearchAutoGroupEnabled(autoGroupSetting, definitions, availability.definition),
-    windowId: typeof placement.windowId === 'number'
-      ? placement.windowId
-      : (sourceTab && typeof sourceTab.windowId === 'number' ? sourceTab.windowId : undefined),
-    insertIndex: placement.index,
+    windowId: sourceTab && typeof sourceTab.windowId === 'number' ? sourceTab.windowId : undefined,
     disposition: run.disposition,
     getEntryUrl: config.getEntryUrl,
     isInteractiveProvider: config.isInteractiveProvider,

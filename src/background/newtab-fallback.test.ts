@@ -88,12 +88,12 @@ describe('New Tab fallback', () => {
       expect(created.map((properties) => properties.url)).toEqual([`${LUMNO_NEWTAB}?focus=1&notice=file-access&searchFallback=1`, undefined, undefined]);
     });
 
-    it('opens in the source tab’s window and joins its group', () => {
+    it('opens a plain tab without joining the source tab’s group', () => {
       openNewtabFallback({ sourceTab: { id: 20, windowId: 5, groupId: 9 } });
       openBrowserNewtabFallback({ sourceTab: { id: 21, windowId: 6, groupId: 11 } });
 
-      expect(created[0].windowId).toBe(5);
-      expect(browser.tabs.group.mock.calls.map((call) => call[0])).toEqual([{ tabIds: 100, groupId: 9 }, { tabIds: 101, groupId: 11 }]);
+      expect(created.every((properties) => properties.windowId === undefined && properties.index === undefined)).toBe(true);
+      expect(browser.tabs.group.mock.calls).toHaveLength(0);
     });
   });
 

@@ -3,8 +3,6 @@
 import type { Setting } from '../domain/settings/define';
 import {
   graphicsProbe,
-  pinnedTabRecoveryEnabled,
-  pinnedTabSnapshot,
   releasePageOpened
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
@@ -20,7 +18,6 @@ import {
   faviconVisitDirty,
   searchBlacklist,
   searchFuzzyPinyinEnabled,
-  searchResultTabPosition,
   searchSelectionStats,
   siteSearchCustom,
   siteSearchDisabled
@@ -38,8 +35,6 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   restrictedAction,
   restrictedActionAutoBrowserSettingDone,
   graphicsProbe,
-  pinnedTabRecoveryEnabled,
-  pinnedTabSnapshot,
   releasePageOpened,
   language,
   themeMode,
@@ -52,7 +47,6 @@ const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   aggregateSearchAutoGroupEnabled,
   searchBlacklist,
   ...SHOWN_SEARCH_RESULT_SOURCE_SETTINGS,
-  searchResultTabPosition,
   searchFuzzyPinyinEnabled,
   searchSelectionStats,
   faviconRequestBlacklist,

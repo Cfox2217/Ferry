@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   readOverlayCommand,
-  readPageShortcutToastCommand,
   readStartCommand,
 } from './injected-commands';
 
@@ -12,14 +11,6 @@ describe('injected commands', () => {
     expect(readOverlayCommand({ type: 'open' })).toBeNull();
   });
 
-
-  it('reads a toast and drops what it cannot show', () => {
-    expect(readPageShortcutToastCommand({ type: 'show', message: 'Added', error: 1, duration: 'long', themeMode: 3 }))
-      .toEqual({ type: 'show', message: 'Added', error: false, duration: undefined, themeMode: 'system' });
-    expect(readPageShortcutToastCommand({ type: 'show', message: 'Full', error: true, duration: 5200, themeMode: 'dark' }))
-      .toEqual({ type: 'show', message: 'Full', error: true, duration: 5200, themeMode: 'dark' });
-    expect(readPageShortcutToastCommand({ type: 'show', message: '' })).toBeNull();
-  });
 
   it('reads a start', () => {
     expect(readStartCommand({ type: 'start' })).toEqual({ type: 'start' });

@@ -3,7 +3,7 @@ import { describeFolderIcon } from '../../../src/newtab/bookmarks/bookmark-folde
 import { createSvgElement } from '../../../src/shared/ui/svg-tree';
 import type { FakeBookmarkNode } from '../../fakes/bookmarks';
 import { expectElement, getElement, getElementById, getElements, required } from '../../fakes/dom';
-import { openDragPage, waitUntil, type DragPage } from './drag-page';
+import { openDragPage, type DragPage } from './drag-page';
 
 // New Tab's bookmark menus: a folder shortcut opens its folder as a cascade
 // menu whose subfolders open on hover; right-clicking a bookmark offers its
@@ -118,28 +118,10 @@ describe('a bookmark menu row\'s context menu', () => {
     const newtab = await openDocs();
     await openFolderMenu(newtab);
     const options = await contextMenu(newtab, rootRow('Folder B'));
-    expect(options.map(([value]) => value)).toEqual(['open-in-new-tab-group', 'add-shortcut', 'folder-color', 'edit', 'remove']);
+    expect(options.map(([value]) => value)).toEqual(['add-shortcut', 'folder-color', 'edit', 'remove']);
     expect(rootRow('Folder B').getAttribute('data-bookmark-context-menu-open')).toBe('true');
     expect(document.querySelector('.x-nt-bookmark-cascade-level[data-open="true"]')).not.toBeNull();
     await escape(newtab);
-    const empty = await contextMenu(newtab, rootRow('Empty'));
-    expect([empty[0][0], empty[0][1]]).toEqual(['open-in-new-tab-group', true]);
-  });
-
-  it('opens a folder as a tab group after confirming how many tabs, subfolders included', async () => {
-    const newtab = await openDocs();
-    await openFolderMenu(newtab);
-    await contextMenu(newtab, rootRow('Folder B'));
-    await choose(newtab, 'open-in-new-tab-group');
-    await waitUntil(() => /Open 2 tabs\?/.test(document.body.textContent || ''), 'the confirmation should say how many tabs open');
-    const confirm = expectElement(getElements(document, 'button').find((button) => (button.textContent || '').trim() === 'Open'), 'the Open button');
-    click(confirm);
-    await newtab.advance(150);
-    const actions = newtab.browser.runtime.sendMessage.mock.calls.map((call) => {
-      const message: unknown = call[0];
-      return typeof message === 'object' && message !== null && 'action' in message ? message.action : undefined;
-    });
-    expect(actions).toContain('openBookmarkFolderInNewTabGroup');
   });
 
   it('deletes a folder with everything in it, silently; undo restores it where it was and redo deletes it again', async () => {
@@ -183,8 +165,8 @@ describe('a bookmark card\'s context menu', () => {
     expect((await contextMenu(newtab, newtab.card('6'))).find(([value]) => value === 'add-shortcut')).toEqual(['add-shortcut', true, 'Already in shortcuts']);
     await escape(newtab);
     const folder = await contextMenu(newtab, newtab.card('8'));
-    expect(folder.map(([value]) => value)).toEqual(['open-in-new-tab-group', 'add-shortcut', 'folder-color', 'edit', 'remove']);
-    expect(folder[1][2]).toBe('Add to shortcuts');
+    expect(folder.map(([value]) => value)).toEqual(['add-shortcut', 'folder-color', 'edit', 'remove']);
+    expect(folder[0][2]).toBe('Add to shortcuts');
     await escape(newtab);
     expect((await contextMenu(newtab, newtab.card('9'))).find(([value]) => value === 'add-shortcut')).toEqual(['add-shortcut', true, 'Already in shortcuts']);
 

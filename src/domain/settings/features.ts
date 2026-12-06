@@ -49,20 +49,6 @@ const overlayLoadingRecord = defineSettingFamily({
   schema: opaque()
 });
 
-const pinnedTabRecoveryEnabled = defineSetting({
-  key: '_x_extension_pinned_tab_recovery_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-// The pinned tabs to bring back after the browser restarts.
-const pinnedTabSnapshot = defineSetting({
-  key: '_x_extension_pinned_tab_snapshot_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
 // The shortcut the content scripts listen for when the browser's own
 // shortcut is unset.
 const fallbackShortcut = defineSetting({
@@ -139,8 +125,6 @@ export {
   normalizeGraphicsRendering,
   overlayLoadingRecord,
   overlayNavigationState,
-  pinnedTabRecoveryEnabled,
-  pinnedTabSnapshot,
   releasePageOpened,
   updateNoticeDisplayCount,
   updateNoticeEnabled,

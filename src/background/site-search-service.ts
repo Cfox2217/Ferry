@@ -29,9 +29,8 @@ import { clearPendingSearch, markPendingSearchTab, pendingSearchTabId } from './
 import { getSearchSuggestions } from './search/pipeline';
 import { recordSearchSuggestionSelection } from './search/selection-stats';
 import { getSiteSearchProviderEntryUrl, isInteractiveSiteSearchProvider, loadSiteSearchProviders } from './search/site-search-providers';
-import { resolveSearchResultTabPlacement } from './browser-urls-service';
-import { openSearchResultTab } from './split-view-tabs';
-import type { CreatedTabCallback } from './tab-groups';
+import { openSearchResultTab } from './browser-urls-service';
+import type { CreatedTabCallback } from './open-tab';
 import type { SiteSearchProvider } from '../domain/search/types';
 import type { OkReply, OpenDisposition } from '../domain/messages';
 import type { HandlersFor, MessageSender } from './message-router';
@@ -200,7 +199,6 @@ function runAggregateSearchQuery(
       loadAggregateSearches: () => workerSettings.ready
         .then(() => AGGREGATE_SEARCH_STORE.normalizeAggregateSearches(workerSettings.getStored(aggregateSearches))),
       loadSiteSearchProviders,
-      resolveTabPlacement: resolveSearchResultTabPlacement,
       loadAggregateSearchAutoGroupEnabled() {
         return workerSettings.ready.then(() => workerSettings.get(aggregateSearchAutoGroupEnabled));
       },
@@ -261,9 +259,9 @@ export const SEARCH_MESSAGE_HANDLERS: HandlersFor<SearchAction> = Object.freeze(
       searchOrNavigateInTab(sourceTab, sourceTab.id, query, forceSearch, sendResponse);
       return true;
     }
-    Promise.all([loadShortcutRules(), resolveSearchResultTabPlacement(sourceTab)]).then(([rules, placement]) => {
+    loadShortcutRules().then((rules) => {
       const createResolvedTab = (url: string, callback: CreatedTabCallback): void => {
-        openSearchResultTab(url, readDisposition(request.disposition), sourceTab, callback, placement);
+        openSearchResultTab(url, readDisposition(request.disposition), sourceTab, callback);
       };
       const shortcutUrl = getShortcutUrl(query, rules);
       if (shortcutUrl) {
@@ -280,15 +278,9 @@ export const SEARCH_MESSAGE_HANDLERS: HandlersFor<SearchAction> = Object.freeze(
       } else {
         // It's a search query - use browser default search engine
         const fallbackUrl = buildDefaultSearchUrl(query);
-        // Preserve the original browser search path unless an adjacent
-        // position is selected or the search opens in a split view.
-        if (typeof placement.index !== 'number' && request.disposition !== 'splitTab') {
-          if (openInBackgroundTab) {
-            createResolvedTab(fallbackUrl, () => {
-              sendResponse({ ok: true, url: fallbackUrl });
-            });
-            return;
-          }
+        // Preserve the original browser search path unless the search opens
+        // in the background.
+        if (!openInBackgroundTab) {
           if (chrome && chrome.search && typeof chrome.search.query === 'function') {
             markPendingSearchTab(null, sourceTab);
             try {

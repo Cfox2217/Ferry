@@ -84,14 +84,6 @@ const searchResultDisplayLimit = defineSetting({
   })
 });
 
-const searchResultTabPosition = defineSetting({
-  key: '_x_extension_search_result_tab_position_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): SearchResultTabPosition => (
-    value === 'afterCurrent' || value === 'beforeCurrent' ? value : 'end'
-  ))
-});
 
 const searchFuzzyPinyinEnabled = defineSetting({
   key: '_x_extension_search_fuzzy_pinyin_enabled_2026_unique_',
@@ -263,7 +255,6 @@ export {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition,
   searchSelectionStats,
   searchSourceOrder,
   siteSearchCustom,

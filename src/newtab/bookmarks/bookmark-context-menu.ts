@@ -8,8 +8,7 @@ import type { ContextMenuParts, SelectMenuController, Translate } from '../newta
 import type { SelectMenuInstance } from '../react/select-menu';
 import type { ShortcutSite } from '../shortcuts/shortcut-types';
 import type { BookmarksRuntime } from './bookmarks-runtime';
-import * as NEWTAB_BOOKMARKS_STORE from './bookmarks-store';
-import { BOOKMARK_CONTEXT_MENU_EDIT_VALUE, BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE, FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE } from '../menu-values';
+import { BOOKMARK_CONTEXT_MENU_EDIT_VALUE, FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE } from '../menu-values';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { BookmarkSectionParts } from './bookmark-section-parts';
 import type { DragSessions } from '../drag-sessions';
@@ -44,7 +43,6 @@ interface BookmarkContextMenuDeps {
   openFolderColorPicker(folderId: string, title: string, sourceElement?: HTMLElement | null): Promise<void>;
   openExternalNewTabUrl(url: string, disposition: Disposition): unknown;
   openBookmarkEditor(target: BookmarkContextTarget): void;
-  openBookmarkFolderTabGroupConfirmation(target: BookmarkContextTarget): void;
   deleteBookmarkFromContextTarget(target: BookmarkContextTarget): boolean;
   hasShortcutForSite(site: ShortcutSite): boolean;
   addSiteToShortcuts(site: ShortcutSite): unknown;
@@ -64,12 +62,10 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
     dragSessions,
     bookmarkParts,
     bookmarkContextMenuSelectController,
-    bookmarksRuntime,
     t,
     openFolderColorPicker,
     openExternalNewTabUrl,
     openBookmarkEditor,
-    openBookmarkFolderTabGroupConfirmation,
     deleteBookmarkFromContextTarget,
     hasShortcutForSite,
     addSiteToShortcuts,
@@ -98,14 +94,6 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
   // drops it.
   const BOOKMARK_CONTEXT_MENU_LEAVE_TOLERANCE_PX = 16;
 
-  function getBookmarkFolderOpenCount(target: BookmarkContextTarget | null | undefined): number {
-    if (!target || !target.isFolder) {
-      return 0;
-    }
-    const node = bookmarksRuntime.getNode(target.bookmarkId);
-    return NEWTAB_BOOKMARKS_STORE.collectFolderBookmarkUrls(node).length;
-  }
-
   function getBookmarkShortcutSite(target: BookmarkContextTarget): ShortcutSite {
     return { title: target.title, url: target.url };
   }
@@ -113,12 +101,6 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
   function getBookmarkContextMenuOptions(target?: BookmarkContextTarget | null): SelectMenuOption[] {
     const options: SelectMenuOption[] = [];
     if (target && target.isFolder) {
-      options.push({
-        action: BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE,
-        value: BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE,
-        label: t('bookmarks_open_in_new_tab_group', 'Open in new tab group'),
-        disabled: getBookmarkFolderOpenCount(target) <= 0
-      });
       // Adds the folder as a folder shortcut; the folder itself stays.
       const isShortcut = hasShortcutForBookmarkFolder(target.bookmarkId);
       options.push({
@@ -266,10 +248,6 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
       openBookmarkEditor(target);
       return;
     }
-    if (action === BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE) {
-      openBookmarkFolderTabGroupConfirmation(target);
-      return;
-    }
     if (action === BOOKMARK_CONTEXT_MENU_REMOVE_VALUE) {
       deleteBookmarkFromContextTarget(target);
     }
@@ -397,7 +375,7 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
       bookmarkContextMenu.control,
       getBookmarkContextMenuOptions(target),
       target.isFolder
-        ? BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE
+        ? NEWTAB_CONTEXT_MENU_OPEN_VALUE
         : NEWTAB_CONTEXT_MENU_OPEN_VALUE
     );
     bookmarkContextMenuSelectController.setOpen(bookmarkContextMenu.control, true);
@@ -443,11 +421,9 @@ function createBookmarkContextMenu(deps: BookmarkContextMenuDeps) {
     bookmarkContextMenuSelectController.setOptions(
       bookmarkContextMenu.control,
       getBookmarkContextMenuOptions(bookmarkContextMenuTarget),
-      bookmarkContextMenuTarget && bookmarkContextMenuTarget.isFolder
-        ? BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE
-        : bookmarkContextMenuTarget
-          ? NEWTAB_CONTEXT_MENU_OPEN_VALUE
-          : BOOKMARK_CONTEXT_MENU_EDIT_VALUE
+      bookmarkContextMenuTarget
+        ? NEWTAB_CONTEXT_MENU_OPEN_VALUE
+        : BOOKMARK_CONTEXT_MENU_EDIT_VALUE
     );
   }
   // The menu draws its labels in the page's language.

@@ -13,7 +13,6 @@ import {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition
 } from '../../../domain/settings/search';
 import { SettingRows } from '../../react/setting-rows';
 import { GeneralGlobalSection } from './global-section';
@@ -25,7 +24,6 @@ import { GeneralShortcutsSection } from './shortcuts-section';
 // Every setting the tab shows, read with the page's other startup reads.
 export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   updateNoticeEnabled,
-  searchResultTabPosition,
   searchResultPriority,
   searchResultDisplayLimit,
   searchFuzzyPinyinEnabled,

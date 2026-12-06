@@ -8,7 +8,6 @@ import type { SettingsStore } from '../../platform/settings-store';
 import type { Disposition } from '../../domain/navigation-disposition';
 import { isNode } from '../../shared/dom-guards';
 import type { SelectMenuOption } from '../../shared/react/select-menu/menu-options';
-import type { BookmarkEditTarget } from '../bookmarks/bookmark-actions';
 import * as LumnoNewtabDismissStack from '../dismiss-stack';
 import type { ContextMenuParts, SelectMenuController, ShowToast, Translate } from '../newtab-types';
 import type { SelectMenuInstance } from '../react/select-menu';
@@ -16,7 +15,7 @@ import type { ShortcutDock } from '../dom/shortcut-dock';
 import type { ShortcutContextTarget } from './shortcut-types';
 import { isShortcutFolder } from '../../domain/shortcuts/normalize';
 import type { ShortcutItem } from '../../domain/shortcuts/types';
-import { BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE, FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE, SHORTCUT_CONTEXT_MENU_EDIT_VALUE, SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE, SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, SHORTCUT_GROUP_MENU_VALUES } from '../menu-values';
+import { FOLDER_COLOR_CONTEXT_MENU_VALUE, NEWTAB_CONTEXT_MENU_OPEN_VALUE, SHORTCUT_CONTEXT_MENU_EDIT_VALUE, SHORTCUT_CONTEXT_MENU_HIDE_ADD_VALUE, SHORTCUT_CONTEXT_MENU_REMOVE_VALUE, SHORTCUT_GROUP_MENU_VALUES } from '../menu-values';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 
 
@@ -35,7 +34,6 @@ interface ShortcutContextMenuDeps {
   openShortcutUrl(shortcut: ShortcutItem): unknown;
   openExternalNewTabUrl(url: string, disposition: Disposition): unknown;
   removeShortcutById(shortcutId: string): unknown;
-  openBookmarkFolderTabGroupConfirmation(target: BookmarkEditTarget): void;
   t: Translate;
   getShortcutContextMenuOptions(target?: ShortcutContextTarget | null): SelectMenuOption[];
   hideShortcutTooltip(): void;
@@ -70,7 +68,6 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     openShortcutUrl,
     openExternalNewTabUrl,
     removeShortcutById,
-    openBookmarkFolderTabGroupConfirmation,
     t,
     getShortcutContextMenuOptions,
     hideShortcutTooltip,
@@ -227,15 +224,6 @@ function createShortcutContextMenu(deps: ShortcutContextMenuDeps) {
     }
     if (action === FOLDER_COLOR_CONTEXT_MENU_VALUE && isShortcutFolder(shortcut)) {
       openFolderColorPicker(getShortcutFolderId(shortcut), shortcut.title, sourceElement);
-      return;
-    }
-    if (action === BOOKMARK_CONTEXT_MENU_OPEN_GROUP_VALUE && isShortcutFolder(shortcut)) {
-      openBookmarkFolderTabGroupConfirmation({
-        isFolder: true,
-        bookmarkId: getShortcutFolderId(shortcut),
-        title: shortcut.title,
-        element: sourceElement
-      });
       return;
     }
     if (action === SHORTCUT_CONTEXT_MENU_EDIT_VALUE) {

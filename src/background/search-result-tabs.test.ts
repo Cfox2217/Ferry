@@ -1,18 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { bootWorker, settleWorker } from '../../tests/fakes/worker';
 import type { WorkerFake } from '../../tests/fakes/worker';
-import { defaultSearchEngine, searchResultTabPosition } from '../domain/settings/search';
+import { defaultSearchEngine } from '../domain/settings/search';
 
-// Where a search result opens: next to the tab the search came from, before
-// it, or at the end of the strip, as Settings says, and in that tab's group.
-// The worker answers the messages the search surfaces send.
+// How a search or a typed URL reaches its tab: in front, in the background,
+// or in the tab it came from. No placement settings and no tab groups.
 
 const SOURCE = { id: 10, index: 5, windowId: 3, groupId: 42, url: 'https://page.test/' };
-// The page's own view of its tab is older; the worker should ask again.
 const SENDER: chrome.runtime.MessageSender = {
   tab: {
     ...SOURCE,
-    index: 1,
     active: true,
     pinned: false,
     highlighted: true,
@@ -27,7 +24,6 @@ const SENDER: chrome.runtime.MessageSender = {
 };
 
 interface WorkerOptions {
-  position?: string;
   closedSource?: boolean;
   createError?: boolean;
   noSearchApi?: boolean;
@@ -41,8 +37,7 @@ function readReply(value: unknown): { ok?: unknown } {
 
 async function createWorker(options: WorkerOptions = {}) {
   const fake: WorkerFake = await bootWorker({
-    tabs: options.closedSource ? [] : [{ ...SOURCE }],
-    local: options.position ? { [searchResultTabPosition.key]: options.position } : {}
+    tabs: options.closedSource ? [] : [{ ...SOURCE }]
   });
   const { chrome } = fake;
   const searched: object[] = [];
@@ -76,82 +71,54 @@ async function createWorker(options: WorkerOptions = {}) {
     open: (request: { url: string; disposition?: string }) => send({ action: 'createTab', ...request }),
     created: () => chrome.tabs.create.mock.calls.map(([properties]) => properties),
     updated: () => chrome.tabs.update.mock.calls.map(([id, properties]) => ({ id, ...properties })),
-    grouped: () => chrome.tabs.group.mock.calls.map(([properties]) => properties),
     searched
   };
 }
 
-describe('search result tab position', () => {
-  it('reads the position setting, at the end by default', () => {
-    expect(searchResultTabPosition.parse(undefined)).toBe('end');
-    expect(searchResultTabPosition.parse('invalid')).toBe('end');
-    expect(searchResultTabPosition.parse('beforeCurrent')).toBe('beforeCurrent');
-  });
-
-  it.each([
-    ['afterCurrent', 'newTab', 6],
-    ['afterCurrent', 'backgroundTab', 6],
-    ['beforeCurrent', 'newTab', 5],
-    ['beforeCurrent', 'backgroundTab', 5]
-  ])('%s opens a %s search at the source tab current index, in its group', async (position, disposition, index) => {
-    const worker = await createWorker({ position });
-    const reply = await worker.search({ query: 'hello', disposition });
-    expect(reply.ok).toBe(true);
-    expect(worker.created()).toEqual([{ url: 'about:blank', active: disposition === 'newTab', index, windowId: 3 }]);
-    expect(worker.searched).toEqual([{ text: 'hello', tabId: 100 }]);
-    expect(worker.grouped()).toEqual([{ tabIds: 100, groupId: 42 }]);
-  });
-
-  it('opens a typed URL beside the source tab too', async () => {
-    const worker = await createWorker({ position: 'afterCurrent' });
-    await worker.search({ query: 'https://example.test/' });
-    expect(worker.created()[0]?.index).toBe(6);
-    expect(worker.searched).toHaveLength(0);
-  });
-
-  it('without a preference keeps the browser NEW_TAB search', async () => {
+describe('search result tabs', () => {
+  it('runs a new-tab search through the browser search API', async () => {
     const worker = await createWorker();
     await worker.search({ query: 'hello' });
     expect(worker.created()).toHaveLength(0);
     expect(worker.searched).toEqual([{ text: 'hello', disposition: 'NEW_TAB' }]);
   });
 
-  it('without a preference opens a background search at the engine URL directly', async () => {
+  it('opens a typed URL in a new tab', async () => {
     const worker = await createWorker();
-    await worker.search({ query: 'hello', disposition: 'backgroundTab' });
-    const [tab] = worker.created();
-    expect([tab?.active, tab?.windowId, tab?.index]).toEqual([false, 3, undefined]);
-    expect(tab?.url).toMatch(/hello/);
+    await worker.search({ query: 'https://example.test/' });
+    expect(worker.created()).toEqual([{ url: 'https://example.test/', active: true }]);
     expect(worker.searched).toHaveLength(0);
   });
 
-  it('without a preference opens links at the end', async () => {
+  it('opens a background search at the engine URL in a background tab', async () => {
+    const worker = await createWorker();
+    await worker.search({ query: 'hello', disposition: 'backgroundTab' });
+    const [tab] = worker.created();
+    expect(tab?.active).toBe(false);
+    expect(tab?.url).toBe('about:blank');
+    expect(worker.searched).toEqual([{ text: 'hello', tabId: 100 }]);
+    expect(worker.updated()).toHaveLength(0);
+  });
+
+  it('opens links in a new tab, in front or in the background', async () => {
     const worker = await createWorker();
     await worker.open({ url: 'https://example.test/' });
-    expect(worker.created()[0]?.index).toBeUndefined();
-  });
-
-  it('opens at the end of the strip when that is the explicit choice', async () => {
-    const worker = await createWorker({ position: 'end' });
-    await worker.search({ query: 'https://example.test/' });
-    expect(worker.created()[0]?.index).toBeUndefined();
-  });
-
-  it('opens a background link from a page beside its tab', async () => {
-    const worker = await createWorker({ position: 'afterCurrent' });
-    await worker.open({ url: 'https://example.test/', disposition: 'backgroundTab' });
-    expect(worker.created()[0]).toEqual({ url: 'https://example.test/', active: false, index: 6, windowId: 3 });
+    await worker.open({ url: 'https://example.test/background', disposition: 'backgroundTab' });
+    expect(worker.created()).toEqual([
+      { url: 'https://example.test/', active: true },
+      { url: 'https://example.test/background', active: false }
+    ]);
   });
 
   it('reuses the source tab for a current-tab link', async () => {
-    const worker = await createWorker({ position: 'afterCurrent' });
+    const worker = await createWorker();
     await worker.open({ url: 'https://example.test/', disposition: 'currentTab' });
     expect(worker.created()).toHaveLength(0);
     expect(worker.updated()).toEqual([{ id: 10, url: 'https://example.test/', active: true }]);
   });
 
   it('runs a current-tab search in the source tab, whose results page still teaches the default engine', async () => {
-    const worker = await createWorker({ position: 'afterCurrent' });
+    const worker = await createWorker();
     await worker.search({ query: 'hello', disposition: 'currentTab' });
     expect(worker.created()).toHaveLength(0);
     expect(worker.searched).toEqual([{ text: 'hello', tabId: 10 }]);
@@ -160,48 +127,25 @@ describe('search result tab position', () => {
     expect(worker.fake.storage.local.values[defaultSearchEngine.key]).toMatchObject({ id: 'bing' });
   });
 
-  it('loads a typed URL in the source tab for a current-tab search', async () => {
-    const worker = await createWorker({ position: 'afterCurrent' });
-    await worker.search({ query: 'https://example.test/', disposition: 'currentTab' });
-    expect(worker.created()).toHaveLength(0);
-    expect(worker.updated()).toEqual([{ id: 10, url: 'https://example.test/' }]);
-  });
-
   it('loads the engine URL in the source tab for a current-tab search without the search API', async () => {
-    const worker = await createWorker({ position: 'afterCurrent', noSearchApi: true });
+    const worker = await createWorker({ noSearchApi: true });
     await worker.search({ query: 'hello', disposition: 'currentTab' });
     const [update] = worker.updated();
     expect(update?.id).toBe(10);
     expect(update?.url).toMatch(/hello/);
   });
 
-  it('leaves no stale index or group when the source tab has closed', async () => {
-    const worker = await createWorker({ position: 'afterCurrent', closedSource: true });
-    await worker.open({ url: 'https://example.test/' });
-    expect(worker.created()[0]?.index).toBeUndefined();
-    expect(worker.grouped()).toHaveLength(0);
-  });
-
-  it.each([[{ searchError: true }], [{ searchThrows: true }]])('loads the engine URL into the placed tab when the browser search fails (%j)', async (failure) => {
-    const worker = await createWorker({ position: 'afterCurrent', ...failure });
+  it.each([[{ searchError: true }], [{ searchThrows: true }]])('opens the engine URL when the browser search fails (%j)', async (failure) => {
+    const worker = await createWorker(failure);
     const reply = await worker.search({ query: 'hello' });
     expect(reply.ok).toBe(true);
     expect(worker.created()).toHaveLength(1);
-    const [update] = worker.updated();
-    expect(update?.id).toBe(100);
-    expect(update?.url).toMatch(/hello/);
-  });
-
-  it('opens the engine URL in place without the search API', async () => {
-    const worker = await createWorker({ position: 'afterCurrent', noSearchApi: true });
-    await worker.search({ query: 'hello' });
-    expect(worker.created()[0]?.index).toBe(6);
     expect(worker.created()[0]?.url).toMatch(/hello/);
   });
 
   it('fails without searching when the tab cannot be created', async () => {
-    const worker = await createWorker({ position: 'afterCurrent', createError: true });
-    const reply = await worker.search({ query: 'hello' });
+    const worker = await createWorker({ createError: true });
+    const reply = await worker.search({ query: 'hello', disposition: 'backgroundTab' });
     expect(reply.ok).toBe(false);
     expect(worker.searched).toHaveLength(0);
   });

@@ -8,8 +8,8 @@ import enMessages from '../../../_locales/en/messages.json';
 import jaMessages from '../../../_locales/ja/messages.json';
 import zhCnMessages from '../../../_locales/zh_CN/messages.json';
 import zhTwMessages from '../../../_locales/zh_TW/messages.json';
-import { expectElement, expectTag, getElement, getTag, getTags } from '../../fakes/dom';
-import { queryHtmlElement, queryHtmlTag } from '../../../src/shared/dom-lookup';
+import { expectElement, expectTag, getTag, getTags } from '../../fakes/dom';
+import { queryHtmlTag } from '../../../src/shared/dom-lookup';
 
 // Boots the real Options page (markup, its preload bundle, React islands and
 // page bundle) against an in-memory chrome.storage, so the page's storage
@@ -523,50 +523,5 @@ describe('Options page storage wiring', () => {
   });
 
 
-  it.each(['zh_CN', 'zh_TW', 'en', 'ja'])(
-    'saves and restores the %s tab-position choice through its content-sized select',
-    async (locale) => {
-      const settings = SETTINGS;
-      const messages = LOCALE_MESSAGES[locale];
-      const chrome = await bootOptionsPage({ [settings.language.key]: locale.replace('_', '-') });
-      const select = expectTag(document.getElementById('_x_extension_search_result_tab_position_select_2026_unique_'), 'select');
-      const host = expectElement(select.closest('._x_extension_custom_select_2024_unique_'));
-      const label = () => host.querySelector('._x_extension_select_label_2024_unique_')?.textContent;
-      await vi.waitFor(() => {
-        expect(label()).toBe(messages.search_result_tab_position_end.message);
-      });
-      expect(host.dataset.select).toBe('_x_extension_search_result_tab_position_select_2026_unique_');
-      await act(async () => {
-        queryHtmlTag(host, 'button', 'button')?.click();
-      });
-      const menu = getElement(host, '[role="listbox"]');
-      // The auto-width wrapper must not pin longer localized options to the trigger width.
-      expect(menu.dataset.menuSurfaceWidth).toBe('content');
-      expect(menu.style.getPropertyValue('--x-extension-menu-surface-min-width')).toBe('100%');
-      // React owns the labels: no data-i18n hooks for the page's i18n pass to overwrite.
-      expect(menu.querySelector('[data-i18n]')).toBeNull();
-      expect(Array.from(menu.querySelectorAll('._x_extension_select_option_label_2026_unique_'), (option) => option.textContent))
-        .toEqual([
-          messages.search_result_tab_position_end.message,
-          messages.search_result_tab_position_after_current.message,
-          messages.search_result_tab_position_before_current.message
-        ]);
-      await act(async () => {
-        queryHtmlElement(host, '[data-value="beforeCurrent"]')?.click();
-      });
-      await settle();
-      await vi.waitFor(() => {
-        expect(chrome.storage.sync.values[settings.searchResultTabPosition.key]).toBe('beforeCurrent');
-        expect(label()).toBe(messages.search_result_tab_position_before_current.message);
-      });
-
-      await act(async () => {
-        chrome.storage.sync.externalSet({ [settings.searchResultTabPosition.key]: 'afterCurrent' });
-      });
-      await vi.waitFor(() => {
-        expect(label()).toBe(messages.search_result_tab_position_after_current.message);
-      });
-    }
-  );
 
 });

@@ -93,14 +93,6 @@ interface SiteThemeColor {
   confidence?: ThemeColorConfidence;
 }
 
-interface PageShortcutResult {
-  status: 'added' | 'exists' | 'limit' | 'invalid' | 'failed';
-  // The toast text shown in the page.
-  message: string;
-  error?: boolean;
-  toastShown?: boolean;
-}
-
 // Firefox's "Website appearance": the color scheme pages see; 'auto'
 // follows the browser theme.
 type WebAppearanceMode = 'auto' | 'light' | 'dark';
@@ -161,13 +153,6 @@ interface AggregateSearchReply extends OkReply {
   warnings?: string[];
 }
 
-interface BookmarkTabGroupReply extends OkReply {
-  requestedCount?: number;
-  openedCount?: number;
-  failedCount?: number;
-  groupId?: number | null;
-}
-
 // The request fields (besides `action`) and the reply of every background
 // action.
 interface BackgroundMessages {
@@ -217,7 +202,6 @@ interface BackgroundMessages {
   openExtensionShortcutsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openSiteSearchOptionsPage: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openBookmarkManager: { request: NoFields; reply: OkReply & { url?: string } };
-  openBookmarkFolderInNewTabGroup: { request: { folderId: string; title?: string }; reply: BookmarkTabGroupReply };
   createTab: { request: { url: string; disposition?: OpenDisposition }; reply: OkReply };
   openNewTab: { request: { disposition?: OpenDisposition }; reply: OkReply };
   openExtensionDetailsPage: { request: { disposition?: OpenDisposition }; reply: OkReply & { url: string } };
@@ -331,7 +315,6 @@ export type {
   BackgroundMessages,
   BackgroundReply,
   BackgroundRequest,
-  BookmarkTabGroupReply,
   LocaleMessage,
   NoFields,
   OkReply,
@@ -342,7 +325,6 @@ export type {
   PageMessages,
   PageReply,
   PageRequest,
-  PageShortcutResult,
   SearchContext,
   ShortcutFaviconData,
   ShortcutRule,

@@ -50,7 +50,6 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
   const {
     openBookmarkCascadeMenu,
     openBookmarkEditor,
-    openBookmarkFolderTabGroupConfirmation,
     openFolderColorPicker
   } = deps.bookmarkMenus;
 
@@ -116,7 +115,6 @@ function createShortcutMenusPart(ctx: PageContext, deps: ShortcutMenusPartDeps) 
     openShortcutUrl,
     openExternalNewTabUrl,
     removeShortcutById,
-    openBookmarkFolderTabGroupConfirmation,
     t,
     getShortcutContextMenuOptions,
     hideShortcutTooltip,

@@ -4,7 +4,6 @@ import type { SiteSearchProvider } from '../../domain/search/types';
 import type { AggregateSearchReply, OpenDisposition } from '../../domain/messages';
 import type { MessageSender } from '../message-router';
 import type { SubmitResult } from '../../domain/ai-prompt-strategy';
-import type { TabPlacement } from '../search-result-tabs';
 
 type GetEntryUrl = (provider: SiteSearchProvider, query: string) => string;
 type IsInteractiveProvider = (provider: SiteSearchProvider) => boolean;
@@ -74,7 +73,6 @@ interface AggregateSearchQueryRunnerConfig {
   loadSiteSearchProviders?: () => Promise<SiteSearchProvider[]> | SiteSearchProvider[];
   // The grouping setting; anything but a boolean leaves it to the definitions.
   loadAggregateSearchAutoGroupEnabled?: () => Promise<unknown> | unknown;
-  resolveTabPlacement?: (sourceTab: chrome.tabs.Tab | null) => Promise<Partial<TabPlacement>>;
   openAggregateSearch?: OpenAggregateSearch;
   getEntryUrl?: GetEntryUrl;
   isInteractiveProvider?: IsInteractiveProvider;

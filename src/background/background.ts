@@ -10,7 +10,6 @@ import * as LumnoSettings from '../domain/settings';
 import * as LumnoSettingsMigration from '../platform/settings-migration';
 import * as LumnoBookmarkFolderBindings from '../platform/bookmark-folder-bindings';
 import '../domain/site-display-name';
-import './page-shortcut-menu';
 import '../shared/wallpaper-local-store';
 import { createBookmarkSyncService, errorCode as bookmarkSyncErrorCode } from './bookmark-sync/service';
 import * as UPDATE_NOTICE from '../platform/update-notice';
@@ -32,36 +31,25 @@ import '../shared/search/site-search-store';
 import '../domain/community-links';
 import '../domain/search/aggregate-search-store';
 import './ai-provider-submit';
-import './tab-groups';
-import './search-result-tabs';
-import './bookmark-tab-groups';
 import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
 import './newtab-fallback';
 import '../platform/browser-profile';
 import './shortcut-rules';
-import * as LumnoWebAppearance from './web-appearance';
 import '../domain/progress-match';
 import '../domain/progress-history';
-import { pageShortcutMenuController, startProgressTracking } from './worker-controllers';
+import { startProgressTracking } from './worker-controllers';
 import './overlay-loading-lifecycle';
 import * as DEV_EXTENSION_STARTUP from './dev-extension-startup';
-import {
-  flushPendingPinnedTabSnapshot,
-  restorePinnedTabsFromSnapshotOnStartup,
-  schedulePersistPinnedTabSnapshot
-} from './pinned-tab-recovery';
 import { refreshDefaultSearchEngineState, updateDefaultSearchEngineFromUrl } from './search/default-engine';
 import {
   clearPendingSearch,
   pendingSearchAt,
-  pendingSearchGroupContext,
   pendingSearchTabId,
   setPendingSearchTabId
 } from './search/pending-search';
 import { getSiteSearchProviderEntryUrl, warmSiteSearchProviderIcons } from './search/site-search-providers';
 import {
   maybeAutoSelectRestrictedBrowserSetting,
-  moveTabToSourceGroupContext,
   rememberBrowserNewtabProviderCandidate
 } from './browser-urls-service';
 import type { BackgroundHandler } from './message-router';
@@ -149,7 +137,6 @@ chrome.commands.onCommand.addListener(function(command) {
 chrome.tabs.onCreated.addListener((tab) => {
   rememberBrowserNewtabProviderCandidate(tab);
   maybeAutoSelectRestrictedBrowserSetting(tab, 'created');
-  schedulePersistPinnedTabSnapshot();
 });
 
 // A development build in August 2026 restricted chrome.storage.local to
@@ -177,13 +164,11 @@ chrome.runtime.onInstalled.addListener((details) => {
   restoreLocalStorageContentScriptAccess();
   void refreshGraphicsProbe();
   if (!details) {
-    schedulePersistPinnedTabSnapshot();
-    return;
+      return;
   }
   const reason = String(details.reason || '');
   if (reason === 'install') {
-    schedulePersistPinnedTabSnapshot();
-    return;
+      return;
   }
   if (reason === 'update') {
     const isSameVersionReload = DEV_EXTENSION_STARTUP.isSameVersionReload(details, chrome.runtime.getManifest().version);
@@ -191,37 +176,8 @@ chrome.runtime.onInstalled.addListener((details) => {
       publishExtensionUpdateNotice(details);
     }
   }
-  if (reason === 'update' || reason === 'chrome_update') {
-    restorePinnedTabsFromSnapshotOnStartup().catch(warnBackgroundFailure('Failed to restore pinned tabs.')).finally(() => {
-      schedulePersistPinnedTabSnapshot({ skipEmptyWhenNoNormalWindows: true });
-    });
-    return;
-  }
-  schedulePersistPinnedTabSnapshot({ skipEmptyWhenNoNormalWindows: true });
 });
 
-function restoreBackgroundStateOnStartup(): Promise<void> {
-  return restorePinnedTabsFromSnapshotOnStartup().catch(warnBackgroundFailure('Failed to restore pinned tabs.')).finally(() => {
-    schedulePersistPinnedTabSnapshot({ skipEmptyWhenNoNormalWindows: true });
-  });
-}
-
-if (chrome && chrome.runtime && chrome.runtime.onStartup) {
-  // Tabs restored at browser startup load with the manifest content scripts,
-  // and each tab switcher command prepares its own tab, so startup does not
-  // sweep the open tabs.
-  chrome.runtime.onStartup.addListener(() => {
-    restoreBackgroundStateOnStartup();
-    void refreshGraphicsProbe();
-  });
-}
-// Chrome keeps a worker alive for its short debounce timers, but Firefox's
-// event page can be unloaded with one pending; write it out first.
-if (chrome && chrome.runtime && chrome.runtime.onSuspend) {
-  chrome.runtime.onSuspend.addListener(() => {
-    flushPendingPinnedTabSnapshot();
-  });
-}
 LumnoSettingsMigration.runSettingsMigrations(chrome)
   .catch(warnBackgroundFailure('Failed to migrate this device\'s stored settings.'));
 
@@ -260,12 +216,6 @@ const handleBookmarkSyncMessage: BackgroundHandler<'bookmarkSync'> = (message, s
   return true;
 };
 
-// The page context menu item that adds the page to the New Tab shortcuts.
-if (pageShortcutMenuController) pageShortcutMenuController.start();
-
-// Firefox's website appearance setting, behind the /appearance command.
-const webAppearance = LumnoWebAppearance.create();
-
 // One action -> handler registry for runtime messages. Each feature area
 // above owns its handlers; adding an action is one entry in its area's map,
 // and the router rejects an action registered twice. Exported for the
@@ -276,7 +226,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   SHORTCUT_MESSAGE_HANDLERS,
   SEARCH_MESSAGE_HANDLERS,
   SITE_SEARCH_MESSAGE_HANDLERS,
-  webAppearance.messageHandlers,
   LOCALE_AND_PERMISSION_MESSAGE_HANDLERS,
   EXTENSION_PAGE_MESSAGE_HANDLERS,
   GRAPHICS_MESSAGE_HANDLERS,
@@ -290,7 +239,6 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'switchToTab', 'closeTabFromTabSwitcher', 'notifyOverlayClosed', 'notifyTopFrameDocumentStarted',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'closeOtherTabsForOverlay',
   'getShowSearchShortcut', 'triggerShowSearchFromPageHotkey',
-  'getWebAppearance', 'setWebAppearance',
   'notifyTabSwitcherShortcutModifierReleased', 'getShortcutRules',
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
@@ -310,7 +258,6 @@ const backgroundMessageSenderPolicy = BACKGROUND_MESSAGE_ROUTER.createSenderPoli
       request.url,
       chrome.runtime.getURL('')
     ),
-    setWebAppearance: (request) => Boolean(LumnoWebAppearance.normalizeMode(request.mode)),
     runSiteSearchProviderQuery: (request) => {
       const entryUrl = getSiteSearchProviderEntryUrl(readSiteSearchProvider(request.provider), request.query);
       return /^https?:\/\//i.test(entryUrl);
@@ -356,7 +303,6 @@ if (chrome && chrome.tabs) {
       return;
     }
     setPendingSearchTabId(tab.id);
-    moveTabToSourceGroupContext(tab, pendingSearchGroupContext, () => {});
   });
 
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {

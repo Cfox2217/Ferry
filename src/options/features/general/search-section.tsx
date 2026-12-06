@@ -10,7 +10,6 @@ import {
   searchResultDisplayLimit,
   searchResultPriority,
   searchResultSourceTypes,
-  searchResultTabPosition
 } from '../../../domain/settings/search';
 import { useSetting } from '../../../shared/react/use-setting';
 import { useStore } from '../../../shared/react/use-store';
@@ -27,7 +26,6 @@ const SOURCE_TYPES: ReadonlyArray<{ value: SearchSourceType; id: string; labelKe
 ];
 
 interface SearchValues {
-  tabPosition: string;
   priority: string;
   quickSwitch: boolean;
   displayLimit: number;
@@ -80,24 +78,6 @@ function getSourceTypesRow(t: GetMessage, values: SearchValues): SettingsRowMode
 function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] {
   return [
     { type: 'header', key: 'header', title: t('settings_search_results_section_title', '搜索结果设置') },
-    {
-      type: 'select',
-      key: searchResultTabPosition.key,
-      title: {
-        text: t('settings_search_result_tab_position_title', '搜索结果标签页打开位置'),
-        id: '_x_extension_search_result_tab_position_select_2026_unique__title'
-      },
-      select: {
-        id: '_x_extension_search_result_tab_position_select_2026_unique_',
-        labelledBy: '_x_extension_search_result_tab_position_select_2026_unique__title',
-        value: values.tabPosition,
-        items: [
-          { value: 'end', labelKey: 'search_result_tab_position_end', label: t('search_result_tab_position_end', '标签栏最右侧（最下方）') },
-          { value: 'afterCurrent', labelKey: 'search_result_tab_position_after_current', label: t('search_result_tab_position_after_current', '当前标签页右侧（下方）') },
-          { value: 'beforeCurrent', labelKey: 'search_result_tab_position_before_current', label: t('search_result_tab_position_before_current', '当前标签页左侧（上方）') }
-        ]
-      }
-    },
     {
       type: 'segmented',
       key: searchResultPriority.key,
@@ -163,7 +143,6 @@ function getSearchRows(t: GetMessage, values: SearchValues): SettingsRowModel[] 
 export function GeneralSearchSection() {
   const { settingsStore, sourceOrder, hideTooltip, getViewportTopInset } = useOptionsPage();
   const t = useMessages();
-  const tabPosition = useSetting(settingsStore, searchResultTabPosition);
   const priority = useSetting(settingsStore, searchResultPriority);
   const quickSwitch = useSetting(settingsStore, overlayTabPriority);
   const displayLimit = useSetting(settingsStore, searchResultDisplayLimit);
@@ -184,9 +163,7 @@ export function GeneralSearchSection() {
         }
       },
       onSelect(key, value) {
-        if (key === searchResultTabPosition.key) {
-          saveSetting(settingsStore, searchResultTabPosition, searchResultTabPosition.parse(value));
-        } else if (key === searchResultPriority.key) {
+        if (key === searchResultPriority.key) {
           saveSetting(settingsStore, searchResultPriority, searchResultPriority.parse(value));
         }
       },
@@ -220,7 +197,6 @@ export function GeneralSearchSection() {
   }, [settingsStore, sourceOrder, hideTooltip, getViewportTopInset]);
 
   const rows = getSearchRows(t, {
-    tabPosition,
     priority,
     quickSwitch,
     displayLimit,
