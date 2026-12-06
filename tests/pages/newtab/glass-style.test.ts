@@ -81,9 +81,9 @@ describe('New Tab glass style', () => {
     expect(surfaces.created).toBe(1);
     expect(surfaces.properties).toEqual(['--x-nt-glass-refraction']);
     // The search stack and the dock's cards bend; menus and the panel, on layers of their own,
-    // sometimes show their lens's map in Chrome 155. The bookmarks bar keeps its own glass.
+    // sometimes show their lens's map in Chrome 155.
     expect(surfaces.selector).toContain('#_x_extension_newtab_suggestions_surface_2026_unique_');
-    expect(surfaces.selector).toContain(':not(.x-nt-bookmarks-topbar .x-nt-bookmark-card)');
+    expect(surfaces.selector).toContain('.x-nt-bookmark-card:not(.x-nt-bookmark-card-drag-preview)');
     expect(surfaces.selector).not.toContain('_x_extension_menu_surface_2024_unique_');
     await page.change('liquid');
     expect(surfaces.created).toBe(1);

@@ -89,9 +89,6 @@ body.x-nt-bottom-layout:not(.x-nt-mobile-flow) {
     env(safe-area-inset-bottom),
     var(--x-nt-visual-viewport-bottom-inset, 0px)
   );
-  --x-nt-top-occupied-inset: var(--x-nt-top-safe-inset);
-  /* The most the top bookmarks bar ever takes (its floating layout), shown or not. */
-  --x-nt-top-bar-max-inset: calc(48px + var(--x-nt-top-safe-inset));
   --x-nt-top-floating-gap: 12px;
   --x-nt-bg: #ffffff;
   --x-nt-text: #111827;
@@ -344,14 +341,6 @@ body.x-nt-bottom-layout:not(.x-nt-mobile-flow) {
   );
   --x-nt-shortcut-smooth-mask-outer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M32 0H68C97.12 0 100 2.88 100 32V68C100 97.12 97.12 100 68 100H32C2.88 100 0 97.12 0 68V32C0 2.88 2.88 0 32 0Z' fill='black'/%3E%3C/svg%3E");
   --x-nt-shortcut-smooth-mask-inner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M20 0H80C98.2 0 100 1.8 100 20V80C100 98.2 98.2 100 80 100H20C1.8 100 0 98.2 0 80V20C0 1.8 1.8 0 20 0Z' fill='black'/%3E%3C/svg%3E");
-}
-body[data-nt-top-occupied="true"] {
-  --x-nt-top-occupied-inset: calc(
-    36px + var(--x-nt-top-safe-inset)
-  );
-}
-body[data-nt-top-occupied="true"][data-nt-top-layout="floating"] {
-  --x-nt-top-occupied-inset: var(--x-nt-top-bar-max-inset);
 }
 body[data-wallpaper-active="true"] {
   --x-nt-wallpaper-overlay: linear-gradient(

@@ -6,7 +6,7 @@
         align-items: center;
         justify-content: center;
         padding:
-          max(24px, calc(var(--x-nt-top-occupied-inset, 0px) + 12px))
+          max(24px, calc(var(--x-nt-top-safe-inset, 0px) + 12px))
           max(24px, env(safe-area-inset-right))
           max(24px, var(--x-nt-bottom-safe-inset, env(safe-area-inset-bottom)))
           max(24px, env(safe-area-inset-left));
@@ -45,7 +45,7 @@
         color: #111827;
         opacity: 0;
         max-height: calc(
-          100dvh - var(--x-nt-top-occupied-inset, 0px) -
+          100dvh - var(--x-nt-top-safe-inset, 0px) -
           var(--x-nt-bottom-safe-inset, 0px) - 48px
         );
         overflow: hidden auto;

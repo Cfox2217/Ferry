@@ -7,7 +7,6 @@
 // schemas in this folder read every shape back instead. The migrations clean up and
 // convert data this device's own older versions left behind.
 import type { StorageItems } from '../storage-port';
-import { BOOKMARK_TOPBAR_SURFACE_SETTINGS } from './bookmarks';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
 import {
   LANGUAGE_MESSAGES_KEY,
@@ -18,6 +17,8 @@ import {
   REMOVED_APPEARANCE_KEYS,
   REMOVED_BLACKLIST_KEYS,
   REMOVED_BING_CACHE_KEYS,
+  REMOVED_BOOKMARK_BAR_KEYS,
+  REMOVED_BOOKMARK_BAR_SURFACE_KEYS,
   REMOVED_NEWTAB_CLOCK_LOOK_KEYS,
   REMOVED_NEWTAB_FAVICON_KEYS,
   REMOVED_NEWTAB_LAYOUT_KEYS,
@@ -129,7 +130,7 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
     summary: 'Take the bookmark bar material out of browser sync: it is chosen against this ' +
       'device\'s wallpaper, which browser sync does not carry.',
     reads: NO_READS,
-    migrate: () => removeKeys({ sync: BOOKMARK_TOPBAR_SURFACE_SETTINGS.map((setting) => setting.key) })
+    migrate: () => removeKeys({ sync: REMOVED_BOOKMARK_BAR_SURFACE_KEYS })
   },
   {
     version: 5,
@@ -212,6 +213,13 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
     summary: 'Drop the wallpaper filter preferences, which the always-unfiltered wallpaper replaced.',
     reads: NO_READS,
     migrate: () => removeKeys({ sync: REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS, local: REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS })
+  },
+  {
+    version: 14,
+    summary: 'Drop the bookmark view mode, the top bar layout and the bookmark bar material, which ' +
+      'the multi-level list view replaced.',
+    reads: NO_READS,
+    migrate: () => removeKeys({ sync: REMOVED_BOOKMARK_BAR_KEYS, local: REMOVED_BOOKMARK_BAR_KEYS })
   }
 ]);
 

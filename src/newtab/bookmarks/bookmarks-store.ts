@@ -25,12 +25,6 @@ interface BookmarkFolderItem extends BookmarkItemBase {
 // A card of the bookmark grid.
 type BookmarkItem = BookmarkLinkItem | BookmarkFolderItem;
 
-// One step of the breadcrumb, from the bookmarks bar down.
-interface BookmarkPathEntry {
-  id: string;
-  title: string;
-}
-
 interface BookmarkItemOptions {
   normalizeHost?: (hostname: string) => string;
 }
@@ -45,12 +39,6 @@ interface BookmarkFolderCache {
   rootFolderId: string;
   nodeMap: Map<string, BookmarkNode>;
   folderItemsCache: Map<string, BookmarkItem[]>;
-}
-
-interface BookmarkFolderPathOptions {
-  nodeMap?: ReadonlyMap<string, BookmarkNode>;
-  rootId?: string;
-  rootTitle?: string;
 }
 
 const BOOKMARKS_BAR_TITLES = new Set([
@@ -295,36 +283,6 @@ function buildBookmarkFolderCache(
   };
 }
 
-function buildBookmarkFolderPath(folderId: unknown, options?: BookmarkFolderPathOptions): BookmarkPathEntry[] {
-  const opts = options || {};
-  const nodeMap = opts.nodeMap || new Map<string, BookmarkNode>();
-  const rootId = String(opts.rootId || '1');
-  const rootTitle = String(opts.rootTitle || 'Bookmarks');
-  const targetId = String(folderId || rootId);
-  const path: BookmarkPathEntry[] = [{ id: rootId, title: rootTitle }];
-  if (targetId === rootId) {
-    return path;
-  }
-  const chain: BookmarkPathEntry[] = [];
-  let cursor = nodeMap.get(targetId);
-  let guard = 0;
-  while (cursor && guard < 64) {
-    const cursorId = String(cursor.id || '');
-    if (!cursorId || cursorId === rootId) {
-      break;
-    }
-    chain.push({
-      id: cursorId,
-      title: String(cursor.title || '').trim() || rootTitle
-    });
-    const parentId = String(cursor.parentId || '');
-    cursor = parentId ? nodeMap.get(parentId) : undefined;
-    guard += 1;
-  }
-  chain.reverse().forEach((item) => path.push(item));
-  return path;
-}
-
 function getBookmarkPageItems<T>(items: readonly T[] | null | undefined, page: number, limit: number): T[] {
   if (!Array.isArray(items) || items.length === 0) {
     return [];
@@ -348,7 +306,6 @@ export {
   buildBookmarkNodeMap,
   buildBookmarkItemsFromChildren,
   buildBookmarkFolderCache,
-  buildBookmarkFolderPath,
   getBookmarkPageItems
 };
 export type {
@@ -356,6 +313,5 @@ export type {
   BookmarkFolderItem,
   BookmarkItem,
   BookmarkLinkItem,
-  BookmarkNode,
-  BookmarkPathEntry
+  BookmarkNode
 };

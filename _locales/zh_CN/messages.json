@@ -1253,63 +1253,6 @@
   "bookmarks_heading": {
     "message": "书签"
   },
-  "display_mode_title": {
-    "message": "显示模式"
-  },
-  "bookmark_view_mode_folder": {
-    "message": "多层文件夹视图"
-  },
-  "bookmark_view_mode_list": {
-    "message": "多级列表视图"
-  },
-  "bookmark_view_mode_top": {
-    "message": "顶部书签栏"
-  },
-  "bookmark_topbar_layout_title": {
-    "message": "书签栏形态"
-  },
-  "bookmark_topbar_layout_docked": {
-    "message": "贴顶"
-  },
-  "bookmark_topbar_layout_floating": {
-    "message": "悬浮"
-  },
-  "bookmark_topbar_surface_title": {
-    "message": "书签栏背景"
-  },
-  "bookmark_topbar_surface_follow": {
-    "message": "跟随风格"
-  },
-  "bookmark_topbar_surface_adaptive": {
-    "message": "自适应雾面"
-  },
-  "bookmark_topbar_surface_clear": {
-    "message": "液态玻璃"
-  },
-  "bookmark_topbar_surface_transparent": {
-    "message": "透明"
-  },
-  "bookmark_topbar_surface_custom": {
-    "message": "自定义颜色"
-  },
-  "bookmark_topbar_color_pick": {
-    "message": "背景取色"
-  },
-  "bookmark_topbar_color_reset": {
-    "message": "恢复自动配色"
-  },
-  "bookmark_topbar_color_picked": {
-    "message": "已取色"
-  },
-  "bookmark_topbar_color_reset_done": {
-    "message": "已恢复自动配色"
-  },
-  "bookmark_topbar_color_unsupported": {
-    "message": "当前浏览器不支持屏幕取色。"
-  },
-  "bookmark_topbar_color_failed": {
-    "message": "取色失败，请重试。"
-  },
   "bookmarks_empty_folder": {
     "message": "暂无内容"
   },

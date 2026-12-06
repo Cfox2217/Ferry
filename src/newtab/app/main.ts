@@ -52,8 +52,6 @@ function startNewtab(): void {
   runStartup({
     layoutPreferences: {
       appearance: appearance.initialAppearanceReadyTask,
-      bookmarkTopbar: menus.initialBookmarkTopbarLayoutReady,
-      bookmarkViewMode: sections.followBookmarkViewMode(),
       glassStyle: glassStyleReady,
       language: languageReady,
       sectionPolicy: sectionPolicyReady,

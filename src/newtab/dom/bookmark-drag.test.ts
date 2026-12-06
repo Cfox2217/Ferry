@@ -3,16 +3,14 @@ import {
   createPreview,
   createSession,
   getFloatingPreviewPosition,
-  getFolderSwitchTarget,
   getGridInsertionTarget,
   getLayoutShiftDelta,
-  getTopbarDropPoint,
   isPointInsideElement,
   shouldKeepCascadeOpenAfterDrop,
   updateVisualPosition,
   type BookmarkLayoutItem
 } from './bookmark-drag';
-import type { CascadeDropTarget, DragDropTarget, GridInsertionTarget, LayoutRect } from '../cross-surface-drag';
+import type { CascadeDropTarget, GridInsertionTarget, LayoutRect } from '../cross-surface-drag';
 import type { BookmarkItem } from '../bookmarks/bookmarks-store';
 import { createLayout } from '../../../tests/fakes/layout';
 import { required } from '../../../tests/fakes/dom';
@@ -74,7 +72,6 @@ describe('a bookmark drag session', () => {
     expect(session.pendingPointerY).toBe(180);
     expect(session.folderSwitchTimerId).toBe(0);
     expect(session.folderSwitchTargetId).toBe('');
-    expect(session.folderSwitchPendingId).toBe('');
     expect(session.originalAllItems).not.toBe(sourceItems);
     expect(session.originalPageCardIds).not.toBe(sourcePageIds);
     sourceItems.push(bookmark('later', 2));
@@ -106,18 +103,6 @@ describe('the drag preview', () => {
     expect(preview.classList.contains('x-nt-bookmark-card--hover')).toBe(false);
     expect(preview.classList.contains('x-nt-bookmark-card--folder-expanded')).toBe(false);
     expect(preview.querySelectorAll('.x-nt-bookmark-copy-action, .x-nt-bookmark-cascade-copy-trigger')).toHaveLength(0);
-  });
-
-  it('keeps a top bar card compact', () => {
-    const layout = createLayout();
-    const topbarCard = element('x-nt-bookmark-card', { 'data-bookmark-view-mode': 'top' });
-    layout.place(topbarCard, { left: 40, top: 18, width: 154, height: 28 });
-
-    const preview = required(createPreview({ card: topbarCard, isFolder: true, sourceKind: 'card' }), 'the preview');
-
-    expect(preview.classList.contains('x-nt-bookmark-card-drag-preview--topbar')).toBe(true);
-    expect(preview.style.width).toBe('154px');
-    expect(preview.style.height).toBe('28px');
   });
 
   it('stays one pointer gap away in open viewport space', () => {
@@ -165,23 +150,6 @@ describe('hit testing an element', () => {
     expect(isPointInsideElement(target, 20, 30)).toBe(true);
     expect(isPointInsideElement(target, 101, 50)).toBe(false);
     expect(isPointInsideElement(target, NaN, 50)).toBe(false);
-  });
-});
-
-describe('folder navigation while dragging', () => {
-  const rootHeading = element();
-  const breadcrumb: DragDropTarget = { kind: 'breadcrumb', folderId: '1', title: 'Bookmarks', element: rootHeading };
-
-  it('targets the root heading from a nested folder', () => {
-    expect(getFolderSwitchTarget('nested', breadcrumb)).toEqual({ folderId: '1', element: rootHeading });
-  });
-
-  it('does not navigate to the folder shown', () => {
-    expect(getFolderSwitchTarget('1', breadcrumb)).toBeNull();
-  });
-
-  it('leaves folder cards as drop targets', () => {
-    expect(getFolderSwitchTarget('nested', { ...breadcrumb, kind: 'card' })).toBeNull();
   });
 });
 
@@ -292,36 +260,5 @@ describe('the insertion line on another page of the grid', () => {
   it('shows one after the last card when dragging within the page', () => {
     const value = required(target(506, 240, false), 'the target');
     expect([value.index, value.markerPosition, value.preservePageSlot]).toEqual([12, 'after', false]);
-  });
-});
-
-describe('a drop on the compact top bar', () => {
-  // The bar's padding and just below it lead into its row; its action
-  // buttons do not.
-  function point(pointerX: number, pointerY: number) {
-    const layout = createLayout();
-    return getTopbarDropPoint({
-      surfaceElement: layout.place(element(), { left: 0, top: 0, width: 1000, height: 36 }),
-      viewportElement: layout.place(element(), { left: 4, top: 4, width: 928, height: 28 }),
-      pointerX,
-      pointerY
-    });
-  }
-
-  it('projects the approach area into the row', () => {
-    expect([point(500, 18), point(500, 0), point(500, 36), point(500, 52), point(0, 18)])
-      .toEqual([{ x: 500, y: 18 }, { x: 500, y: 5 }, { x: 500, y: 31 }, { x: 500, y: 31 }, { x: 4, y: 18 }]);
-  });
-
-  it('clears the target past the approach area', () => {
-    expect(point(500, 53)).toBeNull();
-  });
-
-  it('leaves the mode and manager buttons out', () => {
-    expect(point(950, 18)).toBeNull();
-  });
-
-  it('ignores points outside the bar or not a number', () => {
-    expect([point(-1, 18), point(500, -1), point(NaN, 18)]).toEqual([null, null, null]);
   });
 });

@@ -115,7 +115,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
   } = deps.layout;
   const {
     getBookmarkPageCount,
-    navigateBookmarkFolder,
     renderCurrentBookmarkPage,
     switchBookmarkPageDuringDrag
   } = deps.sections;
@@ -204,7 +203,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     shortcutGrid,
     shortcutSection,
     shortcutList,
-    settings,
     preview,
     getBookmarkLimit,
     initFolderPathMorph,
@@ -216,7 +214,6 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     getShortcutStoreOptions,
     getBookmarkPageCount,
     openBookmarkCascadeMenu,
-    navigateBookmarkFolder,
     switchBookmarkPageDuringDrag,
     hideCursorTooltip,
     closeBookmarkCascadeMenu,
@@ -232,11 +229,9 @@ function createDragsPart(ctx: PageContext, deps: DragsPartDeps) {
     shortcutTiles,
     shortcutAreaScroll,
     shortcutLayoutAnimation,
-    settings,
     dragSessions,
     historyLock,
     bookmarkGrid: pageStructureRuntime.bookmark.grid,
-    bookmarkParts,
     getAddShortcutButton,
     shortcutGrid,
     shortcutList,

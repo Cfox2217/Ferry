@@ -521,3 +521,22 @@ body[data-glass-style] .x-nt-bookmark-card-drag-preview[data-glass-ink-theme="da
   border-color: rgba(255, 255, 255, 0.08);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
 }
+
+/* The menu's layer: over the page, under its own tooltips. */
+.x-nt-bookmark-cascade-menu {
+  all: unset;
+  position: fixed;
+  inset: 0;
+  z-index: var(--lumno-z-menu);
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+  pointer-events: none;
+  font-family: var(--lumno-font-sans);
+  line-height: 1;
+  color: var(--x-nt-cascade-ink);
+}
+/* Tooltips over the bookmark menus. */
+.x-nt-bookmark-cursor-tooltip {
+  --x-extension-tooltip-z-index: calc(var(--lumno-z-menu) + 1);
+}

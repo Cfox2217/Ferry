@@ -60,10 +60,6 @@ describe('New Tab scrolling', () => {
     const scroller = css.rule(SCROLLER);
     expect(scroller && scroller.names().some((name) => /var\(--x-nt-bottom-dock-scrollbar-gutter,\s*0px\)/.test(scroller.get(name) || ''))).toBe(true);
   });
-
-  it('keeps the top bar scrolling without chaining wheel input to the page', () => {
-    expectRule('.x-nt-bookmarks-topbar-viewport', { 'overflow-x': 'auto', 'overscroll-behavior': 'contain' });
-  });
 });
 
 describe('New Tab bookmarks and suggestions', () => {
@@ -71,25 +67,6 @@ describe('New Tab bookmarks and suggestions', () => {
     expectRule('#_x_extension_newtab_suggestions_container_2024_unique_', {
       'max-height': /^min\(.*--x-nt-suggestions-max-height.*--x-nt-suggestions-viewport-fit-max-height.*--x-nt-suggestions-menu-fit-max-height/
     });
-  });
-
-  it('keeps top bar titles in the theme ink until the wallpaper tone is sampled', () => {
-    expectRule('body[data-wallpaper-active="true"] .x-nt-bookmarks-topbar[data-surface-mode="adaptive"]', {
-      '--x-nt-bookmarks-topbar-ink': 'var(--x-nt-bookmark-title, #111827)'
-    });
-    expectRule('body[data-wallpaper-active="true"] .x-nt-bookmarks-topbar[data-wallpaper-ink][data-surface-mode="adaptive"]', {
-      '--x-nt-bookmarks-topbar-ink': /^var\(--x-nt-wallpaper-adaptive-ink,/
-    });
-  });
-
-  it('balances the bookmark heading and breadcrumb hover padding without shifting neighbours', () => {
-    expectRule('.x-nt-bookmarks-heading.x-nt-bookmarks-heading--link', { padding: '3px 5px', 'margin-left': '-5px', 'margin-right': '-5px' });
-    expectRule('.x-nt-bookmarks-crumb', { padding: '0 5px 0 7px' });
-  });
-
-  it('gives the pager mode trigger the wallpaper tone of its surface', () => {
-    expect(css.selectors()).toContain(
-      'body[data-wallpaper-active="true"] [data-wallpaper-icon-bg="true"] .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_');
   });
 });
 
@@ -141,11 +118,11 @@ describe('the mobile flow', () => {
     expectRule('#_x_extension_newtab_bookmarks_2024_unique_', { 'min-width': '0', width: 'min(96vw, var(--x-nt-content-max-width, 1040px))' }, /max-width:\s*520px/);
   });
 
-  it('scrolls the document, respecting the safe areas and an occupied top surface', () => {
+  it('scrolls the document, respecting the safe areas and the visual viewport top', () => {
     expectRule('body.x-nt-mobile-flow', {
       'min-height': '100dvh',
       'overflow-y': 'auto',
-      'padding-top': /^max\(.*48px.*var\(--x-nt-top-occupied-inset,.*env\(safe-area-inset-top\)/,
+      'padding-top': /^max\(.*48px.*var\(--x-nt-visual-viewport-top-inset,.*env\(safe-area-inset-top\)/,
       'padding-inline': 'max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right))'
     }, PHONE);
   });
@@ -207,21 +184,9 @@ describe('the appearance panel', () => {
       bottom: 'calc(max(12px, env(safe-area-inset-bottom)) + 56px)',
       width: 'auto',
       'max-width': 'none',
-      'max-height': 'calc(100dvh - 80px - var(--x-nt-top-bar-max-inset) - var(--x-nt-bottom-safe-inset))',
+      'max-height': 'calc(100dvh - 80px - var(--x-nt-top-safe-inset) - var(--x-nt-bottom-safe-inset))',
       '--x-nt-panel-padding': '16px'
     }, PHONE);
     expectRule('.x-nt-wallpaper-panel-scroll', { 'scrollbar-gutter': 'auto' }, PHONE);
-  });
-
-  it('always leaves room for the top bar, whether or not it shows', () => {
-    expectRule(':root', { '--x-nt-top-bar-max-inset': 'calc(48px + var(--x-nt-top-safe-inset))' });
-    const maxHeights = css.entries
-      .filter((entry) => entry.selectors.includes('.x-nt-wallpaper-panel') && entry.style.getPropertyValue('max-height'))
-      .map((entry) => entry.style.getPropertyValue('max-height'));
-    expect(maxHeights.length).toBeGreaterThan(0);
-    maxHeights.forEach((value) => {
-      expect(value).toMatch(/var\(--x-nt-top-bar-max-inset\)/);
-      expect(value).not.toMatch(/--x-nt-top-occupied-inset/);
-    });
   });
 });

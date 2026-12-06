@@ -69,7 +69,6 @@ describe('the bookmark drag look', () => {
 
   it('marks drop targets, the drag page target, the hover and the refreshing menu', () => {
     [
-      '.x-nt-bookmarks-crumb[data-bookmark-drop-target="true"]',
       '.x-nt-bookmark-card--folder[data-bookmark-drop-target="true"]',
       '.x-nt-bookmark-cascade-item--folder[data-bookmark-drop-target="true"]',
       '[data-bookmark-drag-page-target="true"]',
@@ -85,13 +84,10 @@ describe('the bookmark drag look', () => {
     expect(selectors.some((item) => item.includes('.x-nt-bookmark-card[data-bookmark-insert-position]::after'))).toBe(false);
   });
 
-  it('gives folder targets a crisp edge, and bar folders a visible background', () => {
+  it('gives folder targets a crisp edge', () => {
     const folderTarget = css.rule('.x-nt-bookmark-card--folder[data-bookmark-drop-target="true"]');
     expect(folderTarget && folderTarget.has('border-color')).toBe(true);
     expect(folderTarget && folderTarget.get('box-shadow')).toBe('none');
-    const topbarTarget = css.entries.find((entry) => entry.selectors.some((item) => item.startsWith('.x-nt-bookmarks-topbar') &&
-      item.endsWith('.x-nt-bookmark-card--folder[data-bookmark-drop-target="true"]')));
-    expect(topbarTarget && topbarTarget.style.getPropertyValue('background').trim()).toBe('var(--x-nt-bookmarks-topbar-folder-hover)');
   });
 
   it('extends the insertion line, in a neutral gray in both themes', () => {

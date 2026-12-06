@@ -49,15 +49,15 @@ describe('New Tab React page structure', () => {
     const heading = getElement(page.bookmark.titleWrap, '.x-nt-bookmarks-heading');
     expect(heading.textContent).toBe('Bookmarks');
     expect(heading.getAttribute('role')).toBeNull();
-    expect(heading.dataset.bookmarkDropFolderId).toBe('1');
-    expect(getElement(page.bookmark.titleWrap, '.x-nt-bookmarks-breadcrumb').style.display).toBe('none');
+    expect(heading.dataset.bookmarkDropFolderId).toBeUndefined();
+    expect(page.bookmark.titleWrap.querySelector('.x-nt-bookmarks-breadcrumb')).toBeNull();
 
     const buttons = getTags(page.bookmark.pager, '.x-nt-bookmarks-pager-btn', 'button');
     expect(buttons.map((button) => button.dataset.tooltip)).toEqual(['Previous page', 'Next page', 'Open bookmark manager']);
     expect(buttons.every((button) => !button.hasAttribute('title') && !button.disabled)).toBe(true);
     expect(buttons.map((button) => button.getAttribute('aria-disabled'))).toEqual(['true', 'false', 'false']);
     expect(buttons[2].dataset.browserOnly).toBe('chromium');
-    expect(page.bookmark.pager.lastElementChild?.id).toBe('bookmark-mode');
+    expect(page.bookmark.pager.lastElementChild).toBe(buttons[2]);
 
     act(() => buttons[0].click());
     act(() => buttons[1].click());
@@ -68,40 +68,6 @@ describe('New Tab React page structure', () => {
 
     buttons[1].dispatchEvent(new MouseEvent('pointerover', { bubbles: true }));
     expect(model.showTooltip).toHaveBeenCalledWith(buttons[1], 'Next page', 'top');
-  });
-
-  it('turns the heading into a way back to the root inside a folder', () => {
-    const page = mount();
-    const model = createBookmarkHeaderModel({
-      crumbs: [{ id: '5', title: 'Work' }, { id: '9', title: 'Docs' }],
-      onNavigate: vi.fn()
-    });
-    act(() => page.bookmark.headerStore.setState({ model }));
-
-    const heading = getElement(page.bookmark.titleWrap, '.x-nt-bookmarks-heading');
-    expect(heading.classList.contains('x-nt-bookmarks-heading--link')).toBe(true);
-    expect(heading.getAttribute('role')).toBe('button');
-    act(() => heading.click());
-    act(() => {
-      heading.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
-    });
-    expect(model.onNavigate).toHaveBeenCalledTimes(2);
-    expect(model.onNavigate).toHaveBeenCalledWith('1');
-
-    const crumbs = getTags(page.bookmark.titleWrap, '.x-nt-bookmarks-crumb', 'button');
-    expect(crumbs.map((crumb) => crumb.textContent)).toEqual(['Work', 'Docs']);
-    expect(crumbs.map((crumb) => crumb.disabled)).toEqual([false, true]);
-    expect(crumbs[0].dataset.bookmarkDropFolderId).toBe('5');
-    act(() => crumbs[0].click());
-    expect(model.onNavigate).toHaveBeenLastCalledWith('5');
-  });
-
-  it('leaves the actions to the top bar while it holds the bookmarks', () => {
-    const page = mount();
-    act(() => page.bookmark.headerStore.setState({ model: createBookmarkHeaderModel({ actionsInTopbar: true }) }));
-
-    expect(getTags(page.bookmark.pager, '.x-nt-bookmarks-pager-btn', 'button')).toHaveLength(2);
-    expect(page.bookmark.pager.querySelector('#bookmark-mode')).toBeNull();
   });
 
   it('gives a pager button that turns unavailable up from focus', () => {

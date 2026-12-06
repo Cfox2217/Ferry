@@ -16,7 +16,6 @@ import { adaptiveToneEvents } from '../wallpaper/tone-requests';
 interface GlassSurfacesDeps {
   settings: Pick<SettingsStore, 'get' | 'include' | 'subscribe'>;
   preview: Pick<SettingPreview, 'get' | 'store'>;
-  syncBookmarkTopbarSurfaceAppearance(options: { updateMenu: boolean }): void;
 }
 
 // How dense the liquid glass tint is under each theme, as a factor of the material's own; the
@@ -37,8 +36,7 @@ function followLiquidGlassTint(settings: GlassSurfacesDeps['settings'], preview:
 function createGlassSurfaces(deps: GlassSurfacesDeps) {
   const {
     settings,
-    preview,
-    syncBookmarkTopbarSurfaceAppearance
+    preview
   } = deps;
 
   // Surfaces whose rim bends the wallpaper under the liquid style; the search bar, the results
@@ -58,7 +56,7 @@ function createGlassSurfaces(deps: GlassSurfacesDeps) {
   ].join(',');
   const NEWTAB_LIQUID_SURFACE_SELECTOR = [
     NEWTAB_LIQUID_SEARCH_SELECTOR,
-    '.x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not(.x-nt-bookmark-card-drag-preview)'
+    '.x-nt-bookmark-card:not(.x-nt-bookmark-card-drag-preview)'
   ].join(',');
   let newtabLiquidSurfaces: ReturnType<typeof createLiquidSurfaces> | null = null;
 
@@ -132,8 +130,6 @@ function createGlassSurfaces(deps: GlassSurfacesDeps) {
     syncNewtabGlassAdaptive(style !== 'none');
     syncNewtabLiquidSurfaces(style === 'liquid');
     syncNewtabGlassOpenObserver(style !== 'none');
-    // The bookmarks bar's "match style" background follows the page's material.
-    syncBookmarkTopbarSurfaceAppearance({ updateMenu: false });
     adaptiveToneEvents.emit('stale', { resetInk: true });
   }
 

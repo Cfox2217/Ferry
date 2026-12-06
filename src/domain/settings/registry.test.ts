@@ -109,6 +109,7 @@ describe('settings registry', () => {
       '_x_extension_aggregate_search_auto_group_enabled_2026_unique_',
       '_x_extension_aggregate_searches_2026_unique_',
       '_x_extension_bookmark_folder_icons_visible_2026_unique_',
+      '_x_extension_bookmark_view_mode_2026_unique_',
       '_x_extension_fallback_hotkey_2024_unique_',
       '_x_extension_favicon_request_blacklist_2026_unique_',
       '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
@@ -156,8 +157,7 @@ describe('settings registry', () => {
     expect(BROWSER_SYNC_KEYS.filter((key) => !RELEASED_BROWSER_SYNC_KEYS.includes(key))).toEqual([
       '_x_extension_newtab_glass_adaptive_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_dark_2026_unique_',
-      '_x_extension_newtab_liquid_glass_tint_light_2026_unique_',
-      '_x_extension_bookmark_topbar_layout_2026_unique_'
+      '_x_extension_newtab_liquid_glass_tint_light_2026_unique_'
     ]);
   });
 

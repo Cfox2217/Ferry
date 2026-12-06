@@ -22,7 +22,6 @@ function blocks(css: ParsedCss, matches: (selector: string) => boolean) {
 describe('New Tab vertical entry guard', () => {
   it.each([
     '.x-nt-shortcut-context-menu-portal',
-    '.x-nt-section-mode-portal',
     '.x-nt-wallpaper-panel',
     '.x-nt-wallpaper-body',
     '.x-nt-panel-collapsible',
@@ -55,10 +54,7 @@ describe('New Tab vertical entry guard', () => {
     '_x_nt_wordmark_enter_2026_unique_',
     '_x_nt_shortcut_entry_2026_unique_',
     '_x_nt_content_section_entry_2026_unique_',
-    '_x_nt_corner_control_entry_2026_unique_',
-    '_x_nt_topbar_entry_2026_unique_',
-    '_x_nt_topbar_floating_entry_2026_unique_',
-    '_x_nt_topbar_content_entry_2026_unique_'
+    '_x_nt_corner_control_entry_2026_unique_'
   ])('keeps @keyframes %s at the final vertical coordinate', (name) => {
     const frames = newtabCss.keyframes(name);
     expect(frames).not.toBeNull();

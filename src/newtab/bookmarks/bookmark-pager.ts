@@ -5,8 +5,6 @@ import * as LumnoNewtabCrossSurfaceDrag from '../cross-surface-drag';
 import type { BookmarkItem } from './bookmarks-store';
 import * as NEWTAB_BOOKMARKS_STORE from './bookmarks-store';
 import type { BookmarksShown } from './bookmarks-shown';
-import type { SettingsStore } from '../../platform/settings-store';
-import { bookmarkViewMode } from '../../domain/settings/bookmarks';
 import type { BookmarkSectionParts } from './bookmark-section-parts';
 import type { DragSessions } from '../drag-sessions';
 import { bookmarkSectionEvents } from './bookmark-section-events';
@@ -18,9 +16,8 @@ interface BookmarkPagerDeps {
   getBookmarkGridColumnCount(): number;
   updateBookmarkSectionPosition(options?: { preserveSearchEntryLayout?: boolean }): void;
   now?: () => number;
-  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'currentFolderId' | 'currentPage' | 'draw' | 'pageAnimating' | 'pagerAvailability' | 'rootFolderId' | 'rootTotalCount' | 'rootVisibleCount' | 'setPageAnimating' | 'setPagerAvailability' | 'showPage'>;
+  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'currentPage' | 'draw' | 'pageAnimating' | 'pagerAvailability' | 'rootFolderId' | 'setPageAnimating' | 'setPagerAvailability' | 'showPage'>;
   bookmarkGrid: HTMLElement;
-  settings: Pick<SettingsStore, 'get'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'view'>;
   dragSessions: Pick<DragSessions, 'bookmark' | 'shortcutDragging'>;
   shortcutSection: HTMLElement;
@@ -41,7 +38,6 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
     updateBookmarkHeader,
     getBookmarkGridColumnCount,
     updateBookmarkSectionPosition,
-    settings,
     bookmarkParts,
     dragSessions,
     shortcutSection,
@@ -50,9 +46,6 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
 
 
   function getBookmarkPageCount(): number {
-    if (settings.get(bookmarkViewMode) === 'top') {
-      return 1;
-    }
     const total = Array.isArray(bookmarksShown.allItems) ? bookmarksShown.allItems.length : 0;
     return Math.max(1, Math.ceil(total / getBookmarkLimit()));
   }
@@ -60,10 +53,6 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
   function getBookmarkPageItems(): BookmarkItem[] {
     if (!Array.isArray(bookmarksShown.allItems) || bookmarksShown.allItems.length === 0) {
       return [];
-    }
-    if (settings.get(bookmarkViewMode) === 'top') {
-      bookmarksShown.showPage(0);
-      return bookmarksShown.allItems.slice();
     }
     const pageCount = getBookmarkPageCount();
     bookmarksShown.showPage(Math.min(Math.max(0, bookmarksShown.currentPage), pageCount - 1));
@@ -93,45 +82,19 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
       return;
     }
     if (bookmarkGrid.getAttribute('data-bookmark-empty-drop-surface') === 'true') {
-      bookmarkGrid.style.setProperty(
-        'min-height',
-        `${settings.get(bookmarkViewMode) === 'top' ? 44 : 64}px`
-      );
-      return;
-    }
-    if (settings.get(bookmarkViewMode) === 'top') {
-      bookmarkGrid.style.removeProperty('min-height');
+      bookmarkGrid.style.setProperty('min-height', '64px');
       return;
     }
     const total = Array.isArray(bookmarksShown.allItems) ? bookmarksShown.allItems.length : 0;
-    const cols = getBookmarkGridColumnCount();
-    const { cardHeight, rowGap } = measureBookmarkRow(bookmarkGrid);
-    const isAtRoot = String(bookmarksShown.currentFolderId || '') === String(bookmarksShown.rootFolderId || '1');
     const pageLimit = getBookmarkLimit();
-    let targetItemCount = 0;
-
-    if (isAtRoot) {
-      if (total <= pageLimit) {
-        bookmarkGrid.style.removeProperty('min-height');
-        return;
-      }
-      targetItemCount = pageLimit;
-    } else {
-      if (bookmarksShown.rootTotalCount > pageLimit) {
-        targetItemCount = pageLimit;
-      } else {
-        targetItemCount = Math.max(0, bookmarksShown.rootVisibleCount);
-      }
-      if (targetItemCount <= 0) {
-        if (total <= pageLimit) {
-          bookmarkGrid.style.removeProperty('min-height');
-          return;
-        }
-        targetItemCount = pageLimit;
-      }
+    if (total <= pageLimit) {
+      bookmarkGrid.style.removeProperty('min-height');
+      return;
     }
-
-    const rowsPerPage = Math.max(1, Math.ceil(targetItemCount / cols));
+    // A full page keeps the grid as tall as its rows, so turning the page
+    // never moves the section.
+    const rowsPerPage = Math.max(1, Math.ceil(pageLimit / getBookmarkGridColumnCount()));
+    const { cardHeight, rowGap } = measureBookmarkRow(bookmarkGrid);
     const minHeight = (rowsPerPage * cardHeight) + ((rowsPerPage - 1) * rowGap);
     bookmarkGrid.style.setProperty('min-height', `${Math.ceil(minHeight)}px`);
   }
@@ -369,9 +332,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
       return;
     }
     const normalizedItems = Array.isArray(items) ? items : [];
-    const isAtRoot = String(bookmarksShown.currentFolderId || '') === String(bookmarksShown.rootFolderId || '1');
     const keepEmptyRootVisibleForDrag = Boolean(
-      isAtRoot &&
       normalizedItems.length === 0 &&
       ((dragSessions.bookmark && dragSessions.bookmark.isDragging) ||
         dragSessions.shortcutDragging)
@@ -383,11 +344,10 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
         bookmarkGrid.removeAttribute('data-bookmark-empty-drop-surface');
       }
     }
-    const changed = bookmarksShown.draw(normalizedItems, settings.get(bookmarkViewMode));
-    bookmarkSectionEvents.emit('drawn', { folderId: String(bookmarksShown.currentFolderId || '') });
+    const changed = bookmarksShown.draw(normalizedItems);
     if (!changed) {
       if (normalizedItems.length === 0) {
-        showEmptyBookmarkRoot(!isAtRoot || keepEmptyRootVisibleForDrag, keepEmptyRootVisibleForDrag);
+        showEmptyBookmarkRoot(keepEmptyRootVisibleForDrag, keepEmptyRootVisibleForDrag);
       } else {
         setBookmarkSurfaceVisible(true);
         updateBookmarkGridHeightLock();
@@ -397,7 +357,7 @@ function createBookmarkPager(deps: BookmarkPagerDeps) {
       return;
     }
     if (normalizedItems.length === 0) {
-      showEmptyBookmarkRoot(!isAtRoot || keepEmptyRootVisibleForDrag, keepEmptyRootVisibleForDrag);
+      showEmptyBookmarkRoot(keepEmptyRootVisibleForDrag, keepEmptyRootVisibleForDrag);
       updateBookmarkPagerState();
       return;
     }

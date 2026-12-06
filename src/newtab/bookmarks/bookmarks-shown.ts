@@ -1,9 +1,7 @@
-// The bookmarks the section shows: the folder it browses (and the root of
-// the bar), the path to it, the page shown, the root folder's items and
-// counts, the pager's state, and what was last drawn. The section loaders,
-// the pager and the folder navigation change it; the drag and layout parts
-// read it.
-import type { BookmarkItem, BookmarkPathEntry } from './bookmarks-store';
+// The bookmarks the section shows: the bar's root folder, the page shown,
+// its items, the pager's state, and what was last drawn. The section
+// loaders and the pager change it; the drag and layout parts read it.
+import type { BookmarkItem } from './bookmarks-store';
 import { createViewStore } from '../../shared/react/view-store';
 import type { BookmarkGridState, BookmarkItem as BookmarkCardItem } from '../react/bookmarks';
 
@@ -27,13 +25,9 @@ interface PagerAvailability {
 }
 
 class BookmarksShown {
-  private folderId = '1';
   private rootId = '1';
-  private path: BookmarkPathEntry[] = [];
   private page = 0;
   private items: BookmarkItem[] = [];
-  private totalCount = 0;
-  private visibleCount = 0;
   private animating = false;
   private availability: PagerAvailability = { previous: false, next: false };
   private drawnSignature = '';
@@ -41,16 +35,8 @@ class BookmarksShown {
   // What the grid draws.
   readonly grid = createViewStore<BookmarkGridState>({ content: null });
 
-  get currentFolderId(): string {
-    return this.folderId;
-  }
-
   get rootFolderId(): string {
     return this.rootId;
-  }
-
-  get folderPath(): BookmarkPathEntry[] {
-    return this.path;
   }
 
   get currentPage(): number {
@@ -59,15 +45,6 @@ class BookmarksShown {
 
   get allItems(): BookmarkItem[] {
     return this.items;
-  }
-
-  // How many items the root folder holds, and how many fit on its first page.
-  get rootTotalCount(): number {
-    return this.totalCount;
-  }
-
-  get rootVisibleCount(): number {
-    return this.visibleCount;
   }
 
   // Whether a page turn is sliding the cards.
@@ -83,18 +60,12 @@ class BookmarksShown {
     return this.loaded;
   }
 
-  // Browses a folder from its first page, drawing every card afresh.
-  openFolder(id: string): void {
-    this.folderId = id;
-    this.page = 0;
-    this.drawnSignature = '';
-  }
-
-  // Where the folder navigation landed: the bar's root, the folder and the path to it.
-  located(rootId: string, folderId: string, path: BookmarkPathEntry[]): void {
-    this.rootId = rootId;
-    this.folderId = folderId;
-    this.path = path;
+  setRootFolderId(id: unknown): void {
+    const nextId = String(id || '').trim();
+    if (!nextId) {
+      return;
+    }
+    this.rootId = nextId;
   }
 
   showPage(page: number): void {
@@ -105,16 +76,9 @@ class BookmarksShown {
     this.items = items;
   }
 
-  setRootCounts(total: number, visible: number): void {
-    this.totalCount = total;
-    this.visibleCount = visible;
-  }
-
   // Shows nothing: no items, the first page, every card drawn afresh.
   clear(): void {
     this.items = [];
-    this.totalCount = 0;
-    this.visibleCount = 0;
     this.page = 0;
     this.drawnSignature = '';
     this.grid.setState({ content: null });
@@ -128,23 +92,15 @@ class BookmarksShown {
     this.availability = availability;
   }
 
-  // Draws the page's items, or an empty folder's note, unless they are what
-  // is drawn; true when it drew.
-  draw(items: BookmarkCardItem[], viewMode: string): boolean {
-    const mode = viewMode === 'list' || viewMode === 'top' ? viewMode : 'folder';
-    const isAtRoot = this.folderId === this.rootId;
-    const signature = `${this.folderId}##${mode}##${getBookmarksSignature(items)}`;
+  // Draws the page's items unless they are what is drawn; true when it drew.
+  draw(items: BookmarkCardItem[]): boolean {
+    const signature = `${this.rootId}##${getBookmarksSignature(items)}`;
     if (signature === this.drawnSignature) {
-      if (items.length === 0 && !isAtRoot) {
-        this.grid.setState({ content: { kind: 'empty' } });
-      }
       return false;
     }
     this.drawnSignature = signature;
     this.grid.setState({
-      content: items.length > 0
-        ? { kind: 'cards', items: items.slice(), viewMode: mode, menuMode: mode !== 'folder' }
-        : (isAtRoot ? null : { kind: 'empty' })
+      content: items.length > 0 ? { kind: 'cards', items: items.slice() } : null
     });
     return true;
   }

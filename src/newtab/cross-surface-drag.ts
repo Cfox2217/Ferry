@@ -148,8 +148,6 @@ interface SurfaceDragState {
   folderSwitchTimerId: number;
   folderSwitchTargetId: string;
   folderSwitchElement: HTMLElement | null;
-  // The folder a drag switched to, until the grid shows it.
-  folderSwitchPendingId: string;
   // The bookmark being dragged, or the bookmark folder a dragged shortcut shows.
   bookmarkId?: string;
   shortcutId?: string;

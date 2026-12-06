@@ -1,8 +1,6 @@
 // The slide bookmark cards make after a move: where the cards sat is noted
 // before the change, and once the moved bookmarks are drawn each card
 // slides from there to its new place.
-import { bookmarkViewMode } from '../../domain/settings/bookmarks';
-import type { SettingsStore } from '../../platform/settings-store';
 import type { LayoutRect } from '../cross-surface-drag';
 import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
 import { getBookmarkCardId, getBookmarkCardLayoutRect, getBookmarkReorderCards } from './bookmark-cards';
@@ -17,7 +15,6 @@ const BOOKMARK_REORDER_ANIMATION_MS = 180;
 const BOOKMARK_REORDER_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 interface PendingLayoutAnimation {
-  folderId: string;
   page: number;
   excludedBookmarkId: string;
   draggedBookmarkId: string;
@@ -30,17 +27,14 @@ class BookmarkLayoutAnimation {
   // The timers that end each card's slide.
   private readonly timers = new WeakMap<HTMLElement, number>();
   private readonly grid: HTMLElement;
-  private readonly shown: Pick<BookmarksShown, 'currentFolderId' | 'currentPage'>;
-  private readonly settings: Pick<SettingsStore, 'get'>;
+  private readonly shown: Pick<BookmarksShown, 'currentPage'>;
 
   constructor(
     grid: HTMLElement,
-    shown: Pick<BookmarksShown, 'currentFolderId' | 'currentPage'>,
-    settings: Pick<SettingsStore, 'get'>
+    shown: Pick<BookmarksShown, 'currentPage'>
   ) {
     this.grid = grid;
     this.shown = shown;
-    this.settings = settings;
     // A move's slide plays once the moved bookmarks are drawn.
     bookmarkSectionEvents.on('loaded', () => {
       this.play();
@@ -83,7 +77,6 @@ class BookmarkLayoutAnimation {
     const draggedRect = BOOKMARK_DRAG_RULES.normalizeAnimationRect(options.draggedRect);
     this.pending = rects.size > 0 || draggedRect
       ? {
-        folderId: String(this.shown.currentFolderId || ''),
         page: this.shown.currentPage,
         excludedBookmarkId: String(excludedBookmarkId || ''),
         draggedBookmarkId: String(options.draggedBookmarkId || ''),
@@ -102,7 +95,6 @@ class BookmarkLayoutAnimation {
     const pending = this.pending;
     this.pending = null;
     if (!pending ||
-        pending.folderId !== String(this.shown.currentFolderId || '') ||
         pending.page !== this.shown.currentPage ||
         NEWTAB_CROSS_SURFACE_DRAG.prefersReducedMotion(window)) {
       return false;
@@ -129,9 +121,7 @@ class BookmarkLayoutAnimation {
       if (!before || !after) {
         return;
       }
-      const delta = NEWTAB_BOOKMARK_DRAG.getLayoutShiftDelta(before, after, {
-        horizontalOnly: this.settings.get(bookmarkViewMode) === 'top'
-      });
+      const delta = NEWTAB_BOOKMARK_DRAG.getLayoutShiftDelta(before, after);
       if (!delta) {
         return;
       }

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { bookmarkColumns, bookmarkCount } from './bookmarks';
-import { BOOKMARK_TOPBAR_SURFACE_KEYS, BOOKMARK_TOPBAR_WEBDAV_KEYS } from './bookmarks';
 
 describe('bookmark grid settings', () => {
   it('reads four to eight bookmarks per row, six otherwise', () => {
@@ -10,18 +9,6 @@ describe('bookmark grid settings', () => {
 
   it('reads the bookmark count in steps of four up to eight rows, eight otherwise', () => {
     expect([0, 4, 32, 36, 6].map((value) => bookmarkCount.parse(value))).toEqual([0, 4, 32, 8, 8]);
-  });
-});
-
-describe('bookmark bar settings', () => {
-  it('syncs the bar material through WebDAV only, without the migrated single color', () => {
-    expect(BOOKMARK_TOPBAR_SURFACE_KEYS).toEqual([
-      '_x_extension_bookmark_topbar_surface_mode_2026_unique_',
-      '_x_extension_bookmark_topbar_surface_color_light_2026_unique_',
-      '_x_extension_bookmark_topbar_surface_color_dark_2026_unique_',
-      '_x_extension_bookmark_topbar_surface_color_2026_unique_'
-    ]);
-    expect(BOOKMARK_TOPBAR_WEBDAV_KEYS).toEqual(BOOKMARK_TOPBAR_SURFACE_KEYS.slice(0, 3));
   });
 
   it('reads every allowed bookmark count and column count, including a numeric string', () => {

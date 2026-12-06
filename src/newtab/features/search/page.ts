@@ -36,8 +36,7 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
   const { performBookmarkMoveHistoryAction } = deps.transfers;
   const {
     isFolderColorPickerOpen,
-    positionBookmarkCascadeLevels,
-    syncBookmarkTopbarSurfaceAppearance
+    positionBookmarkCascadeLevels
   } = deps.bookmarkMenus;
   const { modeActions, scheduleThemeResolutionFlush, suggestionModifiers } = deps.searchCore;
   const { refreshThemeAwareFavicons, scheduleThemeAwareFaviconRescue, syncSystemThemeMode } = deps.theme;
@@ -88,8 +87,7 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
     followNewtabGlassStyle
   } = NEWTAB_GLASS_SURFACES.createGlassSurfaces({
     settings,
-    preview: ctx.preview,
-    syncBookmarkTopbarSurfaceAppearance
+    preview: ctx.preview
   });
 
   NEWTAB_PAGE_RESIZE.createPageResize({

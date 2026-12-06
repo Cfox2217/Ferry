@@ -35,7 +35,7 @@ interface BookmarkMoveActionsDeps {
   t: Translate;
   formatMessage: FormatMessage;
   shortcutList: Pick<ShortcutList, 'items'>;
-  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'currentFolderId'>;
+  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'rootFolderId'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'cascade'>;
   historyLock: Pick<MoveHistoryLock, 'busy' | 'hold' | 'release'>;
 }
@@ -70,7 +70,7 @@ function createBookmarkMoveActions(deps: BookmarkMoveActionsDeps) {
 
   // Where the card the drag reordered sits among its folder's bookmarks.
   function getBookmarkMoveDestination(bookmarkId: unknown): BookmarkLocation | null {
-    return getMoveDestination(bookmarksShown.allItems, bookmarkId, bookmarksShown.currentFolderId);
+    return getMoveDestination(bookmarksShown.allItems, bookmarkId, bookmarksShown.rootFolderId);
   }
 
   function getBookmarkDeleteRecord(target: BookmarkDeleteTarget | null) {

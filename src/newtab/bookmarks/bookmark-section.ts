@@ -1,5 +1,5 @@
 // Builds the bookmark section around the page structure's header and grid:
-// the bookmark view, the cascade menu runtime and the top bar runtime.
+// the bookmark view and the cascade menu runtime.
 import { isShortcutFolderAnchor } from '../dom/shortcut-tiles';
 import * as LumnoMenuSurface from '../../shared/ui/menu-surface';
 import type { TooltipController } from '../../shared/ui/tooltip';
@@ -14,10 +14,7 @@ import type { BookmarkItemContextMenuEvent } from './bookmark-context-menu';
 import type * as FolderIcon from '../dom/folder-icon';
 import type { BookmarksRuntime } from './bookmarks-runtime';
 import { createBookmarksView } from '../react/bookmarks';
-import { bookmarkViewMode } from '../../domain/settings/bookmarks';
-import type { SettingsStore } from '../../platform/settings-store';
 import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
-import { BOOKMARK_TOPBAR_IDS, createBookmarksTopbar } from '../react/bookmarks-topbar';
 import type { BookmarkSectionParts } from './bookmark-section-parts';
 import type { BookmarksShown } from './bookmarks-shown';
 import { isBookmarkHoverSuppressed } from '../dom/drag-hover';
@@ -29,7 +26,6 @@ type ViewOption<K extends keyof BookmarksViewOptions> = NonNullable<BookmarksVie
 
 
 interface BookmarkSectionDeps {
-  settings: Pick<SettingsStore, 'get'>;
   setContentSectionVisible(section: HTMLElement | null, visible: boolean): void;
   bookmarkSection: HTMLElement | null;
   pageStructureRuntime: PageStructureRuntime;
@@ -75,18 +71,13 @@ interface BookmarkSectionDeps {
   hideTopActionTooltip(): void;
   handleBookmarkCascadeItemPointerDown(detail: CascadeItemEventDetail<PointerEvent>): void;
   isBookmarkContextMenuNode(node: EventTarget | null): boolean;
-  setNewtabTopOccupied(occupied: boolean): void;
-  syncBookmarkTopbarSurfaceAppearance(options?: { updateMenu?: boolean; scheduleTone?: boolean }): unknown;
-  syncBookmarkSurfaceMode(): void;
   bookmarkParts: Pick<BookmarkSectionParts, 'mount' | 'contextMenuBookmark'>;
   bookmarksShown: Pick<BookmarksShown, 'grid'>;
   dragSessions: Pick<DragSessions, 'bookmark' | 'shortcutDragging'>;
-  navigateBookmarkFolder(targetId: unknown): void;
 }
 
 function createBookmarkSection(deps: BookmarkSectionDeps) {
   const {
-    settings,
     setContentSectionVisible,
     bookmarkSection,
     pageStructureRuntime,
@@ -124,13 +115,9 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     hideTopActionTooltip,
     handleBookmarkCascadeItemPointerDown,
     isBookmarkContextMenuNode,
-    setNewtabTopOccupied,
-    syncBookmarkTopbarSurfaceAppearance,
-    syncBookmarkSurfaceMode,
     bookmarkParts,
     bookmarksShown,
-    dragSessions,
-    navigateBookmarkFolder
+    dragSessions
   } = deps;
 
 
@@ -138,7 +125,6 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
 
   setContentSectionVisible(bookmarkSection, false);
   const bookmarkGrid = pageStructureRuntime.bookmark.grid;
-  bookmarkGrid.setAttribute('data-view-mode', settings.get(bookmarkViewMode));
   bookmarkGrid.addEventListener('pointerdown', handleBookmarkDragPointerDown, true);
   applyBookmarkGridColumns();
   const view = createBookmarksView({
@@ -169,7 +155,6 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     shouldSuppressHover: (target) => isBookmarkHoverSuppressed(dragSessions, target),
     bindCursorTooltip,
     hideCursorTooltip,
-    openFolder: navigateBookmarkFolder,
     openFolderMenu: openBookmarkCascadeMenu,
     copyUrl: copyBookmarkUrl,
     onItemContextMenu: handleBookmarkItemContextMenu,
@@ -217,20 +202,9 @@ function createBookmarkSection(deps: BookmarkSectionDeps) {
     onItemContextMenu: handleBookmarkItemContextMenu,
     isActivationSuppressed: isCardActivationSuppressed,
     shouldKeepOpenForExternalNode: isBookmarkContextMenuNode,
-    getViewportTopPadding: getBookmarkCascadeViewportTopPaddingPx,
-    isFullHeightAnchor: (anchor) => Boolean(anchor.closest(`#${BOOKMARK_TOPBAR_IDS.topbar}`))
+    getViewportTopPadding: getBookmarkCascadeViewportTopPaddingPx
   });
-  const topbar = createBookmarksTopbar({
-    documentObj: document,
-    windowObj: window,
-    grid: bookmarkGrid,
-    headerStore: pageStructureRuntime.bookmark.headerStore,
-    ariaLabel: t('bookmark_view_mode_top', 'Top bookmarks bar'),
-    onVisibilityChange: setNewtabTopOccupied
-  });
-  bookmarkParts.mount({ view, cascade, topbar });
-  syncBookmarkTopbarSurfaceAppearance({ updateMenu: false, scheduleTone: false });
-  syncBookmarkSurfaceMode();
+  bookmarkParts.mount({ view, cascade });
 
   return {};
 }

@@ -1,24 +1,17 @@
-// The bookmark settings section: view mode, grid rows and columns, and the
-// top bar's layout and surface. Its runtime
-// (newtab/section-panel-settings.ts) hands it a model.
-import { SectionTrigger, PanelSelect } from './panel-controls';
-import {
-  BOOKMARK_VIEW_MODE_SELECT_ID,
-  BOOKMARK_TOPBAR_SURFACE_SELECT_ID,
-  collapsible,
-  type SectionSettingsModel
-} from './panel-model';
-import { ref, Switch, SegmentedChoice, PanelSlider } from './panel-primitives';
+// The bookmark settings section: the section's switch and its grid rows and
+// columns. Its runtime (newtab/section-panel-settings.ts) hands it a model.
+import { SectionTrigger } from './panel-controls';
+import { collapsible, type SectionSettingsModel } from './panel-model';
+import { ref, Switch, PanelSlider } from './panel-primitives';
 import type { WallpaperPanelContext } from './use-wallpaper-panel';
 
 const BODY_ID = '_x_extension_newtab_bookmarkSettings_body_2026_unique_';
-const ROW_TABS = 'x-nt-wallpaper-tabs x-nt-row-tabs';
 
 export function BookmarkSettingsSection({ panel, settings }: {
   panel: WallpaperPanelContext;
   settings: SectionSettingsModel;
 }) {
-  const { documentObj, registerSelect, sliderBubble } = panel;
+  const { sliderBubble } = panel;
   const { bookmark, actions } = settings;
   const open = bookmark.enabled && bookmark.expanded;
   return (
@@ -46,24 +39,7 @@ export function BookmarkSettingsSection({ panel, settings }: {
         className="x-nt-panel-section-body x-nt-panel-collapsible"
         id={BODY_ID}
       >
-        <div className="x-nt-appearance-setting-row">
-          <span {...ref('bookmarkViewModeLabel')} className="x-nt-appearance-setting-title">
-            {bookmark.viewModeLabel}
-          </span>
-          <PanelSelect
-            documentObj={documentObj}
-            hostRef="bookmarkViewModeSelectHost"
-            id={BOOKMARK_VIEW_MODE_SELECT_ID}
-            registerControls={registerSelect}
-            select={bookmark.viewModeSelect}
-          />
-        </div>
-        {/* Rows and columns shape the bookmark grid; the top bar has its own shape and background. */}
-        <div
-          {...ref('bookmarkGridSettings')}
-          className="x-nt-panel-field-group x-nt-panel-collapsible"
-          hidden={bookmark.topbarMode}
-        >
+        <div {...ref('bookmarkGridSettings')} className="x-nt-panel-field-group">
           <div className="x-nt-overlay-control">
             <PanelSlider
               bubble={sliderBubble}
@@ -82,41 +58,6 @@ export function BookmarkSettingsSection({ panel, settings }: {
               name="bookmarkColumnsSlider"
               onChange={actions.setBookmarkColumns}
               slider={bookmark.columns}
-            />
-          </div>
-        </div>
-        <div
-          {...ref('bookmarkTopbarSettings')}
-          className="x-nt-panel-field-group x-nt-panel-collapsible"
-          hidden={!bookmark.topbarMode}
-        >
-          <div className="x-nt-appearance-setting-row">
-            <span {...ref('bookmarkTopbarLayoutLabel')} className="x-nt-appearance-setting-title">
-              {bookmark.topbarLayoutLabel}
-            </span>
-            <SegmentedChoice
-              buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab"
-              className={ROW_TABS}
-              indicatorClassName="x-nt-wallpaper-tabs-indicator"
-              indicatorRef="bookmarkTopbarLayoutIndicator"
-              name="bookmarkTopbarLayoutTabs"
-              onSelect={actions.setBookmarkTopbarLayout}
-              role="group"
-              segment={bookmark.topbarLayout}
-              valueAttribute="data-bookmark-topbar-layout"
-              visible={open && bookmark.topbarMode}
-            />
-          </div>
-          <div className="x-nt-appearance-setting-row">
-            <span {...ref('bookmarkTopbarSurfaceLabel')} className="x-nt-appearance-setting-title">
-              {bookmark.topbarSurfaceLabel}
-            </span>
-            <PanelSelect
-              documentObj={documentObj}
-              hostRef="bookmarkTopbarSurfaceSelectHost"
-              id={BOOKMARK_TOPBAR_SURFACE_SELECT_ID}
-              registerControls={registerSelect}
-              select={bookmark.topbarSurfaceSelect}
             />
           </div>
         </div>

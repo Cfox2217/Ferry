@@ -185,28 +185,9 @@ function createSession(options: {
     folderSwitchTimerId: 0,
     folderSwitchTargetId: '',
     folderSwitchElement: null,
-    folderSwitchPendingId: '',
     keepCascadeOpenAfterDrop: false,
     isDragging: false,
     hasReordered: false
-  };
-}
-
-// The breadcrumb step a drag rests on, to open that folder.
-function getFolderSwitchTarget(
-  currentFolderId: unknown,
-  dropTarget: DragDropTarget | null
-): { folderId: string; element: HTMLElement | null } | null {
-  if (!dropTarget || dropTarget.kind !== 'breadcrumb') {
-    return null;
-  }
-  const folderId = String(dropTarget.folderId || '').trim();
-  if (!folderId || folderId === String(currentFolderId || '')) {
-    return null;
-  }
-  return {
-    folderId,
-    element: dropTarget.element || null
   };
 }
 
@@ -300,10 +281,6 @@ function createPreview(state: PreviewSession | null | undefined, options?: Previ
     return null;
   }
   const isCascadeSource = state.sourceKind === 'cascade';
-  const isTopbarCardSource = Boolean(
-    !isCascadeSource &&
-    getAttribute(state.card, 'data-bookmark-view-mode') === 'top'
-  );
   const previewWidth = isCascadeSource
     ? Math.min(rect.width, 196)
     : Math.min(rect.width, 208);
@@ -312,11 +289,6 @@ function createPreview(state: PreviewSession | null | undefined, options?: Previ
       ? 'x-nt-bookmark-cascade-drag-preview'
       : 'x-nt-bookmark-card-drag-preview'
   );
-  if (isTopbarCardSource) {
-    preview.classList.add(
-      'x-nt-bookmark-card-drag-preview--topbar'
-    );
-  }
   [
     'id',
     'data-bookmark-drop-target',
@@ -644,45 +616,14 @@ function getGridInsertionTarget(options: {
   };
 }
 
-// Where a drag over the compact bar lands on its row of cards.
-function getTopbarDropPoint(options: {
-  surfaceElement?: HTMLElement | null;
-  viewportElement?: HTMLElement | null;
-  pointerX: number;
-  pointerY: number;
-}): { x: number; y: number } | null {
-  const config = options;
-  const surface = config.surfaceElement;
-  const viewport = config.viewportElement;
-  const x = Number(config.pointerX);
-  const y = Number(config.pointerY);
-  if (!surface || !viewport || !Number.isFinite(x) || !Number.isFinite(y)) {
-    return null;
-  }
-  const barRect = surface.getBoundingClientRect();
-  const rowRect = viewport.getBoundingClientRect();
-  // The compact bar's padding and a small approach area below it should
-  // accept drops too. Keep the action buttons outside the drop surface.
-  if (!rowRect.width || !rowRect.height || x < barRect.left ||
-      x > rowRect.right || y < barRect.top || y > barRect.bottom + 16) {
-    return null;
-  }
-  return {
-    x: Math.max(rowRect.left, Math.min(rowRect.right - 1, x)),
-    y: Math.max(rowRect.top + 1, Math.min(rowRect.bottom - 1, y))
-  };
-}
-
 export {
   DEFAULT_GRID_INSERTION_HIT_ZONE_PX,
   DEFAULT_PREVIEW_POINTER_GAP_PX,
   DEFAULT_PREVIEW_VIEWPORT_EDGE_PX,
   createPreview,
   createSession,
-  getFolderSwitchTarget,
   getFloatingPreviewPosition,
   getGridInsertionTarget,
-  getTopbarDropPoint,
   getLayoutShiftDelta,
   getVisualElement,
   isPointInsideElement,

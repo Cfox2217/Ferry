@@ -26,28 +26,6 @@ describe('the New Tab entrance', () => {
       .forEach((control) => expectRule(`body:not([data-nt-ready="1"]) ${control}`, { visibility: 'hidden' }));
   });
 
-  it('unrolls the docked bookmarks top bar from its top edge without moving it', () => {
-    expectRule('body[data-nt-enter="run"][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-visible="true"]', {
-      animation: '_x_nt_topbar_entry_2026_unique_ 220ms cubic-bezier(0.16, 1, 0.3, 1) both'
-    });
-    const unroll = newtabCss.keyframes('_x_nt_topbar_entry_2026_unique_');
-    expect(unroll && ['0%', '85%', '100%'].map((frame) => unroll[frame].getPropertyValue('clip-path')))
-      .toEqual(['inset(0 0 100% 0)', 'inset(0 0 0 0)', 'inset(0 0 -32px 0)']);
-  });
-
-  it('settles the floating bookmarks top bar in from its top edge', () => {
-    expectRule('body[data-nt-enter="run"][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-visible="true"][data-layout="floating"]', {
-      'animation-name': '_x_nt_topbar_floating_entry_2026_unique_',
-      'transform-origin': '50% 0'
-    });
-    const settle = newtabCss.keyframes('_x_nt_topbar_floating_entry_2026_unique_');
-    expect(settle && [settle['0%'].getPropertyValue('opacity'), settle['0%'].getPropertyValue('scale')]).toEqual(['0', '0.96']);
-  });
-
-  it('does not draw the hidden top bar as a bare filtered strip before the reveal', () => {
-    expectRule('body:not([data-nt-ready="1"]) .x-nt-bookmarks-topbar', { visibility: 'hidden', 'backdrop-filter': 'none' });
-  });
-
   it('enters shortcut tiles with a tight 10ms stagger and the bottom sections with them', () => {
     expectRule('body[data-nt-enter="run"] .x-nt-shortcuts-section[data-visible="true"] .x-nt-shortcut-tile', {
       animation: /calc\(20ms \+ \(var\(--x-nt-shortcut-enter-index\) \* 10ms\)\) both$/

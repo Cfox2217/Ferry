@@ -30,24 +30,10 @@ describe('top safe areas', () => {
       expect(flat(root?.style.getPropertyValue('--x-nt-visual-viewport-top-inset'))).toBe('0px');
       expect(flat(root?.style.getPropertyValue('--x-nt-top-safe-inset')))
         .toMatch(/^max\(env\(safe-area-inset-top\), var\(--x-nt-visual-viewport-top-inset, 0px\)\)$/);
-      expect(flat(root?.style.getPropertyValue('--x-nt-top-occupied-inset'))).toBe('var(--x-nt-top-safe-inset)');
-    });
-
-    it('reserves both the top bookmark bar and the safe area', () => {
-      expect(newtab.entries.some((entry) => entry.selectors.includes('body[data-nt-top-occupied="true"]') &&
-        /36px \+ var\(--x-nt-top-safe-inset\)/.test(entry.style.cssText))).toBe(true);
     });
 
     it('hides the bottom dock until the stored layout mode is restored', () => {
       expect(rule(newtab, 'body:not([data-nt-ready="1"]) #_x_extension_newtab_bottom_dock_2024_unique_').get('visibility')).toBe('hidden');
-    });
-
-    it('keeps the top bookmark bar in page coordinates below the device safe area, without following or scaling with the visual viewport', () => {
-      const topbar = rule(newtab, '.x-nt-bookmarks-topbar');
-
-      expect([topbar.get('position'), topbar.get('top')]).toEqual(['absolute', 'env(safe-area-inset-top)']);
-      expect(topbar.names().filter((name) => /--x-nt-visual-viewport-top-inset|--x-nt-top-safe-inset/.test(topbar.get(name) || '') ||
-        name === 'zoom' || (name === 'transform' && /scale/.test(topbar.get(name) || '')))).toEqual([]);
     });
 
     it('keeps the appearance panel below the top bar, scrolling inside its body under a fixed heading', () => {
@@ -55,18 +41,18 @@ describe('top safe areas', () => {
       const scroll = rule(newtab, '.x-nt-wallpaper-panel-scroll');
       const header = rule(newtab, '.x-nt-appearance-header');
 
-      expect([panel.get('max-height'), panel.get('overflow')]).toEqual(['calc(100dvh - 76px - var(--x-nt-top-bar-max-inset))', 'hidden']);
+      expect([panel.get('max-height'), panel.get('overflow')]).toEqual(['calc(100dvh - 76px - var(--x-nt-top-safe-inset))', 'hidden']);
       expect([scroll.get('overflow'), scroll.get('overscroll-behavior')]).toEqual(['hidden auto', 'contain']);
       expect(['flex', 'position', 'z-index', 'background'].map((name) => header.get(name))).toEqual(['0 0 auto', 'relative', '6', 'var(--x-nt-panel-surface)']);
     });
 
-    it('keeps feedback details and shortcut dialogs out from under occupied top UI', () => {
+    it('keeps feedback details and shortcut dialogs below the safe area', () => {
       const dialog = rule(shortcutDialog, '.x-nt-shortcut-dialog');
 
       expect(rule(newtab, '.x-nt-feedback-control[data-detail-open="true"] .x-nt-feedback-popover').get('height'))
-        .toMatch(/calc\(100dvh - 84px - var\(--x-nt-top-occupied-inset, 0px\)\)/);
-      expect(anyDeclaration(rule(shortcutDialog, '.x-nt-shortcut-dialog-backdrop'), /var\(--x-nt-top-occupied-inset, 0px\)/)).toBe(true);
-      expect(dialog.get('max-height')).toMatch(/var\(--x-nt-top-occupied-inset, 0px\)/);
+        .toMatch(/calc\(100dvh - 84px - var\(--x-nt-top-safe-inset, 0px\)\)/);
+      expect(anyDeclaration(rule(shortcutDialog, '.x-nt-shortcut-dialog-backdrop'), /var\(--x-nt-top-safe-inset, 0px\)/)).toBe(true);
+      expect(dialog.get('max-height')).toMatch(/var\(--x-nt-top-safe-inset, 0px\)/);
       expect([dialog.get('overflow'), dialog.get('overscroll-behavior')]).toEqual(['hidden auto', 'contain']);
     });
   });

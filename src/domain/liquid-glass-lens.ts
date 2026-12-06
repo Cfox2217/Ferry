@@ -11,16 +11,16 @@
 export const LIQUID_GLASS_EDGE = 1.1;
 const RIM_POWER = 2.6;
 
-// The bookmarks bar's rim and its corner radius when it floats.
-export const BAR_BEZEL_PX = 16;
-export const BAR_RADIUS_PX = 14;
+// The rim and corner radius of a surface that gives none.
+export const DEFAULT_BEZEL_PX = 16;
+export const DEFAULT_RADIUS_PX = 14;
 
 // A circular corner's exponent (CSS corner-shape: round).
 export const ROUND_CORNER = 2;
 
 export type LiquidGlassShape = 'docked' | 'floating';
 
-// A floating surface's corner radius, corner shape and rim width; the bar's own when left out.
+// A floating surface's corner radius, corner shape and rim width; the defaults when left out.
 export interface LiquidGlassGeometry {
   bezel?: number;
   radius?: number;
@@ -117,13 +117,13 @@ export function getRimDisplacement(
   shape: LiquidGlassShape,
   geometry: LiquidGlassGeometry = {}
 ): [number, number] {
-  const bezel = Math.min(geometry.bezel ?? BAR_BEZEL_PX, height / 2);
+  const bezel = Math.min(geometry.bezel ?? DEFAULT_BEZEL_PX, height / 2);
   if (shape === 'docked') {
     // The docked bar meets the browser and window at its top and sides; only its bottom edge shows.
     const strength = rimStrength((height - y) / bezel);
     return strength > 0 ? [0, -strength] : [0, 0];
   }
-  const radius = Math.max(0, Math.min(geometry.radius ?? BAR_RADIUS_PX, width / 2, height / 2));
+  const radius = Math.max(0, Math.min(geometry.radius ?? DEFAULT_RADIUS_PX, width / 2, height / 2));
   const centerX = width / 2;
   const centerY = height / 2;
   const [inwardX, inwardY] = bendNearCorner(

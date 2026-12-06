@@ -36,7 +36,7 @@ describe('New Tab configuration', () => {
   it('keeps device-only data on this device', () => {
     [
       settings.newtabLocalWallpaper.key,
-      ...settings.BOOKMARK_TOPBAR_SURFACE_KEYS
+      settings.bookmarkFolderColorsLegacy.key
     ].forEach((key) => expect(SYNCED_PAGE_STORAGE_KEYS).not.toContain(key));
   });
 });

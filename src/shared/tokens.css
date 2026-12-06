@@ -75,7 +75,6 @@
   /* Options' confirm mask stays under the dropdowns a confirm may open. */
   --lumno-z-modal: 9998;
   /* New Tab's top bookmarks bar. */
-  --lumno-z-topbar: 10000;
   --lumno-z-dropdown: 10000;
   --lumno-z-tooltip: 10000;
   /* A shortcut being dragged, with the area it moves in: over the bars, under menus. */

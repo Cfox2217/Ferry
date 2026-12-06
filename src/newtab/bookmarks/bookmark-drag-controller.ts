@@ -28,8 +28,7 @@ import { isShortcutFolder } from '../../domain/shortcuts/normalize';
 import type { ShortcutItem } from '../../domain/shortcuts/types';
 import * as ShortcutNormalize from '../../domain/shortcuts/normalize';
 import type { SettingPreview } from '../setting-preview';
-import { bookmarkCount, bookmarkViewMode } from '../../domain/settings/bookmarks';
-import type { SettingsStore } from '../../platform/settings-store';
+import { bookmarkCount } from '../../domain/settings/bookmarks';
 import * as NEWTAB_BOOKMARK_DRAG from '../dom/bookmark-drag';
 import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
 import * as NEWTAB_BOOKMARK_MOVE_HISTORY from './bookmark-move-history';
@@ -44,7 +43,6 @@ import { bookmarkSectionEvents } from './bookmark-section-events';
 
 
 interface BookmarkDragControllerDeps {
-  settings: Pick<SettingsStore, 'get'>;
   preview: Pick<SettingPreview, 'get'>;
   getBookmarkLimit(): number;
   initFolderPathMorph: typeof FolderIcon.initFolderPathMorph;
@@ -57,7 +55,6 @@ interface BookmarkDragControllerDeps {
   getShortcutStoreOptions(): Parameters<typeof ShortcutNormalize.createShortcutRecord>[1];
   getBookmarkPageCount(): number;
   openBookmarkCascadeMenu(...args: Parameters<BookmarkCascadeRuntime['open']>): void;
-  navigateBookmarkFolder(folderId: string): void;
   // Shows another page of the bookmarks during a drag; false when it cannot.
   switchBookmarkPageDuringDrag(page: number): boolean;
   hideCursorTooltip(): void;
@@ -68,8 +65,8 @@ interface BookmarkDragControllerDeps {
   shortcutList: Pick<ShortcutList, 'items'>;
   shortcutSection: HTMLElement;
   shortcutGrid: HTMLElement;
-  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'currentFolderId' | 'currentPage' | 'loadedOnce' | 'pageAnimating' | 'rootFolderId' | 'setItems'>;
-  bookmarkParts: Pick<BookmarkSectionParts, 'cascade' | 'topbar'>;
+  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'currentPage' | 'loadedOnce' | 'pageAnimating' | 'rootFolderId' | 'setItems'>;
+  bookmarkParts: Pick<BookmarkSectionParts, 'cascade'>;
   bookmarkGrid: HTMLElement;
   bookmarkPagerPrevButton: HTMLElement;
   bookmarkPagerNextButton: HTMLElement;
@@ -112,7 +109,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     shortcutGrid,
     shortcutSection,
     shortcutList,
-    settings,
     preview,
     getBookmarkLimit,
     initFolderPathMorph,
@@ -124,7 +120,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     getShortcutStoreOptions,
     getBookmarkPageCount,
     openBookmarkCascadeMenu,
-    navigateBookmarkFolder,
     switchBookmarkPageDuringDrag,
     hideCursorTooltip,
     closeBookmarkCascadeMenu,
@@ -167,9 +162,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
   }
 
   function getBookmarkPageStartIndex(): number {
-    if (settings.get(bookmarkViewMode) === 'top') {
-      return 0;
-    }
     return Math.max(0, bookmarksShown.currentPage * getBookmarkLimit());
   }
 
@@ -262,18 +254,17 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     const pageStartIndex = getBookmarkPageStartIndex();
     const pageEndIndex = pageStartIndex + getBookmarkLimit();
     const originalIndex = Number(state.originalIndex);
-    const isCrossPageDrag = settings.get(bookmarkViewMode) !== 'top' &&
-      state.sourceKind === 'card' &&
-      String(state.parentId || '') === String(bookmarksShown.currentFolderId || '') &&
+    const isCrossPageDrag = state.sourceKind === 'card' &&
+      String(state.parentId || '') === String(bookmarksShown.rootFolderId || '1') &&
       Number.isFinite(originalIndex) &&
       (originalIndex < pageStartIndex || originalIndex >= pageEndIndex);
     return NEWTAB_BOOKMARK_DRAG.getGridInsertionTarget({
       columnGap: computedStyle.columnGap,
-      folderId: bookmarksShown.currentFolderId,
+      folderId: bookmarksShown.rootFolderId,
       gridElement: bookmarkGrid,
       isCrossPageDrag,
       layoutItems: state.layoutItems,
-      markerVerticalInsetPx: settings.get(bookmarkViewMode) === 'top' ? 3 : 8,
+      markerVerticalInsetPx: 8,
       pageStartIndex,
       pointerX,
       pointerY
@@ -284,11 +275,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     if (!bookmarkGrid || preview.get(bookmarkCount) <= 0) {
       return null;
     }
-    if (settings.get(bookmarkViewMode) === 'top') {
-      return bookmarkParts.topbar && bookmarkParts.topbar.isVisible()
-        ? bookmarkParts.topbar.element
-        : null;
-    }
     return isContentSectionVisible(bookmarkSection) ? bookmarkSection : null;
   }
 
@@ -297,25 +283,16 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
       preview.get(bookmarkCount) > 0 &&
       bookmarksShown.loadedOnce &&
       !getBookmarkDropSurfaceElement() &&
-      String(bookmarksShown.currentFolderId || '') === String(bookmarksShown.rootFolderId || '1') &&
       bookmarksShown.allItems.length === 0
     );
   }
 
-  // Where a drag from another surface meets the bookmarks: the point on
-  // the bar's row of cards, or the point itself over the section.
+  // Where a drag from another surface meets the bookmarks: the point itself
+  // over the section.
   function getExternalBookmarkSurfacePoint(pointerX: number, pointerY: number): { x: number; y: number } | null {
     const surface = getBookmarkDropSurfaceElement();
     if (!surface) {
       return null;
-    }
-    if (settings.get(bookmarkViewMode) === 'top') {
-      return NEWTAB_BOOKMARK_DRAG.getTopbarDropPoint({
-        surfaceElement: surface,
-        viewportElement: bookmarkParts.topbar ? bookmarkParts.topbar.viewport : null,
-        pointerX,
-        pointerY
-      });
     }
     return NEWTAB_BOOKMARK_DRAG.isPointInsideElement(surface, pointerX, pointerY)
       ? { x: pointerX, y: pointerY } : null;
@@ -411,13 +388,13 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     const computedStyle = window.getComputedStyle(grid);
     const insertionTarget = NEWTAB_BOOKMARK_DRAG.getGridInsertionTarget({
       columnGap: computedStyle.columnGap,
-      folderId: bookmarksShown.currentFolderId,
+      folderId: bookmarksShown.rootFolderId,
       gridElement: grid,
       // Keep the shared narrow edge zones over folders so their centers can
       // still accept contents. Other points may snap anywhere in the row.
       hitZonePx: folderTarget ? undefined : grid.getBoundingClientRect().width,
       layoutItems: getCardLayoutItems(getBookmarkReorderCards(bookmarkGrid)),
-      markerVerticalInsetPx: settings.get(bookmarkViewMode) === 'top' ? 3 : 8,
+      markerVerticalInsetPx: 8,
       pageStartIndex: getBookmarkPageStartIndex(),
       pointerX: surfacePoint.x,
       pointerY: surfacePoint.y
@@ -784,15 +761,14 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     state.folderSwitchTargetId = '';
   }
 
-  // Opens the folder a drag rests on: a folder card or shortcut opens its
-  // menu, a breadcrumb step shows the folder in the grid.
+  // Opens the menu of the folder a drag rests on.
   function scheduleBookmarkDragFolderSwitch(state: SurfaceDragState, dropTarget: DragDropTarget | null): boolean {
     const getSwitchTarget = (
       target: DragDropTarget | null
     ): { folderId: string; element: HTMLElement | null } | null => (
       target && (target.kind === 'card' || target.kind === 'shortcut-folder')
         ? { folderId: String(target.folderId), element: target.element }
-        : NEWTAB_BOOKMARK_DRAG.getFolderSwitchTarget(bookmarksShown.currentFolderId, target));
+        : null);
     const switchTarget = getSwitchTarget(dropTarget);
     if (!state || !switchTarget || !dragSessions.isSurfaceDragRunning(state) ||
         !state.isDragging) {
@@ -829,20 +805,10 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
       const targetFolderId = activeTarget.folderId;
       const activeDropTarget = state.dropTarget;
       clearBookmarkDragFolderSwitch(state);
-      if (activeDropTarget && (activeDropTarget.kind === 'shortcut-folder' ||
-          (activeDropTarget.kind === 'card' && (settings.get(bookmarkViewMode) === 'top' || settings.get(bookmarkViewMode) === 'list')))) {
+      if (activeDropTarget && (activeDropTarget.kind === 'shortcut-folder' || activeDropTarget.kind === 'card')) {
         openBookmarkCascadeMenu({ id: targetFolderId, title: activeDropTarget.title },
           activeTarget.element, { dragMode: true, shouldOpen: () => dragSessions.isSurfaceDragRunning(state) });
-        return;
       }
-      clearDragDropTarget(state);
-      const bookmarkState = dragSessions.bookmark;
-      if (bookmarkState && state === bookmarkState) {
-        restoreBookmarkDragPreview(bookmarkState);
-        setBookmarkDragCardTransform(bookmarkState, Number(state.pendingPointerX), Number(state.pendingPointerY));
-      }
-      state.folderSwitchPendingId = targetFolderId;
-      navigateBookmarkFolder(targetFolderId);
     }, BOOKMARK_DRAG_FOLDER_SWITCH_DELAY_MS);
     return true;
   }
@@ -920,21 +886,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     const pointerY = Number(state.pendingPointerY);
     if (!Number.isFinite(pointerX) || !Number.isFinite(pointerY)) {
       return;
-    }
-    if (state.folderSwitchPendingId) {
-      clearBookmarkDragPageSwitch(state);
-      clearDragDropTarget(state);
-      setBookmarkDragCardTransform(state, pointerX, pointerY);
-      return;
-    }
-    const topbarScrollDelta = bookmarkParts.topbar &&
-      bookmarkParts.topbar.isActive() &&
-      bookmarkParts.topbar.isVisible()
-      ? bookmarkParts.topbar.autoScroll(pointerX, pointerY)
-      : 0;
-    if (topbarScrollDelta) {
-      updateBookmarkDragLayoutCache(state);
-      scheduleBookmarkDragMove(state, pointerX, pointerY);
     }
     if (isPointOverShortcutDropSurface(pointerX, pointerY) && shortcutAreaScroll.step(pointerX, pointerY)) {
       scheduleBookmarkDragMove(state, pointerX, pointerY);
@@ -1127,7 +1078,6 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     }
     dragSessions.setBookmark(null);
     document.body.removeAttribute('data-drag-blocked');
-    state.folderSwitchPendingId = '';
     const card = state.card;
     if (bookmarkGrid) {
       bookmarkGrid.removeAttribute('data-bookmark-dragging');
@@ -1312,23 +1262,8 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
   }
 
 
-  // A bookmark drag waiting for a folder to open moves on once its cards are drawn.
-  bookmarkSectionEvents.on('drawn', ({ folderId }) => {
-    const activeDragState = dragSessions.bookmark;
-    if (activeDragState && activeDragState.isDragging && activeDragState.folderSwitchPendingId === folderId) {
-      activeDragState.folderSwitchPendingId = '';
-      updateBookmarkDragLayoutCache(activeDragState);
-      setBookmarkDragCardTransform(
-        activeDragState,
-        Number(activeDragState.pendingPointerX),
-        Number(activeDragState.pendingPointerY)
-      );
-      scheduleBookmarkDragMove(
-        activeDragState,
-        Number(activeDragState.pendingPointerX),
-        Number(activeDragState.pendingPointerY)
-      );
-    }
+  // An open folder menu moves onto its card once the section draws again.
+  bookmarkSectionEvents.on('loaded', () => {
     syncOpenBookmarkCascadeAnchorVisual();
   });
   return {

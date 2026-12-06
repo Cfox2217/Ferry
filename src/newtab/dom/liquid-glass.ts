@@ -2,9 +2,6 @@ import { isElementNode, isHtmlElement } from '../../shared/dom-guards';
 import { queryHtmlElements } from '../../shared/dom-lookup';
 import { SVG_NS, createSvgElement, type SvgNode } from '../../shared/ui/svg-tree';
 import {
-  BAR_BEZEL_PX,
-  BAR_RADIUS_PX,
-  ROUND_CORNER,
   getCornerExponent,
   getLensLayout,
   getLensTilePixels,
@@ -15,8 +12,7 @@ import {
 // Liquid glass: the wallpaper behind a surface's rim bends inward the way a thick glass edge
 // refracts, and splits slightly into its colors there. An SVG displacement map drives the bend
 // through `backdrop-filter: url(#…)`, which only Chromium renders; other browsers keep the CSS-only
-// glass. The bookmarks bar drives one surface; New Tab's glass style drives many through
-// createLiquidSurfaces.
+// glass. New Tab's glass style drives its plates through createLiquidSurfaces.
 //
 // The map is a nine-slice lens (domain/liquid-glass-lens.ts). The tiles are built and decoded once
 // per corner and rim and shared by every surface; a surface that resizes only moves its tiles, in
@@ -299,91 +295,6 @@ function createLensSwitcher(options: {
       wanted = '';
       current?.host.remove();
       current = null;
-    }
-  };
-}
-
-export interface LiquidGlass {
-  destroy(): void;
-  sync(): void;
-}
-
-// The bar's size before it is first shown (it is display: none until then), so its first frame
-// already has the glass; the real size replaces the estimate once the bar lays out.
-const DOCKED_HEIGHT_PX = 36;
-const FLOATING_HEIGHT_PX = 40;
-const FLOATING_SIDE_INSET_PX = 12;
-
-// Keeps the bar's lens matched to its size and shape while the bookmarks bar uses the clear glass
-// surface.
-export function createLiquidGlass(options: {
-  documentObj: Document;
-  element: HTMLElement;
-  windowObj: LiquidGlassWindow;
-  createTileCanvas?: () => LensTileCanvas;
-}): LiquidGlass {
-  const { documentObj, element, windowObj } = options;
-  const createTileCanvas = options.createTileCanvas || (() => documentObj.createElement('canvas'));
-  const supported = isLiquidGlassSupported(windowObj);
-  const shapeOf = (): LiquidGlassShape => element.dataset.layout === 'floating' ? 'floating' : 'docked';
-  const measure = (): [number, number] => {
-    if (element.clientWidth && element.clientHeight) {
-      return [Math.round(element.clientWidth), Math.round(element.clientHeight)];
-    }
-    const viewportWidth = documentObj.documentElement.clientWidth || windowObj.innerWidth || 0;
-    return shapeOf() === 'floating'
-      ? [Math.round(viewportWidth - FLOATING_SIDE_INSET_PX * 2), FLOATING_HEIGHT_PX]
-      : [Math.round(viewportWidth), DOCKED_HEIGHT_PX];
-  };
-  let lens: ReturnType<typeof createLensSwitcher> | null = null;
-  let destroyed = false;
-
-  const disable = () => {
-    lens?.destroy();
-    lens = null;
-    element.removeAttribute('data-liquid-glass');
-    element.style.removeProperty('--x-nt-bookmarks-topbar-liquid-filter');
-  };
-
-  const isWanted = () =>
-    supported &&
-    element.dataset.surfaceMode === 'clear' &&
-    element.dataset.active === 'true';
-
-  return {
-    sync() {
-      if (destroyed) {
-        return;
-      }
-      if (!isWanted()) {
-        disable();
-        return;
-      }
-      const [width, height] = measure();
-      if (width <= 0 || height <= 0) {
-        return;
-      }
-      if (!lens) {
-        lens = createLensSwitcher({
-          documentObj,
-          windowObj,
-          createTileCanvas,
-          idPrefix: '_x_extension_newtab_liquid_glass',
-          measure,
-          apply(filterId) {
-            element.style.setProperty('--x-nt-bookmarks-topbar-liquid-filter', `url(#${filterId})`);
-            element.dataset.liquidGlass = 'true';
-          }
-        });
-      }
-      const shape = shapeOf();
-      const radius = shape === 'floating' ? Math.round(Math.min(BAR_RADIUS_PX, width / 2, height / 2)) : 0;
-      const bezel = Math.round(Math.min(BAR_BEZEL_PX, height / 2));
-      lens.update({ shape, radius, corner: ROUND_CORNER, bezel }, getSurfaceDisplacementScale(bezel), false);
-    },
-    destroy() {
-      destroyed = true;
-      disable();
     }
   };
 }

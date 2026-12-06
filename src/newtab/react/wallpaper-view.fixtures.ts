@@ -204,30 +204,13 @@ export function createSectionSettingsModel(
   actions: SectionSettingsActions,
   edit?: (model: SectionSettingsModel) => void
 ): SectionSettingsModel {
-  const select = (ariaLabel: string, values: string[], value: string) => ({
-    ariaLabel,
-    onChange: () => undefined,
-    options: values.map((option) => ({ value: option, label: option })),
-    value
-  });
   const model: SectionSettingsModel = {
     bookmark: {
       title: 'Bookmarks',
       enabled: true,
       expanded: false,
-      viewModeLabel: 'Display mode',
-      viewModeSelect: select('Display mode', ['folder', 'list', 'top'], 'folder'),
-      topbarMode: false,
       rows: { label: 'Bookmark rows', min: 1, max: 8, value: 2 },
-      columns: { label: 'Bookmarks per row', min: 4, max: 8, value: 6 },
-      topbarLayoutLabel: 'Bar style',
-      topbarLayout: {
-        active: 'docked',
-        label: 'Bar style',
-        options: [{ value: 'docked', label: 'Docked to top' }, { value: 'floating', label: 'Floating' }]
-      },
-      topbarSurfaceLabel: 'Bar background',
-      topbarSurfaceSelect: select('Bar background', ['adaptive', 'transparent', 'custom'], 'adaptive')
+      columns: { label: 'Bookmarks per row', min: 4, max: 8, value: 6 }
     },
     actions
   };

@@ -56,16 +56,8 @@ export interface BookmarkSettingsState {
   // The section shows on the page.
   enabled: boolean;
   expanded: boolean;
-  viewModeLabel: string;
-  viewModeSelect: PanelSelectModel;
-  // The top bar replaces the grid, with settings of its own.
-  topbarMode: boolean;
   rows: SliderState;
   columns: SliderState;
-  topbarLayoutLabel: string;
-  topbarLayout: SegmentState<'docked' | 'floating'>;
-  topbarSurfaceLabel: string;
-  topbarSurfaceSelect: PanelSelectModel;
 }
 
 export interface SectionSettingsActions {
@@ -73,7 +65,6 @@ export interface SectionSettingsActions {
   setBookmarkVisible(visible: boolean): void;
   setBookmarkRows(rows: number, change: SliderChange): void;
   setBookmarkColumns(columns: number, change: SliderChange): void;
-  setBookmarkTopbarLayout(layout: 'docked' | 'floating'): void;
 }
 
 // What the bookmark section runtime hands the panel.
@@ -207,15 +198,11 @@ export const SOURCE_TAB_REFS: Record<WallpaperSourceTab, string> = {
 export const sourceTabId = (tab: string) => `_x_extension_newtab_wallpaper_tab_${tab}_2026_unique_`;
 export const sourcePanelId = (tab: string) => `_x_extension_newtab_wallpaper_panel_${tab}_2026_unique_`;
 
-export const BOOKMARK_VIEW_MODE_SELECT_ID = 'x-nt-bookmark-view-mode';
-export const BOOKMARK_TOPBAR_SURFACE_SELECT_ID = 'x-nt-bookmark-topbar-surface';
 export const GLASS_STYLE_SELECT_ID = 'x-nt-glass-style';
 export const TIME_FONT_SELECT_ID = 'x-nt-time-font';
 export const SELECT_HOST_REFS: Record<string, string> = {
   [GLASS_STYLE_SELECT_ID]: 'glassStyleSelectHost',
-  [TIME_FONT_SELECT_ID]: 'timeFontSelectHost',
-  [BOOKMARK_VIEW_MODE_SELECT_ID]: 'bookmarkViewModeSelectHost',
-  [BOOKMARK_TOPBAR_SURFACE_SELECT_ID]: 'bookmarkTopbarSurfaceSelectHost'
+  [TIME_FONT_SELECT_ID]: 'timeFontSelectHost'
 };
 export const SELECT_IDS = Object.keys(SELECT_HOST_REFS);
 

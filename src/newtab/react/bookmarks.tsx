@@ -1,10 +1,8 @@
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { isElementTextTruncated } from '../../shared/react/text-overflow';
-import { followEmptyStateArtIn } from '../../shared/ui/empty-state-art';
 import type { CursorTooltipOptions } from '../../shared/ui/cursor-tooltip-model';
 import type { ThemeVariant } from '../../shared/favicon/favicon-theme';
-import { EmptyStateArt } from '../../shared/react/empty-state-art';
 import { FaviconFallback, FolderPreviewFaviconFallback } from '../../shared/react/favicon-fallback';
 import { useStore } from '../../shared/react/use-store';
 import { createStore } from '../../shared/state/store';
@@ -66,11 +64,9 @@ interface OpenUrlOptions {
   openInOtherTab: boolean;
 }
 
-// What the grid shows, as its owner set it: a page of cards, the note of an
-// empty folder, or nothing.
+// What the grid shows, as its owner set it: a page of cards, or nothing.
 export type BookmarkGridContent =
-  | { kind: 'cards'; items: BookmarkItem[]; viewMode: 'folder' | 'list' | 'top'; menuMode: boolean }
-  | { kind: 'empty' }
+  | { kind: 'cards'; items: BookmarkItem[] }
   | null;
 
 export interface BookmarkGridState {
@@ -140,7 +136,6 @@ export interface BookmarksViewOptions {
     options?: CursorTooltipOptions
   ) => unknown;
   hideCursorTooltip?: () => void;
-  openFolder?: (folderId?: string) => void;
   openFolderMenu?: (
     item: BookmarkItem,
     card: BookmarkCardElement
@@ -213,7 +208,6 @@ interface NormalizedBookmarksOptions {
   hideCursorTooltip: NonNullable<
     BookmarksViewOptions['hideCursorTooltip']
   >;
-  openFolder: NonNullable<BookmarksViewOptions['openFolder']>;
   openFolderMenu: NonNullable<BookmarksViewOptions['openFolderMenu']>;
   copyUrl: NonNullable<BookmarksViewOptions['copyUrl']>;
   openUrl: NonNullable<BookmarksViewOptions['openUrl']>;
@@ -368,10 +362,6 @@ function normalizeOptions(
       typeof rawOptions.hideCursorTooltip === 'function'
         ? rawOptions.hideCursorTooltip
         : () => {},
-    openFolder:
-      typeof rawOptions.openFolder === 'function'
-        ? rawOptions.openFolder
-        : () => {},
     openFolderMenu:
       typeof rawOptions.openFolderMenu === 'function'
         ? rawOptions.openFolderMenu
@@ -453,14 +443,10 @@ const CARD_VISUAL_AT_REST: CardVisual = { hover: false, expanded: false, copyVis
 function BookmarkCard({
   item,
   index,
-  viewMode,
-  menuMode,
   options
 }: {
   item: BookmarkItem;
   index: number;
-  viewMode: 'folder' | 'list' | 'top';
-  menuMode: boolean;
   options: NormalizedBookmarksOptions;
 }) {
   const cardRef = useRef<BookmarkCardElement>(null);
@@ -493,7 +479,6 @@ function BookmarkCard({
     ));
   }
 
-  const isTopbarMode = viewMode === 'top';
   const isFolder = item.type === 'folder';
   const contextMenuBookmark = useStore(options.contextMenuBookmark).id;
   const contextMenuOpen = contextMenuBookmark !== null && contextMenuBookmark === String(item.id || '');
@@ -520,11 +505,11 @@ function BookmarkCard({
     title: titleText
   }), [themeUrl, titleText]);
   const immediateTheme = useMemo(
-    () => (isTopbarMode ? null : options.getImmediateThemeForSuggestion(themeSuggestion)),
-    [isTopbarMode, options, themeSuggestion]
+    () => options.getImmediateThemeForSuggestion(themeSuggestion),
+    [options, themeSuggestion]
   );
   const previewUrls = item.previewUrls;
-  const previewItems = useMemo(() => (isFolder && !isTopbarMode
+  const previewItems = useMemo(() => (isFolder
     ? (Array.isArray(previewUrls) ? previewUrls : [])
         .slice(0, 4)
         .map((url, previewIndex) => {
@@ -547,10 +532,10 @@ function BookmarkCard({
           };
         })
         .filter((entry) => entry.url)
-    : []), [isFolder, isTopbarMode, item.id, options, previewUrls]);
+    : []), [isFolder, item.id, options, previewUrls]);
 
   function shouldKeepMenuVisualActive(): boolean {
-    return Boolean(isFolder && menuMode && menuVisualLockedRef.current);
+    return Boolean(isFolder && menuVisualLockedRef.current);
   }
 
   function setFolderExpanded(
@@ -676,13 +661,8 @@ function BookmarkCard({
     }
     options.hideCursorTooltip();
     if (isFolder) {
-      if (menuMode) {
-        setMenuVisualLocked(true);
-        options.openFolderMenu(item, card);
-        return;
-      }
-      setFolderExpanded(true);
-      options.openFolder(item.id);
+      setMenuVisualLocked(true);
+      options.openFolderMenu(item, card);
       return;
     }
     openBookmarkUrl(event);
@@ -724,7 +704,7 @@ function BookmarkCard({
       flushSync(() => cardHelpersRef.current.syncFolderExpandedState(visualOptions));
     card._xResetBookmarkInteractionState = () =>
       flushSync(() => cardHelpersRef.current.resetInteractionState());
-    card._xSetBookmarkMenuVisualActive = isFolder && menuMode
+    card._xSetBookmarkMenuVisualActive = isFolder
       ? (active, visualOptions) =>
         flushSync(() => cardHelpersRef.current.setMenuVisualLocked(active, visualOptions))
       : undefined;
@@ -779,9 +759,7 @@ function BookmarkCard({
     host,
     index,
     isFolder,
-    isTopbarMode,
     item,
-    menuMode,
     options,
     previewItems,
     titleText
@@ -791,10 +769,10 @@ function BookmarkCard({
   useCardTheme(cardRef, {
     immediateTheme,
     host,
-    subject: !isTopbarMode && themeUrl ? themeSuggestion : null,
+    subject: themeUrl ? themeSuggestion : null,
     priority: index < 4 ? 0 : 2,
     queue: options.queueThemeForTarget,
-    apply: isTopbarMode ? null : options.applyCardTheme
+    apply: options.applyCardTheme
   });
 
   const bookmarkId = item.id ? String(item.id) : '';
@@ -825,12 +803,11 @@ function BookmarkCard({
         '打开 {title}',
         { title: titleText }
       )}
-      aria-haspopup={isFolder && menuMode ? 'menu' : undefined}
-      aria-expanded={isFolder && menuMode ? visual.menuOpen : undefined}
+      aria-haspopup={isFolder ? 'menu' : undefined}
+      aria-expanded={isFolder ? visual.menuOpen : undefined}
       data-cursor-tooltip={titleText}
       data-bookmark-id={bookmarkId}
       data-bookmark-type={item.type ? String(item.type) : ''}
-      data-bookmark-view-mode={isTopbarMode ? 'top' : 'grid'}
       data-bookmark-parent-id={parentId}
       data-bookmark-index={
         Number.isFinite(bookmarkIndex) ? String(bookmarkIndex) : ''
@@ -923,7 +900,7 @@ function BookmarkCard({
       <span ref={titleRef} className="x-nt-bookmark-title">
         {safeTitleText}
       </span>
-      {!isFolder && !isTopbarMode ? (
+      {!isFolder ? (
         <button
           type="button"
           className="x-nt-bookmark-copy-action"
@@ -991,50 +968,19 @@ function BookmarkCard({
 
 function BookmarksList({
   items,
-  viewMode,
-  menuMode,
   options
 }: {
   items: BookmarkItem[];
-  viewMode: 'folder' | 'list' | 'top';
-  menuMode: boolean;
   options: NormalizedBookmarksOptions;
 }) {
   return items.map((item, index) => (
     <BookmarkCard
-      key={`${viewMode}::${item.id ? `${item.id}::${item.type || ''}` : getBookmarkCacheKey(item)}`}
+      key={item.id ? `${item.id}::${item.type || ''}` : getBookmarkCacheKey(item)}
       item={item}
       index={index}
-      viewMode={viewMode}
-      menuMode={menuMode}
       options={options}
     />
   ));
-}
-
-function EmptyFolderState({
-  options
-}: {
-  options: NormalizedBookmarksOptions;
-}) {
-  // EmptyStateArt keeps the art across re-renders of the same empty folder,
-  // so it is not redrawn (and replayed) each time; its theme follows the
-  // wallpaper ink.
-  const artRef = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    return followEmptyStateArtIn(artRef.current);
-  }, []);
-  return (
-    <div className="x-nt-bookmark-empty">
-      <span
-        ref={artRef}
-        className="x-nt-bookmark-empty__art"
-      >
-        <EmptyStateArt name="emptyFolder" size={112} />
-      </span>
-      <span>{options.t('bookmarks_empty_folder', '暂无内容')}</span>
-    </div>
-  );
 }
 
 // The grid's content from its owner's store. After each new content the
@@ -1057,10 +1003,7 @@ function BookmarkGrid({ options }: { options: NormalizedBookmarksOptions }) {
   if (!content) {
     return null;
   }
-  if (content.kind === 'empty') {
-    return <EmptyFolderState options={options} />;
-  }
-  return <BookmarksList items={content.items} menuMode={content.menuMode} options={options} viewMode={content.viewMode} />;
+  return <BookmarksList items={content.items} options={options} />;
 }
 
 function createNoopController(

@@ -3,7 +3,6 @@ import { createShortcutDrag } from './shortcut-drag';
 import { ShortcutList } from './shortcut-list';
 import { DragSessions } from '../drag-sessions';
 import { MoveHistoryLock } from '../bookmarks/move-history-lock';
-import { BookmarkSectionParts } from '../bookmarks/bookmark-section-parts';
 import type { ShortcutItem } from '../../domain/shortcuts/types';
 import type { HistoryRecord } from '../bookmarks/bookmark-move-history';
 
@@ -95,12 +94,10 @@ function createFixture(shortcuts: Array<{ id: string; groupId: string }>) {
     fitShortcutGroupColumns: () => false,
     shortcutList,
     shortcutGrid,
-    bookmarkParts: new BookmarkSectionParts(),
     bookmarkGrid: document.createElement('div'),
     historyLock,
     dragSessions,
-    getAddShortcutButton: () => null,
-    settings: { get: (setting) => setting.default }
+    getAddShortcutButton: () => null
   });
   return {
     drag,

@@ -78,7 +78,6 @@ function createPager({ pages = 8, page = 0, limit = 2, columns = 2 } = {}) {
     bookmarksShown: state,
     bookmarkGrid: grid,
     now: () => clock.now,
-    settings: { get: (setting) => setting.default },
     getBookmarkLimit: () => limit,
     updateBookmarkHeader() {
       headerUpdates += 1;

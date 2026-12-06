@@ -20,7 +20,7 @@ interface SectionsFeatureDeps {
 
 function createSectionsFeature(ctx: PageContext, deps: SectionsFeatureDeps) {
   const { shell, stores, sources, menus, appearance } = deps;
-  const sections = createHeadersPart(ctx, { shell, bookmarkStore: stores, bookmarkMenus: menus, layout: appearance });
+  const sections = createHeadersPart(ctx, { shell, bookmarkStore: stores, layout: appearance });
   const drags = createDragsPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, transfers: stores, navigation: shell, bookmarkMenus: menus, shortcutMenus: menus, searchCore: sources, theme: appearance, layout: appearance, sections });
   const sectionViews = createSectionViewsPart(ctx, { shell, bookmarkStore: stores, shortcutStore: stores, navigation: shell, bookmarkMenus: menus, searchCore: sources, theme: appearance, layout: appearance, topContent: appearance, sections, drags });
   return { ...sections, ...drags, ...sectionViews };

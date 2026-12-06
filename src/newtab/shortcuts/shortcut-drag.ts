@@ -27,13 +27,9 @@ import * as NEWTAB_CROSS_SURFACE_DRAG from '../cross-surface-drag';
 import * as NEWTAB_BOOKMARK_MOVE_HISTORY from '../bookmarks/bookmark-move-history';
 import * as FOLDER_REFERENCES from '../../domain/bookmark-folder-reference';
 import type { ShortcutList } from './shortcut-list';
-import type { BookmarkSectionParts } from '../bookmarks/bookmark-section-parts';
 import type { MoveHistoryLock } from '../bookmarks/move-history-lock';
 import type { DragSessions } from '../drag-sessions';
 import { adaptiveToneEvents } from '../wallpaper/tone-requests';
-import type { SettingsStore } from '../../platform/settings-store';
-import { bookmarkViewMode } from '../../domain/settings/bookmarks';
-import { bookmarkSectionEvents } from '../bookmarks/bookmark-section-events';
 
 
 interface ShortcutDragDeps {
@@ -80,12 +76,10 @@ interface ShortcutDragDeps {
   fitShortcutGroupColumns(): boolean;
   shortcutList: Pick<ShortcutList, 'items' | 'replaceItems'>;
   shortcutGrid: HTMLElement;
-  bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   bookmarkGrid: HTMLElement;
   historyLock: Pick<MoveHistoryLock, 'busy' | 'hold' | 'release'>;
   dragSessions: Pick<DragSessions, 'bookmark' | 'setShortcut' | 'shortcut'>;
   getAddShortcutButton(): HTMLElement | null;
-  settings: Pick<SettingsStore, 'get'>;
 }
 
 // A shortcut tile being pressed or dragged.
@@ -135,7 +129,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     dragSessions,
     historyLock,
     bookmarkGrid,
-    bookmarkParts,
     shortcutGrid,
     shortcutList,
     renderShortcuts,
@@ -175,8 +168,7 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     isShortcutContextMenuNode,
     closeShortcutContextMenu,
     fitShortcutGroupColumns,
-    getAddShortcutButton,
-    settings
+    getAddShortcutButton
   } = deps;
 
 
@@ -499,13 +491,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     }
     placeShortcutDragTile(state, pointerX, pointerY);
     document.body.removeAttribute('data-drag-blocked');
-    const topbarPoint = settings.get(bookmarkViewMode) === 'top' &&
-      !isBookmarkCascadeSurfaceAtPoint(pointerX, pointerY)
-      ? getExternalBookmarkSurfacePoint(pointerX, pointerY) : null;
-    const topbar = bookmarkParts.topbar;
-    if (topbarPoint && topbar && topbar.autoScroll(topbarPoint.x, topbarPoint.y)) {
-      scheduleShortcutDragMove(state, pointerX, pointerY);
-    }
     // Near the shortcut area's edges the area scrolls whatever is under the
     // pointer, so a tile there does not hold the drag as a stack target.
     if (isPointOverShortcutDropSurface(pointerX, pointerY) && shortcutAreaScroll.step(pointerX, pointerY)) {
@@ -698,9 +683,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
 
 
   function updateShortcutDragBookmarkTarget(state: ShortcutDragSession, pointerX: number, pointerY: number): boolean {
-    if (state.folderSwitchPendingId) {
-      return true;
-    }
     const direction = getBookmarkDragPageSwitchDirection(pointerX, pointerY);
     if (direction) {
       clearDragDropTarget(state);
@@ -938,7 +920,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
       folderSwitchTimerId: 0,
       folderSwitchTargetId: '',
       folderSwitchElement: null,
-      folderSwitchPendingId: '',
       startX: Number(event.clientX),
       startY: Number(event.clientY),
       grabOffsetX: Number(event.clientX) - rect.left,
@@ -1008,15 +989,6 @@ function createShortcutDrag(deps: ShortcutDragDeps) {
     finishShortcutDrag(event, { cancel: true });
   }
 
-
-  // A shortcut drag waiting for a bookmark folder to open moves on once its cards are drawn.
-  bookmarkSectionEvents.on('drawn', ({ folderId }) => {
-    const state = dragSessions.shortcut;
-    if (state && state.isDragging && state.folderSwitchPendingId === folderId) {
-      state.folderSwitchPendingId = '';
-      scheduleShortcutDragMove(state, state.pendingPointerX, state.pendingPointerY);
-    }
-  });
   shortcutGrid.addEventListener('pointerdown', handleShortcutDragPointerDown);
   shortcutEvents.on('moveRequested', ({ shortcutId, direction }) => {
     moveShortcutByKeyboard(shortcutId, direction);

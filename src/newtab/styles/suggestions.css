@@ -642,25 +642,6 @@ body[data-glass-style] .x-nt-suggestion-item[data-row-state="active"][data-glass
 .x-nt-suggestion-item[data-row-state="active"] .x-nt-tab-switch-button {
   color: var(--x-nt-text, #111827);
 }
-.x-nt-bookmark-empty__art,
-.x-nt-bookmark-empty__art > svg {
-  display: block;
-}
-.x-nt-bookmark-empty {
-  grid-column: 1 / -1;
-  min-height: inherit;
-  color: var(--x-nt-subtext, #6b7280);
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px 0;
-  font-size: var(--lumno-font-size-md);
-  font-weight: 500;
-  box-sizing: border-box;
-  user-select: none;
-}
 #_x_extension_newtab_root_2024_unique_ {
   color: var(--x-nt-text, #111827);
 }

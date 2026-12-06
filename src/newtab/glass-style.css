@@ -171,11 +171,9 @@ body[data-glass-style] :is(
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
   .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
   #_x_extension_newtab_suggestions_surface_2026_unique_,
   ._x_extension_menu_surface_2024_unique_,
   .x-nt-wallpaper-panel,
-  .x-nt-bookmarks-topbar,
   .x-nt-feedback-popover,
   .x-lumno-toast
 ) {
@@ -208,11 +206,9 @@ body[data-glass-style="liquid"][data-nt-ready="1"] :is(
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
   .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
   #_x_extension_newtab_suggestions_surface_2026_unique_,
   ._x_extension_menu_surface_2024_unique_,
   .x-nt-wallpaper-panel,
-  .x-nt-bookmarks-topbar,
   .x-nt-feedback-popover,
   .x-lumno-toast
 ) {
@@ -268,7 +264,7 @@ body[data-glass-style]:not([data-theme="dark"]) :is(
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
-  ):not([data-glass-ink]):not(.x-nt-bookmarks-topbar *)
+  ):not([data-glass-ink])
 ) {
   --x-nt-glass-ink: rgba(255, 255, 255, 0.94);
   --x-nt-glass-ink-secondary: rgba(235, 235, 245, 0.64);
@@ -607,8 +603,7 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
   .x-nt-wallpaper-button,
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
-  .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_
+  .x-nt-bookmarks-pager-btn
 )[data-glass-ink="dark"] {
   --x-nt-glass-edge:
     inset 1px 1px 0.5px -0.5px rgba(255, 255, 255, 1),
@@ -621,28 +616,9 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
 body[data-glass-style="liquid"] .x-nt-bookmark-card {
   --x-nt-glass-refraction-strength: 1.2;
 }
-/* The bookmarks bar's clear glass follows the page's liquid material: a small saturation boost,
-   and on dark glass the same dim. */
-body[data-glass-style="liquid"] .x-nt-bookmarks-topbar[data-surface-mode="clear"] {
-  --x-nt-bookmarks-topbar-saturate: 120%;
-}
-body[data-glass-style="liquid"] .x-nt-bookmarks-topbar[data-surface-mode="clear"]:is([data-glass-ink="light"], body[data-theme="dark"] *) {
-  --x-nt-bookmarks-topbar-liquid-tone: brightness(0.8);
-}
-/* The bookmarks bar carries a row of labels across the top of the scene. */
-body[data-glass-style="liquid"]:not([data-theme="dark"]) .x-nt-bookmarks-topbar[data-surface-mode="clear"][data-glass-ink="dark"] {
-  --x-nt-glass-tint-thin: 0.2;
-  --x-nt-glass-tint-dense: 0.4;
-  /* The bar's own backdrop chain ends in this tone step: the plates' brightening. */
-  --x-nt-bookmarks-topbar-liquid-tone: brightness(1.06);
-}
 body[data-glass-style="frosted"]:not([data-theme="dark"]) #_x_extension_newtab_root_2024_unique_[data-glass-ink="dark"] {
   --x-nt-glass-tint-thin: var(--x-nt-glass-float-thin);
   --x-nt-glass-tint-dense: var(--x-nt-glass-float-dense);
-}
-body[data-glass-style="frosted"]:not([data-theme="dark"]) .x-nt-bookmarks-topbar[data-surface-mode="frosted"][data-glass-ink="dark"] {
-  --x-nt-glass-tint-thin: 0.52;
-  --x-nt-glass-tint-dense: 0.76;
 }
 body[data-glass-style="liquid"]:not([data-theme="dark"]) .x-nt-shortcut-icon[data-glass-ink="dark"] {
   --x-nt-glass-tint-thin: 0.48;
@@ -673,28 +649,6 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
 body[data-glass-style="liquid"]:not([data-theme="dark"]) #_x_extension_newtab_suggestions_container_2024_unique_[data-glass-ink="dark"] {
   --x-nt-glass-row-hover: rgba(255, 255, 255, 0.3);
   --x-nt-glass-row-active: rgba(255, 255, 255, 0.52);
-}
-
-/* The bookmarks bar under "match style" with the frosted material: the plates' glass, sampled and
-   flipped the same way, its ink following the glass rather than the mist's own tone. Under the
-   liquid material the bar keeps its own liquid glass ('clear'), whose rim bends only where the
-   docked bar shows an edge. */
-body[data-glass-style][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-surface-mode="frosted"] {
-  --x-nt-bookmarks-topbar-ink: var(--x-nt-glass-ink);
-  background: var(--x-nt-glass-fill);
-  border-bottom-color: transparent;
-  box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.35), 0 0.5px 0 rgba(0, 0, 0, 0.1);
-  backdrop-filter: var(--x-nt-glass-filter) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1));
-  -webkit-backdrop-filter: var(--x-nt-glass-filter) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1));
-}
-body[data-glass-style][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-surface-mode="frosted"][data-layout="floating"] {
-  box-shadow: var(--x-nt-glass-edge), var(--x-nt-bookmarks-topbar-floating-shadow);
-}
-/* Under the liquid material the bar keeps its own liquid filter and rim, but takes the page's tint
-   and ink so it never stays white beside dark glass. */
-body[data-glass-style][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-surface-mode="clear"][data-glass-ink] {
-  --x-nt-bookmarks-topbar-ink: var(--x-nt-glass-ink);
-  background: var(--x-nt-glass-fill);
 }
 
 /* Menus: the highlighted and chosen options are a layer of the glass, not a solid chip. */
@@ -1106,7 +1060,7 @@ body[data-glass-style]:not([data-theme="dark"]) :is(
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
-  ):not([data-glass-ink]):not(.x-nt-bookmarks-topbar *)
+  ):not([data-glass-ink])
 ) {
   --x-nt-glass-tint-rgb: 16 18 22;
   --x-nt-glass-float-rgb: 16 18 22;
@@ -1134,7 +1088,7 @@ body[data-glass-style="frosted"]:not([data-theme="dark"]) :is(
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
-  ):not([data-glass-ink]):not(.x-nt-bookmarks-topbar *)
+  ):not([data-glass-ink])
 ) {
   --x-nt-glass-tint-thin: 0.2;
   --x-nt-glass-tint-dense: 0.58;
@@ -1155,7 +1109,7 @@ body[data-glass-style="frosted"][data-nt-ready="1"]:not([data-theme="dark"]) :is
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
-  ):not([data-glass-ink]):not(.x-nt-bookmarks-topbar *)
+  ):not([data-glass-ink])
 ) {
   --x-nt-glass-filter: blur(30px) saturate(150%) contrast(0.82);
 }
@@ -1170,7 +1124,7 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,
     .x-nt-bookmarks-pager-btn
-  ):not([data-glass-ink]):not(.x-nt-bookmarks-topbar *)
+  ):not([data-glass-ink])
 ) {
   --x-nt-glass-tint-thin: 0.1;
   --x-nt-glass-tint-dense: 0.3;
@@ -1189,22 +1143,22 @@ body[data-glass-style="liquid"]:not([data-theme="dark"]) :is(
 /* Vibrancy: text on a plate blends with the glass under it, the way system materials draw labels.
    Light glass multiplies (Chromium has no plus-darker), dark glass adds light; titles stay near
    solid for reading and the secondary lines carry most of the color they pick up. */
-body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card) .x-nt-bookmark-title {
+body[data-glass-style] .x-nt-bookmark-card .x-nt-bookmark-title {
   color: var(--x-nt-glass-ink);
   mix-blend-mode: var(--x-nt-glass-ink-blend);
 }
 /* Bookmark cards; the bookmarks bar keeps its own plain rows. Hover brightens the tint instead of
    lifting a shadow. */
-body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not(.x-nt-bookmark-card-drag-preview) {
+body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmark-card-drag-preview) {
   background: var(--x-nt-glass-fill);
   box-shadow: var(--x-nt-glass-edge);
   backdrop-filter: var(--x-nt-glass-filter) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1)) var(--x-nt-glass-refraction,);
   -webkit-backdrop-filter: var(--x-nt-glass-filter) saturate(var(--x-nt-glass-saturate, 1)) brightness(var(--x-nt-glass-backdrop-brightness, 1)) var(--x-nt-glass-refraction,);
 }
-body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not([data-bookmark-drop-target="true"]):not([data-bookmark-context-menu-open="true"]) {
+body[data-glass-style] .x-nt-bookmark-card:not([data-bookmark-drop-target="true"]):not([data-bookmark-context-menu-open="true"]) {
   border-color: transparent;
 }
-body[data-glass-style] .x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not([data-bookmark-drop-target="true"])::before {
+body[data-glass-style] .x-nt-bookmark-card:not([data-bookmark-drop-target="true"])::before {
   background: var(--x-nt-glass-tint-hover);
 }
 body[data-glass-style] .x-nt-bookmark-icon {
@@ -1245,9 +1199,8 @@ body[data-glass-style][data-nt-ready="1"] :is(
   .x-nt-wallpaper-button,
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
-  .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_
-):not([data-wallpaper-overlay-cover="true"]):not(.x-nt-bookmarks-topbar *) {
+  .x-nt-bookmarks-pager-btn
+):not([data-wallpaper-overlay-cover="true"]) {
   --x-nt-wallpaper-icon-solid-bg: var(--x-nt-glass-tint);
   --x-nt-wallpaper-icon-solid-bg-hover: var(--x-nt-glass-tint-hover);
   --x-nt-wallpaper-icon-solid-bg-press: var(--x-nt-glass-tint-hover);
@@ -1266,9 +1219,8 @@ body[data-glass-style][data-nt-ready="1"] :is(
   .x-nt-wallpaper-button,
   .x-nt-feedback-button,
   .x-nt-bookmark-cascade-debug-button,
-  .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_
-):not([data-wallpaper-overlay-cover="true"]):not(.x-nt-bookmarks-topbar *):hover {
+  .x-nt-bookmarks-pager-btn
+):not([data-wallpaper-overlay-cover="true"]):hover {
   background: var(--x-nt-glass-fill-hover);
 }
 /* Entry. A fading ancestor becomes the backdrop root for everything inside it, so glass under a
@@ -1286,10 +1238,7 @@ body[data-glass-style][data-nt-enter="run"] :is(
 body[data-glass-style][data-nt-enter="run"] #_x_extension_newtab_bookmarks_2024_unique_[data-visible="true"] :is(
   .x-nt-bookmark-card,
   .x-nt-bookmarks-heading,
-  .x-nt-bookmarks-crumb,
-  .x-nt-bookmarks-crumb-sep,
-  .x-nt-bookmarks-pager-btn,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_
+  .x-nt-bookmarks-pager-btn
 ) {
   animation: _x_nt_content_section_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
@@ -1308,10 +1257,7 @@ body[data-glass-style][data-nt-enter="run"] :is(
   body[data-glass-style][data-nt-enter] :is(
     .x-nt-bookmark-card,
     .x-nt-bookmarks-heading,
-    .x-nt-bookmarks-crumb,
-    .x-nt-bookmarks-crumb-sep,
     .x-nt-bookmarks-pager-btn,
-    .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
     .x-nt-shortcut-icon,
     .x-nt-wallpaper-button,
     .x-nt-feedback-button,

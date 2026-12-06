@@ -215,11 +215,6 @@ body[data-nt-enter="run"] .x-nt-bookmark-cascade-debug-control {
 }
 /* Reduced motion: no staged entry; everything is in place at once. */
 @media (prefers-reduced-motion: reduce) {
-  body[data-nt-enter="run"][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-visible="true"],
-  body[data-nt-enter="run"][data-nt-ready="1"] .x-nt-bookmarks-topbar[data-visible="true"] > * {
-    animation: none !important;
-    opacity: 1;
-  }
   body[data-nt-enter] .x-nt-shortcut-tile,
   body[data-nt-enter] #_x_extension_newtab_bookmarks_2024_unique_,
   body[data-nt-enter] .x-nt-wallpaper-control,
@@ -236,18 +231,6 @@ body[data-nt-enter="run"] .x-nt-bookmark-cascade-debug-control {
   font-weight: 500;
   color: var(--x-nt-bookmark-heading-color, #000000);
   line-height: 1;
-}
-.x-nt-bookmarks-heading.x-nt-bookmarks-heading--link {
-  cursor: pointer;
-  padding: 3px 5px;
-  margin-top: -3px;
-  margin-bottom: -3px;
-  margin-left: -5px;
-  margin-right: -5px;
-  border-radius: var(--lumno-radius-sm);
-}
-.x-nt-bookmarks-heading.x-nt-bookmarks-heading--link:hover {
-  background: var(--x-nt-bookmark-pager-hover-bg, rgba(17, 24, 39, 0.08));
 }
 .x-nt-bookmarks-header {
   width: 100%;

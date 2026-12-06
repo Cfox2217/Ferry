@@ -11,16 +11,12 @@ import * as NEWTAB_PAGE_FAVICONS from '../../theme/page-favicons';
 import * as NEWTAB_SYSTEM_THEME from '../../theme/system-theme';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
-import type { BookmarkStorePart } from '../stores/bookmark-store';
 import type { NavigationPart } from '../shell/navigation';
-import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { SearchCorePart } from '../sources/search-core';
 
 interface ThemePartDeps {
   shell: ServicesPart;
-  bookmarkStore: BookmarkStorePart;
   navigation: NavigationPart;
-  bookmarkMenus: BookmarkMenusPart;
   searchCore: SearchCorePart;
 }
 
@@ -44,8 +40,6 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     shouldAvoidDirectFaviconForHost,
     shouldBlockFaviconForHost
   } = deps.shell;
-  const { bookmarkParts } = deps.bookmarkStore;
-  const { syncBookmarkTopbarSurfaceAppearance } = deps.bookmarkMenus;
   const {
     buildThemeFromAccent,
     defaultTheme,
@@ -108,14 +102,12 @@ function createThemePart(ctx: PageContext, deps: ThemePartDeps) {
     syncSystemThemeMode
   } = NEWTAB_APPEARANCE_MODES.createAppearanceModes({
     faviconParts,
-    bookmarkParts,
     appliedTheme,
     searchBox,
     modeActions,
     searchResults,
     searchMode,
     searchQuery,
-    syncBookmarkTopbarSurfaceAppearance,
     locale,
     settings,
     t,

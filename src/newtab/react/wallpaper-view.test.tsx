@@ -82,8 +82,7 @@ function createSectionActions(): Record<keyof SectionSettingsActions, Mock> {
     toggleBookmarkExpanded: vi.fn(),
     setBookmarkVisible: vi.fn(),
     setBookmarkRows: vi.fn(),
-    setBookmarkColumns: vi.fn(),
-    setBookmarkTopbarLayout: vi.fn()
+    setBookmarkColumns: vi.fn()
   };
 }
 
@@ -639,24 +638,20 @@ describe('New Tab React wallpaper view', () => {
     expect(toggle.getAttribute('role')).toBe('switch');
     const rows = expectTag(refs().bookmarkRowsSlider, 'input');
     expect([rows.min, rows.max, rows.value]).toEqual(['1', '8', '2']);
-    expect(refs().bookmarkTopbarSettings.hidden).toBe(true);
+    const columns = expectTag(refs().bookmarkColumnsSlider, 'input');
+    expect([columns.min, columns.max, columns.value]).toEqual(['4', '8', '6']);
 
     act(() => refs().bookmarkSettingsTrigger.click());
     expect(actions.toggleBookmarkExpanded).toHaveBeenCalledTimes(1);
 
     showSectionSettings(controller, createSectionSettingsModel(actions, (model) => {
       model.bookmark.expanded = true;
-      model.bookmark.topbarMode = true;
     }));
     expect(refs().bookmarkSettingsTrigger.getAttribute('aria-expanded')).toBe('true');
     expect(refs().bookmarkSettingsBody.hidden).toBe(false);
-    expect(refs().bookmarkGridSettings.hidden).toBe(true);
-    expect(refs().bookmarkTopbarSettings.hidden).toBe(false);
-    act(() => getTag(refs().bookmarkTopbarLayoutTabs, '[data-bookmark-topbar-layout="floating"]', 'button').click());
-    expect(actions.setBookmarkTopbarLayout).toHaveBeenCalledWith('floating');
     // A panel re-render keeps the sections as their runtime last drew them.
     rerender(createState().state);
-    expect(refs().bookmarkTopbarSettings.hidden).toBe(false);
+    expect(refs().bookmarkSettingsBody.hidden).toBe(false);
   });
 
   it('closes an open select menu on request', () => {

@@ -26,7 +26,7 @@ interface SectionLoadersDeps extends
   Pick<BookmarkPager,
     'updateBookmarkGridHeightLock' | 'updateBookmarkPagerState' | 'getBookmarkPageCount' | 'renderCurrentBookmarkPage'>,
   Pick<PageLayout,
-    'updateBookmarkSectionPosition' | 'setContentSectionVisible' | 'getBookmarkLimit'>,
+    'updateBookmarkSectionPosition' | 'setContentSectionVisible'>,
   Pick<BookmarkCascadeActions, 'closeBookmarkCascadeMenu' | 'getTopBookmarks'>,
   Pick<AppearanceModes, 'followTheme'>,
   Pick<PageFaviconCache, 'areFaviconRenderCachesReady' | 'waitForFaviconRenderCaches'> {
@@ -35,7 +35,7 @@ interface SectionLoadersDeps extends
   updateBookmarkHeader: SectionHeaders['updateBookmarkHeader'];
   bookmarksRuntime: Pick<BookmarksRuntime, 'invalidate'>;
   appliedTheme: Pick<AppliedThemeMode, 'applied'>;
-  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'clear' | 'currentFolderId' | 'currentPage' | 'draw' | 'forgetSignature' | 'loadedOnce' | 'markLoaded' | 'rootFolderId' | 'setItems' | 'setRootCounts' | 'showPage'>;
+  bookmarksShown: Pick<BookmarksShown, 'allItems' | 'clear' | 'currentPage' | 'loadedOnce' | 'markLoaded' | 'setItems' | 'showPage'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'view' | 'cascade'>;
 }
 
@@ -53,7 +53,6 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
     areFaviconRenderCachesReady,
     waitForFaviconRenderCaches,
     getTopBookmarks,
-    getBookmarkLimit,
     getBookmarkPageCount,
     updateBookmarkHeader,
     renderCurrentBookmarkPage
@@ -117,7 +116,7 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
       updateBookmarkSectionPosition();
       return Promise.resolve();
     }
-    return getTopBookmarks(0, bookmarksShown.currentFolderId).then((items) => {
+    return getTopBookmarks(0).then((items) => {
       if (requestToken !== bookmarkLoadToken || requestedSectionDataRevision !== sectionDataRevision) {
         return;
       }
@@ -131,13 +130,6 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
         return;
       }
       bookmarksShown.setItems(Array.isArray(items) ? items : []);
-      const isAtRoot = String(bookmarksShown.currentFolderId || '') === String(bookmarksShown.rootFolderId || '1');
-      if (isAtRoot) {
-        bookmarksShown.setRootCounts(
-          bookmarksShown.allItems.length,
-          Math.min(getBookmarkLimit(), bookmarksShown.allItems.length)
-        );
-      }
       const pageCount = getBookmarkPageCount();
       if (bookmarksShown.currentPage > (pageCount - 1)) {
         bookmarksShown.showPage(pageCount - 1);
@@ -187,11 +179,6 @@ function createSectionLoaders(deps: SectionLoadersDeps) {
         console.warn('[Lumno] Failed to refresh bookmark cascade after move', error);
       });
     }
-  });
-
-  bookmarkSectionEvents.on('shownChanged', ({ force }) => {
-    markBookmarkDataDirty();
-    void loadBookmarks(force ? { force: true } : undefined);
   });
 
   return {

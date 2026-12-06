@@ -36,17 +36,6 @@ const BROWSER_SYNC_COPY: Record<string, { description: string; hint: string; una
 // Labels the React views draw from their locale messages.
 const LABEL_KEYS = [
   'settings_overlay_open_tabs_default_visible_title',
-  'bookmark_topbar_surface_title',
-  'bookmark_topbar_surface_adaptive',
-  'bookmark_topbar_surface_clear',
-  'bookmark_topbar_surface_transparent',
-  'bookmark_topbar_surface_custom',
-  'bookmark_topbar_color_pick',
-  'bookmark_topbar_color_reset',
-  'bookmark_topbar_color_picked',
-  'bookmark_topbar_color_reset_done',
-  'bookmark_topbar_color_unsupported',
-  'bookmark_topbar_color_failed',
   'settings_newtab_shortcut_add_title',
   'newtab_shortcuts_hide_add',
   'newtab_shortcuts_add_hidden',
@@ -78,8 +67,6 @@ describe('i18n audit', () => {
 describe('the sync contract', () => {
   it.each([
     ['_x_extension_overlay_size_mode_2026_unique_', settings.overlaySizeMode],
-    ['_x_extension_bookmark_view_mode_2026_unique_', settings.bookmarkViewMode],
-    ['_x_extension_bookmark_topbar_layout_2026_unique_', settings.bookmarkTopbarLayout],
     ['_x_extension_newtab_shortcut_add_visible_2026_unique_', settings.newtabShortcutAddVisible],
     ['_x_extension_newtab_shortcut_dock_magnification_enabled_2026_unique_', settings.newtabShortcutDockMagnificationEnabled]
   ])('syncs, exports and imports %s', (key, setting) => {
@@ -90,9 +77,5 @@ describe('the sync contract', () => {
   it('carries bookmark folder colors', () => {
     [settings.bookmarkFolderColorRefs, settings.bookmarkFolderColorPresets]
       .forEach((setting) => expect(settings.BROWSER_SYNC_KEYS).toContain(setting.key));
-  });
-
-  it('keeps the bookmark bar material on this device', () => {
-    expect(settings.BOOKMARK_TOPBAR_SURFACE_KEYS.filter((key) => settings.BROWSER_SYNC_KEYS.includes(key))).toEqual([]);
   });
 });

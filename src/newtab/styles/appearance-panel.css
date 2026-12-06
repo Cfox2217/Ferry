@@ -30,8 +30,8 @@
   max-width: calc(100vw - 32px);
   /* Leave room for the top bookmarks bar whether or not it shows, so turning it on,
      off or between docked and floating never resizes or moves the open panel. */
-  max-height: calc(100vh - 76px - var(--x-nt-top-bar-max-inset));
-  max-height: calc(100dvh - 76px - var(--x-nt-top-bar-max-inset));
+  max-height: calc(100vh - 76px - var(--x-nt-top-safe-inset));
+  max-height: calc(100dvh - 76px - var(--x-nt-top-safe-inset));
   /* No bottom inset: the scroll area and the pinned help footer bring their own. */
   padding: var(--x-nt-panel-padding) var(--x-nt-panel-padding) 0;
   border-radius: var(--lumno-radius-dialog);
@@ -91,8 +91,8 @@
     --x-nt-panel-tab-gap: 5px;
     --x-nt-panel-grid-gap: 14px;
     max-width: calc(100vw - 28px);
-    max-height: calc(100vh - 70px - var(--x-nt-top-bar-max-inset));
-    max-height: calc(100dvh - 70px - var(--x-nt-top-bar-max-inset));
+    max-height: calc(100vh - 70px - var(--x-nt-top-safe-inset));
+    max-height: calc(100dvh - 70px - var(--x-nt-top-safe-inset));
     padding: 18px;
   }
 }
@@ -101,8 +101,8 @@
     --x-nt-panel-divider-gap: 16px;
     --x-nt-panel-item-gap: 18px;
     --x-nt-panel-option-gap: 12px;
-    max-height: calc(100vh - 70px - var(--x-nt-top-bar-max-inset));
-    max-height: calc(100dvh - 70px - var(--x-nt-top-bar-max-inset));
+    max-height: calc(100vh - 70px - var(--x-nt-top-safe-inset));
+    max-height: calc(100dvh - 70px - var(--x-nt-top-safe-inset));
   }
 }
 @media (max-width: 640px) {
@@ -123,7 +123,7 @@
     bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
     width: auto;
     max-width: none;
-    max-height: calc(100dvh - 80px - var(--x-nt-top-bar-max-inset) - var(--x-nt-bottom-safe-inset));
+    max-height: calc(100dvh - 80px - var(--x-nt-top-safe-inset) - var(--x-nt-bottom-safe-inset));
     --x-nt-panel-padding: 16px;
   }
   .x-nt-wallpaper-panel-scroll {

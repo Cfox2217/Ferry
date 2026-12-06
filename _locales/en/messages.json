@@ -1253,63 +1253,6 @@
   "bookmarks_heading": {
     "message": "Bookmarks"
   },
-  "display_mode_title": {
-    "message": "Display mode"
-  },
-  "bookmark_view_mode_folder": {
-    "message": "Multi-layer folder view"
-  },
-  "bookmark_view_mode_list": {
-    "message": "Multi-level list view"
-  },
-  "bookmark_view_mode_top": {
-    "message": "Top bookmarks bar"
-  },
-  "bookmark_topbar_layout_title": {
-    "message": "Bar style"
-  },
-  "bookmark_topbar_layout_docked": {
-    "message": "Docked to top"
-  },
-  "bookmark_topbar_layout_floating": {
-    "message": "Floating"
-  },
-  "bookmark_topbar_surface_title": {
-    "message": "Bar background"
-  },
-  "bookmark_topbar_surface_follow": {
-    "message": "Match style"
-  },
-  "bookmark_topbar_surface_adaptive": {
-    "message": "Adaptive mist"
-  },
-  "bookmark_topbar_surface_clear": {
-    "message": "Liquid glass"
-  },
-  "bookmark_topbar_surface_transparent": {
-    "message": "Transparent"
-  },
-  "bookmark_topbar_surface_custom": {
-    "message": "Custom color"
-  },
-  "bookmark_topbar_color_pick": {
-    "message": "Pick background color"
-  },
-  "bookmark_topbar_color_reset": {
-    "message": "Restore automatic colors"
-  },
-  "bookmark_topbar_color_picked": {
-    "message": "Color picked"
-  },
-  "bookmark_topbar_color_reset_done": {
-    "message": "Automatic colors restored"
-  },
-  "bookmark_topbar_color_unsupported": {
-    "message": "Screen color picking is not supported in this browser."
-  },
-  "bookmark_topbar_color_failed": {
-    "message": "Could not pick a color. Try again."
-  },
   "bookmarks_empty_folder": {
     "message": "No content"
   },

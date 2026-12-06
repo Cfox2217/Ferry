@@ -10,7 +10,7 @@ describe('worker startup settings', () => {
     const fake = await bootWorker({
       local: {
         [settings.overlaySizeMode.key]: 'large',
-        [settings.bookmarkViewMode.key]: 'top',
+        [settings.bookmarkCount.key]: 8,
         [settings.bookmarkColumns.key]: 8
       },
       sync: { [LANGUAGE_MESSAGES_KEY]: { hello: 'world' } }
@@ -19,10 +19,10 @@ describe('worker startup settings', () => {
     const sync = fake.storage.sync.values;
 
     await vi.waitFor(() => {
-      expect([local[settings.overlaySizeMode.key], local[settings.bookmarkViewMode.key], local[settings.bookmarkColumns.key]])
-        .toEqual(['large', 'top', 8]);
+      expect([local[settings.overlaySizeMode.key], local[settings.bookmarkCount.key], local[settings.bookmarkColumns.key]])
+        .toEqual(['large', 8, 8]);
       expect(Object.hasOwn(sync, settings.overlaySizeMode.key)).toBe(false);
-      expect(Object.hasOwn(sync, settings.bookmarkViewMode.key)).toBe(false);
+      expect(Object.hasOwn(sync, settings.bookmarkCount.key)).toBe(false);
     });
   });
 });

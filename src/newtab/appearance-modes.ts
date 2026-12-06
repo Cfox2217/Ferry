@@ -3,7 +3,6 @@
 import { applyDocumentColorScheme, getDocumentTheme, setDocumentTheme } from './dom/document-state';
 import type { ThemeMode } from '../domain/settings';
 import type { Suggestion } from '../shared/react/search/suggestion-list/types';
-import type { BookmarkDisplaySettings } from './bookmarks/bookmark-display-settings';
 import type { NewtabThemeScope, Translate } from './newtab-types';
 import type { SurfaceLocale } from '../shared/i18n/surface-locale';
 import { localeToHtmlLang } from '../domain/settings/locale';
@@ -18,15 +17,13 @@ import type { SearchModeActions } from '../shared/search-panel/mode-actions';
 import { pageColorScheme } from './theme/page-color-scheme';
 import type { SearchBoxParts } from './search/search-box-parts';
 import type { AppliedThemeMode } from './theme/applied-theme-mode';
-import type { BookmarkSectionParts } from './bookmarks/bookmark-section-parts';
 import type { FaviconParts } from './theme/favicon-parts';
 import { adaptiveToneEvents } from './wallpaper/tone-requests';
 
 type ResolvedTheme = 'light' | 'dark';
 
 
-interface AppearanceModesDeps extends
-  Pick<BookmarkDisplaySettings, 'syncBookmarkTopbarSurfaceAppearance'> {
+interface AppearanceModesDeps {
   modeActions: SearchModeActions;
   searchResults: SearchResults<Suggestion>;
   searchMode: SearchMode;
@@ -42,14 +39,12 @@ interface AppearanceModesDeps extends
   removeMediaQueryChangeListener(queryList: MediaQueryList, listener: (event: MediaQueryListEvent) => void): void;
   searchBox: Pick<SearchBoxParts, 'inputParts' | 'modeController'>;
   appliedTheme: Pick<AppliedThemeMode, 'firstApplied' | 'markApplied' | 'mode' | 'set'>;
-  bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
   faviconParts: Pick<FaviconParts, 'view'>;
 }
 
 function createAppearanceModes(deps: AppearanceModesDeps) {
   const {
     faviconParts,
-    bookmarkParts,
     appliedTheme,
     searchBox,
     modeActions,
@@ -58,7 +53,6 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
     settings,
     t,
     resolveTheme,
-    syncBookmarkTopbarSurfaceAppearance,
     addMediaQueryChangeListener,
     mediaQuery,
     removeMediaQueryChangeListener
@@ -69,9 +63,6 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
 
   function applyLanguageStrings(): void {
     document.title = t('newtab_page_title', 'New Tab');
-    if (bookmarkParts.topbar) {
-      bookmarkParts.topbar.updateLanguage(t('bookmark_view_mode_top', 'Top bookmarks bar'));
-    }
     if (searchBox.modeController) {
       searchBox.modeController.refreshModeMenuLanguage();
     }
@@ -112,7 +103,6 @@ function createAppearanceModes(deps: AppearanceModesDeps) {
     const previousResolved = getDocumentTheme();
     const resolved = resolveTheme(mode, mediaMatchesOverride);
     setDocumentTheme(resolved);
-    syncBookmarkTopbarSurfaceAppearance({ scheduleTone: false });
     applyDocumentColorScheme(resolved);
     const didResolvedThemeChange = previousResolved !== resolved;
     pageColorScheme.setState({ dark: resolved === 'dark' });

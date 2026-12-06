@@ -7,11 +7,8 @@ import { createRuntime } from './section-panel-settings';
 // over page state read through getters and changed through setters.
 function setUp() {
   const page = {
-    viewMode: 'folder',
     bookmarkCount: 8,
-    bookmarkColumns: 6,
-    topbarLayout: 'docked',
-    surfaceMode: 'adaptive'
+    bookmarkColumns: 6
   };
   const calls: unknown[][] = [];
   let messages: Record<string, string> = {};
@@ -27,17 +24,10 @@ function setUp() {
     },
     t: (key, fallback) => messages[key] || fallback,
     watchedKeys: ['bookmark_count'],
-    getBookmarkViewMode: () => page.viewMode,
-    setBookmarkViewMode: (mode) => { calls.push(['viewMode', mode]); page.viewMode = mode; },
     getBookmarkCount: () => page.bookmarkCount,
     setBookmarkCount: (value, options) => { calls.push(['bookmarkCount', value, options.persist]); page.bookmarkCount = value; },
     getBookmarkColumns: () => page.bookmarkColumns,
-    setBookmarkColumns: (value, options) => { calls.push(['bookmarkColumns', value, options.persist]); page.bookmarkColumns = value; },
-    getBookmarkTopbarLayout: () => page.topbarLayout,
-    setBookmarkTopbarLayout: (layout) => { calls.push(['layout', layout]); page.topbarLayout = layout; },
-    getBookmarkTopbarSurfaceMode: () => page.surfaceMode,
-    setBookmarkTopbarSurfaceMode: (mode) => { calls.push(['surface', mode]); page.surfaceMode = mode; },
-    pickBookmarkTopbarSurfaceColor: () => { calls.push(['pickColor']); }
+    setBookmarkColumns: (value, options) => { calls.push(['bookmarkColumns', value, options.persist]); page.bookmarkColumns = value; }
   });
   runtime.bindSettings();
   return {
@@ -70,9 +60,7 @@ describe('New Tab section panel settings', () => {
 
     expect([bookmark.title, bookmark.enabled, bookmark.expanded]).toEqual(['Bookmarks', true, false]);
     expect([bookmark.rows.value, bookmark.rows.label, bookmark.columns.value]).toEqual([2, 'Bookmark rows', 6]);
-    expect(bookmark.topbarMode).toBe(false);
-    expect(bookmark.viewModeSelect.value).toBe('folder');
-    expect(bookmark.viewModeSelect.options.map((option) => option.value)).toEqual(['folder', 'list', 'top']);
+    expect(bookmark.columns.value).toBe(6);
     model().actions.toggleBookmarkExpanded();
     expect(model().bookmark.expanded).toBe(true);
   });
@@ -115,40 +103,16 @@ describe('New Tab section panel settings', () => {
     expect(model().bookmark.expanded).toBe(true);
   });
 
-  it('offers the top bar its shape and background, with a custom color only from the picker', () => {
-    vi.useFakeTimers();
-    const { model, calls } = setUp();
-
-    model().bookmark.viewModeSelect.onChange('top');
-    expect(calls.pop()).toEqual(['viewMode', 'top']);
-    expect([model().bookmark.topbarMode, model().bookmark.viewModeSelect.value]).toEqual([true, 'top']);
-    model().actions.setBookmarkTopbarLayout('floating');
-    expect(calls.pop()).toEqual(['layout', 'floating']);
-    expect(model().bookmark.topbarLayout.active).toBe('floating');
-    const surface = () => model().bookmark.topbarSurfaceSelect;
-    expect(surface().options.map((option) => option.value)).toEqual(['adaptive', 'transparent', 'custom']);
-    expect(surface().onChange('clear')).toBe(false);
-    expect(surface().onChange('transparent')).toBeUndefined();
-    expect(calls.pop()).toEqual(['surface', 'transparent']);
-    expect(surface().value).toBe('transparent');
-    expect(surface().options.find((option) => option.value === 'transparent')?.checked).toBe(true);
-    expect(surface().onChange('custom')).toBe(false);
-    expect(calls.pop()).toEqual(['pickColor']);
-    expect(surface().options.find((option) => option.value === 'custom')?.trailingIconName).toBe('ri-dropper-line');
-  });
-
   it('shows changes made elsewhere, ignoring unrelated keys, in the current language', () => {
     vi.useFakeTimers();
     const { model, page, runtime, storageChange, setMessages, listening } = setUp();
     model().actions.setBookmarkRows(4, settled);
 
     page.bookmarkCount = 8;
-    page.viewMode = 'list';
     storageChange({ unrelated_key: { newValue: 1 } }, 'local');
     expect(model().bookmark.rows.value).toBe(4);
     storageChange({ bookmark_count: { newValue: 8 } }, 'sync');
     expect(model().bookmark.rows.value).toBe(2);
-    expect([model().bookmark.viewModeSelect.value, model().bookmark.topbarMode]).toEqual(['list', false]);
 
     setMessages({ bookmarks_heading: '书签' });
     runtime.updateLanguage();

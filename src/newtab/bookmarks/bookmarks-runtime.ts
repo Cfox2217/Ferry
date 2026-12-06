@@ -1,5 +1,5 @@
 import * as LumnoNewtabBookmarksStore from './bookmarks-store';
-import type { BookmarkItem, BookmarkNode, BookmarkPathEntry } from './bookmarks-store';
+import type { BookmarkItem, BookmarkNode } from './bookmarks-store';
 
 type BookmarkEventName =
   | 'onCreated'
@@ -71,14 +71,11 @@ interface ReadFolderOptions {
   force?: boolean;
   // At most this many items; 0 or none reads them all.
   limit?: number;
-  rootTitle?: string;
 }
 
 interface FolderReadResult {
   ready: boolean;
   rootFolderId: string;
-  folderId: string;
-  path: BookmarkPathEntry[];
   items: BookmarkItem[];
 }
 
@@ -243,38 +240,19 @@ function createBookmarksRuntime(options?: BookmarksRuntimeOptions) {
     return items;
   }
 
-  function getFolderPath(folderId: unknown, rootTitle?: string): BookmarkPathEntry[] {
-    return store.buildBookmarkFolderPath(folderId, {
-      nodeMap,
-      rootId: rootFolderId,
-      rootTitle: String(rootTitle || 'Bookmarks')
-    });
-  }
-
-  async function readFolder(folderId: unknown, options?: ReadFolderOptions): Promise<Readonly<FolderReadResult>> {
+  // The bookmarks bar's children, the only folder the section shows.
+  async function readFolder(options?: ReadFolderOptions): Promise<Readonly<FolderReadResult>> {
     const readOptions = options || {};
     const loaded = await ensureReady(Boolean(readOptions.force));
-    const rootTitle = String(readOptions.rootTitle || 'Bookmarks');
     if (!loaded) {
-      return Object.freeze({
-        ready: false,
-        rootFolderId,
-        folderId: rootFolderId,
-        path: [{ id: rootFolderId, title: rootTitle }],
-        items: []
-      });
+      return Object.freeze({ ready: false, rootFolderId, items: [] });
     }
-    const requestedId = String(folderId || rootFolderId);
-    const targetNode = getNode(requestedId) || getNode(rootFolderId);
-    const resolvedFolderId = String((targetNode && targetNode.id) || rootFolderId);
-    const items = getFolderItems(resolvedFolderId);
+    const items = getFolderItems(rootFolderId);
     const parsedLimit = Number.parseInt(String(readOptions.limit), 10);
     const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 0;
     return Object.freeze({
       ready: true,
       rootFolderId,
-      folderId: resolvedFolderId,
-      path: getFolderPath(resolvedFolderId, rootTitle),
       items: limit > 0 ? items.slice(0, limit) : items.slice()
     });
   }
@@ -495,7 +473,6 @@ function createBookmarksRuntime(options?: BookmarksRuntimeOptions) {
     getNode,
     getNodeMap,
     getFolderItems,
-    getFolderPath,
     invalidate,
     move,
     update,

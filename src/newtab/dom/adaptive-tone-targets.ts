@@ -1,12 +1,8 @@
 // The surfaces whose text and glass follow the wallpaper's tone: the
-// shortcut icons and group headers, the top content, the bookmark bar,
-// headings and pager, the dock's scrollbar, and under a glass style every
-// plate, panel and dialog, each with the part of the page its tone is
-// sampled from.
-import { queryHtmlElement, queryHtmlElements } from '../../shared/dom-lookup';
-import { bookmarkViewMode } from '../../domain/settings/bookmarks';
-import type { SettingsStore } from '../../platform/settings-store';
-import type { BookmarkSectionParts } from '../bookmarks/bookmark-section-parts';
+// shortcut icons and group headers, the top content, the bookmark pager,
+// the dock's scrollbar, and under a glass style every plate, panel and
+// dialog, each with the part of the page its tone is sampled from.
+import { queryHtmlElements } from '../../shared/dom-lookup';
 import { NEWTAB_GLASS_ADAPTIVE_SELECTOR } from '../newtab-config';
 import type { BottomDockParts } from '../shortcuts/bottom-dock-parts';
 import type { AdaptiveToneTarget } from '../wallpaper/wallpaper-adaptive-tone';
@@ -14,33 +10,25 @@ import { getShortcutTileIcon } from './shortcut-tiles';
 import { getTopContentSample } from './top-content';
 
 interface AdaptiveToneTargetsDeps {
-  settings: Pick<SettingsStore, 'get'>;
   // The search box.
   root: HTMLElement;
   shortcutGrid: HTMLElement;
   shortcutTiles: readonly HTMLElement[];
   shortcutGroupHeaders: readonly HTMLElement[];
   topContentContainer: HTMLElement;
-  bookmarkParts: Pick<BookmarkSectionParts, 'topbar'>;
-  bookmarkTitleWrap: HTMLElement;
   bookmarkPagerPrevButton: HTMLElement;
   bottomDockParts: Pick<BottomDockParts, 'scroller'>;
-  getEffectiveBookmarkTopbarSurfaceMode(): string;
 }
 
 function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => AdaptiveToneTarget[] {
   const {
-    settings,
     root,
     shortcutGrid,
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
-    bookmarkParts,
-    bookmarkTitleWrap,
     bookmarkPagerPrevButton,
-    bottomDockParts,
-    getEffectiveBookmarkTopbarSurfaceMode,
+    bottomDockParts
   } = deps;
 
   function createWallpaperAdaptiveToneTargets(): AdaptiveToneTarget[] {
@@ -87,36 +75,14 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     const topContentSample = getTopContentSample(topContentContainer);
     const targets: AdaptiveToneTarget[] = [
       {
-        element: bookmarkParts.topbar && bookmarkParts.topbar.element,
-        sampleElement: bookmarkParts.topbar && bookmarkParts.topbar.element,
-        minWidth: 280,
-        minHeight: 64,
-        surface: 'topbar',
-        preferOverlayPolarity: getEffectiveBookmarkTopbarSurfaceMode() === 'adaptive',
-        // Without a glass style the search box and cards keep the theme's light or dark, so the
-        // "match style" bar keeps it too instead of flipping over the wallpaper at the top.
-        disabled: settings.get(bookmarkViewMode) !== 'top' ||
-          getEffectiveBookmarkTopbarSurfaceMode() === 'custom' ||
-          (getEffectiveBookmarkTopbarSurfaceMode() === 'adaptive' &&
-            !document.body.hasAttribute('data-glass-style'))
-      },
-      {
         element: topContentContainer,
         sampleElement: topContentSample,
         minWidth: 220,
         minHeight: 72
       },
-      // The heading link and breadcrumbs fill with the title's solid tone while pointed at.
-      {
-        element: bookmarkTitleWrap,
-        sampleElement: bookmarkTitleWrap,
-        minWidth: 112,
-        minHeight: 44,
-        iconButton: true
-      },
-      // In the regular section layout the pager also holds the manager button
-      // and the display-mode trigger. Keep them on the pager's shared tone
-      // target so one visual toolbar does not split into independently sampled colors.
+      // The pager also holds the manager button. Keep them on the pager's
+      // shared tone target so one visual toolbar does not split into
+      // independently sampled colors.
       {
         element: bookmarkPager,
         sampleElement: bookmarkPager,
@@ -188,18 +154,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
         });
       }
     });
-    // A frosted bookmarks bar samples like a plate. Out of frosted it drops what this sets, since
-    // the bar's other surfaces style its ink themselves.
-    const bookmarksBar = queryHtmlElement(document, '.x-nt-bookmarks-topbar');
-    const barTakesGlass = bookmarksBar &&
-      (bookmarksBar.dataset.surfaceMode === 'frosted' || bookmarksBar.dataset.surfaceMode === 'clear');
-    if (barTakesGlass && bookmarksBar.dataset.visible === 'true') {
-      targets.push({ element: bookmarksBar, sampleElement: bookmarksBar, glass: true, glassGroup: 'topbar' });
-    } else if (bookmarksBar && bookmarksBar.hasAttribute('data-glass-ink')) {
-      bookmarksBar.removeAttribute('data-glass-ink');
-      bookmarksBar.style.removeProperty('--x-nt-glass-density');
-      bookmarksBar.style.removeProperty('--x-nt-glass-saturate');
-    }
     // Floating panels and menus take the same material and ink as the plates; flipped to light ink
     // they switch their controls to the dark palette (paletteSwap). They follow the plates' ink
     // rather than weigh in on it (floating).

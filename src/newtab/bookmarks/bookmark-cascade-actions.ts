@@ -3,7 +3,6 @@
 // search matches against.
 import { getShortcutReorderTiles } from '../dom/shortcut-tiles';
 import { getBookmarkCardId, getBookmarkReorderCards } from '../dom/bookmark-cards';
-import type { Translate } from '../newtab-types';
 import type { BookmarkCascadeRuntime } from '../dom/bookmark-cascade-menu';
 import type { BookmarkItem } from './bookmarks-store';
 import type { BookmarksRuntime } from './bookmarks-runtime';
@@ -13,8 +12,7 @@ import type { BookmarkSectionParts } from './bookmark-section-parts';
 
 interface BookmarkCascadeActionsDeps {
   bookmarksRuntime: BookmarksRuntime;
-  t: Translate;
-  bookmarksShown: Pick<BookmarksShown, 'currentFolderId' | 'located' | 'rootFolderId'>;
+  bookmarksShown: Pick<BookmarksShown, 'rootFolderId' | 'setRootFolderId'>;
   bookmarkParts: Pick<BookmarkSectionParts, 'cascade'>;
   shortcutGrid: HTMLElement;
   bookmarkGrid: HTMLElement;
@@ -28,7 +26,6 @@ function createBookmarkCascadeActions(deps: BookmarkCascadeActionsDeps) {
     bookmarkParts,
     bookmarksShown,
     bookmarksRuntime,
-    t,
     shortcutGrid,
     bookmarkGrid
   } = deps;
@@ -56,22 +53,12 @@ function createBookmarkCascadeActions(deps: BookmarkCascadeActionsDeps) {
     }
   }
 
-  function getTopBookmarks(limit: number, folderId?: string): Promise<BookmarkItem[]> {
+  // The bar's root folder's bookmarks: the only folder the section shows.
+  function getTopBookmarks(limit: number): Promise<BookmarkItem[]> {
     const parsedLimit = Math.floor(limit);
     const safeLimit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 0;
-    return bookmarksRuntime.readFolder(
-      folderId || bookmarksShown.currentFolderId || bookmarksShown.rootFolderId,
-      {
-        limit: safeLimit,
-        rootTitle: t('bookmarks_heading', '书签')
-      }
-    ).then((result) => {
-      const rootFolderId = String(result.rootFolderId || '1');
-      bookmarksShown.located(
-        rootFolderId,
-        String(result.folderId || rootFolderId),
-        Array.isArray(result.path) ? result.path : [{ id: rootFolderId, title: t('bookmarks_heading', '书签') }]
-      );
+    return bookmarksRuntime.readFolder({ limit: safeLimit }).then((result) => {
+      bookmarksShown.setRootFolderId(result.rootFolderId);
       return Array.isArray(result.items) ? result.items : [];
     });
   }

@@ -2,7 +2,7 @@
 // wrote, for the settings migration tests. Preferences every version shares
 // stay next to the leftovers so a test can tell the two apart.
 import type { StorageItems } from '../../src/domain/storage-port';
-import { bookmarkViewMode } from '../../src/domain/settings/bookmarks';
+import { bookmarkCount } from '../../src/domain/settings/bookmarks';
 import { themeMode } from '../../src/domain/settings/appearance';
 import { language } from '../../src/domain/settings/locale';
 import { LEGACY_SITE_SEARCH_ICON_KEYS, REMOVED_OVERLAY_FONT_KEYS } from '../../src/domain/settings/removed';
@@ -10,7 +10,7 @@ import { LEGACY_SITE_SEARCH_ICON_KEYS, REMOVED_OVERLAY_FONT_KEYS } from '../../s
 export const SHARED_SYNC_PREFERENCES: StorageItems = Object.freeze({
   [themeMode.key]: 'dark',
   [language.key]: 'zh_CN',
-  [bookmarkViewMode.key]: 'top'
+  [bookmarkCount.key]: 8
 });
 
 // 0.9.3-0.9.45 cached the loaded messages.json of the UI language.

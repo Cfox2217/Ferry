@@ -23,12 +23,11 @@ interface NewtabContentWidthConfig {
 const NEWTAB_GLASS_ADAPTIVE_SELECTOR = [
   '#_x_extension_newtab_root_2024_unique_',
   '.x-nt-shortcut-icon',
-  '.x-nt-bookmark-card:not(.x-nt-bookmarks-topbar .x-nt-bookmark-card):not(.x-nt-bookmark-card-drag-preview)' +
+  '.x-nt-bookmark-card:not(.x-nt-bookmark-card-drag-preview)' +
     ':not([data-bookmark-page-outgoing] .x-nt-bookmark-card)',
   '.x-nt-wallpaper-button',
   '.x-nt-feedback-button',
-  '.x-nt-bookmarks-pager-btn:not(.x-nt-bookmarks-topbar *)',
-  '.x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_:not(.x-nt-bookmarks-topbar *)',
+  '.x-nt-bookmarks-pager-btn',
   '.x-nt-bookmark-cascade-debug-button'
 ].join(',');
 
@@ -73,7 +72,6 @@ const SYNCED_PAGE_STORAGE_KEYS: readonly string[] = Object.freeze([
   LumnoSettings.newtabWallpaperOverlay.key,
   LumnoSettings.bookmarkCount.key,
   LumnoSettings.bookmarkColumns.key,
-  LumnoSettings.bookmarkViewMode.key,
   LumnoSettings.bookmarkCascadeDebug.key,
   LumnoSettings.defaultSearchEngine.key,
   LumnoSettings.faviconEnhancedFetchEnabled.key,

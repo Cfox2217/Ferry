@@ -3,16 +3,12 @@
 // the sections' own menus, so the model reads through getters, its actions write through
 // setters, and it is drawn again whenever one of those keys changes elsewhere.
 import type { StorageChanges } from '../domain/storage-port';
-import type { SelectMenuOption } from '../shared/react/select-menu/menu-options';
-import type { BookmarkViewMode } from './bookmarks/bookmark-display-settings';
 import type { Translate } from './newtab-types';
 import type { SectionSettingsSlot } from './react/wallpaper-view';
 import { createViewStore } from '../shared/react/view-store';
-import type { PanelSelectModel, SectionSettingsActions, SectionSettingsModel } from './react/wallpaper-panel/panel-model';
+import type { SectionSettingsActions, SectionSettingsModel } from './react/wallpaper-panel/panel-model';
 import type { SliderChange } from './react/wallpaper-panel/panel-primitives';
 
-// The bar backgrounds the panel offers; "custom" opens the color picker.
-type PanelBookmarkTopbarSurfaceMode = 'adaptive' | 'transparent' | 'custom';
 type PersistOptions = { persist: boolean };
 type PersistedSetter<T> = (value: T, options: PersistOptions) => void;
 type StorageChangeListener = (changes: StorageChanges) => void;
@@ -41,26 +37,10 @@ interface SectionPanelSettingsOptions {
   t: Translate;
   // Storage keys whose changes elsewhere make the panel re-read the values.
   watchedKeys?: readonly string[];
-  getBookmarkViewMode?(): string;
-  setBookmarkViewMode?(mode: BookmarkViewMode): void;
   getBookmarkCount?(): number;
   setBookmarkCount?: PersistedSetter<number>;
   getBookmarkColumns?(): number;
   setBookmarkColumns?: PersistedSetter<number>;
-  getBookmarkTopbarLayout?(): string;
-  setBookmarkTopbarLayout?(layout: string): void;
-  getBookmarkTopbarSurfaceMode?(): string;
-  setBookmarkTopbarSurfaceMode?(mode: PanelBookmarkTopbarSurfaceMode): void;
-  pickBookmarkTopbarSurfaceColor?(): void;
-}
-
-
-function isBookmarkViewMode(value: unknown): value is BookmarkViewMode {
-  return value === 'folder' || value === 'list' || value === 'top';
-}
-
-function isBookmarkTopbarSurfaceMode(value: unknown): value is PanelBookmarkTopbarSurfaceMode {
-  return value === 'adaptive' || value === 'transparent' || value === 'custom';
 }
 
 function createRuntime(options: SectionPanelSettingsOptions) {
@@ -84,60 +64,6 @@ function createRuntime(options: SectionPanelSettingsOptions) {
   function rememberCounts(): void {
     const bookmarkCount = getBookmarkCount();
     if (bookmarkCount > 0) lastBookmarkCount = bookmarkCount;
-  }
-
-  function getViewModeSelect(viewMode: BookmarkViewMode): PanelSelectModel {
-    return {
-      ariaLabel: t('display_mode_title', 'Display mode'),
-      options: [
-        { value: 'folder', label: t('bookmark_view_mode_folder', 'Multi-layer folder view') },
-        { value: 'list', label: t('bookmark_view_mode_list', 'Multi-level list view') },
-        { value: 'top', label: t('bookmark_view_mode_top', 'Top bookmarks bar') }
-      ],
-      value: viewMode,
-      onChange: (mode) => {
-        if (isBookmarkViewMode(mode)) config.setBookmarkViewMode?.(mode);
-        update();
-      }
-    };
-  }
-
-  // Same choices as the bar's own menu; "Custom color" opens the screen color picker and
-  // only becomes the selection once a color is picked.
-  function getSurfaceSelect(surfaceMode: PanelBookmarkTopbarSurfaceMode): PanelSelectModel {
-    const surfaceOption = (
-      value: PanelBookmarkTopbarSurfaceMode,
-      labelKey: string,
-      fallback: string,
-      extra?: Partial<SelectMenuOption>
-    ): SelectMenuOption => ({
-      value,
-      label: t(labelKey, fallback),
-      radio: true,
-      checked: surfaceMode === value,
-      ...extra
-    });
-    return {
-      ariaLabel: t('bookmark_topbar_surface_title', 'Bar background'),
-      options: [
-        surfaceOption('adaptive', 'bookmark_topbar_surface_follow', 'Match style'),
-        surfaceOption('transparent', 'bookmark_topbar_surface_transparent', 'Transparent'),
-        surfaceOption('custom', 'bookmark_topbar_surface_custom', 'Custom color', {
-          trailingIconName: 'ri-dropper-line'
-        })
-      ],
-      value: surfaceMode,
-      onChange: (mode) => {
-        if (!isBookmarkTopbarSurfaceMode(mode)) return false;
-        if (mode === 'custom') {
-          config.pickBookmarkTopbarSurfaceColor?.();
-          return false;
-        }
-        config.setBookmarkTopbarSurfaceMode?.(mode);
-        update();
-        return undefined;
-      }
-    };
   }
 
   // A section switched on comes back with its last row count, or the default.
@@ -196,31 +122,18 @@ function createRuntime(options: SectionPanelSettingsOptions) {
     },
     setBookmarkColumns(columns, change) {
       setCountFromSlider('columns', config.setBookmarkColumns, columns, (value) => value, change);
-    },
-    setBookmarkTopbarLayout(layout) {
-      config.setBookmarkTopbarLayout?.(layout);
-      update();
     }
   };
 
   function getModel(): SectionSettingsModel {
     rememberCounts();
     const bookmarkCount = getBookmarkCount();
-    const storedViewMode = config.getBookmarkViewMode?.();
-    const viewMode = isBookmarkViewMode(storedViewMode) ? storedViewMode : 'folder';
-    const storedSurfaceMode = config.getBookmarkTopbarSurfaceMode?.();
-    const surfaceMode = isBookmarkTopbarSurfaceMode(storedSurfaceMode) ? storedSurfaceMode : 'adaptive';
     const bookmarkRows = Math.round((bookmarkCount || lastBookmarkCount || BOOKMARK_COUNT_DEFAULT) / ITEMS_PER_ROW);
-    const topbarLayoutLabel = t('bookmark_topbar_layout_title', 'Bar style');
-    const displayModeLabel = t('display_mode_title', 'Display mode');
     return {
       bookmark: {
         title: t('bookmarks_heading', 'Bookmarks'),
         enabled: bookmarkCount > 0,
         expanded: bookmarkExpanded,
-        viewModeLabel: displayModeLabel,
-        viewModeSelect: getViewModeSelect(viewMode),
-        topbarMode: viewMode === 'top',
         rows: {
           label: t('settings_bookmarks_title', 'Bookmark rows'),
           min: BOOKMARK_ROWS_MIN,
@@ -232,18 +145,7 @@ function createRuntime(options: SectionPanelSettingsOptions) {
           min: BOOKMARK_COLUMNS_MIN,
           max: BOOKMARK_COLUMNS_MAX,
           value: drags.get('columns')?.value ?? (Number(config.getBookmarkColumns?.()) || 6)
-        },
-        topbarLayoutLabel,
-        topbarLayout: {
-          active: config.getBookmarkTopbarLayout?.() === 'floating' ? 'floating' : 'docked',
-          label: topbarLayoutLabel,
-          options: [
-            { value: 'docked', label: t('bookmark_topbar_layout_docked', 'Docked to top') },
-            { value: 'floating', label: t('bookmark_topbar_layout_floating', 'Floating') }
-          ]
-        },
-        topbarSurfaceLabel: t('bookmark_topbar_surface_title', 'Bar background'),
-        topbarSurfaceSelect: getSurfaceSelect(surfaceMode)
+        }
       },
       actions
     };

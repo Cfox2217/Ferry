@@ -83,9 +83,6 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   document.body.insertBefore(suggestionsSurface, newtabAnchor);
   document.body.insertBefore(suggestionsOutline, newtabAnchor);
   document.body.insertBefore(suggestionsContainer, newtabAnchor);
-  if (bookmarkParts.topbar) {
-    bookmarkParts.topbar.mount(document.body);
-  }
   bottomDockRuntime.mount(document.body);
   const wallpaperControl = wallpaperRuntime.getControlElement();
   if (wallpaperControl) {

@@ -7,9 +7,6 @@ body[data-lumno-page="newtab"] [role="button"][aria-busy="true"],
 body[data-lumno-page="newtab"] [role="button"][data-loading="true"] {
   cursor: progress;
 }
-body[data-lumno-page="newtab"] .x-nt-bookmarks-crumb[aria-current="page"] {
-  cursor: default;
-}
 body[data-lumno-page="newtab"] .x-nt-appearance-info-button:not(:disabled),
 body[data-lumno-page="newtab"] ._x_extension_info_button_2026_unique_:not(:disabled) {
   cursor: help;
@@ -136,7 +133,7 @@ body[data-lumno-page="newtab"] [role="button"] .ri-icon {
     align-items: stretch;
     padding-top: max(
       48px,
-      calc(var(--x-nt-top-occupied-inset, 0px) + var(--x-nt-top-floating-gap, 12px)),
+      calc(var(--x-nt-visual-viewport-top-inset, 0px) + var(--x-nt-top-floating-gap, 12px)),
       env(safe-area-inset-top)
     );
     padding-right: max(24px, env(safe-area-inset-right));
@@ -194,14 +191,10 @@ body[data-lumno-page="newtab"] [role="button"] .ri-icon {
   .x-nt-bookmark-cascade-item,
   .x-nt-bookmark-cascade-copy-trigger,
   .x-nt-shortcut-tile,
-  .x-nt-bookmarks-heading.x-nt-bookmarks-heading--link,
-  .x-nt-section-mode-select ._x_extension_select_trigger_2024_unique_,
   .x-nt-section-trigger,
-  .x-nt-bookmarks-crumb,
   .x-nt-bookmarks-pager-btn,
   .x-nt-bookmark-card,
   .x-nt-bookmark-card::before,
-  .x-nt-bookmark-card-drag-preview--topbar,
   .x-nt-bookmark-icon,
   .x-nt-bookmark-copy-action,
   .x-nt-favicon-fallback,

@@ -126,34 +126,32 @@ function createPendingRuntime() {
 describe('bookmarks runtime', () => {
   it('reads the bookmarks bar without building the folders not yet opened', async () => {
     const { runtime, calls } = createRuntime();
-    const root = await runtime.readFolder('', { rootTitle: '书签' });
-    expect([root.ready, root.rootFolderId, root.folderId]).toEqual([true, '10', '10']);
+    const root = await runtime.readFolder();
+    expect([root.ready, root.rootFolderId]).toEqual([true, '10']);
     expect(root.items.map((item) => item.id)).toEqual(['11', '13']);
     expect(calls.getTree).toBe(1);
     expect(runtime.getSnapshot().folderItemsCache.has('13')).toBe(false);
   });
 
-  it('reads a nested folder with its path and keeps its items for later reads', async () => {
+  it('reads a menu folder\'s items for later reads', async () => {
     const { runtime } = createRuntime();
-    await runtime.readFolder('', { rootTitle: '书签' });
-    const nested = await runtime.readFolder('13', { rootTitle: '书签' });
-    expect(nested.path.map((item) => item.title)).toEqual(['书签', 'Design']);
-    expect(nested.items.map((item) => item.id)).toEqual(['14']);
+    await runtime.readFolder();
+    expect(runtime.getSnapshot().folderItemsCache.has('13')).toBe(false);
+    expect(runtime.getFolderItems('13').map((item) => item.id)).toEqual(['14']);
     expect(required(runtime.getNode('14')).title).toBe('Figma');
     expect(runtime.getFolderItems('13')[0].parentId).toBe('13');
     expect(runtime.getSnapshot().folderItemsCache.has('13')).toBe(true);
   });
 
-  it('falls back to the bookmarks bar for a missing folder, up to the limit', async () => {
+  it('reads the bookmarks bar up to the limit', async () => {
     const { runtime } = createRuntime();
-    const fallback = await runtime.readFolder('missing', { rootTitle: '书签', limit: 1 });
-    expect(fallback.folderId).toBe('10');
-    expect(fallback.items.map((item) => item.id)).toEqual(['11']);
+    const limited = await runtime.readFolder({ limit: 1 });
+    expect(limited.items.map((item) => item.id)).toEqual(['11']);
   });
 
   it('tells its subscribers of changes made elsewhere and reads the tree again', async () => {
     const { runtime, events, calls } = createRuntime();
-    await runtime.readFolder('');
+    await runtime.readFolder();
     const changes: BookmarkChange[] = [];
     const unsubscribe = runtime.subscribe((change) => changes.push(change));
     expect(Object.values(events).map((event) => event.count())).toEqual(BOOKMARK_EVENT_NAMES.map(() => 1));
@@ -170,7 +168,7 @@ describe('bookmarks runtime', () => {
 
   it('marks the change of its own edit as controlled, refreshing the menus', async () => {
     const { runtime, calls } = createRuntime();
-    await runtime.readFolder('');
+    await runtime.readFolder();
     const changes: BookmarkChange[] = [];
     runtime.subscribe((change) => changes.push(change));
     const updated = await runtime.runControlledMutation(() => runtime.update('11', { title: 'OpenAI Docs', url: 'https://openai.com/docs' }));
@@ -181,7 +179,7 @@ describe('bookmarks runtime', () => {
 
   it('coalesces the burst of events of one controlled move, rounding its index', async () => {
     const { runtime, events, calls } = createRuntime();
-    await runtime.readFolder('');
+    await runtime.readFolder();
     const changes: BookmarkChange[] = [];
     runtime.subscribe((change) => changes.push(change));
     const moved = await runtime.runControlledMutation(async () => {
@@ -231,7 +229,7 @@ describe('bookmarks runtime', () => {
 
   it('shares one tree read between the cards and the menus', async () => {
     const { runtime, pending } = createPendingRuntime();
-    const cards = runtime.readFolder('10');
+    const cards = runtime.readFolder();
     const menus = runtime.ensureReady(false);
     expect(pending).toHaveLength(1);
     required(pending.shift())(createTree());

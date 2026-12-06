@@ -5,24 +5,19 @@ import { createAdaptiveToneTargets } from '../../dom/adaptive-tone-targets';
 import * as NEWTAB_ENTRY_MOTION from '../../entry-motion';
 import * as LumnoNewtabSectionPanelSettings from '../../section-panel-settings';
 import * as NEWTAB_WALLPAPER_PAGE from '../../wallpaper/wallpaper-page';
-import { bookmarkColumns, bookmarkCount, bookmarkViewMode } from '../../../domain/settings';
-import { BOOKMARK_TOPBAR_LAYOUT_ACTION, BOOKMARK_TOPBAR_PICK_COLOR_ACTION, BOOKMARK_TOPBAR_SURFACE_MODE_ACTION } from '../../menu-values';
+import { bookmarkColumns, bookmarkCount } from '../../../domain/settings';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
-import type { BookmarkStorePart } from '../stores/bookmark-store';
 import type { ShortcutStorePart } from '../stores/shortcut-store';
 import type { NavigationPart } from '../shell/navigation';
-import type { BookmarkMenusPart } from '../menus/bookmark-menus';
 import type { ThemePart } from './theme';
 import type { LayoutPart } from './layout';
 import type { TopContentPart } from './top-content';
 
 interface WallpaperPartDeps {
   shell: ServicesPart;
-  bookmarkStore: BookmarkStorePart;
   shortcutStore: ShortcutStorePart;
   navigation: NavigationPart;
-  bookmarkMenus: BookmarkMenusPart;
   theme: ThemePart;
   layout: LayoutPart;
   topContent: TopContentPart;
@@ -34,14 +29,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
   const shortcutGrid = ctx.structure.shortcut.grid;
   const topContentContainer = ctx.structure.topContent;
   const { appliedTheme, beginToast, hideTopActionTooltip, showToast, showTopActionTooltip } = deps.shell;
-  const { bookmarkParts } = deps.bookmarkStore;
   const { shortcutGroupHeaders, shortcutTiles } = deps.shortcutStore;
-  const {
-    bookmarkTopbarStorageKeys,
-    getBookmarkTopbarLayout,
-    getEffectiveBookmarkTopbarSurfaceMode,
-    handleBookmarkModeMenuAction
-  } = deps.bookmarkMenus;
   const {
     followTheme,
     getScopedThemeMode,
@@ -76,13 +64,9 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     chromeObj: chrome,
     t,
     watchedKeys: [
-      bookmarkViewMode.key,
       bookmarkCount.key,
-      bookmarkColumns.key,
-      ...bookmarkTopbarStorageKeys
+      bookmarkColumns.key
     ],
-    getBookmarkViewMode: () => settings.get(bookmarkViewMode),
-    setBookmarkViewMode: (mode) => void settings.set(bookmarkViewMode, bookmarkViewMode.parse(mode)).catch(() => {}),
     getBookmarkCount: () => preview.get(bookmarkCount),
     setBookmarkCount: (value, options) => {
       preview.set(bookmarkCount, value, options);
@@ -90,30 +74,18 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     getBookmarkColumns: () => preview.get(bookmarkColumns),
     setBookmarkColumns: (value, options) => {
       preview.set(bookmarkColumns, value, options);
-    },
-    // The bar's shape and background go through the same actions as its own menu.
-    getBookmarkTopbarLayout: () => getBookmarkTopbarLayout(),
-    setBookmarkTopbarLayout: (layout) => handleBookmarkModeMenuAction(`${BOOKMARK_TOPBAR_LAYOUT_ACTION}:${layout}`),
-    getBookmarkTopbarSurfaceMode: () => getEffectiveBookmarkTopbarSurfaceMode(),
-    setBookmarkTopbarSurfaceMode: (mode) => handleBookmarkModeMenuAction(
-      `${BOOKMARK_TOPBAR_SURFACE_MODE_ACTION}:${mode}`
-    ),
-    pickBookmarkTopbarSurfaceColor: () => handleBookmarkModeMenuAction(BOOKMARK_TOPBAR_PICK_COLOR_ACTION)
+    }
   });
 
   // The surfaces that follow the wallpaper's tone, collected when it is applied.
   const getAdaptiveToneTargets = createAdaptiveToneTargets({
-    settings,
     root,
     shortcutGrid,
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
-    bookmarkParts,
-    bookmarkTitleWrap: pageStructureRuntime.bookmark.titleWrap,
     bookmarkPagerPrevButton: pageStructureRuntime.bookmark.previousButton,
-    bottomDockParts,
-    getEffectiveBookmarkTopbarSurfaceMode,
+    bottomDockParts
   });
   const {
     wallpaperRuntime,

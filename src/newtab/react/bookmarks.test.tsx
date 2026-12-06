@@ -60,7 +60,6 @@ function createOptions(
     shouldSuppressHover: () => false,
     bindCursorTooltip: () => null,
     hideCursorTooltip: () => {},
-    openFolder: () => {},
     openFolderMenu: () => {},
     copyUrl: () => Promise.resolve(true),
     openUrl: () => {},
@@ -87,19 +86,17 @@ function createView(
 function renderItems(
   view: BookmarksHarness,
   items: BookmarkItem[],
-  state: { folderId?: string; rootFolderId?: string; viewMode?: string; redraw?: boolean } = {}
+  state: { rootFolderId?: string; redraw?: boolean } = {}
 ) {
-  const folderId = state.folderId || '1';
-  const rootFolderId = state.rootFolderId || '1';
   let changed = false;
   act(() => {
-    view.shown.located(rootFolderId, folderId, []);
+    view.shown.setRootFolderId(state.rootFolderId || '1');
     if (state.redraw) {
       view.shown.forgetSignature();
     }
-    changed = view.shown.draw(items, state.viewMode || 'folder');
+    changed = view.shown.draw(items);
   });
-  return { changed, isAtRoot: folderId === rootFolderId };
+  return { changed };
 }
 
 afterEach(() => {
@@ -245,9 +242,7 @@ describe('Bookmarks React island', () => {
       title: 'Design',
       previewUrls: ['https://example.com/one']
     };
-    renderItems(view, [folder], {
-      viewMode: 'list'
-    });
+    renderItems(view, [folder]);
     const card = view.controller.getCards()[0];
 
     act(() => {
@@ -264,7 +259,6 @@ describe('Bookmarks React island', () => {
         'x-nt-bookmark-card--folder-expanded'
       )
     ).toBe(true);
-    expect(card.dataset.bookmarkViewMode).toBe('grid');
 
     act(() => {
       card.click();
@@ -301,14 +295,14 @@ describe('Bookmarks React island', () => {
       playFolderPathMorph: morph
     });
     const folder: BookmarkItem = { id: 'design', parentId: '1', index: 0, type: 'folder', title: 'Design' };
-    renderItems(view, [folder], { viewMode: 'top' });
+    renderItems(view, [folder]);
     const card = view.controller.getCards()[0];
     const path = required(card.querySelector('path'), 'path');
     card._xSetBookmarkMenuVisualActive?.(true);
     expect(card.getAttribute('aria-expanded')).toBe('true');
     path.setAttribute('d', 'M9 13');
     morph.mockClear();
-    renderItems(view, [{ id: 'link', parentId: '1', index: 0, title: 'Link', url: 'https://example.com/' }, { ...folder, title: 'Renamed', index: 1 }], { viewMode: 'top' });
+    renderItems(view, [{ id: 'link', parentId: '1', index: 0, title: 'Link', url: 'https://example.com/' }, { ...folder, title: 'Renamed', index: 1 }]);
     expect(view.controller.getCards()[1]).toBe(card);
     expect(card.querySelector('path')).toBe(path);
     expect(path.getAttribute('d')).toBe('M9 13');
@@ -322,56 +316,36 @@ describe('Bookmarks React island', () => {
     expect(card.classList.contains('x-nt-bookmark-card--folder-expanded')).toBe(false);
   });
 
-  it('marks topbar cards so drag previews keep the compact layout', () => {
+  it('keeps distinct same-URL bookmark cards', () => {
     const { view } = createView();
-    renderItems(view, [{
-      id: 'design',
-      parentId: '1',
-      index: 0,
-      type: 'folder',
-      title: '设计规范分布'
-    }], {
-      viewMode: 'top'
-    });
+    renderItems(view, [
+      {
+        id: 'existing',
+        parentId: '1',
+        index: 0,
+        type: 'bookmark',
+        title: 'Existing',
+        url: 'https://same.example/'
+      },
+      {
+        id: 'moved',
+        parentId: '1',
+        index: 1,
+        type: 'bookmark',
+        title: 'Moved',
+        url: 'https://same.example/'
+      }
+    ]);
 
-    expect(view.controller.getCards()[0].dataset.bookmarkViewMode).toBe('top');
+    expect(
+      view.controller.getCards().map((card) => card.dataset.bookmarkId)
+    ).toEqual(['existing', 'moved']);
+    expect(
+      view.controller.getCards().every(
+        (card) => card.dataset.bookmarkDraggable === 'true'
+      )
+    ).toBe(true);
   });
-
-  it.each(['folder', 'list', 'top'] as const)(
-    'keeps distinct same-URL bookmark cards in %s mode',
-    (viewMode) => {
-      const { view } = createView();
-      renderItems(view, [
-        {
-          id: 'existing',
-          parentId: '1',
-          index: 0,
-          type: 'bookmark',
-          title: 'Existing',
-          url: 'https://same.example/'
-        },
-        {
-          id: 'moved',
-          parentId: '1',
-          index: 1,
-          type: 'bookmark',
-          title: 'Moved',
-          url: 'https://same.example/'
-        }
-      ], {
-        viewMode
-      });
-
-      expect(
-        view.controller.getCards().map((card) => card.dataset.bookmarkId)
-      ).toEqual(['existing', 'moved']);
-      expect(
-        view.controller.getCards().every(
-          (card) => card.dataset.bookmarkDraggable === 'true'
-        )
-      ).toBe(true);
-    }
-  );
 
   it('preserves background opening, plain clicks, and copy action', async () => {
     const opened: OpenedBookmark[] = [];
@@ -476,20 +450,6 @@ describe('Bookmarks React island', () => {
     suppressed = false;
     press();
     expect(openUrl).toHaveBeenCalledTimes(2);
-  });
-
-  it('renders the non-root empty state without a legacy cache', () => {
-    const { view, options } = createView();
-    const result = renderItems(view, [], {
-      folderId: 'child',
-      rootFolderId: '1'
-    });
-    expect(result.isAtRoot).toBe(false);
-    expect(
-      options.grid?.querySelector('.x-nt-bookmark-empty')
-    ).not.toBeNull();
-    expect(view.controller.getCards()).toEqual([]);
-
   });
 });
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { required } from '../../../tests/fakes/dom';
 import {
   buildBookmarkFolderCache,
-  buildBookmarkFolderPath,
   collectFolderBookmarkUrls,
   findBookmarksBarNode,
   getBookmarkPageItems,
@@ -65,11 +64,7 @@ describe('New Tab bookmarks store', () => {
     expect(collectFolderBookmarkUrls(folder('empty', '', []))).toEqual([]);
   });
 
-  it('builds a folder’s path from the bar and pages its items', () => {
-    const cache = buildBookmarkFolderCache(tree);
-    const path = buildBookmarkFolderPath('13', { nodeMap: cache.nodeMap, rootId: cache.rootFolderId, rootTitle: '书签' });
-
-    expect(path.map((item) => item.title)).toEqual(['书签', 'Design']);
+  it('pages a folder’s items', () => {
     expect(getBookmarkPageItems([1, 2, 3, 4, 5], 1, 2)).toEqual([3, 4]);
   });
 

@@ -79,8 +79,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     initFolderPathMorph,
     isBookmarkContextMenuNode,
     openBookmarkCascadeMenu,
-    scheduleFolderColorSync,
-    syncBookmarkTopbarSurfaceAppearance
+    scheduleFolderColorSync
   } = deps.bookmarkMenus;
   const {
     getHostFromUrl,
@@ -106,11 +105,8 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   const { shouldAnimateNewtabLayoutShift } = deps.topContent;
   const {
     getBookmarkPageCount,
-    navigateBookmarkFolder,
     renderCurrentBookmarkPage,
     setBookmarkSurfaceVisible,
-    setNewtabTopOccupied,
-    syncBookmarkSurfaceMode,
     updateBookmarkGridHeightLock,
     updateBookmarkHeader,
     updateBookmarkPagerState
@@ -118,11 +114,9 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   const { handleBookmarkCascadeItemPointerDown, handleBookmarkDragPointerDown } = deps.drags;
 
   NEWTAB_BOOKMARK_SECTION.createBookmarkSection({
-    navigateBookmarkFolder,
     dragSessions,
     bookmarkParts,
     bookmarksShown,
-    settings,
     setContentSectionVisible,
     bookmarkSection,
     pageStructureRuntime,
@@ -159,10 +153,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     bookmarkCascadeCopyTooltipController,
     hideTopActionTooltip,
     handleBookmarkCascadeItemPointerDown,
-    isBookmarkContextMenuNode,
-    setNewtabTopOccupied,
-    syncBookmarkTopbarSurfaceAppearance,
-    syncBookmarkSurfaceMode
+    isBookmarkContextMenuNode
   });
 
   const {
@@ -205,7 +196,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     areFaviconRenderCachesReady,
     waitForFaviconRenderCaches,
     getTopBookmarks,
-    getBookmarkLimit,
     getBookmarkPageCount,
     updateBookmarkHeader,
     renderCurrentBookmarkPage,
