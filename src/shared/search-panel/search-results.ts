@@ -1,8 +1,8 @@
 // The results of the search panel: the rows shown, which query they were
-// rendered for, the last full answer and the search engine's own part of it,
-// the selected row, and which request is the current one, so a slower answer
-// to an older query never replaces a newer one, and Enter while a newer query
-// is still pending never runs an older query's row. This is their one owner.
+// rendered for, the last full answer, the selected row, and which request is
+// the current one, so a slower answer to an older query never replaces a
+// newer one, and Enter while a newer query is still pending never runs an
+// older query's row. This is their one owner.
 import { createStore } from '../state/store';
 import type { Store } from '../state/store';
 
@@ -14,8 +14,6 @@ interface SearchResultsState<Row> {
   renderedQuery: string | null;
   // The last answer for the query, to show again without asking.
   lastResponse: Row[];
-  // The search engine's suggestions in the last answer.
-  lastEngineResponse: Row[];
   selectedIndex: number;
 }
 
@@ -24,7 +22,6 @@ class SearchResults<Row> {
     rows: [],
     renderedQuery: null,
     lastResponse: [],
-    lastEngineResponse: [],
     selectedIndex: -1
   });
   private request = 0;
@@ -39,10 +36,6 @@ class SearchResults<Row> {
 
   get lastResponse(): Row[] {
     return this.store.getSnapshot().lastResponse;
-  }
-
-  get lastEngineResponse(): Row[] {
-    return this.store.getSnapshot().lastEngineResponse;
   }
 
   get selectedIndex(): number {
@@ -65,10 +58,6 @@ class SearchResults<Row> {
 
   setLastResponse(rows: Row[]): void {
     this.store.setState({ lastResponse: rows });
-  }
-
-  setLastEngineResponse(rows: Row[]): void {
-    this.store.setState({ lastEngineResponse: rows });
   }
 
   select(index: number): void {

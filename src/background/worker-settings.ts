@@ -5,13 +5,11 @@ import {
   releasePageOpened
 } from '../domain/settings/features';
 import { language } from '../domain/settings/locale';
-import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
 import {
   defaultSearchEngine,
   faviconEnhancedFetchEnabled,
   faviconVisitDirty,
-  searchFuzzyPinyinEnabled,
-  searchSelectionStats
+  searchFuzzyPinyinEnabled
 } from '../domain/settings/search';
 import { themeMode } from '../domain/settings/appearance';
 import {
@@ -20,14 +18,11 @@ import {
 } from '../domain/settings/newtab-shortcuts';
 
 const WORKER_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
-  restrictedAction,
-  restrictedActionAutoBrowserSettingDone,
   releasePageOpened,
   language,
   themeMode,
   defaultSearchEngine,
   searchFuzzyPinyinEnabled,
-  searchSelectionStats,
   faviconEnhancedFetchEnabled,
   faviconVisitDirty,
   newtabShortcutFaviconCache,

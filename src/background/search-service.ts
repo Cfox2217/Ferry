@@ -16,12 +16,10 @@ import type { HandlersFor } from './message-router';
 
 type SearchAction =
   | 'searchOrNavigate'
-  | 'getSearchSuggestions'
-  | 'getSearchEngineSuggestions'
-  | 'recordSearchSuggestionSelection';
+  | 'getSearchSuggestions';
 
 function readDisposition(value: unknown): OpenDisposition | undefined {
-  return value === 'currentTab' || value === 'newTab' || value === 'backgroundTab' || value === 'splitTab' ? value : undefined;
+  return value === 'currentTab' || value === 'newTab' || value === 'backgroundTab' ? value : undefined;
 }
 
 // Loads the query's shortcut, address or search in the tab it came from.
@@ -156,13 +154,5 @@ export const SEARCH_MESSAGE_HANDLERS: HandlersFor<SearchAction> = Object.freeze(
       sendResponse({ suggestions: [] });
     });
     return true; // Keep the message channel open for async response
-  },
-  getSearchEngineSuggestions(_request, _sender, sendResponse) {
-    sendResponse({ suggestions: [], aborted: false, hasRemoteSuggestions: false });
-    return false;
-  },
-  recordSearchSuggestionSelection(_request, _sender, sendResponse) {
-    sendResponse({ ok: true });
-    return false;
   }
 });

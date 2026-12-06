@@ -135,10 +135,6 @@ describe('Overlay panel layout', () => {
         if (message.action === 'getSearchSuggestions') {
           return { suggestions: [{ type: 'history', title: 'Local history hit', url: 'https://local.example.test/' }] };
         }
-        if (message.action === 'getSearchEngineSuggestions') {
-          const local = Array.isArray(message.localSuggestions) ? message.localSuggestions : [];
-          return { suggestions: local.concat([{ type: 'googleSuggest', title: 'remote phrase', url: '' }]), hasRemoteSuggestions: true };
-        }
         return undefined;
       }
     });
@@ -152,7 +148,6 @@ describe('Overlay panel layout', () => {
 
     await page.type('local');
     await waitFor(() => shows('Local history hit'), 'the local results did not render');
-    await waitFor(() => shows('remote phrase'), 'the remote results did not join them');
     expect(inputShell().style.getPropertyValue('border-radius')).toBe('var(--x-ov-content-radius, 25px) var(--x-ov-content-radius, 25px) 0 0');
     expect(overlay.style.getPropertyValue('border-radius')).toBe('var(--x-ov-panel-radius, 26px)');
     // Results keep their natural height, not a fixed one.

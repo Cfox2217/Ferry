@@ -18,6 +18,8 @@ import {
   REMOVED_AI_SYNC_KEYS,
   REMOVED_BLACKLIST_KEYS,
   REMOVED_BING_CACHE_KEYS,
+  REMOVED_SEARCH_HOTKEY_DEVICE_KEYS,
+  REMOVED_SEARCH_HOTKEY_SYNC_KEYS,
   REMOVED_SHORTCUT_ICON_KEYS,
   REMOVED_SHORTCUT_STORE_DEVICE_KEYS,
   REMOVED_SHORTCUT_STORE_SYNC_KEYS,
@@ -159,6 +161,18 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
     migrate: () => removeKeys({
       sync: REMOVED_BLACKLIST_KEYS.concat(REMOVED_SHORTCUT_STORE_SYNC_KEYS),
       local: REMOVED_SHORTCUT_STORE_DEVICE_KEYS.concat(REMOVED_SHORTCUT_ICON_KEYS)
+    })
+  },
+  {
+    version: 10,
+    summary: 'Drop the removed search order and display-limit settings, the number and macOS ' +
+      'Ctrl+N/P shortcuts and their debug flag, the never-written selection stats, the fallback ' +
+      'shortcut mirror, the zen and presentation page modes, the restricted-page behaviour, and ' +
+      'the overlay tab list order.',
+    reads: NO_READS,
+    migrate: () => removeKeys({
+      sync: REMOVED_SEARCH_HOTKEY_SYNC_KEYS,
+      local: REMOVED_SEARCH_HOTKEY_SYNC_KEYS.concat(REMOVED_SEARCH_HOTKEY_DEVICE_KEYS)
     })
   }
 ]);

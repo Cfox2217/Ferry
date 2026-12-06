@@ -16,15 +16,6 @@ const overlayLoadingRecord = defineSettingFamily({
   schema: opaque()
 });
 
-// The shortcut the content scripts listen for when the browser's own
-// shortcut is unset.
-const fallbackShortcut = defineSetting({
-  key: '_x_extension_fallback_hotkey_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: opaque()
-});
-
 // When the release page last opened after an update.
 const releasePageOpened = defineSetting({
   key: '_x_lumno_release_page_opened_2026_unique_',
@@ -33,7 +24,6 @@ const releasePageOpened = defineSetting({
 });
 
 export {
-  fallbackShortcut,
   overlayLoadingRecord,
   overlayNavigationState,
   releasePageOpened,

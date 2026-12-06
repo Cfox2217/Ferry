@@ -1,8 +1,7 @@
 // The search's state and actions: the query, the mode and its menu, the
 // results and where they come from, matching, autocomplete, result
-// activation, the slash commands, and the site themes the results, cards
-// and tiles are tinted with.
-import { hasSplitViews } from '../../../domain/split-view';
+// activation, and the site themes the results, cards and tiles are tinted
+// with.
 import { createDefaultTheme, createUrlHighlightTheme, defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { extractAverageColor } from '../../../shared/favicon/average-color';
 import { getBrandAccentForUrl, normalizeHost } from '../../../domain/favicon/brand-accents';
@@ -21,7 +20,6 @@ import { SearchAutocomplete } from '../../../shared/search-panel/autocomplete';
 import type { Suggestion } from '../../../shared/react/search/suggestion-list/types';
 import { ResultActivation } from '../../../shared/search-panel/result-activation';
 import { OpenTabs } from '../../../shared/search-panel/open-tabs';
-import { createCommandCatalog } from '../../search/command-catalog';
 import * as SUGGESTION_INPUT_PREVIEW from '../../../domain/search/suggestion-input-preview';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
@@ -35,9 +33,8 @@ interface SearchCorePartDeps {
 }
 
 function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
-  const { formatMessage, settings, t } = ctx;
+  const { settings } = ctx;
   const {
-    appliedTheme,
     areFaviconRenderCachesReady,
     faviconCacheRuntime,
     faviconParts,
@@ -45,8 +42,7 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     getPersistedSiteThemeEntry,
     getUrlDisplay,
     isHostFaviconVisitDirty,
-    searchBox,
-    webAppearance
+    searchBox
   } = deps.shell;
   const { getShortcutFaviconCandidateUrl, getShortcutFaviconDataUrl } = deps.shortcutStore;
   const { navigateToUrl } = deps.navigation;
@@ -55,36 +51,20 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
   const suggestionInputPreview = SUGGESTION_INPUT_PREVIEW.createSuggestionInputPreview();
   // The window's tabs, which results switch to.
   const openTabs = new OpenTabs([], null);
-  const commandCatalog = createCommandCatalog({ settings, t, formatMessage, appliedTheme, webAppearance });
-  const {
-    getCommandMatches,
-    getCommandMatch,
-    buildCommandSuggestion,
-    getNextThemeMode,
-    isModeCommand,
-    getPageModeCommand,
-    isSlashCommandInput,
-    buildModeSuggestion,
-    buildPageModeSuggestion
-  } = commandCatalog;
 
   const searchQuery = new SearchQuery();
-  const suggestionModifiers = new SuggestionModifiers(settings);
-  const resultActivation = new ResultActivation(settings, {
+  const suggestionModifiers = new SuggestionModifiers();
+  const resultActivation = new ResultActivation({
     source: 'newtab',
     enterAction: 'openNewTab',
     isCurrentTabDefault: () => !settings.get(newtabOpenInNewTab).search,
-    canSplitView: () => hasSplitViews(typeof chrome !== 'undefined' ? chrome.tabs : null),
     openInCurrentTab: navigateToUrl
   });
-  const searchMatching = new SearchMatching({
-    getUrlDisplay
-  });
+  const searchMatching = new SearchMatching();
   const searchResults = new SearchResults<Suggestion>();
   const suggestionSource = new SuggestionSource(searchQuery, searchResults);
   const searchMode = new SearchMode();
   const searchAutocomplete = new SearchAutocomplete({
-    settings,
     query: searchQuery,
     getInput: () => (searchBox.inputParts ? searchBox.inputParts.input : null),
     preview: suggestionInputPreview,
@@ -162,20 +142,13 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
   return {
     applyMarkVariables,
     applyThemeVariables,
-    buildCommandSuggestion,
-    buildModeSuggestion,
     buildThemeFromAccent,
-    buildPageModeSuggestion,
-    commandCatalog,
     defaultTheme,
     getCanonicalPageUrlForFavicon,
-    getCommandMatch,
-    getCommandMatches,
     getHostFromUrl,
     getHoverColors,
     getImmediateThemeForSuggestion,
     getNeutralHoverActionColors,
-    getNextThemeMode,
     getThemeForMode,
     getThemeForSuggestion,
     getThemeHostForSuggestion,
@@ -184,10 +157,7 @@ function createSearchCorePart(ctx: PageContext, deps: SearchCorePartDeps) {
     getTileThemeOnSiteChange,
     isFaviconProxyUrl,
     isLowConfidenceTheme,
-    isModeCommand,
     isNewtabDarkMode,
-    isSlashCommandInput,
-    getPageModeCommand,
     modeActions,
     modeMenu,
     normalizeAccentRgb,

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SearchAutocomplete } from './autocomplete';
 import { SearchQuery } from './search-query';
-import type { Setting } from '../../domain/settings/define';
-
-// Settings as stored by default: autocomplete over search.
-const DEFAULT_SETTINGS = { get: <T>(setting: Setting<T>): T => setting.parse(undefined) };
 
 function typed(value: string) {
   const input = document.createElement('input');
@@ -13,7 +9,6 @@ function typed(value: string) {
   const query = new SearchQuery();
   query.set(value);
   const autocomplete = new SearchAutocomplete({
-    settings: DEFAULT_SETTINGS,
     query,
     getInput: () => input,
     preview: { isActive: () => false },

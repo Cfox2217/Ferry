@@ -105,31 +105,38 @@ describe('settings registry', () => {
   });
 
   it('keeps every key browser sync carried in the last release unless it is removed', () => {
-    expect(RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))).toEqual([
-      '_x_extension_recent_mode_2024_unique_',
-      '_x_extension_recent_count_2024_unique_',
-      '_x_extension_newtab_online_wallpaper_2026_unique_',
-      '_x_extension_newtab_link_wallpapers_2026_unique_',
-      '_x_extension_newtab_daily_wallpaper_picks_2026_unique_',
+    expect(RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key)).sort()).toEqual([
+      '_x_extension_aggregate_search_auto_group_enabled_2026_unique_',
+      '_x_extension_aggregate_searches_2026_unique_',
+      '_x_extension_fallback_hotkey_2024_unique_',
+      '_x_extension_favicon_request_blacklist_2026_unique_',
+      '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
       '_x_extension_newtab_curated_mix_excluded_2026_unique_',
-      '_x_extension_newtab_pinned_recent_sites_2026_unique_',
+      '_x_extension_newtab_daily_wallpaper_picks_2026_unique_',
+      '_x_extension_newtab_glass_theme_2026_unique_',
       '_x_extension_newtab_hidden_recent_sites_2026_unique_',
+      '_x_extension_newtab_link_wallpapers_2026_unique_',
+      '_x_extension_newtab_online_wallpaper_2026_unique_',
+      '_x_extension_newtab_pinned_recent_sites_2026_unique_',
       '_x_extension_newtab_shortcuts_2026_unique_',
       '_x_extension_newtab_shortcuts_chunk_2_2026_unique_',
       '_x_extension_newtab_shortcuts_chunk_3_2026_unique_',
       '_x_extension_newtab_shortcuts_v2_2026_unique_',
       '_x_extension_newtab_shortcuts_v2_chunk_2_2026_unique_',
       '_x_extension_newtab_shortcuts_v2_chunk_3_2026_unique_',
-      '_x_extension_newtab_glass_theme_2026_unique_',
-      '_x_extension_search_result_source_types_2026_unique_',
-      '_x_extension_site_search_custom_2024_unique_',
-      '_x_extension_site_search_disabled_2024_unique_',
-      '_x_extension_aggregate_searches_2026_unique_',
-      '_x_extension_aggregate_search_auto_group_enabled_2026_unique_',
-      '_x_extension_search_source_order_2026_unique_',
+      '_x_extension_newtab_zen_mode_2026_unique_',
+      '_x_extension_number_shortcut_instant_enabled_2026_unique_',
       '_x_extension_progress_tracking_enabled_2026_unique_',
+      '_x_extension_recent_count_2024_unique_',
+      '_x_extension_recent_mode_2024_unique_',
+      '_x_extension_restricted_action_2024_unique_',
       '_x_extension_search_blacklist_2026_unique_',
-      '_x_extension_favicon_request_blacklist_2026_unique_'
+      '_x_extension_search_result_display_limit_2026_unique_',
+      '_x_extension_search_result_priority_2026_unique_',
+      '_x_extension_search_result_source_types_2026_unique_',
+      '_x_extension_search_source_order_2026_unique_',
+      '_x_extension_site_search_custom_2024_unique_',
+      '_x_extension_site_search_disabled_2024_unique_'
     ]);
     RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))
       .forEach((key) => expect(REMOVED_KEYS).toContain(key));
@@ -137,9 +144,7 @@ describe('settings registry', () => {
       '_x_extension_newtab_glass_adaptive_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_dark_2026_unique_',
       '_x_extension_newtab_liquid_glass_tint_light_2026_unique_',
-      '_x_extension_newtab_presentation_mode_2026_unique_',
-      '_x_extension_bookmark_topbar_layout_2026_unique_',
-      '_x_extension_overlay_open_tabs_order_2026_unique_'
+      '_x_extension_bookmark_topbar_layout_2026_unique_'
     ]);
   });
 

@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { restrictedAction } from '../domain/settings/overlay-panel';
 import { bootWorker, settleWorker } from '../../tests/fakes/worker';
 import {
   buildNewtabFallbackUrl,
@@ -124,13 +123,11 @@ describe('New Tab fallback', () => {
 });
 
 // When the overlay cannot be injected into the page (a store page, a PDF),
-// the worker follows the restricted page rule: Lumno's New Tab by default,
-// the browser's own New Tab when the rule says so.
+// the worker opens Lumno's New Tab.
 describe('a search the page refuses', () => {
-  it.each([['default', 'lumno'], ['none', 'browser']])('opens one fallback tab under the %s rule', async (rule, expected) => {
+  it("opens one fallback tab on Lumno's New Tab", async () => {
     const fake = await bootWorker({
-      tabs: [{ id: 7, windowId: 1, index: 0, active: true, title: 'Page', url: 'https://page.example.test/a', status: 'complete' }],
-      sync: { [restrictedAction.key]: rule }
+      tabs: [{ id: 7, windowId: 1, index: 0, active: true, title: 'Page', url: 'https://page.example.test/a', status: 'complete' }]
     });
     await settleWorker(50);
     fake.chrome.scripting.executeScript.mockImplementation((_injection, callback) => {
@@ -153,10 +150,6 @@ describe('a search the page refuses', () => {
     await settleWorker(200);
     const created = fake.chrome.tabs.create.mock.calls.map((call) => call[0]);
     expect(created).toHaveLength(1);
-    if (expected === 'lumno') {
-      expect(created[0].url).toMatch(/src\/newtab\/lumno-newtab\.html\?focus=1&searchFallback=1$/);
-    } else {
-      expect(created[0].url).toBeUndefined();
-    }
+    expect(created[0].url).toMatch(/src\/newtab\/lumno-newtab\.html\?focus=1&searchFallback=1$/);
   });
 });

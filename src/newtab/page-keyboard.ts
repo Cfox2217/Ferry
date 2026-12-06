@@ -1,9 +1,8 @@
-// Page-wide keys: Tab into site search, Escape through the dismiss stack,
-// and the modifier keys suggestion actions follow.
-import type { NumberShortcutContainer, NumberShortcutItem, NumberShortcutOptions } from '../shared/search/suggestion-navigation';
+// Page-wide keys: Tab into search scope, Escape through the dismiss stack,
+// the bookmark move undo/redo, and the modifier keys suggestion actions
+// follow.
 import type { DismissStack } from './dismiss-stack';
 import type { SuggestionModifiers } from '../shared/search-panel/suggestion-modifiers';
-import * as SUGGESTION_NAVIGATION from '../shared/search/suggestion-navigation';
 import type { SearchBoxParts } from './search/search-box-parts';
 import type { DragSessions } from './drag-sessions';
 import { isEditableElement } from '../shared/dom-guards';
@@ -17,10 +16,7 @@ interface PageKeyboardDeps {
   finishBookmarkDrag(event: null, options: { canceled: boolean }): void;
   // Undoes or redoes a bookmark move; false when there was none.
   performBookmarkMoveHistoryAction(direction: 'undo' | 'redo'): boolean;
-  suggestionItems: ReadonlyArray<NumberShortcutItem | null | undefined>;
-  numberShortcutOptions: NumberShortcutOptions;
   searchBox: Pick<SearchBoxParts, 'inputParts'>;
-  suggestionsContainer: NumberShortcutContainer | null;
   dragSessions: Pick<DragSessions, 'bookmark' | 'shortcut'>;
   isFolderColorPickerOpen(): boolean;
 }
@@ -28,7 +24,6 @@ interface PageKeyboardDeps {
 function createPageKeyboard(deps: PageKeyboardDeps): void {
   const {
     dragSessions,
-    suggestionsContainer,
     searchBox,
     suggestionModifiers,
     handleSearchTabKey,
@@ -36,8 +31,6 @@ function createPageKeyboard(deps: PageKeyboardDeps): void {
     finishShortcutDrag,
     finishBookmarkDrag,
     performBookmarkMoveHistoryAction,
-    suggestionItems,
-    numberShortcutOptions,
     isFolderColorPickerOpen
   } = deps;
 
@@ -76,14 +69,6 @@ function createPageKeyboard(deps: PageKeyboardDeps): void {
   document.addEventListener('keydown', function(event) {
     if (isFolderColorPickerOpen()) return;
     suggestionModifiers.syncFromEvent(event);
-    if (SUGGESTION_NAVIGATION.handleNumberShortcutKeyEvent(
-      event,
-      suggestionItems,
-      suggestionsContainer,
-      numberShortcutOptions
-    )) {
-      return;
-    }
     if (event.key !== 'Tab') {
       return;
     }
@@ -94,16 +79,9 @@ function createPageKeyboard(deps: PageKeyboardDeps): void {
   }, true);
   document.addEventListener('keyup', function(event) {
     suggestionModifiers.syncFromEvent(event);
-    SUGGESTION_NAVIGATION.handleNumberShortcutKeyEvent(
-      event,
-      suggestionItems,
-      suggestionsContainer,
-      numberShortcutOptions
-    );
   }, true);
   window.addEventListener('blur', function() {
     suggestionModifiers.set(false, false, false);
-    SUGGESTION_NAVIGATION.cancelNumberShortcuts(suggestionsContainer);
   });
 }
 

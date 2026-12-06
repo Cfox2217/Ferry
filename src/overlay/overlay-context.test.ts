@@ -33,10 +33,8 @@ describe('Overlay open context', () => {
     });
   });
 
-  it('offers split views only for a real true', () => {
-    expect(readOverlayOpenOptions({ splitViewAvailable: true }, Date.now()).splitViewAvailable).toBe(true);
-    [undefined, 'true', 1, null].forEach((value) => {
-      expect(readOverlayOpenOptions({ splitViewAvailable: value }, Date.now()).splitViewAvailable).toBe(false);
-    });
+  it('leaves the current tab url as it is or empty', () => {
+    expect(readOverlayOpenOptions({ currentTabUrl: ' https://x.example/ ' }, Date.now()).currentTabUrl).toBe('https://x.example/');
+    expect(readOverlayOpenOptions({}, Date.now()).currentTabUrl).toBe('');
   });
 });

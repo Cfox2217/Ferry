@@ -16,7 +16,6 @@ interface OverlayKeyRouterHandlers {
   shouldHandleModeMenuKey?(event: KeyboardEvent): boolean;
   isImeComposition?(event: KeyboardEvent): boolean;
   syncModifiers?(event: KeyboardEvent): void;
-  handleNumberShortcut?(event: KeyboardEvent): boolean;
   getSuggestionNavigationKey?(event: KeyboardEvent): string;
   handleInputKeydown?(event: KeyboardEvent): void;
   handleModeMenuKey?(event: KeyboardEvent): boolean;
@@ -48,7 +47,6 @@ const DEFAULT_HANDLERS: Required<OverlayKeyRouterHandlers> = {
   shouldHandleModeMenuKey: () => false,
   isImeComposition: () => false,
   syncModifiers: ignoreKey,
-  handleNumberShortcut: () => false,
   getSuggestionNavigationKey: () => '',
   handleInputKeydown: ignoreKey,
   handleModeMenuKey: () => false,
@@ -241,9 +239,6 @@ class OverlayKeyRouter {
       return true;
     }
     config.syncModifiers(event);
-    if (event.type !== 'keypress' && config.handleNumberShortcut(event)) {
-      return true;
-    }
     if (event.type === 'keydown' && searchInputActive && config.getSuggestionNavigationKey(event)) {
       config.handleInputKeydown(event);
       return true;

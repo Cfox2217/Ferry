@@ -6,7 +6,6 @@
 // Replies are input from another context: a receiver checks the fields it
 // relies on, since the sender may be an older worker or a page that went
 // away before answering.
-import type { KeyDescriptor } from './shortcut-key-matcher';
 import type { SearchSourceType, SuggestionLike } from './search/types';
 import type { ThemeColorConfidence, ThemeRgb } from './favicon/types';
 import type { BookmarkSyncReply, BookmarkSyncRequest } from './bookmark-sync/types';
@@ -15,7 +14,7 @@ import type { BookmarkSyncReply, BookmarkSyncRequest } from './bookmark-sync/typ
 type NoFields = Record<never, never>;
 
 // Where a link opens.
-type OpenDisposition = 'currentTab' | 'newTab' | 'backgroundTab' | 'splitTab';
+type OpenDisposition = 'currentTab' | 'newTab' | 'backgroundTab';
 
 // The reply of most actions: whether it worked, and why not.
 interface OkReply {
@@ -43,25 +42,14 @@ interface ShortcutRule {
   searchSourceType?: string;
 }
 
-// How often a tab was switched to, which the overlay's tab list ranks by.
-interface TabRankFields {
-  _xTabRankScore: number;
-  _xTabSwitchCount30m: number;
-  _xTabSwitchCount24h: number;
-  _xTabDebugEventTotal: number;
-  _xTabLastAccessedRaw: number;
-  _xTabSortAt: number;
-  // Switched to often enough to say so, and the words that say it.
-  _xTabRankHighFreq: boolean;
-  _xTabRankHint: string;
-}
-
 // A tab as the overlay's tab list shows it.
-interface OverlayTab extends TabRankFields {
+interface OverlayTab {
   id: number;
   title: string;
   url: string;
   favIconUrl: string;
+  // When the tab was last used, which the tab list sorts by.
+  lastAccessed: number;
   // Which listing it came from, so a late answer cannot replace a newer one.
   _xTabFetchSeq: number;
 }
@@ -90,17 +78,6 @@ interface SiteThemeColor {
   source: string;
   neutral?: boolean;
   confidence?: ThemeColorConfidence;
-}
-
-// Firefox's "Website appearance": the color scheme pages see; 'auto'
-// follows the browser theme.
-type WebAppearanceMode = 'auto' | 'light' | 'dark';
-
-interface WebAppearanceState {
-  supported: boolean;
-  mode: WebAppearanceMode;
-  // Lumno may change the setting (no other extension or policy holds it).
-  controllable: boolean;
 }
 
 // The WebDAV sync operations the options page asks for.
@@ -144,24 +121,6 @@ interface BackgroundMessages {
   trackSearchTab: { request: { tabId: number }; reply: OkReply };
   closeOtherTabsForOverlay: { request: NoFields; reply: OkReply & { closedCount?: number } };
   getShowSearchShortcut: { request: NoFields; reply: { shortcut: string } };
-  getCopyCurrentUrlCommandShortcut: { request: NoFields; reply: { shortcut: string } };
-  triggerShowSearchFromPageHotkey: {
-    request: {
-      prefillCurrentUrl?: boolean;
-      // A page that cannot know the configured shortcut yet asks the
-      // background to check the keys it saw.
-      requiresShortcutVerification?: boolean;
-      observedShortcut?: KeyDescriptor;
-      // The frame the keys were pressed in, and when.
-      documentUrl?: string;
-      documentIsTop?: boolean;
-      observedAt?: number;
-      // Sent from a trusted keydown, the path that works when the browser
-      // command does not reach the page.
-      trustedShortcutFallback?: boolean;
-    };
-    reply: OkReply & { shortcut: string };
-  };
   getShortcutRules: { request: NoFields; reply: { items: ShortcutRule[] } };
   getLocaleMessages: {
     request: { locale?: string; keys?: string[] };
@@ -206,17 +165,6 @@ interface BackgroundMessages {
     request: { query: string; context?: SearchContext; sourceTypes?: SearchSourceType[]; includeOpenTabs?: boolean };
     reply: { suggestions: SuggestionLike[] };
   };
-  getSearchEngineSuggestions: {
-    request: { query: string; context?: SearchContext; localSuggestions?: SuggestionLike[]; searchFirst?: boolean };
-    reply: { suggestions: SuggestionLike[]; aborted: boolean; hasRemoteSuggestions: boolean };
-  };
-  recordSearchSuggestionSelection: {
-    request: { query: string; url: string; title?: string; type?: string; source?: string };
-    reply: OkReply;
-  };
-  getWebAppearance: { request: NoFields; reply: WebAppearanceState };
-
-  setWebAppearance: { request: { mode: WebAppearanceMode }; reply: OkReply & { mode?: WebAppearanceMode; controllable?: boolean } };
   webdav: { request: WebDavRequest; reply: WebDavReply };
   bookmarkSync: { request: BookmarkSyncRequest; reply: BookmarkSyncReply };
 }
@@ -233,14 +181,10 @@ type BackgroundReply<A extends BackgroundAction> = BackgroundMessages[A]['reply'
 interface OverlayOpenContext {
   // The page's zoom, which the overlay undoes to keep its size.
   tabZoomFactor: number;
-  prefillQuery: string;
-  prioritizeCurrentPageMatch: boolean;
   currentTabId: number | null;
   currentTabUrl: string;
   // Results meant for the current tab open in a new one instead.
   currentTabPinned: boolean;
-  // A result can open in a split view beside the current tab.
-  splitViewAvailable: boolean;
   // When the user started waiting, for the entry motion's budget.
   openedAt: number;
   // Open even when an overlay is already showing, instead of toggling it.
@@ -291,10 +235,7 @@ export type {
   ShortcutFaviconData,
   ShortcutRule,
   SiteThemeColor,
-  TabRankFields,
   OverlayOpenContext,
-  WebAppearanceMode,
-  WebAppearanceState,
   WebDavOperation,
   WebDavReply,
   WebDavRequest

@@ -114,7 +114,7 @@ function recoverOverlayTargetFromCommandNewtab(
 }
 
 function isSearchCommandSource(source: string): boolean {
-  return source === 'commands' || source === 'commands-prefill';
+  return source === 'commands';
 }
 
 function requestFocusVisibleNewtabInput(source: string, tabId: number | null | undefined): void {
@@ -195,19 +195,11 @@ function clearRecentPageHotkeyContext(): void {
   lastPageHotkeyContext = null;
 }
 
-function getOverlayPrefillQueryForSource(tab: TargetTab, source: string): string {
-  if (source !== 'page-hotkey-prefill' && source !== 'commands-prefill') {
-    return '';
-  }
-  return getResolvedTabUrl(tab);
-}
-
 export {
   HOTKEY_DUP_GUARD_MS,
   PAGE_HOTKEY_NEWTAB_RECOVER_MS,
   clearRecentPageHotkeyContext,
   getErrorMessage,
-  getOverlayPrefillQueryForSource,
   getRecentPageHotkeyContext,
   hotkeyInvokeAtByTabId,
   isSearchCommandSource,

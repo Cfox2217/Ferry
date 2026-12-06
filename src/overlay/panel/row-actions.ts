@@ -1,8 +1,6 @@
-// What a click or key does on a result row: run its command or mode
-// switch, switch to its open tab, open its page, or copy its address. The
-// rows tell of these through the results' row events.
-import type { WebAppearanceMode } from '../../domain/messages';
-import type { SearchQuery } from '../../shared/search-panel/search-query';
+// What a click or key does on a result row: switch to its open tab, open
+// its page, or copy its address. The rows tell of these through the
+// results' row events.
 import type { ResultActivation } from '../../shared/search-panel/result-activation';
 import type { Suggestion, SuggestionElement } from '../../shared/react/search/suggestion-list/types';
 import * as LumnoMessaging from '../../platform/messaging';
@@ -14,37 +12,23 @@ import type { SuggestionsRender } from './suggestions-render';
 interface RowActionsDeps {
   rowEvents: SuggestionsRender['rowEvents'];
   elements: Pick<OverlayPanelElements, 'overlay' | 'searchInput'>;
-  searchQuery: SearchQuery;
   resultActivation: ResultActivation;
   finishOverlayResultActivation(event: ActivationEvent | null, canOpenInBackground: boolean): boolean;
   shouldSwitchMatchedTabSuggestion(suggestion: Suggestion | null, index: number): boolean;
-  removeOverlay(overlay: HTMLElement | null): void;
-  activateOpenTabsSearchMode(): void;
-  applyThemeModeChange(mode: string): void;
-  applyWebAppearanceMode(mode: WebAppearanceMode): void;
   copySearchResultUrl(url: string): void;
-}
-
-function isWebAppearanceMode(value: unknown): value is WebAppearanceMode {
-  return value === 'auto' || value === 'light' || value === 'dark';
 }
 
 function createRowActions(deps: RowActionsDeps): void {
   const {
     rowEvents,
     elements,
-    searchQuery,
     resultActivation,
     finishOverlayResultActivation,
     shouldSwitchMatchedTabSuggestion,
-    removeOverlay,
-    activateOpenTabsSearchMode,
-    applyThemeModeChange,
-    applyWebAppearanceMode,
     copySearchResultUrl
   } = deps;
 
-  // A click on a row: run its command or mode switch, or open its page.
+  // A click on a row: open its page or search with the default engine.
   function activateRenderedOverlaySuggestion(
     suggestion: Suggestion,
     query: string,
@@ -53,44 +37,6 @@ function createRowActions(deps: RowActionsDeps): void {
     item: SuggestionElement
   ): void {
     if (!suggestion) {
-      return;
-    }
-    const input = elements.searchInput;
-    if (suggestion.type === 'commandNewTab') {
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openNewTab' });
-      removeOverlay(elements.overlay);
-      return;
-    }
-    if (suggestion.type === 'commandSettings') {
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
-      removeOverlay(elements.overlay);
-      return;
-    }
-    if (suggestion.type === 'commandOpenTabs') {
-      if (input) {
-        input.value = '';
-      }
-      searchQuery.clear();
-      activateOpenTabsSearchMode();
-      if (input) {
-        input.focus();
-      }
-      return;
-    }
-    if (suggestion.type === 'modeSwitch') {
-      applyThemeModeChange(suggestion.nextMode || '');
-      if (input) {
-        input.focus();
-      }
-      return;
-    }
-    if (suggestion.type === 'webAppearanceSwitch') {
-      if (isWebAppearanceMode(suggestion.nextMode)) {
-        applyWebAppearanceMode(suggestion.nextMode);
-      }
-      if (input) {
-        input.focus();
-      }
       return;
     }
     if (shouldSwitchMatchedTabSuggestion(suggestion, index)) {

@@ -12,7 +12,6 @@ import { calculateSearchRelevanceScore, createSearchSuggestion } from './relevan
 import type { ScoredItem } from './relevance-score';
 import { buildSearchDedupEntryKey } from './result-dedup';
 import { SEARCH_POLICY } from './search-policy';
-import { groupSearchSuggestionsByKind } from './engine-suggestions';
 import { getSearchBrandHostMatchScore, getSearchNavigationRepresentativeSignal, hasSearchHomeTitle } from './navigation-signals';
 import { getSearchTitleUnitMatch } from './text-matching';
 import { hasSearchLiteral, normalizeSearchText } from './text-normalize';
@@ -84,7 +83,7 @@ function createBrandDirectRow(
 function groupCandidatesByHost(candidates: ReadonlyArray<SlateRow | null | undefined> | null | undefined): Map<string, SlateRow[]> {
   const hostGroups = new Map<string, SlateRow[]>();
   (Array.isArray(candidates) ? candidates : []).forEach((suggestion: SlateRow | null | undefined) => {
-    if (!suggestion || !suggestion.url || suggestion.type === 'googleSuggest') {
+    if (!suggestion || !suggestion.url) {
       return;
     }
     const info = getSearchSuggestionClusterInfo(suggestion.url);
@@ -201,11 +200,8 @@ interface DiversityLimits {
   family: number;
 }
 
-// An engine suggestion is its own host, cluster and family.
+// An engine suggestion would be its own host, cluster and family.
 function getDiversityKeys(suggestion: SlateRow, dedupKey: string): { host: string; cluster: string; family: string } {
-  if (suggestion.type === 'googleSuggest') {
-    return { host: dedupKey, cluster: dedupKey, family: dedupKey };
-  }
   const info = getSearchSuggestionClusterInfo(suggestion.url);
   const host = info.host || '__nohost__';
   return {
@@ -296,17 +292,6 @@ function applySearchSuggestionHostDiversity<T extends SlateRow>(
   return keepOpenTabWithinLimit(selection.selected, SEARCH_POLICY.finalSuggestionLimit);
 }
 
-function composeSearchSuggestionSlate<T extends SlateRow>(
-  list: readonly T[] | null | undefined,
-  context: Pick<SearchQueryContext, 'intentType' | 'hasInformationalIntent'> | null | undefined
-): T[] {
-  const suggestions: T[] = Array.isArray(list) ? list.slice() : [];
-  if (!context || context.intentType !== 'brand' || context.hasInformationalIntent) {
-    return suggestions;
-  }
-  return groupSearchSuggestionsByKind(suggestions);
-}
-
 function limitSearchSuggestionsForDisplay<T extends SuggestionLike>(list: readonly T[] | null | undefined, options?: { limit?: number } | null): T[] {
   const suggestions: readonly T[] = Array.isArray(list) ? list : [];
   const settings: { limit?: number } = options && typeof options === 'object' ? options : {};
@@ -321,7 +306,6 @@ function limitSearchSuggestionsForDisplay<T extends SuggestionLike>(list: readon
 export {
   applySearchSuggestionHostDiversity,
   buildSearchBrandDirectSuggestion,
-  composeSearchSuggestionSlate,
   isSearchOpenTabSuggestion,
   keepOpenTabWithinLimit,
   limitSearchSuggestionsForDisplay

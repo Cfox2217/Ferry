@@ -2,7 +2,6 @@ import { act } from 'react';
 import { describe, expect, it } from 'vitest';
 import { getElements } from '../../fakes/dom';
 import { parsePageCss, parseStylesheet, type CssRule, type ParsedCss } from '../../fakes/css';
-import { searchResultPriority } from '../../../src/domain/settings/search';
 import { openSearchSurface, suggestionOf, type SurfaceMessage } from './surfaces';
 
 // A result row's actions on the right: a text action and utility icons that
@@ -48,21 +47,11 @@ const LOCAL = [
 ];
 const TABS = [{ id: 7, windowId: 1, title: 'Dev app', url: 'http://localhost:3000/app' }];
 
-function openNewtab(priority?: string) {
+function openNewtab() {
   return openSearchSurface('newtab', {
-    settings: priority ? { [searchResultPriority.key]: priority } : {},
     respond(message: SurfaceMessage) {
       if (message.action === 'getSearchSuggestions') return { suggestions: LOCAL };
       if (message.action === 'getTabsForOverlay') return { tabs: TABS };
-      if (message.action === 'getSearchEngineSuggestions') {
-        const local = Array.isArray(message.localSuggestions) ? message.localSuggestions : [];
-        return {
-          suggestions: local.concat(['cats a', 'cats b'].map((title) => (
-            { type: 'googleSuggest', title, url: `https://www.google.com/search?q=${encodeURIComponent(title)}` }
-          ))),
-          hasRemoteSuggestions: true
-        };
-      }
       return undefined;
     }
   });
@@ -85,14 +74,12 @@ describe('New Tab result actions', () => {
     expect(slots().every((visible) => visible === 'true')).toBe(true);
   });
 
-  it('leads with the search rows when search comes first, and switches to a matched open tab wherever it sits', async () => {
-    const surface = await openNewtab('search');
+  it('leads with the search action, and switches to a matched open tab wherever it sits', async () => {
+    const surface = await openNewtab();
     await surface.type('cats app');
     await surface.settle(250);
     const types = surface.suggestions().map((row) => suggestionOf(row).type);
-    const firstLocal = types.indexOf('history');
-    expect(firstLocal).toBeGreaterThan(0);
-    expect(types.slice(0, firstLocal).every((type) => type === 'newtab' || type === 'googleSuggest')).toBe(true);
+    expect(types[0]).toBe('newtab');
     const matched = surface.suggestions().findIndex((row) => suggestionOf(row)._xMatchedTabId === 7);
     expect(matched).toBeGreaterThan(0);
     while (surface.selectedIndex() < matched) {

@@ -31,7 +31,6 @@ interface PagePartDeps {
 
 function createPagePart(ctx: PageContext, deps: PagePartDeps) {
   const { settings } = ctx;
-  const suggestionsContainer = ctx.structure.suggestions.container;
   const { dismissStack, dragSessions, faviconCacheRuntime, hideToast, searchBox } = deps.shell;
   const { bookmarksShown } = deps.bookmarkStore;
   const { performBookmarkMoveHistoryAction } = deps.transfers;
@@ -55,7 +54,7 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
   } = deps.layout;
   const { renderCurrentBookmarkPage, updateBookmarkGridHeightLock } = deps.sections;
   const { finishBookmarkDrag, finishShortcutDrag } = deps.drags;
-  const { numberShortcutOptions, suggestionItems, tabKey } = deps.searchUi;
+  const { tabKey } = deps.searchUi;
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') {
@@ -112,16 +111,13 @@ function createPagePart(ctx: PageContext, deps: PagePartDeps) {
   NEWTAB_PAGE_KEYBOARD.createPageKeyboard({
     isFolderColorPickerOpen,
     dragSessions,
-    suggestionsContainer,
     searchBox,
     suggestionModifiers,
     handleSearchTabKey: tabKey.handle,
     dismissStack,
     finishShortcutDrag,
     finishBookmarkDrag,
-    performBookmarkMoveHistoryAction,
-    suggestionItems,
-    numberShortcutOptions
+    performBookmarkMoveHistoryAction
   });
 
   return {

@@ -47,7 +47,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
   const {
     getOverlayStrictFaviconReason,
     isOverlayEnhancedFaviconFetchEnabled,
-    normalizeSearchResultDisplayLimit,
     limitOverlaySuggestionsForDisplay,
     isLocalNetworkHost,
     shouldBlockOverlayFaviconForHost,
@@ -127,7 +126,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
   } = PANEL_RESULT_ACTIVATION.createResultActivation({
     elements,
     currentTabPinned: openOptions.currentTabPinned,
-    splitViewAvailable: openOptions.splitViewAvailable,
     settings,
     removeOverlay
   });
@@ -238,7 +236,6 @@ function createPanelFeature(ctx: OverlayContext, deps: PanelFeatureDeps) {
     isOverlayDarkMode,
     isStaleOverlay,
     limitOverlaySuggestionsForDisplay,
-    normalizeSearchResultDisplayLimit,
     notifyOverlayLoadingSession,
     panelThemeEvents,
     preloadThemeFromFavicon,

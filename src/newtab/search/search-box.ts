@@ -9,7 +9,6 @@ import * as LumnoMessaging from '../../platform/messaging';
 import { isHtmlTag } from '../../shared/dom-guards';
 import type { createSearchInput } from '../../shared/react/search-input';
 import type {
-  OpenTabSuggestion,
   Suggestion,
   SuggestionsViewOptions
 } from '../../shared/react/search/suggestion-list/types';
@@ -18,7 +17,6 @@ import * as NEWTAB_BACKGROUND_SEARCH_FOCUS from './background-search-focus';
 import type { SearchFocusPress } from './focus-press';
 import type { RenderSuggestions, RequestSuggestions } from './search-types';
 import { createSuggestionsView } from '../../shared/react/search/suggestions';
-import { macosCtrlSuggestionNavigationEnabled, tabRankScoreDebug } from '../../domain/settings/search';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
@@ -93,10 +91,8 @@ interface SearchBoxDeps {
   urlHighlightTheme: ViewOption<'urlHighlightTheme'>;
   createSearchInput: typeof createSearchInput;
   searchInputHistoryController: Pick<ReturnType<typeof createSearchInputHistoryController>, 'resetNavigation' | 'move' | 'record'>;
-  updateModeBadge(rawValue: string): void;
   imeKeyGuard: Pick<ReturnType<typeof createImeKeyGuard>, 'isComposing'>;
   clearSearchSuggestions(): void;
-  isSlashCommandInput(query: string): boolean;
   renderSuggestions: RenderSuggestions;
   // The address the query is, as a suggestion; null when it is not one.
   getDirectUrlSuggestion(query: string): SuggestionLike | null;
@@ -192,11 +188,8 @@ function createSearchBox(deps: SearchBoxDeps) {
     urlHighlightTheme,
     createSearchInput,
     searchInputHistoryController,
-    updateModeBadge,
     imeKeyGuard,
     clearSearchSuggestions,
-    isSlashCommandInput,
-    renderSuggestions,
     getDirectUrlSuggestion,
     renderPendingSuggestions,
     requestSuggestions,
@@ -222,23 +215,6 @@ function createSearchBox(deps: SearchBoxDeps) {
 
   const NEWTAB_OPEN_TAB_SUGGESTION_LIMIT = 8;
 
-  function formatTabRankDebugText(tab: OpenTabSuggestion): string {
-    const scoreRaw = Number(tab && tab._xTabRankScore);
-    const score = Number.isFinite(scoreRaw) ? scoreRaw.toFixed(2) : '0.00';
-    const count30mRaw = Number(tab && tab._xTabSwitchCount30m);
-    const count24hRaw = Number(tab && tab._xTabSwitchCount24h);
-    const debugTotalRaw = Number(tab && tab._xTabDebugEventTotal);
-    const lastAccessedRaw = Number(tab && tab._xTabLastAccessedRaw);
-    const sortAtRaw = Number(tab && tab._xTabSortAt);
-    const fetchSeqRaw = Number(tab && tab._xTabFetchSeq);
-    const count30m = Number.isFinite(count30mRaw) ? Math.max(0, Math.round(count30mRaw)) : 0;
-    const count24h = Number.isFinite(count24hRaw) ? Math.max(0, Math.round(count24hRaw)) : 0;
-    const debugTotal = Number.isFinite(debugTotalRaw) ? Math.max(0, Math.round(debugTotalRaw)) : 0;
-    const lastAccessedSec = Number.isFinite(lastAccessedRaw) && lastAccessedRaw > 0 ? Math.round(lastAccessedRaw / 1000) : 0;
-    const sortAtSec = Number.isFinite(sortAtRaw) && sortAtRaw > 0 ? Math.round(sortAtRaw / 1000) : 0;
-    const fetchSeq = Number.isFinite(fetchSeqRaw) ? Math.max(0, Math.round(fetchSeqRaw)) : 0;
-    return `score ${score} · 30m ${count30m} · 24h ${count24h} · ev ${debugTotal} · la ${lastAccessedSec} · s ${sortAtSec} · fs ${fetchSeq} · build 20260308-1`;
-  }
   let isApplyingSearchInputHistory = false;
   const suggestionsView = createSuggestionsView({
     portals: getPagePortals(),
@@ -249,8 +225,6 @@ function createSearchBox(deps: SearchBoxDeps) {
     t,
     formatMessage,
     sanitizeDisplayText,
-    formatTabRankDebugText,
-    isTabRankScoreDebugEnabled: () => settings.get(tabRankScoreDebug),
     shouldBlockFaviconForHost,
     isLocalNetworkHost,
     getHostFromUrl,
@@ -408,7 +382,6 @@ function createSearchBox(deps: SearchBoxDeps) {
       }
       const rawValue = readInputValue(event);
       const query = rawValue.trim();
-      updateModeBadge(rawValue);
       const inputType = 'inputType' in event && typeof event.inputType === 'string' ? event.inputType : '';
       const isPaste = inputType === 'insertFromPaste';
       const isDelete = inputType.startsWith('delete');
@@ -431,11 +404,6 @@ function createSearchBox(deps: SearchBoxDeps) {
       }
       searchQuery.setRaw(rawValue);
       searchAutocomplete.clear();
-      if (!searchMode.local && isSlashCommandInput(query)) {
-        searchQuery.setText(query);
-        renderSuggestions([], query);
-        return;
-      }
       const directUrlSuggestion = getDirectUrlSuggestion(query);
       const hasCachedOpenTabMatch = Boolean(
         directUrlSuggestion &&
@@ -460,10 +428,7 @@ function createSearchBox(deps: SearchBoxDeps) {
       suggestionModifiers.syncFromEvent(event);
       searchAutocomplete.dismissOnKey(event);
       const suggestionNavigationKey =
-        SUGGESTION_NAVIGATION.getSuggestionNavigationKey(event, {
-          macosCtrlEnabled: settings.get(macosCtrlSuggestionNavigationEnabled),
-          navigatorLike: typeof navigator === 'object' && navigator ? navigator : null
-        });
+        SUGGESTION_NAVIGATION.getSuggestionNavigationKey(event);
       const input = inputParts.input;
       if (event.key !== 'Backspace' && !event.metaKey && !event.ctrlKey && !event.altKey &&
           !suggestionInputPreview.isActive()) {

@@ -67,9 +67,6 @@ function readMessage(message: unknown): SurfaceMessage {
 // The worker's answers when a test gives none, as the New Tab expects them.
 function defaultAnswer(message: SurfaceMessage): unknown {
   if (message.action === 'getSearchSuggestions') return { suggestions: [] };
-  if (message.action === 'getSearchEngineSuggestions') {
-    return { suggestions: Array.isArray(message.localSuggestions) ? message.localSuggestions : [], hasRemoteSuggestions: false };
-  }
   if (message.action === 'getTabs') return { tabs: [] };
   return { ok: true };
 }

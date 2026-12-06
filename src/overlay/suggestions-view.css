@@ -54,10 +54,6 @@
   display: none;
 }
 
-:is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestions-container[data-number-shortcuts-scroll-locked="true"] {
-  overflow-y: hidden;
-}
-
 :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestions-container[data-open-tabs-visible-row-limit] {
   --x-ov-open-tabs-scrollbar-gutter: 10px;
   /* The stable gutter keeps the native scrollbar out of the row geometry.
@@ -396,34 +392,6 @@
   vertical-align: baseline;
   position: relative;
   overflow: visible;
-}
-
-:is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-number-shortcut {
-  all: unset;
-  position: absolute;
-  inset-block-start: -6px;
-  inset-inline-end: -7px;
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  box-sizing: border-box;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: #111827;
-  color: #FFFFFF;
-  font: 600 11px/1 var(--lumno-font-sans, sans-serif);
-  pointer-events: none;
-  z-index: 2;
-}
-
-:is(#_x_extension_overlay_2024_unique_[data-theme="dark"], #_x_extension_onboarding_overlay_demo_2026_unique_[data-theme="dark"]) .x-ov-suggestion-number-shortcut {
-  background: #FFFFFF;
-  color: #0F172A;
-}
-
-:is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestions-container[data-number-shortcuts-active="true"] .x-ov-suggestion-number-shortcut {
-  display: inline-flex;
 }
 
 :is(#_x_extension_overlay_2024_unique_[data-theme="dark"], #_x_extension_onboarding_overlay_demo_2026_unique_[data-theme="dark"]) .x-ov-suggestion-item[data-row-state="active"] .x-ov-suggestion-icon-slot[data-favicon="true"] {
@@ -929,7 +897,6 @@
   :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-source-tag,
   :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-action-tag,
   :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-action-button,
-  :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-number-shortcut,
   :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-suggestion-utility-button,
   :is(#_x_extension_overlay_2024_unique_, #_x_extension_onboarding_overlay_demo_2026_unique_) .x-ov-close-other-tabs {
     corner-shape: superellipse(1.25);

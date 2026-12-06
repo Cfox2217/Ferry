@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import en from '../../_locales/en/messages.json';
-import zhCN from '../../_locales/zh_CN/messages.json';
 import { formatShortcutReference } from './shortcut-display';
-import { getBrowserShortcutDefinitions, getFixedShortcutDefinitions, getShortcutReferenceGroups } from './shortcut-reference';
+import { getBrowserShortcutDefinitions, getDefaultShortcut, getFixedShortcutDefinitions, getShortcutReferenceGroups } from './shortcut-reference';
 import type { ShortcutDefinition } from './shortcut-reference';
 
 const definitions = getBrowserShortcutDefinitions().concat(getFixedShortcutDefinitions());
@@ -16,32 +14,40 @@ function searchItem(platform: string, id: string) {
   return group?.items.find((item) => item.id === id);
 }
 
-const LOCALES: Array<[string, Record<string, { message: string }>]> = [['en', en], ['zh_CN', zhCN]];
-const NUMBER_JUMP_KEYS = [
-  'shortcut_reference_search_number_jump_title',
-  'shortcut_reference_search_number_jump_desc',
-  'shortcut_reference_search_number_jump_shortcut',
-  'search_number_jump_release_hint'
-];
-
 describe('shortcut reference', () => {
+  it('lists only the show-search browser command', () => {
+    expect(getBrowserShortcutDefinitions().map((each) => each.id)).toEqual(['show-search']);
+    expect(definition('show-search')?.commandName).toBe('show-search');
+    expect(definition('show-search-prefill')).toBeUndefined();
+    expect(definition('show-search-prefill-v')).toBeUndefined();
+  });
+
   it('lists the double-Tab search scope shortcut in the search group', () => {
     expect(definition('search-open-scope-menu')?.shortcut).toBe('Tab Tab');
     expect(searchItem('mac', 'search-open-scope-menu')).toBeDefined();
   });
 
-  it('lists the number jump with its platform modifier', () => {
-    const numberJump = definition('search-number-jump');
-    expect(numberJump?.defaultShortcut).toEqual({ default: 'Ctrl 0.4s → 0–9', mac: 'Command 0.4s → 0–9' });
-    expect(numberJump?.shortcutLabelKey).toBe('shortcut_reference_search_number_jump_shortcut');
-    expect(searchItem('mac', 'search-number-jump')?.shortcut).toBe('Command 0.4s → 0–9');
-    expect(searchItem('windows', 'search-number-jump')?.shortcut).toBe('Ctrl 0.4s → 0–9');
+  it('lists exactly the fixed keys that still exist', () => {
+    expect(getFixedShortcutDefinitions().map((each) => each.id)).toEqual([
+      'search-input-history',
+      'search-navigate',
+      'search-confirm',
+      'search-tab-mode',
+      'search-open-scope-menu',
+      'search-close',
+      'search-switch-new-tab'
+    ]);
+    expect(definition('search-number-jump')).toBeUndefined();
+    expect(definition('search-current-tab')).toBeUndefined();
+    expect(getShortcutReferenceGroups({}).map((each) => each.id)).toEqual(['search']);
   });
 
-  it.each(LOCALES)('has the number jump copy in %s', (_locale, messages) => {
-    NUMBER_JUMP_KEYS.forEach((key) => {
-      expect(messages[key]?.message.trim(), key).toBeTruthy();
-    });
+  it('gives the platform default chord for the browser command', () => {
+    expect(getDefaultShortcut(definition('show-search'), 'mac')).toBe('Command+Shift+K');
+    expect(getDefaultShortcut(definition('show-search'), 'windows')).toBe('Ctrl+Shift+K');
+    // The search group lists the fixed keys only; the browser command has
+    // its own row in Settings.
+    expect(searchItem('mac', 'show-search')).toBeUndefined();
   });
 
   it.each(definitions.map((each) => [each.id, each]))('shows %s without Alt on macOS or raw arrow key names', (_id, each) => {

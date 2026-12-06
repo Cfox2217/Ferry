@@ -6,14 +6,10 @@ import type { OverlayLoadingSession, OverlayTab } from '../domain/messages';
 interface OverlayOpenOptions {
   // The page's zoom, which the overlay undoes to keep its size; 1 when unknown.
   tabZoomFactor: number;
-  prefillQuery: string;
-  prioritizeCurrentPageMatch: boolean;
   currentTabId: number | null;
   currentTabUrl: string;
   // Results meant for the current tab open in a new one instead.
   currentTabPinned: boolean;
-  // A result can open in a split view beside the current tab.
-  splitViewAvailable: boolean;
   // When the user asked for the overlay, for the entry motion's budget.
   openedAt: number;
   // Open even when an overlay is already showing, instead of toggling it.
@@ -71,12 +67,9 @@ function readOverlayOpenOptions(value: unknown, now: number): OverlayOpenOptions
   const currentTabId = readNumber(context.currentTabId);
   return {
     tabZoomFactor: Number.isFinite(tabZoomFactor) && tabZoomFactor > 0 ? tabZoomFactor : 1,
-    prefillQuery: typeof context.prefillQuery === 'string' ? context.prefillQuery.trim() : '',
-    prioritizeCurrentPageMatch: Boolean(context.prioritizeCurrentPageMatch),
     currentTabId: Number.isFinite(currentTabId) ? currentTabId : null,
     currentTabUrl: typeof context.currentTabUrl === 'string' ? context.currentTabUrl.trim() : '',
     currentTabPinned: context.currentTabPinned === true,
-    splitViewAvailable: context.splitViewAvailable === true,
     openedAt: readOpenedAt(context.openedAt, now),
     ensureOpen: context.ensureOpen === true,
     loadingSessionTracked: context.loadingSessionTracked === true,
@@ -101,14 +94,7 @@ function readOverlayTab(value: unknown): OverlayTab | null {
     title: readText(value.title),
     url: readText(value.url).trim(),
     favIconUrl: readText(value.favIconUrl),
-    _xTabRankScore: readCount(value._xTabRankScore),
-    _xTabSwitchCount30m: readCount(value._xTabSwitchCount30m),
-    _xTabSwitchCount24h: readCount(value._xTabSwitchCount24h),
-    _xTabDebugEventTotal: readCount(value._xTabDebugEventTotal),
-    _xTabLastAccessedRaw: readCount(value._xTabLastAccessedRaw),
-    _xTabSortAt: readCount(value._xTabSortAt),
-    _xTabRankHighFreq: value._xTabRankHighFreq === true,
-    _xTabRankHint: readText(value._xTabRankHint),
+    lastAccessed: readCount(value.lastAccessed),
     _xTabFetchSeq: readCount(value._xTabFetchSeq)
   };
 }

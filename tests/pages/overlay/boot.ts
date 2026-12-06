@@ -86,9 +86,6 @@ function defaultAnswer(message: OverlayMessage): unknown {
   if (message.action === 'getSearchSuggestions') {
     return { suggestions: [] };
   }
-  if (message.action === 'getSearchEngineSuggestions') {
-    return { suggestions: Array.isArray(message.localSuggestions) ? message.localSuggestions : [], hasRemoteSuggestions: false };
-  }
   if (message.action === 'getTabs') {
     return { tabs: [] };
   }

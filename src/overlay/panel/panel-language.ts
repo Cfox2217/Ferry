@@ -19,7 +19,6 @@ interface PanelLanguageDeps<Row> {
   searchMode: Pick<SearchMode, 'local'>;
   searchQuery: SearchQuery;
   locale: Pick<SurfaceLocale, 't'>;
-  updateModeBadge(rawValue: string): void;
   updateSearchSuggestions(rows: Row[], query: string): void;
   requestTabsAndRender(): void;
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'modeBadge' | 'searchInput'>;
@@ -33,7 +32,6 @@ function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
     searchMode,
     searchQuery,
     locale,
-    updateModeBadge,
     updateSearchSuggestions,
     requestTabsAndRender
   } = deps;
@@ -69,9 +67,6 @@ function createPanelLanguage<Row>(deps: PanelLanguageDeps<Row>) {
       if (!searchMode.local) {
         elements.searchInput.placeholder = defaultPlaceholderText;
       }
-    }
-    if (elements.modeBadge) {
-      updateModeBadge(elements.searchInput ? elements.searchInput.value : '');
     }
     if (searchMode.local) {
       modeActions.setLocalSearchScopePrefix(searchMode.local);

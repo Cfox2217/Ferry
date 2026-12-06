@@ -1,14 +1,6 @@
-// What the typed text matches in the rows: the address it leads to, and the
-// bookmark scope a trigger narrows to. Both search panels ask this one
-// owner; only how a surface shows and opens an address differs.
-import type { LocalSearchScope, LocalSearchScopeRule, SuggestionLike } from '../../domain/search/types';
-import * as SearchNavigationMatching from '../../domain/search/utils/navigation-matching';
-import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
-
-interface SearchMatchingOptions {
-  // An address as the surface shows it.
-  getUrlDisplay(url: string): string;
-}
+// What the typed text matches in the rows: the bookmark scope a trigger
+// narrows to. Both search panels ask this one owner.
+import type { LocalSearchScope, LocalSearchScopeRule } from '../../domain/search/types';
 
 function normalizeLocalSearchScopeTrigger(value: unknown): string {
   return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -42,19 +34,6 @@ function findLocalSearchScope(input: unknown, rules: ReadonlyArray<LocalSearchSc
 }
 
 class SearchMatching {
-  private readonly options: SearchMatchingOptions;
-
-  constructor(options: SearchMatchingOptions) {
-    this.options = options;
-  }
-
-  readonly promoteStrongNavigationMatch = <T extends SuggestionLike>(list: T[] | null | undefined, rawQuery: unknown): T | null => (
-    SearchNavigationMatching.promoteStrongNavigationMatch(list, rawQuery, {
-      getDirectNavigationUrl: SearchDirectNavigation.getDirectNavigationUrl,
-      getUrlDisplay: this.options.getUrlDisplay
-    })
-  );
-
   // The bookmark scope a typed trigger narrows to, when a rule names one.
   readonly getLocalSearchScopeCandidate = (
     input: unknown,

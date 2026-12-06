@@ -3,20 +3,12 @@ import type { OverlayTab } from '../../domain/messages';
 import * as LumnoMessaging from '../../platform/messaging';
 import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
 import type { FormatMessage } from '../newtab-types';
-import type { SlashCommand } from './search-types';
 import * as SearchNavigationMatching from '../../domain/search/utils/navigation-matching';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
 import { QuickNavigation } from '../../shared/search-panel/quick-navigation';
 import type { SearchBoxParts } from './search-box-parts';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
-
-
-// A slash command the typed text names, and the text that completes it.
-interface CommandMatch {
-  command: SlashCommand;
-  completion: string;
-}
 
 interface SearchNavigationDeps {
   settings: Pick<SettingsStore, 'get' | 'set'>;
@@ -191,4 +183,4 @@ function getNextSuggestionIndex(
 type SearchNavigation = ReturnType<typeof createSearchNavigation>;
 
 export { createSearchNavigation, getNextSuggestionIndex };
-export type { CommandMatch, SearchNavigation, SearchNavigationDeps };
+export type { SearchNavigation, SearchNavigationDeps };

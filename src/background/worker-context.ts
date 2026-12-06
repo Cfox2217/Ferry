@@ -5,8 +5,6 @@
 // It imports no background service, so every service may use its bindings
 // while loading, unlike the bindings background.ts itself defines.
 import type { StorageAreaLike } from '../domain/storage-port';
-import type { RestrictedAction } from '../domain/settings/overlay-panel';
-import { restrictedAction, restrictedActionAutoBrowserSettingDone } from '../domain/settings/overlay-panel';
 import { normalizeLocale } from '../domain/settings/locale';
 import { createSettingsStore } from '../platform/settings-store';
 import { WORKER_SETTINGS } from './worker-settings';
@@ -57,26 +55,6 @@ let workerSettingsLoaded = false;
 void workerSettings.ready.then(() => {
   workerSettingsLoaded = true;
 });
-
-// What a page the extension cannot run on does when the search is asked for.
-function getRestrictedAction(): RestrictedAction {
-  return workerSettings.get(restrictedAction);
-}
-
-// Whether the restricted-action choice was already made for the user once,
-// when the browser's own New Tab provider was detected.
-function isRestrictedActionAutoBrowserSettingDone(): boolean {
-  return workerSettings.get(restrictedActionAutoBrowserSettingDone);
-}
-
-// Records the restricted-action choice made for the user when the browser's
-// own New Tab provider is detected (browser-urls-service.ts).
-function markRestrictedActionAutoSelected(): Promise<void> {
-  return workerSettings.setMany([
-    [restrictedAction, 'none'],
-    [restrictedActionAutoBrowserSettingDone, true]
-  ]);
-}
 
 // Whether the stored settings arrived since the worker woke.
 function areBackgroundSettingsLoaded(): boolean {
@@ -225,16 +203,13 @@ export {
   SHOW_SEARCH_COMMAND_NAME,
   areBackgroundSettingsLoaded,
   getImportScripts,
-  getRestrictedAction,
   getShortcutUrl,
   ignoreExpectedChromeError,
   isPrimaryStorageAreaName,
-  isRestrictedActionAutoBrowserSettingDone,
   loadLocaleMessages,
   loadShortcutRules,
   localStorageArea,
   logHotkeyDebug,
-  markRestrictedActionAutoSelected,
   normalizeHost,
   providerStorageRuntime,
   storageArea,

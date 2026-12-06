@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OverlayKeyRouter, isOverlayKeyEvent, type OverlayKeyRouterHandlers } from './keyboard';
-import { handleNumberShortcutKeyEvent } from '../shared/search/suggestion-navigation';
 import { dispatchTrusted, trustedKey } from '../../tests/fakes/trusted-events';
 
 // The overlay listens for keys on the host page's window and document; its
@@ -85,15 +84,11 @@ describe('Overlay key router', () => {
   function startRouter(handlers: OverlayKeyRouterHandlers = {}) {
     const parts = createOverlayMount();
     const { shadowRoot, input, modeMenu, panel } = parts;
-    const suggestionsContainer = panel.appendChild(document.createElement('div'));
     const state = { yielded: false, ctrlNavigation: false };
-    const activated: number[] = [];
-    const holdSignals: string[] = [];
     const inputKeys: string[] = [];
     const modeMenuKeys: string[] = [];
     const takenEscapes: string[] = [];
     const onKeyUp = vi.fn();
-    const rows = [0, 1, 2].map((index) => ({ click: () => activated.push(index) }));
     const router = new OverlayKeyRouter(window, {
       getMount: () => parts.mount,
       isOverlayConnected: () => panel.isConnected,
@@ -115,13 +110,6 @@ describe('Overlay key router', () => {
           event.preventDefault();
         }
       },
-      handleNumberShortcut: (event) => handleNumberShortcutKeyEvent(event, rows, suggestionsContainer, {
-        primaryModifier: 'meta',
-        holdDurationMs: 5,
-        timeoutMs: 50,
-        onHoldStart: () => holdSignals.push('toast-show'),
-        onHoldEnd: () => holdSignals.push('toast-hide')
-      }),
       getSuggestionNavigationKey: (event) => (state.ctrlNavigation && event.ctrlKey && event.key.toLowerCase() === 'n' ? 'ArrowDown' : ''),
       onKeyUp,
       onEscapeTaken: (event) => takenEscapes.push(event.type),
@@ -138,8 +126,8 @@ describe('Overlay key router', () => {
     const release = (target: EventTarget, key: string, init: KeyboardEventInit = {}) => trustedKey(target, 'keyup', keyInit(key, init));
     input.focus();
     return {
-      ...parts, router, state, activated, holdSignals, inputKeys, modeMenuKeys, takenEscapes, onKeyUp,
-      suggestionsContainer, pageKeys, press, release
+      ...parts, router, state, inputKeys, modeMenuKeys, takenEscapes, onKeyUp,
+      pageKeys, press, release
     };
   }
 
@@ -180,29 +168,6 @@ describe('Overlay key router', () => {
     state.ctrlNavigation = true;
     press(input, 'n', { code: 'KeyN', ctrlKey: true });
     expect(inputKeys).toEqual(['n']);
-    expect(pageKeys).toEqual([]);
-  });
-
-  it('opens number jump mode on a held modifier and picks a result by its number', () => {
-    const { input, activated, holdSignals, suggestionsContainer, pageKeys, press, release } = startRouter();
-    const hold = press(input, 'Meta', { code: 'MetaLeft', metaKey: true });
-    expect(suggestionsContainer.getAttribute('data-number-shortcuts-active')).toBeNull();
-    expect(hold.defaultPrevented).toBe(false);
-    expect(pageKeys).toEqual(['keydown:Meta']);
-
-    vi.advanceTimersByTime(10);
-    expect(holdSignals).toEqual(['toast-show']);
-    expect(suggestionsContainer.getAttribute('data-number-shortcuts-scroll-locked')).toBe('true');
-    const letGo = release(input, 'Meta', { code: 'MetaLeft' });
-    expect(suggestionsContainer.getAttribute('data-number-shortcuts-active')).toBe('true');
-    expect(letGo.defaultPrevented).toBe(true);
-    expect(holdSignals).toEqual(['toast-show', 'toast-hide']);
-
-    pageKeys.length = 0;
-    const choose = press(input, '2', { code: 'Digit2' });
-    expect(activated).toEqual([2]);
-    expect(suggestionsContainer.getAttribute('data-number-shortcuts-active')).toBeNull();
-    expect(choose.defaultPrevented).toBe(true);
     expect(pageKeys).toEqual([]);
   });
 
@@ -301,7 +266,6 @@ describe('Overlay key router', () => {
       handleTab: recordCall('tab'),
       handleOverlayKeydown: recordCall('overlay-keydown'),
       handleOverlayKeyup: recordCall('overlay-keyup'),
-      handleNumberShortcut: () => false,
       onEscapeOutside: recordCall('escape')
     });
     ['Enter', 'Tab', 'ArrowDown', 'Escape'].forEach((key) => {

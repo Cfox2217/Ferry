@@ -1,10 +1,7 @@
-// Remote search suggestions: requesting them from the background and
-// merging late responses into what is shown.
-import { carryOverEngineSuggestions, fitCarriedEngineSuggestions } from '../../domain/search/utils/engine-suggestions';
+// Requesting the local search rows and rendering each answer that is still
+// current.
 import type { SuggestionLike } from '../../domain/search/types';
 import { holdSuggestionsHeight } from '../../shared/search/suggestions-height-layout';
-import { searchResultPriority } from '../../domain/settings/search';
-import type { OverlaySettings } from '../overlay-settings';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 
@@ -14,17 +11,8 @@ import type { SuggestionSource } from '../../shared/search-panel/suggestion-sour
 import type { OverlayPanelElements } from './panel-elements';
 import type { LastRender } from './last-render';
 
-// Shared by the renders of one request: whether the search engine's
-// suggestions came back, and whether the list showed its final mix.
-interface RemoteMixState {
-  settled: boolean;
-  visualSettled?: boolean;
-}
-
 interface SuggestionUpdateOptions {
-  remoteMixState?: RemoteMixState;
-  // The search engine's suggestions are in, or will not come.
-  finalRemoteMix?: boolean;
+  forceFullRerender?: boolean;
 }
 
 interface RemoteSuggestionsDeps {
@@ -33,9 +21,6 @@ interface RemoteSuggestionsDeps {
   searchMode: SearchMode;
   searchQuery: SearchQuery;
   updateSearchSuggestions(rows: SuggestionLike[], query: string, options?: SuggestionUpdateOptions): void;
-  isSlashCommandInput(input: string): boolean;
-  getDirectUrlSuggestion(query: string): unknown;
-  settings: Pick<OverlaySettings, 'get'>;
   elements: Pick<OverlayPanelElements, 'suggestionsContainer'>;
   lastRender: LastRender;
 }
@@ -44,14 +29,11 @@ function createRemoteSuggestions(deps: RemoteSuggestionsDeps) {
   const {
     lastRender,
     elements,
-    settings,
     suggestionSource,
     searchResults,
     searchMode,
     searchQuery,
-    updateSearchSuggestions,
-    isSlashCommandInput,
-    getDirectUrlSuggestion
+    updateSearchSuggestions
   } = deps;
 
   const OVERLAY_FIRST_RESULT_REVEAL_DELAY_MS = 120;
@@ -80,108 +62,57 @@ function createRemoteSuggestions(deps: RemoteSuggestionsDeps) {
     return true;
   }
 
-  // Asks the worker for local results, then for the search engine's
-  // suggestions, and renders each answer that is still current.
+  // Asks the worker for the rows and renders the answer while it is still
+  // current.
   function requestOverlaySearchSuggestions(query: string): void {
     const requestQuery = String(query || '').trim();
     const requestLocalSearchScope = searchMode.local;
-    if (!requestLocalSearchScope && isSlashCommandInput(requestQuery)) {
-      updateSearchSuggestions([], requestQuery);
-      return;
-    }
     if (!requestQuery) {
       return;
     }
     const requestStartedAt = Date.now();
-    const requestSearchFirst = settings.get(searchResultPriority) === 'search';
-    const showExactSearchPendingState = requestSearchFirst &&
-      !requestLocalSearchScope &&
-      !getDirectUrlSuggestion(requestQuery);
-    const remoteMixState: RemoteMixState = { settled: false };
-    // A list of another query's results keeps its height until this
-    // query's full answer; the open tabs list gives way at once.
+    // The list keeps its height until this query's answer; the open tabs
+    // list gives way at once.
     if (!requestLocalSearchScope && lastRender.query &&
         isResultsListOpen(elements.suggestionsContainer)) {
       holdSuggestionsHeight(elements.suggestionsContainer, window);
     }
-    // Shown with the local results until this query's suggestions arrive,
-    // in the rows the list already had.
-    const shownRowCount = searchResults.rows.length;
-    const carriedEngineSuggestions = carryOverEngineSuggestions(
-      searchResults.lastEngineResponse,
-      requestQuery,
-      suggestionSource.lastEngineQuery
-    );
-    const fitCarried = (localCount: number) => fitCarriedEngineSuggestions(
-      carriedEngineSuggestions,
-      shownRowCount,
-      localCount
-    );
     clearFirstResultRevealTimer();
-    if (showExactSearchPendingState) {
-      updateSearchSuggestions(fitCarried(0), requestQuery, { remoteMixState });
-    }
-    // Search-first already shows the exact search action while remote
-    // suggestions are pending. Autocomplete-first keeps its short mix
-    // budget so a collapsed result surface still opens only once.
-    let waitForFirstResultMix = false;
-    // The first rows shown when the list opened collapsed: the engine's,
-    // or the local ones once their wait ends.
+    // The first rows shown when the list opened collapsed: the local ones
+    // once their short wait ends.
     const settleFirstResultMix = (rows: OverlaySuggestion[]): void => {
       clearFirstResultRevealTimer();
-      remoteMixState.visualSettled = true;
-      updateSearchSuggestions(rows, requestQuery, { remoteMixState, finalRemoteMix: true });
+      updateSearchSuggestions(rows, requestQuery);
     };
     const requestSeq = suggestionSource.request({
       query: requestQuery,
       context: 'overlay',
       sourceTypes: requestLocalSearchScope ? [requestLocalSearchScope.sourceType] : undefined,
-      searchFirst: requestSearchFirst
+      lateAfterMs: OVERLAY_FIRST_RESULT_REVEAL_DELAY_MS
     }, {
       onLocal(rows) {
         const localSuggestions: OverlaySuggestion[] = rows;
         if (requestLocalSearchScope) {
-          remoteMixState.settled = true;
           updateSearchSuggestions(localSuggestions, requestQuery);
-          return null;
+          return;
         }
         const container = elements.suggestionsContainer;
-        waitForFirstResultMix = !requestSearchFirst &&
-          Boolean(container && container.getAttribute('data-collapsed') === 'true');
-        if (waitForFirstResultMix) {
+        const listCollapsed = Boolean(container && container.getAttribute('data-collapsed') === 'true');
+        if (listCollapsed) {
           firstResultRevealTimer = window.setTimeout(() => {
             firstResultRevealTimer = null;
             if (!searchResults.isCurrentRequest(requestSeq) ||
-                requestQuery !== searchQuery.text ||
-                remoteMixState.visualSettled) {
+                requestQuery !== searchQuery.text) {
               return;
             }
             settleFirstResultMix(localSuggestions);
-          }, OVERLAY_FIRST_RESULT_REVEAL_DELAY_MS);
-        } else if (!showExactSearchPendingState) {
-          updateSearchSuggestions([...localSuggestions, ...fitCarried(localSuggestions.length)], requestQuery, {
-            remoteMixState
-          });
+          }, Math.max(0, OVERLAY_FIRST_RESULT_REVEAL_DELAY_MS - (Date.now() - requestStartedAt)));
+        } else {
+          updateSearchSuggestions([...localSuggestions], requestQuery);
         }
-        return (requestSearchFirst || waitForFirstResultMix)
-          ? 0
-          : Math.max(0, 120 - (Date.now() - requestStartedAt));
       },
       onLocalFailed() {
         updatePendingSearchSuggestions(requestQuery);
-      },
-      onRemote(rows, localRows) {
-        remoteMixState.settled = true;
-        const answer: OverlaySuggestion[] = rows || localRows;
-        if (waitForFirstResultMix) {
-          if (!remoteMixState.visualSettled) {
-            settleFirstResultMix(answer);
-          } else if (!rows) {
-            updateSearchSuggestions(answer, requestQuery, { remoteMixState, finalRemoteMix: true });
-          }
-          return;
-        }
-        updateSearchSuggestions(answer, requestQuery, { remoteMixState, finalRemoteMix: true });
       }
     });
   }
@@ -194,4 +125,4 @@ function createRemoteSuggestions(deps: RemoteSuggestionsDeps) {
 }
 
 export { createRemoteSuggestions };
-export type { RemoteMixState, RemoteSuggestionsDeps, SuggestionUpdateOptions };
+export type { RemoteSuggestionsDeps, SuggestionUpdateOptions };

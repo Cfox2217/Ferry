@@ -1,23 +1,18 @@
 // Building suggestions: keywords, direct navigation, and the update that
-// merges local, tab and remote results.
+// merges the worker's rows with the search action.
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
-import { themeMode } from '../../domain/settings/appearance';
 import type { SuggestionsShownState } from '../../shared/react/search/suggestion-list/types';
 import type { Store } from '../../shared/state/store';
 import { releaseSuggestionsHeight } from '../../shared/search/suggestions-height-layout';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
-import type { RemoteMixState } from './remote-suggestions';
-import type { CommandSuggestion, SlashCommand } from './slash-commands';
+import type { OverlaySuggestion } from './types';
 import type {
   FormatMessage,
-  OverlaySuggestion,
   Translate
 } from './types';
-import * as SearchDirectNavigation from '../../domain/search/utils/direct-navigation';
 import * as SearchSuggestionSlate from '../../domain/search/utils/suggestion-slate';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
-import { searchResultDisplayLimit, searchResultPriority, tabRankScoreDebug } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
@@ -26,15 +21,12 @@ import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
 import { getLocalSearchScopeTabHintProvider } from '../../shared/search-panel/labels';
-import { getKeywordSearchSuggestionState } from '../../domain/search/utils/engine-suggestions';
 import type { SearchMatching } from '../../shared/search-panel/matching';
 import * as SUGGESTION_ACTION_MODEL from '../../domain/search/suggestion-action-model';
 import { QuickNavigation } from '../../shared/search-panel/quick-navigation';
 import { loadShortcutRules } from '../../shared/search-panel/shortcut-rules';
 import type { OverlayPanelElements } from './panel-elements';
-import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 import type { LastRender } from './last-render';
-import type { OverlayThemeMode } from './overlay-theme-mode';
 import type { InputModeProvider } from '../../shared/search/input-mode/types';
 
 interface SuggestionSourcesDeps {
@@ -52,13 +44,7 @@ interface SuggestionSourcesDeps {
   getHostFromUrl(url: string): string;
   isLocalNetworkHost(host: string): boolean;
   locale: Pick<SurfaceLocale, 'store' | 't' | 'formatMessage'>;
-  isSlashCommandInput(input: string): boolean;
-  isModeCommand(input: string): boolean;
   searchEngine: DefaultSearchEngine;
-  getCommandMatches(rawInput: string): SlashCommand[];
-  buildModeSuggestion(): CommandSuggestion;
-  buildCommandSuggestion(command: SlashCommand): CommandSuggestion;
-  isCurrentOverlayTabUrl(url: string): boolean;
   getMatchedOpenTabIdForSuggestion(suggestion: { url?: string } | null): number | null;
   getUrlDisplay(url: string | undefined): string;
   setScopeTabHint(provider: InputModeProvider): void;
@@ -75,28 +61,20 @@ interface SuggestionSourcesDeps {
   shouldShowOpenTabsForEmptyQuery(): boolean;
   requestTabsAndRender(query?: string): void;
   clearDefaultOpenTabsSuggestions(): void;
-  settings: Pick<OverlaySettings, 'get' | 'get'>;
-  prioritizeCurrentPageMatch: boolean;
+  settings: Pick<OverlaySettings, 'get'>;
   elements: Pick<OverlayPanelElements, 'searchInput' | 'suggestionsContainer'>;
-  overlayTabs: Pick<OpenTabs, 'currentTabId'>;
-  overlayThemeChoice: Pick<OverlayThemeMode, 'mode' | 'apply'>;
   lastRender: LastRender;
 }
 
 interface SuggestionUpdateOptions {
   forceFullRerender?: boolean;
-  remoteMixState?: RemoteMixState;
-  finalRemoteMix?: boolean;
 }
 
 function createSuggestionSources(deps: SuggestionSourcesDeps) {
   const {
     modeActions,
-    overlayThemeChoice,
     lastRender,
-    overlayTabs,
     elements,
-    prioritizeCurrentPageMatch,
     settings,
     searchMatching,
     searchResults,
@@ -111,15 +89,8 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
     isLocalNetworkHost,
     locale,
     t,
-    isSlashCommandInput,
-    isModeCommand,
     searchEngine,
-    getCommandMatches,
-    buildModeSuggestion,
-    buildCommandSuggestion,
-    isCurrentOverlayTabUrl,
     getMatchedOpenTabIdForSuggestion,
-    getUrlDisplay,
     setScopeTabHint,
     clearScopeTabHint,
     limitOverlaySuggestionsForDisplay,
@@ -152,10 +123,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
   function getSuggestionUpdateKind(
     options: Parameters<typeof SUGGESTION_ACTION_MODEL.getSuggestionUpdateKind>[0]
   ): ReturnType<typeof SUGGESTION_ACTION_MODEL.getSuggestionUpdateKind> {
-    return SUGGESTION_ACTION_MODEL.getSuggestionUpdateKind({
-      ...(options || {}),
-      includeDebugReasons: Boolean(settings.get(tabRankScoreDebug))
-    });
+    return SUGGESTION_ACTION_MODEL.getSuggestionUpdateKind(options);
   }
 
   function getSuggestionActionContextKey(options: Parameters<typeof SUGGESTION_ACTION_MODEL.getActionContextKey>[0]): string {
@@ -163,33 +131,20 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
   }
 
   // Renders the list for the query from the local rows given, adding the
-  // search action, commands and direct addresses, and ranking them; answers
-  // for an older query are dropped.
+  // search action and direct addresses, and ranking them; answers for an
+  // older query are dropped.
   function updateSearchSuggestions(suggestions: OverlaySuggestion[], query: string, options?: SuggestionUpdateOptions | null): void {
     if (query !== searchQuery.text) {
       return;
     }
     const renderOptions: SuggestionUpdateOptions = options && typeof options === 'object' ? options : {};
     const forceFullRerender = renderOptions.forceFullRerender === true;
-    const finalRemoteMix = renderOptions.finalRemoteMix === true;
-    const remoteMixState = renderOptions.remoteMixState && typeof renderOptions.remoteMixState === 'object'
-      ? renderOptions.remoteMixState
-      : null;
     searchResults.setLastResponse(Array.isArray(suggestions) ? suggestions : []);
     const rawTagInput = (searchQuery.raw || query || '').trim();
     const localSearchQueryModeActive = Boolean(searchMode.local && String(query || '').trim());
-    const slashCommandModeActive = !localSearchQueryModeActive && isSlashCommandInput(rawTagInput);
-    const modeCommandActive = slashCommandModeActive && isModeCommand(rawTagInput);
-    if (modeCommandActive) {
-      const storedMode = settings.get(themeMode);
-      if (storedMode !== overlayThemeChoice.mode) {
-        overlayThemeChoice.apply(storedMode);
-      }
-    }
 
-    // Add New Tab suggestion as first item
-    const newTabSuggestion: OverlaySuggestion | null = (localSearchQueryModeActive || slashCommandModeActive ||
-        modeCommandActive)
+    // The search action the query names.
+    const newTabSuggestion: OverlaySuggestion | null = localSearchQueryModeActive
       ? null
       : {
         type: 'newtab',
@@ -208,35 +163,23 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
       if (query !== searchQuery.text) {
         return;
       }
-      if (!finalRemoteMix && remoteMixState && remoteMixState.settled) {
-        return;
-      }
-      const commandMatches = (slashCommandModeActive && !modeCommandActive)
-        ? getCommandMatches(rawTagInput)
-        : [];
-      const hasCommand = commandMatches.length > 0;
       const preSuggestions: OverlaySuggestion[] = [];
-      if (modeCommandActive) {
-        preSuggestions.push(buildModeSuggestion());
-      } else if (slashCommandModeActive) {
-        commandMatches.forEach((command) => {
-          preSuggestions.push(buildCommandSuggestion(command));
-        });
-      } else if (!localSearchQueryModeActive) {
+      if (!localSearchQueryModeActive) {
         const directUrlSuggestion = getDirectUrlSuggestion(query);
-        if (directUrlSuggestion && !isCurrentOverlayTabUrl(directUrlSuggestion.url || '')) {
+        if (directUrlSuggestion) {
           preSuggestions.push(directUrlSuggestion);
         }
         const keywordSuggestions = quickNavigation.keywordRows(query, rules);
         preSuggestions.push(...keywordSuggestions);
       }
 
-      // Add New Tab to the beginning
+      // Quick-navigation rows first (a typed address, a browser page), then
+      // the search action, then every local match in its ranked place.
       const newTabRows: OverlaySuggestion[] = newTabSuggestion ? [newTabSuggestion] : [];
       const scope = searchMode.local;
       let allSuggestions: OverlaySuggestion[] = localSearchQueryModeActive
         ? suggestions.filter((item) => Boolean(item && scope && item.type === scope.sourceType))
-        : (slashCommandModeActive ? [...preSuggestions] : (modeCommandActive ? [...preSuggestions] : [...preSuggestions, ...newTabRows, ...suggestions]));
+        : [...preSuggestions, ...newTabRows, ...suggestions];
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {
           return;
@@ -250,44 +193,14 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
           delete item._xMatchedTabId;
         }
       });
-      const hasDirectUrlSuggestion = preSuggestions.some((suggestion) => (
-        suggestion && suggestion.type === 'directUrl'
-      ));
-      if (settings.get(searchResultPriority) === 'search' &&
-          !localSearchQueryModeActive &&
-          !slashCommandModeActive &&
-          !modeCommandActive &&
-          !hasDirectUrlSuggestion) {
-        allSuggestions = SearchSuggestionSlate.composeSearchFirstSuggestionSlate(allSuggestions, {
-          limit: settings.get(searchResultDisplayLimit),
-          query
-        });
-      }
-      const keywordSuggestionState = getKeywordSearchSuggestionState(allSuggestions);
-      const onlyKeywordSuggestions = keywordSuggestionState.onlyKeywordSuggestions;
+      const onlyKeywordSuggestions = SearchSuggestionSlate.areOnlySearchActionSuggestions(allSuggestions);
 
       let primaryHighlightIndex = -1;
       let primaryHighlightReason = 'none';
       let primarySuggestion: OverlaySuggestion | null = null;
-      if (!localSearchQueryModeActive && !slashCommandModeActive && !modeCommandActive && !hasCommand) {
+      if (!localSearchQueryModeActive) {
         const rankedSlate = SearchSuggestionSlate.rankSearchSuggestionSlate(allSuggestions, {
-          query,
-          rawQuery: searchQuery.raw,
-          preferAutocompleteFirst: settings.get(searchResultPriority) !== 'search',
-          onlyKeywordSuggestions,
-          autocompleteSuggestions: keywordSuggestionState.autocompleteSuggestions,
-          openTabMatch: prioritizeCurrentPageMatch
-            ? {
-                prioritizeCurrentPageMatch: prioritizeCurrentPageMatch,
-                currentTabId: overlayTabs.currentTabId === null ? undefined : overlayTabs.currentTabId,
-                getDirectNavigationUrl: SearchDirectNavigation.getDirectNavigationUrl
-              }
-            : null,
-          matchers: {
-            promoteStrongNavigationMatch: searchMatching.promoteStrongNavigationMatch,
-            getAutocompleteCandidate: (rows, rawQuery) => searchAutocomplete.getCandidate(rows || null, rawQuery),
-            getUrlDisplay
-          }
+          query
         });
         allSuggestions = rankedSlate.suggestions;
         primaryHighlightIndex = rankedSlate.primaryHighlightIndex;
@@ -305,7 +218,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
         } else {
           clearScopeTabHint();
         }
-      } else if (localSearchQueryModeActive) {
+      } else {
         searchAutocomplete.clear();
         searchMode.clearHints();
         clearScopeTabHint();
@@ -314,24 +227,9 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
           primaryHighlightReason = 'localScope';
           primarySuggestion = allSuggestions[0];
         }
-      } else if (modeCommandActive) {
-        searchAutocomplete.clear();
-        searchMode.clearHints();
-        clearScopeTabHint();
-        primaryHighlightIndex = 0;
-        primaryHighlightReason = 'modeSwitch';
-      } else if (slashCommandModeActive) {
-        searchAutocomplete.clear();
-        searchMode.clearHints();
-        clearScopeTabHint();
-        primaryHighlightIndex = 0;
-        primaryHighlightReason = 'command';
-      }
-      if (hasCommand) {
-        searchAutocomplete.apply(allSuggestions, primarySuggestion, primaryHighlightReason);
       }
       allSuggestions = limitOverlaySuggestionsForDisplay(allSuggestions, {
-        uncapped: slashCommandModeActive
+        uncapped: false
       });
       const actionContextKey = getSuggestionActionContextKey({
         primaryHighlightIndex,
@@ -363,11 +261,9 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
           item && item.type !== 'directUrl'
         )));
       }
-      const emptyMessage = slashCommandModeActive && allSuggestions.length === 0
-        ? t('slash_command_empty', '无匹配命令')
-        : (localSearchQueryModeActive && allSuggestions.length === 0
-          ? t('overlay_empty_result', '无匹配结果')
-          : '');
+      const emptyMessage = localSearchQueryModeActive && allSuggestions.length === 0
+        ? t('overlay_empty_result', '无匹配结果')
+        : '';
       suggestionList.setState({ shown: { kind: 'suggestions', payload: {
         suggestions: allSuggestions,
         query,
@@ -379,7 +275,7 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
         primaryHighlightReason,
         onlyKeywordSuggestions,
         emptyMessage,
-        emptyArt: slashCommandModeActive ? 'noCommands' : 'noResults'
+        emptyArt: 'noResults'
       } } });
       // Reveal only after the target rows render, then adopt their natural
       // height directly in the same commit.
@@ -392,11 +288,9 @@ function createSuggestionSources(deps: SuggestionSourcesDeps) {
         }
         syncSuggestionLastState();
       }
-      // Rows shown while the search engine's suggestions are pending keep
-      // the list's height; any other answer lets the list take its own.
-      if (!remoteMixState || finalRemoteMix) {
-        releaseSuggestionsHeight(container, window);
-      }
+      // Rows shown while more rows are on their way keep the list's height;
+      // any other answer lets the list take its own.
+      releaseSuggestionsHeight(container, window);
       commitSuggestionsNaturalHeightAfterRender();
       if (updateKind === 'structure') {
         searchResults.select(-1);

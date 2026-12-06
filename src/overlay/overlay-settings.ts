@@ -10,7 +10,6 @@ import {
   overlayFontFamily,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayOpenTabsOrder,
   overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
@@ -18,12 +17,7 @@ import {
 } from '../domain/settings/overlay-panel';
 import {
   defaultSearchEngine,
-  faviconEnhancedFetchEnabled,
-  macosCtrlSuggestionNavigationEnabled,
-  numberShortcutInstantEnabled,
-  searchResultDisplayLimit,
-  searchResultPriority,
-  tabRankScoreDebug
+  faviconEnhancedFetchEnabled
 } from '../domain/settings/search';
 import { createSettingsStore, getContextSettingsStore } from '../platform/settings-store';
 import type { SettingsStore } from '../platform/settings-store';
@@ -40,18 +34,12 @@ const OVERLAY_SETTINGS: readonly Setting<unknown>[] = Object.freeze([
   overlayFontFallback,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayOpenTabsOrder,
   overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
   overlayWidth,
   defaultSearchEngine,
-  faviconEnhancedFetchEnabled,
-  macosCtrlSuggestionNavigationEnabled,
-  numberShortcutInstantEnabled,
-  searchResultDisplayLimit,
-  searchResultPriority,
-  tabRankScoreDebug
+  faviconEnhancedFetchEnabled
 ]);
 
 interface OverlaySettings {

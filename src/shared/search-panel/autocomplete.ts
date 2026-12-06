@@ -4,23 +4,17 @@
 // keys and the navigation read it from here.
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
 import type { SuggestionLike } from '../../domain/search/types';
-import { getKeywordSearchSuggestionState } from '../../domain/search/utils/engine-suggestions';
-import { searchResultPriority } from '../../domain/settings/search';
-import type { SettingsStore } from '../../platform/settings-store';
 import type { SearchQuery } from './search-query';
 
-// What a row offers for completion; command rows complete to their text.
-interface AutocompleteRow extends SuggestionLike {
-  commandText?: string;
-  commandAliases?: string[];
-}
+// What a row offers for completion.
+type AutocompleteRow = SuggestionLike;
 
 // A completion and what it completes to.
 interface AutocompleteCandidate {
   completion: string;
   url: string;
   title: string;
-  type: 'command' | 'url' | 'title';
+  type: 'url' | 'title';
 }
 
 // The completion shown in the input, selected after what was typed.
@@ -36,12 +30,11 @@ interface AutocompleteState {
 type GetUrlDisplay = (url: string | undefined) => string;
 
 interface SearchAutocompleteOptions {
-  settings: Pick<SettingsStore, 'get'>;
   query: SearchQuery;
   getInput(): HTMLInputElement | null;
   // A suggestion the arrows show keeps the input until it is dropped.
   preview: Pick<SuggestionInputPreview, 'isActive'>;
-  // A site search or a local scope completes nothing.
+  // A search scope completes nothing.
   isModeActive(): boolean;
   // An address as the surface shows it.
   getUrlDisplay: GetUrlDisplay;
@@ -51,15 +44,6 @@ function isEnglishQuery(query: string): boolean {
   return Boolean(query) && /^[A-Za-z0-9\s._/-]+$/.test(query);
 }
 
-function commandCandidate(row: AutocompleteRow, rawLower: string): AutocompleteCandidate | null {
-  if (!row.commandText) {
-    return null;
-  }
-  const names = [row.commandText].concat(Array.isArray(row.commandAliases) ? row.commandAliases : []);
-  const name = names.find((entry) => String(entry || '').toLowerCase().startsWith(rawLower));
-  return name ? { completion: name, url: '', title: row.title || '', type: 'command' } : null;
-}
-
 function titleCandidate(row: AutocompleteRow, rawLower: string): AutocompleteCandidate | null {
   const titleText = row.title || '';
   return titleText && titleText.toLowerCase().startsWith(rawLower)
@@ -67,8 +51,7 @@ function titleCandidate(row: AutocompleteRow, rawLower: string): AutocompleteCan
     : null;
 }
 
-// The first row whose command, address or title starts with what was typed;
-// engine suggestions only when nothing else does.
+// The first row whose command, address or title starts with what was typed.
 function getAutocompleteCandidate(
   rows: readonly (AutocompleteRow | null | undefined)[] | null | undefined,
   rawQuery: string,
@@ -78,23 +61,17 @@ function getAutocompleteCandidate(
     return null;
   }
   const rawLower = rawQuery.toLowerCase();
-  for (const skipGoogleSuggest of [true, false]) {
-    for (const row of rows) {
-      if (!row || row.type === 'newtab' || (skipGoogleSuggest && row.type === 'googleSuggest')) {
-        continue;
-      }
-      const command = commandCandidate(row, rawLower);
-      if (command) {
-        return command;
-      }
-      const urlText = getUrlDisplay(row.url);
-      if (urlText && urlText.toLowerCase().startsWith(rawLower)) {
-        return { completion: urlText, url: row.url || '', title: row.title || '', type: 'url' };
-      }
-      const title = titleCandidate(row, rawLower);
-      if (title) {
-        return title;
-      }
+  for (const row of rows) {
+    if (!row || row.type === 'newtab') {
+      continue;
+    }
+    const urlText = getUrlDisplay(row.url);
+    if (urlText && urlText.toLowerCase().startsWith(rawLower)) {
+      return { completion: urlText, url: row.url || '', title: row.title || '', type: 'url' };
+    }
+    const title = titleCandidate(row, rawLower);
+    if (title) {
+      return title;
     }
   }
   return null;
@@ -132,10 +109,6 @@ function getRowCandidate(
     return null;
   }
   const rawLower = rawQuery.toLowerCase();
-  const command = commandCandidate(row, rawLower);
-  if (command) {
-    return command;
-  }
   const urlText = getUrlDisplay(row.url);
   if (urlText && ((urlText.split('/')[0] || '').toLowerCase().startsWith(rawLower) ||
       urlText.toLowerCase().startsWith(rawLower))) {
@@ -163,10 +136,6 @@ class SearchAutocomplete {
     return this.shown && this.shown.displayText === inputValue
       ? this.shown.rawQuery.trim()
       : null;
-  }
-
-  getCandidate(rows: readonly (AutocompleteRow | null | undefined)[] | null | undefined, rawQuery: string): AutocompleteCandidate | null {
-    return getAutocompleteCandidate(rows, rawQuery, this.options.getUrlDisplay);
   }
 
   clear(): void {
@@ -221,18 +190,10 @@ class SearchAutocomplete {
     primaryRow?: AutocompleteRow | null,
     primaryHighlightReason?: string
   ): void {
-    const { settings, query, preview, getUrlDisplay } = this.options;
+    const { query, preview, getUrlDisplay } = this.options;
     const rawQuery = query.raw;
     const input = this.options.getInput();
     if (preview.isActive()) {
-      return;
-    }
-    if (settings.get(searchResultPriority) === 'search') {
-      if (input && input.value !== rawQuery) {
-        input.value = rawQuery;
-        input.setSelectionRange(rawQuery.length, rawQuery.length);
-      }
-      this.clear();
       return;
     }
     if (Date.now() - query.lastDeletionAt < 250 || this.options.isModeActive() ||
@@ -251,8 +212,7 @@ class SearchAutocomplete {
       return;
     }
     if (!candidate) {
-      const pool = getKeywordSearchSuggestionState(rows.filter((row): row is AutocompleteRow => Boolean(row)))
-        .autocompleteSuggestions;
+      const pool = rows.filter((row): row is AutocompleteRow => Boolean(row));
       candidate = getDomainPrefixCandidate(pool, rawQuery, getUrlDisplay) ||
         getAutocompleteCandidate(pool, rawQuery, getUrlDisplay);
     }

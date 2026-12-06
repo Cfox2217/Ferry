@@ -61,13 +61,10 @@ function createSessionPart(ctx: OverlayContext) {
     shouldSwitchMatchedTabSuggestion,
     getUrlDisplay,
     filterTabsForOverlay,
-    getMatchedOpenTabIdForSuggestion,
-    isCurrentOverlayTabUrl
+    getMatchedOpenTabIdForSuggestion
   } = PANEL_TAB_MATCHING.createTabMatching({
     settings,
-    overlayTabs,
-    initialContextTabUrl: openOptions.currentTabUrl,
-    prioritizeCurrentPageMatch: openOptions.prioritizeCurrentPageMatch
+    overlayTabs
   });
 
   const overlayFrameTracker = LumnoOverlayLifecycle.createFrameTracker(window);
@@ -102,7 +99,6 @@ function createSessionPart(ctx: OverlayContext) {
     getOverlaySizePreset,
     getUrlDisplay,
     imeKeyGuard,
-    isCurrentOverlayTabUrl,
     lastRender,
     overlayFrameTracker,
     overlayMediaQuery,

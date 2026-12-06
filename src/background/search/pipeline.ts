@@ -4,8 +4,7 @@
 import type {
   SearchPolicy,
   SearchQueryContext,
-  SearchRankingOptions,
-  SearchSelectionStats
+  SearchRankingOptions
 } from '../../domain/search/types';
 import { isOwnExtensionUrl } from '../browser-urls-service';
 import { getKeyboardLayoutSuggestions } from './keyboard-layout';
@@ -17,7 +16,6 @@ import {
   getCachedBookmarkNodeMap,
   getOpenTabSearchItems
 } from './local-sources';
-import { loadSearchSelectionStats } from './selection-stats';
 import { buildBookmarkPath, buildSearchSuggestionFavicon, buildSuggestionReasons } from './suggestion-rows';
 import { SuggestionSet, takeRankedUniqueRows } from './suggestion-set';
 import {
@@ -36,7 +34,6 @@ import * as SearchResultDedup from '../../domain/search/utils/result-dedup';
 interface SourceMatches {
   bookmarks: SourceItem[];
   openTabs: Promise<OpenTabItem[]>;
-  selectionStats: SearchSelectionStats;
 }
 
 interface SearchRun {
@@ -59,10 +56,9 @@ async function readSourceMatches(run: SearchRun): Promise<SourceMatches> {
   const { context, options } = run;
   const none = <T>(): Promise<T[]> => Promise.resolve([]);
   const openTabs = options.includeOpenTabs !== false ? getOpenTabSearchItems() : none<OpenTabItem>();
-  const [bookmarks, allBookmarks, selectionStats] = await Promise.all([
+  const [bookmarks, allBookmarks] = await Promise.all([
     searchBookmarks(context),
-    getCachedBookmarkItemsOrWarm(),
-    loadSearchSelectionStats()
+    getCachedBookmarkItemsOrWarm()
   ]);
   const collect = <T extends SourceItem>(items: readonly T[]): T[] => SearchNavigationMatching.collectSearchMatches(items, context, {
     titleMatcher: run.scoreOptions.titleMatcher
@@ -70,14 +66,13 @@ async function readSourceMatches(run: SearchRun): Promise<SourceMatches> {
   const merge = SearchResultDedup.mergeItemsByUrl;
   return {
     bookmarks: collect(merge<SourceItem>([Array.isArray(bookmarks) ? bookmarks : [], collect(allBookmarks)])),
-    openTabs,
-    selectionStats
+    openTabs
   };
 }
 
 async function collectSuggestions(run: SearchRun, matches: SourceMatches): Promise<SuggestionSet> {
   const { context, scoreOptions } = run;
-  const set = new SuggestionSet({ context, scoreOptions, selectionStats: matches.selectionStats });
+  const set = new SuggestionSet({ context, scoreOptions });
   const nodeMap = matches.bookmarks.length > 0 ? getCachedBookmarkNodeMap() : new Map();
   matches.bookmarks.forEach((bookmark) => {
     if (bookmark && bookmark.url) {

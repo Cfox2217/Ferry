@@ -95,6 +95,29 @@ const REMOVED_SHORTCUT_ICON_KEYS: readonly string[] = Object.freeze([
   '_x_extension_newtab_shortcut_icons_2026_unique_'
 ]);
 
+// Search order, limits and hotkeys this build removed: the search-first
+// result order and its display limit, the number shortcut and the hidden
+// macOS Ctrl+N/P navigation and their debug flag, the learned selection
+// stats the no-op handler never wrote, the fallback shortcut mirror, the
+// zen and presentation page modes, the restricted-page behaviour, and the
+// broken frequent order for the overlay's tab list.
+const REMOVED_SEARCH_HOTKEY_SYNC_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_search_result_priority_2026_unique_',
+  '_x_extension_search_result_display_limit_2026_unique_',
+  '_x_extension_number_shortcut_instant_enabled_2026_unique_',
+  '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
+  '_x_extension_fallback_hotkey_2024_unique_',
+  '_x_extension_newtab_zen_mode_2026_unique_',
+  '_x_extension_newtab_presentation_mode_2026_unique_',
+  '_x_extension_restricted_action_2024_unique_',
+  '_x_extension_overlay_open_tabs_order_2026_unique_'
+]);
+const REMOVED_SEARCH_HOTKEY_DEVICE_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_search_selection_stats_2026_unique_',
+  '_x_extension_tab_rank_score_debug_2026_unique_',
+  '_x_extension_restricted_action_auto_browser_setting_done_2026_unique_'
+]);
+
 // The Bing wallpapers' caches on this device, kept for the removed online
 // wallpapers: the catalog, the day's photo and the chosen photos' credits.
 const REMOVED_BING_CACHE_KEYS: readonly string[] = Object.freeze([
@@ -117,7 +140,9 @@ const REMOVED_KEYS: readonly string[] = Object.freeze([
   ...REMOVED_BLACKLIST_KEYS,
   ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
   ...REMOVED_SHORTCUT_STORE_DEVICE_KEYS,
-  ...REMOVED_SHORTCUT_ICON_KEYS
+  ...REMOVED_SHORTCUT_ICON_KEYS,
+  ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS,
+  ...REMOVED_SEARCH_HOTKEY_DEVICE_KEYS
 ]);
 
-export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };
+export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS };

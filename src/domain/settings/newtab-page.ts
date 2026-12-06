@@ -1,7 +1,6 @@
 // The New Tab's page-wide settings: width, search box, theme, glass
 // material, buttons, zen mode and where clicks open.
 import { defineSetting } from './define';
-import type { Setting } from './define';
 import { custom, flag, integer, isRecord, oneOf } from './schema';
 import { themeMode } from './appearance';
 
@@ -96,28 +95,6 @@ const newtabThemeScope = defineSetting({
   schema: custom((value): NewtabThemeScope => (value === 'home' ? 'home' : 'global'))
 });
 
-const newtabZenMode = defineSetting({
-  key: '_x_extension_newtab_zen_mode_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-// Presentation mode keeps what is personal off a shared screen: the
-// bookmarks, and frequent sites, bookmarks and history in search.
-const newtabPresentationMode = defineSetting({
-  key: '_x_extension_newtab_presentation_mode_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-// Whether New Tab hides its bookmarks: in zen mode, and in presentation
-// mode.
-function hidesNewtabPersonalSections(settings: { get<T>(setting: Setting<T>): T }): boolean {
-  return settings.get(newtabZenMode) || settings.get(newtabPresentationMode);
-}
-
 const newtabAppearanceButtonVisible = defineSetting({
   key: '_x_extension_newtab_appearance_button_visible_2026_unique_',
   area: 'preferences',
@@ -202,9 +179,6 @@ export {
   newtabThemeMode,
   newtabThemeScope,
   newtabWidthMode,
-  hidesNewtabPersonalSections,
-  newtabPresentationMode,
-  newtabZenMode,
   normalizeNewtabSearchWidth
 };
 export type {

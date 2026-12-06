@@ -94,19 +94,18 @@ function SearchSuggestionRowComponent({
   );
   const command = Boolean(suggestion.commandText);
   const shouldSwitchMatchedTab = options.shouldSwitchMatchedTabSuggestion(suggestion, index);
-  const primarySearch = isPrimary && suggestion.type === 'googleSuggest';
   const actionModel = useMemo(
     () => createActionModel(options, {
       suggestion,
       isPrimaryHighlight: isPrimary,
-      isPrimarySearchSuggest: primarySearch,
+      isPrimarySearchSuggest: isPrimary && suggestion.type === 'newtab',
       primaryHighlightReason,
       onlyKeywordSuggestions,
       shouldSwitchMatchedTab,
       enterAction: options.enterAction,
       simpleMode
     }),
-    [isPrimary, onlyKeywordSuggestions, options, primaryHighlightReason, primarySearch, simpleMode,
+    [isPrimary, onlyKeywordSuggestions, options, primaryHighlightReason, simpleMode,
       shouldSwitchMatchedTab, suggestion]
   );
   const directIcon = suggestion.type === 'directUrl' || suggestion.type === 'browserPage';

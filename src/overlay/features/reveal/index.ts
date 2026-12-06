@@ -47,8 +47,7 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
   const {
     clearDefaultOpenTabsSuggestions,
     shouldShowOpenTabsForEmptyQuery,
-    syncOpenTabsScrollbarGutter,
-    updateModeBadge
+    syncOpenTabsScrollbarGutter
   } = deps.suggestions;
   const { startOverlayViewportSizeSync } = deps.controls;
   const { overlayHost, overlayMount, overlayRevealGate } = deps.mount;
@@ -145,18 +144,17 @@ function createRevealFeature(ctx: OverlayContext, deps: RevealFeatureDeps) {
       return 'closed';
     }
     const loadingSession = openOptions.loadingSession;
-    if (!loadingSession && !openOptions.prefillQuery) {
+    if (!loadingSession) {
       return 'empty';
     }
-    const initialInputValue = loadingSession ? loadingSession.inputValue : openOptions.prefillQuery;
+    const initialInputValue = loadingSession.inputValue;
     searchInput.value = initialInputValue;
     searchInput.setSelectionRange(
-      loadingSession ? loadingSession.selectionStart : initialInputValue.length,
-      loadingSession ? loadingSession.selectionEnd : initialInputValue.length,
-      loadingSession ? loadingSession.selectionDirection : 'none'
+      loadingSession.selectionStart,
+      loadingSession.selectionEnd,
+      loadingSession.selectionDirection
     );
     searchQuery.set(initialInputValue);
-    updateModeBadge(initialInputValue);
     replayWithoutLoadingNotification(() => {
       searchInput.dispatchEvent(new Event('input', { bubbles: true }));
     });

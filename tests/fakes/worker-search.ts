@@ -1,9 +1,9 @@
 // The worker started over a browsing profile for its search tests: history,
-// top sites, bookmarks and open tabs a search finds, the browser it runs in,
-// and the search engine suggestion service it may ask.
+// top sites, bookmarks and open tabs a search finds, and the browser it runs
+// in.
 import { vi } from 'vitest';
-import { installWorkerFake, jsonResponse, settleWorker } from './worker';
-import type { FakeResponse, FetchHandler, WorkerFake } from './worker';
+import { installWorkerFake, settleWorker } from './worker';
+import type { FetchHandler, WorkerFake } from './worker';
 
 interface HistoryEntry {
   title: string;
@@ -97,24 +97,6 @@ function readQuery(query: unknown): { text: string; startTime: number; maxResult
   };
 }
 
-// The search engine suggestion service's answer for a query.
-function engineSuggestions(query: string, suggestions: string[]): FakeResponse {
-  return jsonResponse([query, suggestions]);
-}
-
-// The query a request to Google's suggestion service asks about, or null for
-// any other request.
-function suggestionQuery(url: string): string | null {
-  const parsed = new URL(url);
-  return parsed.hostname === 'suggestqueries.google.com' ? parsed.searchParams.get('q') : null;
-}
-
-// Rejects when the request is aborted.
-function onAbort(init: RequestInit | undefined, abort: () => void): void {
-  const signal = init ? init.signal : null;
-  if (signal) signal.addEventListener('abort', abort, { once: true });
-}
-
 function wait(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
 }
@@ -123,7 +105,6 @@ interface SearchWorker {
   fake: WorkerFake;
   history: HistoryEntry[];
   search: typeof import('../../src/background/search/pipeline');
-  engine: typeof import('../../src/background/search/engine-suggestions');
   defaultEngine: typeof import('../../src/background/search/default-engine');
 }
 
@@ -207,7 +188,6 @@ async function bootSearchWorker(options: SearchWorkerOptions = {}): Promise<Sear
     fake,
     history,
     search: await import('../../src/background/search/pipeline'),
-    engine: await import('../../src/background/search/engine-suggestions'),
     defaultEngine: await import('../../src/background/search/default-engine')
   };
 }
@@ -215,8 +195,6 @@ async function bootSearchWorker(options: SearchWorkerOptions = {}): Promise<Sear
 // A search request from a page, answered with its suggestions.
 interface SuggestionsReply {
   suggestions: { url: string; type?: string; title?: string; _xMatchedTabId?: number }[];
-  hasRemoteSuggestions?: boolean;
-  aborted?: boolean;
 }
 
 function readSuggestionsReply(reply: unknown): SuggestionsReply {
@@ -224,10 +202,6 @@ function readSuggestionsReply(reply: unknown): SuggestionsReply {
   if (!reply || typeof reply !== 'object' || !Array.isArray(suggestions)) {
     throw new Error(`not a suggestions reply: ${JSON.stringify(reply)}`);
   }
-  const flag = (name: string) => {
-    const value: unknown = Reflect.get(reply, name);
-    return typeof value === 'boolean' ? value : undefined;
-  };
   return {
     suggestions: suggestions.map((item: unknown) => {
       const read = (name: string) => (item && typeof item === 'object' ? Reflect.get(item, name) : undefined);
@@ -238,9 +212,7 @@ function readSuggestionsReply(reply: unknown): SuggestionsReply {
         title: typeof read('title') === 'string' ? String(read('title')) : undefined,
         _xMatchedTabId: typeof tabId === 'number' ? tabId : undefined
       };
-    }),
-    hasRemoteSuggestions: flag('hasRemoteSuggestions'),
-    aborted: flag('aborted')
+    })
   };
 }
 
@@ -248,5 +220,5 @@ async function requestSuggestions(worker: SearchWorker, message: Record<string, 
   return readSuggestionsReply(await worker.fake.sendMessage(message, undefined, timeoutMs));
 }
 
-export { bootSearchWorker, engineSuggestions, onAbort, requestSuggestions, suggestionQuery, visit, wait };
+export { bootSearchWorker, requestSuggestions, visit, wait };
 export type { HistoryEntry, PageEntry, SearchWorker, SearchWorkerOptions, SuggestionsReply };

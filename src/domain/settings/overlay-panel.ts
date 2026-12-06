@@ -8,15 +8,6 @@ type OverlaySizeMode = 'compact' | 'standard' | 'large';
 
 type OverlayEnterAnimation = 'fade' | 'elastic';
 
-// How the open tabs listed before anything is typed are ordered: 'recent'
-// by when each was last used, without the current tab; 'frequent' by how
-// often each is switched to, the current tab second.
-type OverlayOpenTabsOrder = 'recent' | 'frequent';
-
-// What the search shortcut does on a page the extension cannot run on:
-// 'default' opens Lumno's New Tab, 'none' the browser's own.
-type RestrictedAction = 'default' | 'none';
-
 interface OverlaySizePreset {
   // The panel width in CSS px before zoom compensation.
   width: number;
@@ -89,13 +80,6 @@ const overlayOpenTabsDefaultVisible = defineSetting({
   schema: flag(true)
 });
 
-const overlayOpenTabsOrder = defineSetting({
-  key: '_x_extension_overlay_open_tabs_order_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): OverlayOpenTabsOrder => (value === 'frequent' ? 'frequent' : 'recent'))
-});
-
 // Results of the webpage search bar open in the current tab instead of a
 // new one.
 const overlayOpenInCurrentTab = defineSetting({
@@ -112,21 +96,6 @@ const overlayTabPriority = defineSetting({
   area: 'preferences',
   sync: 'browser',
   schema: custom((value) => value !== 'newtabFirst' && value !== false)
-});
-
-const restrictedAction = defineSetting({
-  key: '_x_extension_restricted_action_2024_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): RestrictedAction => (value === 'none' ? 'none' : 'default'))
-});
-
-// Set once the restricted-page action has been matched to the browser's
-// own New Tab setting.
-const restrictedActionAutoBrowserSettingDone = defineSetting({
-  key: '_x_extension_restricted_action_auto_browser_setting_done_2026_unique_',
-  area: 'preferences',
-  schema: flag(false)
 });
 
 // A family name arrives from storage or from the picker, so anything that
@@ -228,12 +197,9 @@ export {
   overlayFontLabels,
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayOpenTabsOrder,
   overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
-  overlayWidth,
-  restrictedAction,
-  restrictedActionAutoBrowserSettingDone
+  overlayWidth
 };
-export type { OverlayEnterAnimation, OverlayOpenTabsOrder, OverlaySizeMode, OverlaySizePreset, RestrictedAction };
+export type { OverlayEnterAnimation, OverlaySizeMode, OverlaySizePreset };

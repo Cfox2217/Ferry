@@ -68,7 +68,7 @@ function noop(): void {}
 // The global timers with the DOM's numeric ids.
 const globalTimers: Pick<Window, 'setTimeout'> = globalThis;
 // Results whose icon is not a site's own.
-const UNWARMED_TYPES = new Set(['browserPage', 'directUrl', 'newtab', 'googleSuggest']);
+const UNWARMED_TYPES = new Set(['browserPage', 'directUrl', 'newtab']);
 
 function readLimit(value: number | undefined, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) ? Math.max(1, Math.floor(value)) : fallback;

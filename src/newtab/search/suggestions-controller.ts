@@ -1,24 +1,17 @@
 // Requesting, rendering and activating search suggestions.
 import type * as SuggestionActionModel from '../../domain/search/suggestion-action-model';
-import * as LumnoMessaging from '../../platform/messaging';
 import type {
   Suggestion,
   SuggestionElement
 } from '../../shared/react/search/suggestion-list/types';
 import { holdSuggestionsHeight, releaseSuggestionsHeight } from '../../shared/search/suggestions-height-layout';
-import type { AppearanceModes } from '../appearance-modes';
 import type { FormatMessage, Translate } from '../newtab-types';
 import type { SearchNavigation } from './search-navigation';
 import type {
-  RequestSuggestionsOptions,
-  SlashCommand
+  RequestSuggestionsOptions
 } from './search-types';
-import { getPageModeCommandForType } from './command-catalog';
-import type { PageModeCommand } from './command-catalog';
-import * as SearchEngineSuggestions from '../../domain/search/utils/engine-suggestions';
 import * as SearchSuggestionSlate from '../../domain/search/utils/suggestion-slate';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
-import { searchResultDisplayLimit, searchResultPriority, tabRankScoreDebug } from '../../domain/settings/search';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
@@ -28,7 +21,6 @@ import type { SearchResults } from '../../shared/search-panel/search-results';
 import { getLocalSearchScopeTabHintProvider } from '../../shared/search-panel/labels';
 import type { SearchLocale } from '../../shared/search-panel/labels';
 import type { InputModeProvider } from '../../shared/search/input-mode/types';
-import { getKeywordSearchSuggestionState } from '../../domain/search/utils/engine-suggestions';
 import type { SearchMatching } from '../../shared/search-panel/matching';
 import type { SearchModeActions } from '../../shared/search-panel/mode-actions';
 import type { SuggestionSource } from '../../shared/search-panel/suggestion-source';
@@ -41,8 +33,6 @@ import type { QuickNavigation } from '../../shared/search-panel/quick-navigation
 import { loadShortcutRules } from '../../shared/search-panel/shortcut-rules';
 import type { SearchBoxParts } from './search-box-parts';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
-import type { AppliedThemeMode } from '../theme/applied-theme-mode';
-import type { WebAppearance } from './web-appearance';
 import type { PageNavigation } from '../page-navigation';
 
 
@@ -55,27 +45,15 @@ interface SuggestionsControllerDeps {
   searchMode: SearchMode;
   searchAutocomplete: SearchAutocomplete;
   searchQuery: SearchQuery;
-  settings: Pick<SettingsStore, 'get' | 'set' | 'subscribe'>;
+  settings: Pick<SettingsStore, 'get'>;
   searchEngine: DefaultSearchEngine;
   getPageFaviconCandidateUrl(pageUrl: string): string;
-  setVisibleThemeMode: AppearanceModes['setVisibleThemeMode'];
-  webAppearance: Pick<WebAppearance, 'set'>;
   shouldSwitchMatchedTabSuggestion: SearchNavigation['shouldSwitchMatchedTabSuggestion'];
   resultActivation: ResultActivation;
   navigateToQuery: PageNavigation['navigateToQuery'];
   suggestionsContainer: HTMLElement;
   suggestionItems: SuggestionElement[];
   refreshTabsForSearchContext: SearchNavigation['refreshTabsForSearchContext'];
-  isSlashCommandInput(query: string): boolean;
-  isModeCommand(query: string): boolean;
-  getPageModeCommand(query: string): PageModeCommand | null;
-  // The theme mode the page follows: its own, or the global one.
-  getScopedThemeMode: AppearanceModes['getScopedThemeMode'];
-  applyThemeMode: AppearanceModes['applyThemeMode'];
-  getCommandMatches(rawInput: string): SlashCommand[];
-  buildModeSuggestion(): Suggestion;
-  buildPageModeSuggestion(pageMode: PageModeCommand): Suggestion;
-  buildCommandSuggestion(command: SlashCommand): Suggestion;
   getDirectUrlSuggestion: SearchNavigation['getDirectUrlSuggestion'];
   quickNavigation: Pick<QuickNavigation, 'keywordRows'>;
   formatMessage: FormatMessage;
@@ -88,7 +66,6 @@ interface SuggestionsControllerDeps {
   setSuggestionsVisible(visible: boolean): void;
   searchBox: Pick<SearchBoxParts, 'focusInput' | 'inputParts' | 'modeController' | 'suggestionList' | 'suggestionsView'>;
   openTabs: Pick<OpenTabs, 'clear'>;
-  appliedTheme: Pick<AppliedThemeMode, 'mode'>;
 }
 
 // A request that retries once when nothing answers in time.
@@ -104,7 +81,6 @@ interface SettleContext {
 
 function createSuggestionsController(deps: SuggestionsControllerDeps) {
   const {
-    appliedTheme,
     searchBox,
     suggestionSource,
     modeActions,
@@ -117,28 +93,16 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     settings,
     searchEngine,
     getPageFaviconCandidateUrl,
-    setVisibleThemeMode,
-    webAppearance,
     shouldSwitchMatchedTabSuggestion,
     resultActivation,
     navigateToQuery,
     suggestionsContainer,
     suggestionItems,
     refreshTabsForSearchContext,
-    isSlashCommandInput,
-    isModeCommand,
-    getPageModeCommand,
-    getScopedThemeMode,
-    applyThemeMode,
-    getCommandMatches,
-    buildModeSuggestion,
-    buildPageModeSuggestion,
-    buildCommandSuggestion,
     getDirectUrlSuggestion,
     quickNavigation,
     formatMessage,
     getMatchedOpenTabIdForSuggestion,
-    getUrlDisplay,
     limitSuggestionsForDisplay,
     t,
     warmIconCache,
@@ -169,10 +133,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
   }
 
   function getSuggestionUpdateKind(options: Parameters<typeof SuggestionActionModel.getSuggestionUpdateKind>[0]) {
-    return SUGGESTION_ACTION_MODEL.getSuggestionUpdateKind({
-      ...(options || {}),
-      includeDebugReasons: Boolean(settings.get(tabRankScoreDebug))
-    });
+    return SUGGESTION_ACTION_MODEL.getSuggestionUpdateKind(options);
   }
 
   function getSuggestionActionContextKey(options: Parameters<typeof SuggestionActionModel.getActionContextKey>[0]): string {
@@ -186,30 +147,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     index: number,
     item: SuggestionElement
   ): void {
-    if (suggestion.type === 'commandNewTab') {
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openNewTab' });
-      return;
-    }
-    if (suggestion.type === 'commandSettings') {
-      LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
-      return;
-    }
-    if (suggestion.type === 'modeSwitch') {
-      setVisibleThemeMode(suggestion.nextMode);
-      searchBox.focusInput();
-      return;
-    }
-    const pageMode = getPageModeCommandForType(suggestion.type);
-    if (pageMode) {
-      void settings.set(pageMode.setting, pageMode.setting.parse(suggestion.nextEnabled));
-      searchBox.focusInput();
-      return;
-    }
-    if (suggestion.type === 'webAppearanceSwitch') {
-      webAppearance.set(suggestion.nextMode);
-      searchBox.focusInput();
-      return;
-    }
     if (Number.isInteger(index) && shouldSwitchMatchedTabSuggestion(suggestion)) {
       resultActivation.openMatchedTab(suggestion, event, item, query);
       return;
@@ -241,13 +178,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
     openTabs.clear();
     clearSearchSuggestions();
   }
-
-  // The open tabs list shows its ranking reasons while the debug flag is on.
-  settings.subscribe(tabRankScoreDebug, () => {
-    if (!searchQuery.text || !searchQuery.text.trim()) {
-      requestTabsAndRender();
-    }
-  });
 
   function refreshTabsIfIdle(): void {
     if (!searchQuery.text || !searchQuery.text.trim()) {
@@ -290,10 +220,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
       return false;
     }
     searchQuery.set(rawValue, query);
-    if (!searchMode.local && isSlashCommandInput(query)) {
-      renderSuggestions([], query);
-      return true;
-    }
     requestSuggestions(query, { immediate: true });
     return true;
   }
@@ -320,31 +246,8 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
       const inputValue = searchBox.inputParts ? searchBox.inputParts.input.value : '';
       const rawTagInput = (searchQuery.raw || inputValue || '').trim();
       const localSearchQueryModeActive = Boolean(searchMode.local && String(query || '').trim());
-      const slashCommandModeActive = !localSearchQueryModeActive && isSlashCommandInput(rawTagInput);
-      const modeCommandActive = slashCommandModeActive && isModeCommand(rawTagInput);
-      const pageModeCommand = slashCommandModeActive ? getPageModeCommand(rawTagInput) : null;
-      const toggleCommandActive = modeCommandActive || Boolean(pageModeCommand);
-      if (modeCommandActive) {
-        // The command shows the stored theme, which another page may have changed.
-        const storedMode = getScopedThemeMode();
-        if (storedMode !== appliedTheme.mode) {
-          applyThemeMode(storedMode);
-        }
-      }
-      const commandMatches = (slashCommandModeActive && !toggleCommandActive)
-        ? getCommandMatches(rawTagInput)
-        : [];
-      const hasCommand = commandMatches.length > 0;
       const preSuggestions: Suggestion[] = [];
-      if (modeCommandActive) {
-        preSuggestions.push(buildModeSuggestion());
-      } else if (pageModeCommand) {
-        preSuggestions.push(buildPageModeSuggestion(pageModeCommand));
-      } else if (slashCommandModeActive) {
-        commandMatches.forEach((command) => {
-          preSuggestions.push(buildCommandSuggestion(command));
-        });
-      } else if (!localSearchQueryModeActive) {
+      if (!localSearchQueryModeActive) {
         const directUrlSuggestion = getDirectUrlSuggestion(query);
         if (directUrlSuggestion) {
           preSuggestions.push(directUrlSuggestion);
@@ -353,8 +256,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
         preSuggestions.push(...keywordSuggestions);
       }
 
-      const newTabSuggestion: Suggestion | null = (localSearchQueryModeActive ||
-          slashCommandModeActive || toggleCommandActive)
+      const newTabSuggestion: Suggestion | null = localSearchQueryModeActive
         ? null
         : {
           type: 'newtab',
@@ -369,25 +271,19 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           forceSearch: true
         };
 
-      const defaultSuggestions = [
-        ...preSuggestions,
-        newTabSuggestion,
-        ...suggestions
-      ].filter((item): item is Suggestion => Boolean(item));
-      let groupedDefaultSuggestions = defaultSuggestions;
-      if (settings.get(searchResultPriority) !== 'search') {
-        groupedDefaultSuggestions = SearchEngineSuggestions.groupSearchSuggestionsByKind(defaultSuggestions, {
-          searchFirst: false
-        });
-      }
-
+      // Quick-navigation rows first (a typed address, a browser page), then
+      // the search action, then every local match in its ranked place.
       let allSuggestions = localSearchQueryModeActive
         ? suggestions.filter((item) => (
           item &&
           searchMode.local &&
           item.type === searchMode.local.sourceType
         ))
-        : (slashCommandModeActive ? [...preSuggestions] : (toggleCommandActive ? [...preSuggestions] : groupedDefaultSuggestions));
+        : [
+          ...preSuggestions,
+          newTabSuggestion,
+          ...suggestions
+        ].filter((item): item is Suggestion => Boolean(item));
       allSuggestions.forEach((item) => {
         if (!item || !item.url) {
           return;
@@ -401,38 +297,15 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           delete item._xMatchedTabId;
         }
       });
-      const hasDirectUrlSuggestion = preSuggestions.some((suggestion) => (
-        suggestion && suggestion.type === 'directUrl'
-      ));
-      if (settings.get(searchResultPriority) === 'search' &&
-          !localSearchQueryModeActive &&
-          !slashCommandModeActive &&
-          !toggleCommandActive &&
-          !hasDirectUrlSuggestion) {
-        allSuggestions = SearchSuggestionSlate.composeSearchFirstSuggestionSlate(allSuggestions, {
-          limit: settings.get(searchResultDisplayLimit),
-          query
-        });
-      }
 
-      const keywordSuggestionState = getKeywordSearchSuggestionState(allSuggestions);
-      const onlyKeywordSuggestions = keywordSuggestionState.onlyKeywordSuggestions;
+      const onlyKeywordSuggestions = SearchSuggestionSlate.areOnlySearchActionSuggestions(allSuggestions);
 
       let primaryHighlightIndex = -1;
       let primaryHighlightReason = 'none';
       let primarySuggestion: Suggestion | null = null;
-      if (!localSearchQueryModeActive && !slashCommandModeActive && !toggleCommandActive && !hasCommand) {
+      if (!localSearchQueryModeActive) {
         const rankedSlate = SearchSuggestionSlate.rankSearchSuggestionSlate(allSuggestions, {
-          query,
-          rawQuery: searchQuery.raw,
-          preferAutocompleteFirst: settings.get(searchResultPriority) !== 'search',
-          onlyKeywordSuggestions,
-          autocompleteSuggestions: keywordSuggestionState.autocompleteSuggestions,
-          matchers: {
-            promoteStrongNavigationMatch: searchMatching.promoteStrongNavigationMatch,
-            getAutocompleteCandidate: (list, rawQuery) => searchAutocomplete.getCandidate(list, rawQuery),
-            getUrlDisplay
-          }
+          query
         });
         allSuggestions = rankedSlate.suggestions;
         primaryHighlightIndex = rankedSlate.primaryHighlightIndex;
@@ -450,7 +323,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
         } else {
           clearScopeTabHint();
         }
-      } else if (localSearchQueryModeActive) {
+      } else {
         searchAutocomplete.clear();
         searchMode.clearHints();
         clearScopeTabHint();
@@ -459,36 +332,13 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           primaryHighlightReason = 'localScope';
           primarySuggestion = allSuggestions[0];
         }
-      } else if (modeCommandActive) {
-        searchAutocomplete.clear();
-        searchMode.clearHints();
-        clearScopeTabHint();
-        primaryHighlightIndex = 0;
-        primaryHighlightReason = 'modeSwitch';
-      } else if (pageModeCommand) {
-        searchAutocomplete.clear();
-        searchMode.clearHints();
-        clearScopeTabHint();
-        primaryHighlightIndex = 0;
-        primaryHighlightReason = pageModeCommand.type;
-      } else if (slashCommandModeActive) {
-        searchAutocomplete.clear();
-        searchMode.clearHints();
-        clearScopeTabHint();
-        primaryHighlightIndex = 0;
-        primaryHighlightReason = 'command';
-      }
-      if (hasCommand) {
-        searchAutocomplete.apply(allSuggestions, primarySuggestion, primaryHighlightReason);
       }
       allSuggestions = limitSuggestionsForDisplay(allSuggestions, {
-        uncapped: slashCommandModeActive
+        uncapped: false
       });
-      const emptyMessage = slashCommandModeActive && allSuggestions.length === 0
-        ? t('slash_command_empty', '无匹配命令')
-        : (localSearchQueryModeActive && allSuggestions.length === 0
-          ? t('overlay_empty_result', '无匹配结果')
-          : '');
+      const emptyMessage = localSearchQueryModeActive && allSuggestions.length === 0
+        ? t('overlay_empty_result', '无匹配结果')
+        : '';
 
       const actionContextKey = getSuggestionActionContextKey({
         primaryHighlightIndex,
@@ -523,7 +373,7 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
         primaryHighlightReason,
         onlyKeywordSuggestions,
         emptyMessage,
-        emptyArt: slashCommandModeActive ? 'noCommands' : 'noResults'
+        emptyArt: 'noResults'
       } } });
       // Any answer but rows shown while suggestions are pending lets the
       // list take its own height, and the frame follows it.
@@ -565,21 +415,12 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
   function requestSuggestions(query: string, options?: SuggestionRequestOptions): void {
     searchQuery.setText(query);
     const requestLocalSearchScope = searchMode.local;
-    if (!requestLocalSearchScope && isSlashCommandInput(query)) {
-      void renderSuggestions([], query);
-      return;
-    }
     const immediate = options && options.immediate;
     const deferInitialDirectNavigationRender = Boolean(
       options && options.deferInitialDirectNavigationRender
     );
     const retryCount = options && Number(options.retryCount) > 0 ? Number(options.retryCount) : 0;
-    const requestStartedAt = Date.now();
     const requestQuery = searchQuery.text;
-    const requestSearchFirst = settings.get(searchResultPriority) === 'search';
-    const showExactSearchPendingState = requestSearchFirst &&
-      !requestLocalSearchScope &&
-      !getDirectUrlSuggestion(requestQuery);
     directNavigationSettleController.cancel();
     // A list of another query's results keeps its height until this
     // query's full answer.
@@ -587,28 +428,11 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
         suggestionsContainer.getAttribute('data-visible') === 'true') {
       holdSuggestionsHeight(suggestionsContainer, window);
     }
-    // Shown with the local results until this query's suggestions arrive,
-    // in the rows the list already had.
-    const shownRowCount = searchResults.rows.length;
-    const carriedEngineSuggestions = SearchEngineSuggestions.carryOverEngineSuggestions(
-      searchResults.lastEngineResponse,
-      requestQuery,
-      suggestionSource.lastEngineQuery
-    );
-    const fitCarried = (localCount: number) => SearchEngineSuggestions.fitCarriedEngineSuggestions(
-      carriedEngineSuggestions,
-      shownRowCount,
-      localCount
-    );
-    if (showExactSearchPendingState) {
-      void renderSuggestions(fitCarried(0), requestQuery, { pendingRemote: true });
-    }
     let localFailed = false;
     const requestSeq = suggestionSource.request({
       query: requestQuery,
       context: 'newtab',
       sourceTypes: requestLocalSearchScope ? [requestLocalSearchScope.sourceType] : undefined,
-      searchFirst: requestSearchFirst,
       lateAfterMs: immediate ? 1200 : 1300
     }, {
       onLocal(rows) {
@@ -616,17 +440,10 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
         const localSuggestions: Suggestion[] = rows;
         if (requestLocalSearchScope) {
           void renderSuggestions(localSuggestions, requestQuery);
-          return null;
+          return;
         }
-        if (!showExactSearchPendingState) {
-          void renderSuggestions(
-            [...localSuggestions, ...fitCarried(localSuggestions.length)],
-            requestQuery,
-            { pendingRemote: true }
-          );
-        }
+        void renderSuggestions([...localSuggestions], requestQuery, { pendingRemote: true });
         refreshTabsForSearchContext(() => {});
-        return (requestSearchFirst || immediate) ? 0 : Math.max(0, 120 - (Date.now() - requestStartedAt));
       },
       onLocalFailed() {
         localFailed = true;
@@ -640,10 +457,6 @@ function createSuggestionsController(deps: SuggestionsControllerDeps) {
           return;
         }
         renderPendingSuggestions(requestQuery);
-      },
-      onRemote(rows, localRows) {
-        const answer: Suggestion[] = rows || localRows;
-        void renderSuggestions(answer, requestQuery);
       }
     });
     if (deferInitialDirectNavigationRender && !localFailed) {

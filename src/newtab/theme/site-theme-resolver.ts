@@ -654,7 +654,7 @@ function createSiteThemeResolver(deps: SiteThemeResolverDeps) {
     if (!suggestion) {
       return false;
     }
-    const neutralTypes = ['googleSuggest', 'newtab', 'modeSwitch', 'zenSwitch', 'presentationSwitch', 'webAppearanceSwitch', 'commandNewTab', 'commandSettings', 'commandDocumentPip'];
+    const neutralTypes = ['newtab'];
     if (neutralTypes.includes(String(suggestion.type || ''))) {
       return false;
     }

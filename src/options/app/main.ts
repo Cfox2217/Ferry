@@ -79,7 +79,7 @@ function createPage(portals: PortalHost, host: HTMLElement) {
 // Everything that follows storage, the browser or the address starts once
 // the root is drawn.
 function follow(page: OptionsPage, navigation: OptionsNavigation): void {
-  const { settingsStore, commands } = page;
+  const { commands } = page;
   navigation.start();
   page.pageTheme.start();
   page.locale.follow();
@@ -87,8 +87,6 @@ function follow(page: OptionsPage, navigation: OptionsNavigation): void {
     document.documentElement.lang = SETTINGS.localeToHtmlLang(page.locale.store.getSnapshot().locale);
   });
   commands.follow(window, document);
-  // The search shortcut falls back to another chord when the browser has none.
-  settingsStore.subscribe(SETTINGS.fallbackShortcut, () => commands.load());
   page.bindTooltips();
 }
 

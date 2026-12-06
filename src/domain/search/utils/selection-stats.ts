@@ -1,25 +1,8 @@
-// The query context a ranking pass shares, and the per-query selection
-// stats that boost what was picked before.
-import type {
-  SearchQueryContext,
-  SearchRankingOptions,
-  SearchSelection,
-  SearchSelectionBucket,
-  SearchSelectionEntry,
-  SearchSelectionStats,
-  SearchSelectionType
-} from '../types';
+// The query context a ranking pass shares, and the clock it scores against.
+import type { SearchQueryContext, SearchRankingOptions } from '../types';
 import { classifySearchIntent } from './query-intent';
-import { buildSearchDedupUrlKey } from './result-dedup';
-import { SEARCH_SELECTION_POLICY } from './search-policy';
 import { compactSearchQuery, normalizeSearchText, splitSearchTerms } from './text-normalize';
 import { isSearchUnitQueryEligible } from './text-matching';
-
-type SelectionStatsOptions = Pick<SearchRankingOptions, 'now' | 'retentionDays' | 'maxQueries' | 'maxEntriesPerQuery'>;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object';
-}
 
 const SEARCH_SETTINGS_INTENT_TERMS = new Set([
   'setting',
@@ -94,139 +77,6 @@ function buildSearchQueryContext(query: unknown): SearchQueryContext {
   };
 }
 
-function normalizeSearchSelectionQuery(query: unknown): string {
-  const value = String(query || '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
-  return value.length > 120 ? value.slice(0, 120) : value;
-}
-
-function normalizeSearchSelectionType(type: unknown): SearchSelectionType {
-  const value = String(type || '').trim();
-  if (!value) {
-    return 'history';
-  }
-  if (value === 'bookmark' || value === 'topSite' || value === 'history' || value === 'directUrl' || value === 'browserPage' || value === 'autocomplete') {
-    return value;
-  }
-  return 'history';
-}
-
-function normalizeSearchSelectionEntry(urlKey: string, entry: unknown, now: number, retentionMs: number): SearchSelectionEntry | null {
-  if (!urlKey || !isRecord(entry)) {
-    return null;
-  }
-  const lastSelectedAt = Number(entry.lastSelectedAt) || 0;
-  if (!lastSelectedAt || now - lastSelectedAt > retentionMs) {
-    return null;
-  }
-  const url = String(entry.url || '').trim();
-  if (!url) {
-    return null;
-  }
-  return {
-    url,
-    title: String(entry.title || '').trim().slice(0, 180),
-    type: normalizeSearchSelectionType(entry.type),
-    count: Math.max(1, Math.min(999, Math.floor(Number(entry.count) || 1))),
-    lastSelectedAt
-  };
-}
-
-// Stored stats are read as untrusted input and rebuilt.
-function normalizeSearchSelectionStats(rawStats: unknown, options?: SelectionStatsOptions | null): SearchSelectionStats {
-  const settings: SelectionStatsOptions = options && typeof options === 'object' ? options : {};
-  const now = getNow(settings);
-  const retentionDays = Number(settings.retentionDays) > 0
-    ? Number(settings.retentionDays)
-    : SEARCH_SELECTION_POLICY.retentionDays;
-  const retentionMs = retentionDays * 24 * 60 * 60 * 1000;
-  const maxQueries = Number(settings.maxQueries) > 0
-    ? Math.floor(Number(settings.maxQueries))
-    : SEARCH_SELECTION_POLICY.maxQueries;
-  const maxEntriesPerQuery = Number(settings.maxEntriesPerQuery) > 0
-    ? Math.floor(Number(settings.maxEntriesPerQuery))
-    : SEARCH_SELECTION_POLICY.maxEntriesPerQuery;
-  const sourceQueries: Record<string, unknown> = isRecord(rawStats) && isRecord(rawStats.queries)
-    ? rawStats.queries
-    : {};
-  const buckets: Array<[string, SearchSelectionBucket]> = [];
-
-  Object.entries(sourceQueries).forEach(([rawQueryKey, rawBucket]) => {
-    const queryKey = normalizeSearchSelectionQuery(rawQueryKey);
-    const bucket: Record<string, unknown> = isRecord(rawBucket) ? rawBucket : {};
-    const sourceEntries: Record<string, unknown> = isRecord(bucket.entries) ? bucket.entries : {};
-    const entries: Record<string, SearchSelectionEntry> = {};
-    Object.entries(sourceEntries)
-      .map(([urlKey, entry]): [string, SearchSelectionEntry | null] => [urlKey, normalizeSearchSelectionEntry(urlKey, entry, now, retentionMs)])
-      .filter((pair): pair is [string, SearchSelectionEntry] => Boolean(pair[1]))
-      .sort((a, b) => {
-        const lastDiff = b[1].lastSelectedAt - a[1].lastSelectedAt;
-        if (lastDiff !== 0) {
-          return lastDiff;
-        }
-        return b[1].count - a[1].count;
-      })
-      .slice(0, maxEntriesPerQuery)
-      .forEach(([urlKey, entry]) => {
-        entries[urlKey] = entry;
-      });
-    if (!queryKey || Object.keys(entries).length === 0) {
-      return;
-    }
-    const updatedAt = Math.max(
-      Number(bucket.updatedAt) || 0,
-      ...Object.values(entries).map((entry) => Number(entry.lastSelectedAt) || 0)
-    );
-    buckets.push([queryKey, { updatedAt, entries }]);
-  });
-
-  buckets.sort((a, b) => b[1].updatedAt - a[1].updatedAt);
-  const queries: Record<string, SearchSelectionBucket> = {};
-  buckets.slice(0, maxQueries).forEach(([queryKey, bucket]) => {
-    queries[queryKey] = bucket;
-  });
-  return {
-    version: 1,
-    updatedAt: buckets.length > 0 ? buckets[0][1].updatedAt : 0,
-    queries
-  };
-}
-
-// The entry after one more pick: the newest title and type, one more count.
-function nextSelectionEntry(url: string, picked: SearchSelection, existing: SearchSelectionEntry | null, now: number): SearchSelectionEntry {
-  return {
-    url,
-    title: String(picked.title || (existing && existing.title) || '').trim().slice(0, 180),
-    type: normalizeSearchSelectionType(picked.type || (existing && existing.type)),
-    count: Math.max(1, Math.min(999, (Number(existing && existing.count) || 0) + 1)),
-    lastSelectedAt: now
-  };
-}
-
-function recordSearchSelectionInStats(
-  rawStats: unknown,
-  selection: SearchSelection | null | undefined,
-  options?: SelectionStatsOptions | null
-): SearchSelectionStats {
-  const settings: SelectionStatsOptions = options && typeof options === 'object' ? options : {};
-  const now = getNow(settings);
-  const queryKey = normalizeSearchSelectionQuery(selection && selection.query);
-  const url = String(selection && selection.url || '').trim();
-  const urlKey = queryKey && url ? buildSearchDedupUrlKey(url) : '';
-  if (!urlKey) {
-    return normalizeSearchSelectionStats(rawStats, settings);
-  }
-  const stats = normalizeSearchSelectionStats(rawStats, settings);
-  const bucket: SearchSelectionBucket = stats.queries[queryKey] || { updatedAt: 0, entries: {} };
-  bucket.entries[urlKey] = nextSelectionEntry(url, selection || {}, bucket.entries[urlKey] || null, now);
-  bucket.updatedAt = now;
-  stats.queries[queryKey] = bucket;
-  stats.updatedAt = now;
-  return normalizeSearchSelectionStats(stats, settings);
-}
-
 function getNow(options?: Pick<SearchRankingOptions, 'now'> | null): number {
   const settings: Pick<SearchRankingOptions, 'now'> = options && typeof options === 'object' ? options : {};
   return Number(settings.now) || Date.now();
@@ -234,9 +84,5 @@ function getNow(options?: Pick<SearchRankingOptions, 'now'> | null): number {
 
 export {
   buildSearchQueryContext,
-  getNow,
-  normalizeSearchSelectionQuery,
-  normalizeSearchSelectionStats,
-  recordSearchSelectionInStats
+  getNow
 };
-export type { SelectionStatsOptions };

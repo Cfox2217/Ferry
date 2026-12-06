@@ -52,13 +52,11 @@ function startNewtab(): void {
   const fontsReady = document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function'
     ? document.fonts.ready.catch(() => true)
     : Promise.resolve(true);
-  shell.webAppearance.load();
   runStartup({
     layoutPreferences: {
       appearance: appearance.initialAppearanceReadyTask,
       bookmarkTopbar: menus.initialBookmarkTopbarLayoutReady,
       bookmarkViewMode: sections.followBookmarkViewMode(),
-      pageModes: search.followPageModes(),
       actionButtonVisibility: actionButtonVisibilityReady,
       glassStyle: glassStyleReady,
       motionPreference: motionPreferenceReady,

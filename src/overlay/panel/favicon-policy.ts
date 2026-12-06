@@ -8,9 +8,9 @@ import type { FaviconUrlResolver } from '../../domain/favicon/resolver';
 import type { FaviconDecisionLogger } from '../../domain/favicon/types';
 import type { SuggestionLike } from '../../domain/search/types';
 import * as SearchBrandSuggestions from '../../domain/search/utils/brand-suggestions';
-import { faviconEnhancedFetchEnabled, searchResultDisplayLimit } from '../../domain/settings/search';
+import { faviconEnhancedFetchEnabled } from '../../domain/settings/search';
+import { SEARCH_POLICY } from '../../domain/search/utils/search-policy';
 import type { OverlaySettings } from '../overlay-settings';
-import * as SETTINGS from '../../domain/settings';
 
 interface FaviconPolicyDeps {
   logOverlayFaviconDecision: FaviconDecisionLogger;
@@ -35,18 +35,14 @@ function createFaviconPolicy(deps: FaviconPolicyDeps) {
     return getOverlayStrictFaviconReason(pageUrl) === '';
   }
 
-  function normalizeSearchResultDisplayLimit(value: unknown): number {
-    return SETTINGS.searchResultDisplayLimit.parse(value);
-  }
-
-  // The rows the user's display limit allows; uncapped keeps them all.
+  // The rows the shared display limit allows; uncapped keeps them all.
   function limitOverlaySuggestionsForDisplay<T extends SuggestionLike>(list: T[] | null, options?: { uncapped?: boolean } | null): T[] {
     const config = options && typeof options === 'object' ? options : {};
     if (config.uncapped === true) {
       return Array.isArray(list) ? list : [];
     }
     return SearchBrandSuggestions.limitSearchSuggestionsForDisplay(list, {
-      limit: settings.get(searchResultDisplayLimit)
+      limit: SEARCH_POLICY.displaySuggestionLimit
     });
   }
 
@@ -166,7 +162,6 @@ function createFaviconPolicy(deps: FaviconPolicyDeps) {
     isChromeMonogramFaviconUrl,
     getOverlayStrictFaviconReason,
     isOverlayEnhancedFaviconFetchEnabled,
-    normalizeSearchResultDisplayLimit,
     limitOverlaySuggestionsForDisplay,
     isLocalNetworkHost,
     shouldBlockOverlayFaviconForHost,

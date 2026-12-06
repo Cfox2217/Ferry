@@ -1,6 +1,5 @@
-// The data the search ranking passes between its parts (search/utils/*,
-// wired together in search-utils.ts) and hands to the surfaces that show
-// results.
+// The data the search ranking passes between its parts (search/utils/*)
+// and hands to the surfaces that show results.
 
 // Where a local result comes from.
 type SearchSourceType = 'bookmark';
@@ -16,16 +15,15 @@ interface BrowserItem {
   type?: string;
 }
 
-// What the ranking reads from any row of a slate: local results, search
-// engine suggestions ('googleSuggest'), the search action ('newtab'), open
-// tabs and direct addresses. Rows carry more fields; functions that pass
-// rows through keep them (they are generic over the row type).
+// What the ranking reads from any row of a slate: local results, the search
+// action ('newtab'), open tabs and direct addresses. Rows carry more fields;
+// functions that pass rows through keep them (they are generic over the row
+// type).
 interface SuggestionLike {
   type?: string;
   url?: string;
   title?: string;
   score?: number;
-  selectionBoost?: number;
   lastVisitTime?: number;
   visitCount?: number;
   typedCount?: number;
@@ -214,10 +212,8 @@ interface LocalSearchScope {
   key: string;
 }
 
-// The limits the ranking works within (SEARCH_POLICY in search-utils.ts).
+// The limits the ranking works within (SEARCH_POLICY in search-policy.ts).
 interface SearchPolicy {
-  maxEngineSuggestions: number;
-  maxEngineSuggestionsWithLocalResults: number;
   candidatePoolLimit: number;
   finalSuggestionLimit: number;
   displaySuggestionLimit: number;
@@ -228,46 +224,7 @@ interface SearchPolicy {
   brandPrimaryFamilyLimit: number;
   brandSecondaryFamilyLimit: number;
   brandProtectedOpenTabLimit: number;
-  brandDeepSelectionBoostLimit: number;
   genericBrandDeepTitlePenalty: number;
-}
-
-// How long and how much picked results are remembered.
-interface SearchSelectionPolicy {
-  retentionDays: number;
-  maxQueries: number;
-  maxEntriesPerQuery: number;
-  maxSelectionBoost: number;
-}
-
-// The source types a selection is remembered under.
-type SearchSelectionType = 'history' | 'bookmark' | 'topSite' | 'directUrl' | 'browserPage' | 'autocomplete';
-
-interface SearchSelectionEntry {
-  url: string;
-  title: string;
-  type: SearchSelectionType;
-  count: number;
-  lastSelectedAt: number;
-}
-
-interface SearchSelectionBucket {
-  updatedAt: number;
-  entries: Record<string, SearchSelectionEntry>;
-}
-
-// What the user picked for each query, stored in local storage.
-interface SearchSelectionStats {
-  version: 1;
-  updatedAt: number;
-  queries: Record<string, SearchSelectionBucket>;
-}
-
-interface SearchSelection {
-  query?: string;
-  url?: string;
-  title?: string;
-  type?: string;
 }
 
 // Options a ranking pass hands through its parts; each part reads the ones
@@ -278,11 +235,6 @@ interface SearchRankingOptions {
   titleMatcher?: SearchTextMatcher;
   isLocalNetworkHost?: (host: string) => boolean;
   isOwnExtensionUrl?: (url: string) => boolean;
-  retentionDays?: number;
-  maxQueries?: number;
-  maxEntriesPerQuery?: number;
-  maxSelectionBoost?: number;
-  brandDeepSelectionBoostLimit?: number;
 }
 
 export type {
@@ -298,12 +250,6 @@ export type {
   SearchQueryContext,
   SearchRange,
   SearchRankingOptions,
-  SearchSelection,
-  SearchSelectionBucket,
-  SearchSelectionEntry,
-  SearchSelectionPolicy,
-  SearchSelectionStats,
-  SearchSelectionType,
   SearchSiteConfig,
   SearchSourceType,
   SearchSuggestion,

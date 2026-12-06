@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { getElement } from '../../fakes/dom';
-import { parseStylesheet, readRepoFile } from '../../fakes/css';
-import { searchResultDisplayLimit, searchResultPriority } from '../../../src/domain/settings/search';
+import { parseStylesheet } from '../../fakes/css';
+import { SEARCH_POLICY } from '../../../src/domain/search/utils/search-policy';
 import { overlayOpenTabsDefaultVisible } from '../../../src/domain/settings/overlay-panel';
 import { SURFACES, openSearchSurface, type SurfaceMessage } from './surfaces';
 
-// How many results a search surface shows, set in Settings (5 to 10; the
-// slider is tested beside src/options/features/general/search-section.tsx).
-// Open tabs are the exception: the overlay lists them all in a scrolling
-// viewport that many rows tall.
+// How many results a search surface shows: the shared limit in
+// SEARCH_POLICY (src/domain/search/utils/search-policy.ts). Open tabs are
+// the exception: the overlay lists them all in a scrolling viewport that
+// many rows tall.
 
-const LIMIT = searchResultDisplayLimit.key;
 const RESULTS = Array.from({ length: 12 }, (_, index) => ({ type: 'history', title: `Result ${index}`, url: `https://r${index}.test/` }));
 const TABS = Array.from({ length: 12 }, (_, index) => ({ id: 100 + index, windowId: 1, title: `Tab ${index}`, url: `https://t${index}.test/` }));
 
@@ -19,60 +18,35 @@ const answerResults = (message: SurfaceMessage) => (message.action === 'getSearc
 function openTabsOverlay(tabs: typeof TABS) {
   return openSearchSurface('overlay', {
     openContext: { tabs },
-    settings: { [LIMIT]: 5, [overlayOpenTabsDefaultVisible.key]: true },
+    settings: { [overlayOpenTabsDefaultVisible.key]: true },
     respond: (message) => (message.action === 'getTabsForOverlay' || message.action === 'getTabs' ? { tabs } : undefined)
   });
 }
 
 describe('Search result display limit', () => {
-  it('is stored under its key', () => {
-    expect(LIMIT).toBe('_x_extension_search_result_display_limit_2026_unique_');
-  });
-
-  it.each(['en', 'zh_CN'])('is labelled in %s', (locale) => {
-    const messages: unknown = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
-    expect(messages).toMatchObject({ settings_search_result_display_limit_title: { message: expect.stringMatching(/\S/) } });
-  });
-
-  it('shares the bookmark-rows slider sizing in Settings', () => {
-    expect(parseStylesheet('src/options/options.css').entries.some((entry) => (
-      entry.selectors.includes('#_x_extension_bookmark_rows_control_2026_unique_') &&
-      entry.selectors.includes('#_x_extension_search_result_display_limit_control_2026_unique_')
-    ))).toBe(true);
+  it('is the shared display limit', () => {
+    expect(SEARCH_POLICY.displaySuggestionLimit).toBe(10);
   });
 });
 
 describe.each(SURFACES)('%s result limit', (name) => {
-  it('stops the results at the limit and applies a new one to the results showing', async () => {
-    const surface = await openSearchSurface(name, { respond: answerResults, settings: { [LIMIT]: 5 } });
+  it('stops the results at the shared limit, the search action included', async () => {
+    const surface = await openSearchSurface(name, { respond: answerResults });
     await surface.type('result');
     await surface.settle(150);
-    expect(surface.suggestions()).toHaveLength(5);
-    surface.changeSetting(LIMIT, 8);
-    await surface.settle(150);
-    expect(surface.suggestions()).toHaveLength(8);
-  });
-
-  it.each([['search', true], ['autocomplete', false]])('with %s first asks for the search-first share (%s) and keeps to the limit', async (priority, searchFirst) => {
-    const surface = await openSearchSurface(name, { respond: answerResults, settings: { [LIMIT]: 6, [searchResultPriority.key]: priority } });
-    await surface.type('result');
-    await surface.settle(250);
-    const request = surface.messages.filter((message) => message.action === 'getSearchEngineSuggestions').pop();
-    expect(Boolean(request?.searchFirst)).toBe(searchFirst);
-    expect(surface.suggestions().length).toBeLessThanOrEqual(6);
+    // The rows shown: local matches capped at the limit; the search action
+    // row above them is also capped by the same display limit.
+    expect(surface.suggestions().length).toBeLessThanOrEqual(SEARCH_POLICY.displaySuggestionLimit);
   });
 });
 
 describe('Overlay open tabs and the result limit', () => {
-  it('lists every open tab in a viewport as tall as the limit, which follows a new limit', async () => {
+  it('lists every open tab in a viewport as tall as the limit', async () => {
     const surface = await openTabsOverlay(TABS);
     await surface.settle(200);
     const container = getElement(surface.root(), '#_x_extension_suggestions_container_2024_unique_');
-    expect(surface.suggestions()).toHaveLength(12);
-    expect(container.getAttribute('data-open-tabs-visible-row-limit')).toBe('5');
-    surface.changeSetting(LIMIT, 7);
-    await surface.settle(150);
-    expect(container.getAttribute('data-open-tabs-visible-row-limit')).toBe('7');
+    expect(surface.suggestions()).toHaveLength(TABS.length);
+    expect(container.getAttribute('data-open-tabs-visible-row-limit')).toBe(String(SEARCH_POLICY.displaySuggestionLimit));
     await surface.type('Tab 11');
     await surface.settle(150);
     expect(surface.suggestions().some((row) => /Tab 11/.test(row.textContent || ''))).toBe(true);

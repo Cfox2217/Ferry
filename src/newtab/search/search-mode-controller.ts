@@ -3,7 +3,6 @@
 import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
 import * as SEARCH_INPUT_MODE from '../../shared/search/search-input-mode';
 import type { InputModeConfig } from '../../shared/search/input-mode/controller-types';
-import { searchResultDisplayLimit, searchResultPriority } from '../../domain/settings/search';
 import { newtabOpenInNewTab } from '../../domain/settings/newtab-page';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { SettingsStore } from '../../platform/settings-store';
@@ -80,7 +79,7 @@ function createSearchModeController(deps: SearchModeControllerDeps): void {
     throw new Error('Search input unavailable');
   }
 
-  void settings.include([searchResultPriority, searchResultDisplayLimit, overlayTabPriority, newtabOpenInNewTab])
+  void settings.include([overlayTabPriority, newtabOpenInNewTab])
     .then(() => {
       if (searchQuery.text) {
         renderSuggestions(searchResults.lastResponse, searchQuery.text);

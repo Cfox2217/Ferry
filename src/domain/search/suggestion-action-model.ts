@@ -4,19 +4,17 @@
 import { getDefaultTabDisposition } from '../navigation-disposition';
 import type { SuggestionLike } from './types';
 
-type SearchAction = 'switch' | 'search' | 'open' | 'openNewTab' | 'openBackgroundTab' | 'openSplitView' | 'go';
+type SearchAction = 'switch' | 'search' | 'open' | 'openNewTab' | 'openBackgroundTab' | 'go';
 
-type OpenDisposition = 'currentTab' | 'backgroundTab' | 'newTab' | 'splitTab';
+type OpenDisposition = 'currentTab' | 'backgroundTab' | 'newTab';
 
 // The keys held when a result is opened. `openInCurrentTab` is Shift, which
 // flips a result to the other of the current and a new tab, and also opens a
-// switch-to-tab row in a new tab (`openSwitchInNewTab`). Option/Alt opens a
-// result in a split view beside the current tab.
+// switch-to-tab row in a new tab (`openSwitchInNewTab`).
 interface OpenModifiers {
   openInCurrentTab?: boolean;
   openSwitchInNewTab?: boolean;
   openInBackgroundTab?: boolean;
-  openInSplitView?: boolean;
   // The surface opens results in the current tab unless a key says otherwise.
   currentTabByDefault?: boolean;
 }
@@ -85,18 +83,6 @@ interface UpdateKindOptions {
   includeDebugReasons?: boolean;
 }
 
-const COMMAND_SUGGESTION_TYPES = new Set([
-  'commandNewTab',
-  'commandSettings',
-  'modeSwitch',
-  'zenSwitch',
-  'presentationSwitch',
-  'webAppearanceSwitch',
-  'commandOpenTabs',
-  'commandCopyUrl',
-  'commandDocumentPip'
-]);
-
 const PRIMARY_ACTION_REASONS = new Set<string>([
   'autocomplete',
   'currentOpenTab'
@@ -114,9 +100,6 @@ function getVisitButtonAction(suggestion: MaybeSuggestion, options?: { shouldSwi
   if (!suggestion) {
     return null;
   }
-  if (COMMAND_SUGGESTION_TYPES.has(String(suggestion.type))) {
-    return null;
-  }
   if (suggestion.type === 'newtab') {
     return 'search';
   }
@@ -125,9 +108,6 @@ function getVisitButtonAction(suggestion: MaybeSuggestion, options?: { shouldSwi
   }
   if (isDirectNavigationSuggestion(suggestion)) {
     return 'open';
-  }
-  if (suggestion.type === 'googleSuggest') {
-    return 'search';
   }
   return 'openNewTab';
 }
@@ -140,15 +120,10 @@ function getOtherTabAction(rawAction: string, config: OpenModifiers): string | n
   return config.currentTabByDefault && rawAction === 'go' ? 'openNewTab' : null;
 }
 
-// The actions that open an address, which Option/Alt opens in a split view.
-const SPLIT_VIEW_ACTIONS: ReadonlySet<string> = new Set(['switch', 'open', 'openNewTab', 'go']);
-
+// The keys a result was opened with change the action its row shows.
 function getModifierAdjustedAction(action: unknown, options?: OpenModifiers | null): string {
   const rawAction = String(action || '');
   const config = options || {};
-  if (config.openInSplitView && SPLIT_VIEW_ACTIONS.has(rawAction)) {
-    return 'openSplitView';
-  }
   if (config.openSwitchInNewTab && rawAction === 'switch') {
     return config.openInBackgroundTab ? 'openBackgroundTab' : 'openNewTab';
   }
@@ -180,7 +155,6 @@ function getSearchResultOpenDisposition(options?: OpenModifiers | null): OpenDis
   return getDefaultTabDisposition({
     currentTabByDefault: config.currentTabByDefault,
     openInOtherTab: config.openInCurrentTab,
-    openInSplitView: config.openInSplitView,
     openInBackgroundTab: config.openInBackgroundTab
   });
 }
@@ -226,9 +200,7 @@ function createSearchActionModel(options?: SearchActionModelOptions | null): Sea
   const visitButtonAction = config.currentTabByDefault && defaultVisitButtonAction === 'openNewTab'
     ? 'go'
     : defaultVisitButtonAction;
-  const alwaysHideVisitButton = Boolean(config.simpleMode) || !visitButtonAction || Boolean(
-    suggestion && (suggestion.type === 'modeSwitch' || suggestion.type === 'zenSwitch' || suggestion.type === 'presentationSwitch')
-  );
+  const alwaysHideVisitButton = Boolean(config.simpleMode) || !visitButtonAction;
 
   return {
     actionTags,

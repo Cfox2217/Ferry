@@ -31,9 +31,8 @@ interface FollowedTheme {
 
 function readRowThemeSource(runtime: SuggestionsRuntime, suggestion: Suggestion, isPrimary: boolean,
   onlyKeywordSuggestions: boolean): RowThemeSource {
-  const primarySearch = isPrimary && suggestion.type === 'googleSuggest';
   return {
-    searchTheme: primarySearch || (onlyKeywordSuggestions && isPrimary && suggestion.type === 'newtab'),
+    searchTheme: onlyKeywordSuggestions && isPrimary && suggestion.type === 'newtab',
     usesUrlFallbackTheme: suggestion.type === 'directUrl' || suggestion.type === 'browserPage' ||
       isLocalUrlSuggestion(runtime.options, suggestion)
   };

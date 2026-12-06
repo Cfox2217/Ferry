@@ -116,8 +116,8 @@ describe('Overlay opening', () => {
       respond: (message) => (message.action === 'getTabsForOverlay' ? new Promise((resolve) => answers.push(resolve)) : undefined)
     });
     await page.open();
-    await page.type('/tabs');
-    page.press('Enter');
+    // Tab on the empty input enters open-tab mode.
+    page.press('Tab');
     await settle(30);
     expect(tabRequests(page)).toHaveLength(1);
     required(answers.shift(), 'the tab request')({ tabs: TABS });

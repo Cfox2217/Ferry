@@ -6,9 +6,8 @@ import * as OVERLAY_LOADING_LIFECYCLE from './overlay-loading-lifecycle';
 import { createInjectedAppRun } from '../platform/injection';
 import { OVERLAY_HOST_ID } from '../domain/injected-commands';
 import type { OverlayToggleCommand } from '../domain/injected-commands';
-import { openBrowserNewtabFallback, openNewtabFallback, openNewtabFallbackForUrl } from './newtab-fallback';
+import { openNewtabFallback, openNewtabFallbackForUrl } from './newtab-fallback';
 import {
-  getRestrictedAction,
   ignoreExpectedChromeError,
   logHotkeyDebug,
   whenBackgroundSettingsReady
@@ -21,7 +20,6 @@ import {
   isLumnoNewtabUrl
 } from './browser-urls-service';
 import {
-  getOverlayPrefillQueryForSource,
   isSearchCommandSource,
   recoverOverlayTargetFromCommandNewtab,
   requestFocusVisibleNewtabInput,
@@ -42,7 +40,6 @@ import {
   setOverlayReopener,
   updateOverlayLoadingRecordFromInvocation
 } from './overlay-loading-service';
-import { canSplitBeside } from '../domain/split-view';
 
 // The overlay being opened on a tab; a second open meanwhile is ignored.
 interface OverlayOpening {
@@ -107,38 +104,23 @@ function beginOverlayOpening(tab: TargetTab, source: string): OverlayOpening | n
 }
 
 function openRestrictedOverlayFallback(activeTab: TargetTab, activeUrl: string, source: string): void {
-  const action = getRestrictedAction();
   logHotkeyDebug('restricted-url', {
-    action: action,
     url: activeUrl,
     source: source || ''
   });
-  if (action === 'none') {
-    logHotkeyDebug('fallback-open-browser-newtab', { reason: 'restricted_url', source: source || '' });
-    openBrowserNewtabFallback({ sourceTab: activeTab });
-    return;
-  }
-  if (action === 'default') {
-    logHotkeyDebug('fallback-open-create-newtab', { reason: 'restricted_url', source: source || '' });
-    openNewtabFallbackForUrl(activeUrl, { sourceTab: activeTab });
-    return;
-  }
   logHotkeyDebug('fallback-open-lumno-newtab', { reason: 'restricted_url', source: source || '' });
   openNewtabFallbackForUrl(activeUrl, { sourceTab: activeTab });
 }
 
 // Some pages pass the URL check yet refuse the overlay, such as Firefox's PDF
-// viewer, so a failed injection follows the restricted page rule too.
+// viewer, so a failed injection falls back to the New Tab too.
 function openOverlayInjectionFallback(activeTab: TargetTab, activeUrl: string, source: string): void {
   whenBackgroundSettingsReady(() => {
-    const followBrowserNewtab = getRestrictedAction() === 'none';
     logHotkeyDebug('fallback-open-after-inject-failed', {
-      followBrowserNewtab: followBrowserNewtab,
       source: source || ''
     });
     openNewtabFallbackForUrl(activeUrl, {
-      sourceTab: activeTab,
-      followBrowserNewtab: followBrowserNewtab
+      sourceTab: activeTab
     });
   });
 }
@@ -241,15 +223,12 @@ function buildOverlayContext(
   tabZoomFactor: number,
   loadingRecord: TrackedLoadingRecord | null
 ): OverlayOpenContext {
-  const { source, options } = attempt;
+  const { options } = attempt;
   return {
     tabZoomFactor,
-    prefillQuery: getOverlayPrefillQueryForSource(activeTab, source),
-    prioritizeCurrentPageMatch: source === 'page-hotkey-prefill',
     currentTabId: activeTab.id,
     currentTabUrl: getResolvedTabUrl(activeTab),
     currentTabPinned: activeTab.pinned === true,
-    splitViewAvailable: canSplitBeside(chrome.tabs, activeTab),
     openedAt: attempt.startedAt,
     ensureOpen: options.ensureOpen === true,
     loadingSessionTracked: Boolean(loadingRecord),

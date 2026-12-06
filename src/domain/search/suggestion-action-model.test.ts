@@ -5,26 +5,6 @@ const HISTORY = { type: 'history', title: 'Lumno', url: 'https://lumno.example/'
 
 describe('suggestion action model', () => {
   it.each([
-    'commandNewTab',
-    'commandSettings',
-    'modeSwitch',
-    'zenSwitch',
-    'presentationSwitch',
-    'commandOpenTabs',
-    'commandCopyUrl',
-    'commandDocumentPip'
-  ])('gives the %s command row no action button and no action tag', (type) => {
-    expect(actionModel.getVisitButtonAction({ type })).toBeNull();
-    const model = actionModel.createSearchActionModel({
-      suggestion: { type },
-      isPrimaryHighlight: true,
-      primaryHighlightReason: 'command'
-    });
-    expect(model.alwaysHideVisitButton).toBe(true);
-    expect(model.actionTags).toEqual([]);
-  });
-
-  it.each([
     ['openNewTab', { openInCurrentTab: true }, 'go'],
     ['search', { openInCurrentTab: true }, 'search'],
     ['openNewTab', { openInBackgroundTab: true }, 'openBackgroundTab'],
@@ -36,12 +16,7 @@ describe('suggestion action model', () => {
     ['switch', { openInCurrentTab: true, openSwitchInNewTab: true }, 'openNewTab'],
     ['switch', { openInCurrentTab: true, openSwitchInNewTab: true, openInBackgroundTab: true }, 'openBackgroundTab'],
     ['go', { openInCurrentTab: true, currentTabByDefault: true }, 'openNewTab'],
-    ['go', { openInCurrentTab: true }, 'go'],
-    ['openNewTab', { openInSplitView: true }, 'openSplitView'],
-    ['go', { openInSplitView: true, currentTabByDefault: true }, 'openSplitView'],
-    ['open', { openInSplitView: true }, 'openSplitView'],
-    ['switch', { openInSplitView: true, openSwitchInNewTab: true }, 'openSplitView'],
-    ['search', { openInSplitView: true }, 'search']
+    ['go', { openInCurrentTab: true }, 'go']
   ])('labels %s as the held modifiers %j change it', (action, modifiers, expected) => {
     expect(actionModel.getModifierAdjustedAction(action, modifiers)).toBe(expected);
   });
@@ -55,7 +30,7 @@ describe('suggestion action model', () => {
     });
     expect([model.visitButtonAction, model.actionTags]).toEqual(['go', [{ action: 'go' }]]);
     expect(actionModel.createSearchActionModel({
-      suggestion: { type: 'googleSuggest', searchQuery: 'lumno' },
+      suggestion: { type: 'newtab', searchQuery: 'lumno' },
       currentTabByDefault: true
     }).visitButtonAction).toBe('search');
   });

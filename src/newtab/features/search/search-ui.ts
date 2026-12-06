@@ -1,12 +1,10 @@
 // The search box and what drives it: typing, composition and history, the
 // suggestions and their navigation, Enter, Tab and the mode controller,
-// site search, the mode commands, the notices and hints shown with the box,
-// the box's controls, and the search settings it follows.
+// the notices and hints shown with the box, the box's controls, and the
+// search settings it follows.
 import * as LumnoImeKeyGuard from '../../../domain/search/ime-key-guard';
 import * as SEARCH_INPUT_HISTORY from '../../../domain/search/search-input-history';
-import * as SUGGESTION_NAVIGATION from '../../../shared/search/suggestion-navigation';
 import * as NEWTAB_INPUT_FOCUS from '../../input-focus';
-import * as NEWTAB_MODE_COMMANDS from '../../mode-commands';
 import * as NEWTAB_SEARCH_BOX_CONTROLS from '../../search/search-box-controls';
 import * as NEWTAB_SEARCH_BOX from '../../search/search-box';
 import { createSearchFocusPress } from '../../search/focus-press';
@@ -19,7 +17,6 @@ import * as NEWTAB_SUGGESTIONS_CONTROLLER from '../../search/suggestions-control
 import { defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { getBrandAccentForUrl } from '../../../domain/favicon/brand-accents';
 import { parseCssColor, rgbToCss } from '../../../domain/color';
-import { numberShortcutInstantEnabled } from '../../../domain/settings';
 import type { SuggestionElement } from '../../../shared/react/search/suggestion-list/types';
 import { createSearchInput } from '../../../shared/react/search-input';
 import { createSettingPort } from '../../../platform/settings-store';
@@ -36,7 +33,6 @@ import type { ShortcutMenusPart } from '../menus/shortcut-menus';
 import type { SearchCorePart } from '../sources/search-core';
 import type { ThemePart } from '../appearance/theme';
 import type { LayoutPart } from '../appearance/layout';
-import type { TopContentPart } from '../appearance/top-content';
 import type { WallpaperPart } from '../appearance/wallpaper';
 import type { SectionViewsPart } from '../sections/section-views';
 
@@ -50,18 +46,15 @@ interface SearchUiPartDeps {
   searchCore: SearchCorePart;
   theme: ThemePart;
   layout: LayoutPart;
-  topContent: TopContentPart;
   wallpaper: WallpaperPart;
   sectionViews: SectionViewsPart;
 }
 
 function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
-  const { formatMessage, locale, preview, root, settings, t } = ctx;
-  const bookmarkSection = ctx.structure.bookmark.section;
+  const { formatMessage, locale, root, settings, t } = ctx;
   const searchLayer = ctx.structure.searchLayer;
   const suggestionsContainer = ctx.structure.suggestions.container;
   const {
-    appliedTheme,
     bindCursorTooltip,
     bindSearchInputCursorTooltip,
     bookmarkCursorTooltipController,
@@ -71,9 +64,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     getPageFaviconCandidateUrl,
     getPageFaviconRenderCandidates,
     getUrlDisplay,
-    hideCursorTooltip,
     hideSearchInputCursorTooltip,
-    hideShortcutTooltip,
     hideToast,
     hideTopActionTooltip,
     isLocalNetworkHost,
@@ -82,41 +73,27 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     searchBox,
     shouldBlockFaviconForHost,
     showToast,
-    showTopActionTooltip,
-    webAppearance
+    showTopActionTooltip
   } = deps.shell;
-  const { bookmarkCards, bookmarkParts } = deps.bookmarkStore;
-  const { closeShortcutDialog } = deps.shortcutStore;
   const {
     getOpenDisposition,
     navigateToQuery,
     searchEngine
   } = deps.navigation;
-  const { closeBookmarkCascadeMenu, isFolderColorPickerOpen } = deps.bookmarkMenus;
-  const { closeShortcutContextMenu } = deps.shortcutMenus;
+  const { isFolderColorPickerOpen } = deps.bookmarkMenus;
   const {
     applyMarkVariables,
     applyThemeVariables,
-    buildCommandSuggestion,
-    buildModeSuggestion,
     buildThemeFromAccent,
-    buildPageModeSuggestion,
-    commandCatalog,
     defaultTheme,
-    getCommandMatch,
-    getCommandMatches,
     getHostFromUrl,
     getHoverColors,
     getImmediateThemeForSuggestion,
     getNeutralHoverActionColors,
-    getNextThemeMode,
     getThemeForMode,
     getThemeForSuggestion,
     getThemeHostForSuggestion,
-    isModeCommand,
     isNewtabDarkMode,
-    isSlashCommandInput,
-    getPageModeCommand,
     modeActions,
     modeMenu,
     openTabs,
@@ -136,24 +113,17 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     applyFallbackIcon,
     applyFaviconOpticalAlignment,
     applyFaviconOpticalShift,
-    applyThemeMode,
     attachFaviconWithFallbacks,
-    getScopedThemeMode,
     preloadIcon,
     refreshThemeAwareFavicons,
     setFaviconSrcWithAnimation,
-    setVisibleThemeMode,
     warmIconCache
   } = deps.theme;
   const {
-    applyNewtabShortcutsVisibility,
     initialNewtabInputAutoFocusReadyTask,
     setSuggestionsVisible,
-    syncSearchModeMenuResultOffset,
-    updateBookmarkSectionPosition,
-    updateSearchEntryLayout
+    syncSearchModeMenuResultOffset
   } = deps.layout;
-  const { applyNewtabTopContentVisibility } = deps.topContent;
   const { finishNewtabEntryAnimation, wallpaperRuntime } = deps.wallpaper;
   const {
     scheduleBookmarkReloadIfVisible
@@ -168,23 +138,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   function isImeCompositionEvent(event: KeyboardEvent): boolean {
     return imeKeyGuard.shouldIgnoreKeydown(event);
   }
-
-  suggestionsContainer.addEventListener('wheel', function(event) {
-    SUGGESTION_NAVIGATION.preventNumberShortcutWheel(event, suggestionsContainer);
-  }, { passive: false });
-  document.addEventListener('pointerdown', function() {
-    SUGGESTION_NAVIGATION.cancelNumberShortcuts(suggestionsContainer);
-  }, true);
-  const numberShortcutOptions = {
-    onHoldStart: function() {
-      showToast(t(
-        'search_number_jump_release_hint',
-        'Release to show numbers'
-      ), false, { duration: 0 });
-    },
-    onHoldEnd: hideToast,
-    instantActive: () => settings.get(numberShortcutInstantEnabled)
-  };
 
   const tabKey = new SearchTabKey({
     query: searchQuery,
@@ -231,7 +184,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     directNavigationSettleController,
     requestSuggestions
   } = NEWTAB_SUGGESTIONS_CONTROLLER.createSuggestionsController({
-    appliedTheme,
     openTabs,
     searchBox,
     suggestionSource,
@@ -245,23 +197,12 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     settings,
     searchEngine,
     getPageFaviconCandidateUrl,
-    setVisibleThemeMode,
-    webAppearance,
     shouldSwitchMatchedTabSuggestion,
     resultActivation,
     navigateToQuery,
     suggestionsContainer,
     suggestionItems,
     refreshTabsForSearchContext,
-    isSlashCommandInput,
-    isModeCommand,
-    getPageModeCommand,
-    getScopedThemeMode,
-    applyThemeMode,
-    getCommandMatches,
-    buildModeSuggestion,
-    buildPageModeSuggestion,
-    buildCommandSuggestion,
     getDirectUrlSuggestion,
     quickNavigation,
     formatMessage,
@@ -281,20 +222,10 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     searchAutocomplete,
     suggestionInputPreview,
     searchQuery,
-    settings,
     resultActivation,
     suggestionItems,
-    renderSuggestions,
-    isSlashCommandInput,
-    getCommandMatch,
-    isModeCommand,
-    getPageModeCommand,
-    getNextThemeMode,
-    setVisibleThemeMode,
-    webAppearance,
     navigateToQuery,
-    searchBox,
-    appliedTheme
+    searchBox
   });
 
   const focusResume = NEWTAB_FOCUS_RESUME.createFocusResume({
@@ -324,35 +255,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     refreshTabsIfIdle,
     initialNewtabInputAutoFocusReadyTask,
     isImeCompositionEvent
-  });
-
-  const {
-    updateModeBadge,
-    followPageModes
-  } = NEWTAB_MODE_COMMANDS.createModeCommands({
-    catalog: commandCatalog,
-    webAppearance,
-    locale,
-    bookmarkParts,
-    appliedTheme,
-    searchBox,
-    preview,
-    settings,
-    t,
-    renderSuggestions,
-    applyNewtabTopContentVisibility,
-    applyNewtabShortcutsVisibility,
-    bookmarkSection,
-    bookmarkCards,
-    closeBookmarkCascadeMenu,
-    closeShortcutContextMenu,
-    closeShortcutDialog,
-    closeWallpaperPanel: wallpaperRuntime.closePanel,
-    hideTopActionTooltip,
-    hideShortcutTooltip,
-    hideCursorTooltip,
-    updateBookmarkSectionPosition,
-    updateSearchEntryLayout
   });
 
   const {
@@ -417,10 +319,8 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
     urlHighlightTheme,
     createSearchInput,
     searchInputHistoryController,
-    updateModeBadge,
     imeKeyGuard,
     clearSearchSuggestions,
-    isSlashCommandInput,
     renderSuggestions,
     getDirectUrlSuggestion,
     renderPendingSuggestions,
@@ -499,7 +399,6 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
   });
 
   NEWTAB_SEARCH_SETTINGS_SYNC.createSearchSettingsSync({
-    suggestionsContainer,
     searchBox,
     searchResults,
     searchQuery,
@@ -513,9 +412,7 @@ function createSearchUiPart(ctx: PageContext, deps: SearchUiPartDeps) {
 
   return {
     followNewtabActionButtonVisibility,
-    followPageModes,
     inputParts,
-    numberShortcutOptions,
     suggestionItems,
     tabKey
   };

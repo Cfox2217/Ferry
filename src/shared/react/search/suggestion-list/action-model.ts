@@ -87,9 +87,6 @@ export function getModifierAction(
   if (actionModel.getModifierAdjustedAction) {
     return actionModel.getModifierAdjustedAction(action, modifiers);
   }
-  if (modifiers.openInSplitView && ['switch', 'open', 'openNewTab', 'go'].includes(action)) {
-    return 'openSplitView';
-  }
   if (modifiers.openSwitchInNewTab && action === 'switch') {
     return modifiers.openInBackgroundTab ? 'openBackgroundTab' : 'openNewTab';
   }
@@ -112,21 +109,9 @@ export function getActionLabel(
     switch: ['action_switch', '切换'],
     open: ['action_open', '打开'],
     openBackgroundTab: ['action_open_background_new_tab', '在后台新开'],
-    openSplitView: ['action_open_split_view', '分屏打开'],
     openNewTab: ['action_open_new_tab', '新开'],
-    go: ['action_go_current_tab', '前往'],
-    commandNewTab: ['command_newtab', '新建标签页'],
-    commandOpenTabs: ['command_tabs_action', '搜索标签页'],
-    commandCopyUrl: ['command_copy_action', '复制链接'],
-    commandDocumentPip: ['document_pip_command_action', '开始剪裁']
+    go: ['action_go_current_tab', '前往']
   };
-  if (action === 'commandSettings') {
-    return options.formatMessage(
-      'command_settings',
-      '打开设置',
-      { name: 'Lumno' }
-    );
-  }
   const entry = labels[action] || labels.openNewTab;
   return options.t(entry[0], entry[1]);
 }

@@ -3,7 +3,7 @@
 // collapsing results, the input's right padding and the tab hint.
 import type { InputModeProvider } from '../../shared/search/input-mode/types';
 import { overlayOpenTabsDefaultVisible } from '../../domain/settings/overlay-panel';
-import { searchResultDisplayLimit } from '../../domain/settings/search';
+import { SEARCH_POLICY } from '../../domain/search/utils/search-policy';
 import type { OverlaySettings } from '../overlay-settings';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import * as SUGGESTION_NAVIGATION from '../../shared/search/suggestion-navigation';
@@ -12,7 +12,6 @@ import type { OverlayPanelElements } from './panel-elements';
 
 interface ResultsLayoutDeps {
   searchMode: SearchMode;
-  normalizeSearchResultDisplayLimit(value: unknown): number;
   setInputScopedStyle(element: HTMLElement | null, property: string, value: string): void;
   settings: Pick<OverlaySettings, 'get' | 'isLoaded'>;
   elements: Pick<OverlayPanelElements, 'inputContainer' | 'inputModeController' | 'inputParts' | 'overlay' | 'suggestionsContainer'>;
@@ -29,7 +28,6 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
     elements,
     settings,
     searchMode,
-    normalizeSearchResultDisplayLimit,
     setInputScopedStyle,
   } = deps;
 
@@ -88,9 +86,7 @@ function createResultsLayout(deps: ResultsLayoutDeps) {
       container.removeAttribute('data-open-tabs-visible-row-limit');
       return;
     }
-    const visibleRowLimit = normalizeSearchResultDisplayLimit(
-      settings.get(searchResultDisplayLimit)
-    );
+    const visibleRowLimit = SEARCH_POLICY.displaySuggestionLimit;
     const normalizedItemCount = Math.max(0, Math.floor(Number(itemCount) || 0));
     // A complete result set should keep its natural height. Only reserve a
     // scrollbar and cap the viewport when there are rows that actually need

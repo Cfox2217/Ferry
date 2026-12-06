@@ -2,16 +2,10 @@
 // search modules read the settings themselves.
 import { simpleModeEnabled } from '../../domain/settings/appearance';
 import { overlayTabPriority } from '../../domain/settings/overlay-panel';
-import {
-  faviconEnhancedFetchEnabled,
-  numberShortcutInstantEnabled,
-  searchResultDisplayLimit,
-  searchResultPriority
-} from '../../domain/settings/search';
+import { faviconEnhancedFetchEnabled } from '../../domain/settings/search';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { Suggestion } from '../../shared/react/search/suggestion-list/types';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
-import * as SuggestionNavigation from '../../shared/search/suggestion-navigation';
 import type { RenderSuggestions, RequestSuggestions } from './search-types';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchResults } from '../../shared/search-panel/search-results';
@@ -28,12 +22,10 @@ interface SearchSettingsSyncDeps {
   scheduleBookmarkReloadIfVisible(): void;
   refreshThemeAwareFavicons?(): void;
   searchBox: Pick<SearchBoxParts, 'modeController'>;
-  suggestionsContainer: HTMLElement;
 }
 
 function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
   const {
-    suggestionsContainer,
     searchBox,
     searchResults,
     searchQuery,
@@ -59,10 +51,7 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
     }
   }
 
-  settings.subscribe([searchResultDisplayLimit, simpleModeEnabled], redrawSuggestions);
-  settings.subscribe(numberShortcutInstantEnabled, () => {
-    SuggestionNavigation.cancelNumberShortcuts(suggestionsContainer);
-  });
+  settings.subscribe([simpleModeEnabled], redrawSuggestions);
   settings.subscribe(faviconEnhancedFetchEnabled, () => {
     scheduleBookmarkReloadIfVisible();
     if (refreshThemeAwareFavicons) {
@@ -74,7 +63,6 @@ function createSearchSettingsSync(deps: SearchSettingsSyncDeps): void {
   });
   searchEngine.store.subscribe(refreshSuggestions);
   settings.subscribe([
-    searchResultPriority,
     overlayTabPriority,
     faviconEnhancedFetchEnabled
   ], refreshSuggestions);

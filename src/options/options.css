@@ -2056,10 +2056,6 @@ body[data-theme="dark"] ._x_extension_shortcut_ghost_2026_unique_ {
   background: rgba(16, 185, 129, 0.16);
   border-color: rgba(52, 211, 153, 0.34);
 }
-._x_extension_shortcuts_dia_badge_2026_unique_ {
-  gap: 4px;
-  font-size: var(--lumno-font-size-xs);
-}
 ._x_extension_lab_beta_badge_2026_unique_ {
   padding: 1px 5px;
   font-weight: 700;

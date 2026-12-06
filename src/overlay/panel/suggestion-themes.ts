@@ -313,7 +313,7 @@ function createSuggestionThemes(deps: SuggestionThemesDeps) {
     if (!suggestion) {
       return false;
     }
-    const neutralTypes = ['googleSuggest', 'newtab', 'modeSwitch', 'zenSwitch', 'presentationSwitch', 'webAppearanceSwitch', 'commandNewTab', 'commandSettings', 'commandOpenTabs'];
+    const neutralTypes = ['newtab'];
     if (neutralTypes.includes(suggestion.type || '')) {
       return false;
     }

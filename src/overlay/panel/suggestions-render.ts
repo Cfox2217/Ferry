@@ -20,8 +20,7 @@ import * as SearchDirectNavigation from '../../domain/search/utils/direct-naviga
 import { createSuggestionsView } from '../../shared/react/search/suggestions';
 import { createStore } from '../../shared/state/store';
 import { simpleModeEnabled } from '../../domain/settings/appearance';
-import { overlayOpenTabsOrder } from '../../domain/settings/overlay-panel';
-import { searchResultDisplayLimit, tabRankScoreDebug } from '../../domain/settings/search';
+import { SEARCH_POLICY } from '../../domain/search/utils/search-policy';
 import type { OverlaySettings } from '../overlay-settings';
 import type { OverlayFaviconRuntime } from '../dom/favicon-view';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
@@ -77,7 +76,6 @@ interface SuggestionsRenderDeps {
   searchEngine: DefaultSearchEngine;
   getBrandAccentForUrl: ViewOption<'getBrandAccentForUrl'>;
   buildTheme(accent: unknown): ThemeValue;
-  normalizeSearchResultDisplayLimit(value: unknown): number;
   pauseOverlayAntiTranslateObserverForMutationBurst(): void;
   setOpenTabsResultsViewport(active: boolean, itemCount?: number): void;
   setOverlayResultsCollapsed(collapsed: boolean, options?: { deferLayoutSync?: boolean } | null): void;
@@ -142,7 +140,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
     searchEngine,
     getBrandAccentForUrl,
     buildTheme,
-    normalizeSearchResultDisplayLimit,
     pauseOverlayAntiTranslateObserverForMutationBurst,
     setOpenTabsResultsViewport,
     setOverlayResultsCollapsed,
@@ -152,24 +149,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
   // What the user does on a row; the panel's row actions carry it out.
   const rowEvents = createEventBus<SuggestionRowEvents>();
 
-  // A tab's switch ranking, shown under it while score debugging is on.
-  function formatTabRankDebugText(tab: OpenTabSuggestion & { _xTabFetchSeq?: number }): string {
-    const scoreRaw = Number(tab && tab._xTabRankScore);
-    const score = Number.isFinite(scoreRaw) ? scoreRaw.toFixed(2) : '0.00';
-    const count30mRaw = Number(tab && tab._xTabSwitchCount30m);
-    const count24hRaw = Number(tab && tab._xTabSwitchCount24h);
-    const debugTotalRaw = Number(tab && tab._xTabDebugEventTotal);
-    const lastAccessedRaw = Number(tab && tab._xTabLastAccessedRaw);
-    const sortAtRaw = Number(tab && tab._xTabSortAt);
-    const fetchSeqRaw = Number(tab && tab._xTabFetchSeq);
-    const count30m = Number.isFinite(count30mRaw) ? Math.max(0, Math.round(count30mRaw)) : 0;
-    const count24h = Number.isFinite(count24hRaw) ? Math.max(0, Math.round(count24hRaw)) : 0;
-    const debugTotal = Number.isFinite(debugTotalRaw) ? Math.max(0, Math.round(debugTotalRaw)) : 0;
-    const lastAccessedSec = Number.isFinite(lastAccessedRaw) && lastAccessedRaw > 0 ? Math.round(lastAccessedRaw / 1000) : 0;
-    const sortAtSec = Number.isFinite(sortAtRaw) && sortAtRaw > 0 ? Math.round(sortAtRaw / 1000) : 0;
-    const fetchSeq = Number.isFinite(fetchSeqRaw) ? Math.max(0, Math.round(fetchSeqRaw)) : 0;
-    return `score ${score} · 30m ${count30m} · 24h ${count24h} · ev ${debugTotal} · la ${lastAccessedSec} · s ${sortAtSec} · fs ${fetchSeq} · build 20260308-1`;
-  }
   let overlayTabsRequestInFlight = false;
   let overlayTabsRequestSeq = 0;
   const showTopActionTooltip = (button: HTMLElement, text: string): void => {
@@ -288,8 +267,6 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
       t,
       formatMessage,
       sanitizeDisplayText: SearchDirectNavigation.sanitizeDisplayText,
-      formatTabRankDebugText,
-      isTabRankScoreDebugEnabled: () => settings.get(tabRankScoreDebug),
       shouldBlockFaviconForHost: shouldBlockOverlayFaviconForHost,
       isLocalNetworkHost,
       getChromeFaviconUrl,
@@ -357,9 +334,8 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
       // Keep every visible row immediately keyboard-accessible. Rows below
       // the viewport hydrate during browser idle time; use smaller commits
       // while the host Document is still spending its own loading budget.
-      openTabInitialRenderLimit: 10,
-      getOpenTabInitialRenderLimit: () =>
-        normalizeSearchResultDisplayLimit(settings.get(searchResultDisplayLimit)),
+      openTabInitialRenderLimit: SEARCH_POLICY.displaySuggestionLimit,
+      getOpenTabInitialRenderLimit: () => SEARCH_POLICY.displaySuggestionLimit,
       openTabRenderBatchSize: 16,
       getOpenTabRenderBatchSize: () =>
         isLoadingSessionTracked() || document.readyState === 'loading'
@@ -457,7 +433,7 @@ function createSuggestionsRender(deps: SuggestionsRenderDeps) {
     }
     const request: BackgroundRequest<'getTabsForOverlay'> = {
       action: 'getTabsForOverlay',
-      sortByRecency: settings.get(overlayOpenTabsOrder) === 'recent'
+      sortByRecency: true
     };
     if (typeof overlayTabs.currentTabId === 'number') {
       request.currentTabId = overlayTabs.currentTabId;

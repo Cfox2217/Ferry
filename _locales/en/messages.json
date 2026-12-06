@@ -377,18 +377,6 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "Show all open tabs by default"
   },
-  "settings_overlay_open_tabs_order_title": {
-    "message": "Open tabs order"
-  },
-  "settings_overlay_open_tabs_order_desc": {
-    "message": "How the tabs listed before you type are ordered. Recently used leaves out the current tab."
-  },
-  "overlay_open_tabs_order_recent": {
-    "message": "Recently used"
-  },
-  "overlay_open_tabs_order_frequent": {
-    "message": "Most used"
-  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "Enhanced Icon and Theme Color Fetching"
   },
@@ -431,9 +419,6 @@
   "document_pip_command_title": {
     "message": "Start Web Clip"
   },
-  "document_pip_command_action": {
-    "message": "Start clip"
-  },
   "settings_update_notice_title": {
     "message": "Update Prompts"
   },
@@ -466,12 +451,6 @@
   },
   "settings_pinned_tab_recovery_desc": {
     "message": "Save restorable pinned web tabs and restore missing ones after the browser restarts"
-  },
-  "settings_number_shortcut_instant_title": {
-    "message": "Single-press Command to show number jump"
-  },
-  "settings_number_shortcut_instant_desc": {
-    "message": "When enabled, pressing Command/Ctrl once in the command bar or search suggestions immediately shows number jump badges; \"Open in background tab\" no longer uses Command (middle-click still opens in the background)"
   },
   "settings_macos_ctrl_suggestion_navigation_title": {
     "message": "Mac keyboard navigation"
@@ -554,12 +533,6 @@
   "settings_shortcuts_browser_desc_suffix": {
     "message": " to change shortcuts"
   },
-  "settings_shortcuts_dia_tag": {
-    "message": "Use in Dia"
-  },
-  "settings_shortcuts_dia_tooltip": {
-    "message": "Dia doesn't allow extensions to replace the new tab, so Lumno's New Tab isn't available there. The command bar works normally.\n\nTo open the command bar with ⌘T: Dia's own shortcuts take priority, so first open Dia's Settings → Shortcuts and change \"New Tab\" from ⌘T to another key. Then click the button on the lower right and set \"Open command bar\" to ⌘T.\n\nIf the shortcut doesn't respond in Dia, change its scope from In Dia to Global."
-  },
   "settings_shortcuts_section_title": {
     "message": "Shortcut Settings"
   },
@@ -604,21 +577,6 @@
   },
   "settings_shortcuts_invalid": {
     "message": "Invalid shortcut. Use a key combo such as Ctrl+K."
-  },
-  "settings_restricted_title": {
-    "message": "Restricted page behavior"
-  },
-  "settings_restricted_tooltip": {
-    "message": "Restricted pages (for example, chrome://) cannot open the command bar. Pressing the shortcut follows the rule set here."
-  },
-  "settings_restricted_tooltip__firefox": {
-    "message": "Restricted pages (for example, about: pages and the Firefox Add-ons site) cannot open the command bar. Pressing the shortcut follows the rule set here."
-  },
-  "restricted_action_default": {
-    "message": "Go to Lumno new tab"
-  },
-  "restricted_action_none": {
-    "message": "Follow browser setting"
   },
   "newtab_file_access_notice_title": {
     "message": "To use Lumno on local PDF or HTML pages, enable file URL access"
@@ -1715,15 +1673,6 @@
   "open_browser_url": {
     "message": "Open {browser}: {url}"
   },
-  "mode_badge": {
-    "message": "Mode: {mode}"
-  },
-  "mode_badge_follow_system": {
-    "message": "Mode: {mode} (System)"
-  },
-  "mode_badge_follow_site": {
-    "message": "Mode: {mode} (Site)"
-  },
   "theme_label_dark": {
     "message": "Dark"
   },
@@ -1732,9 +1681,6 @@
   },
   "theme_label_system": {
     "message": "System"
-  },
-  "command_newtab": {
-    "message": "New Tab"
   },
   "search_input_clear": {
     "message": "Clear"
@@ -1750,42 +1696,6 @@
   },
   "command_show_search_prefill_v": {
     "message": "Copy Current Page URL"
-  },
-  "mode_switch_title": {
-    "message": "{name}: switch to {mode} mode"
-  },
-  "web_appearance_switch_title": {
-    "message": "Website appearance: switch to {mode}"
-  },
-  "web_appearance_badge": {
-    "message": "Website appearance: {mode}"
-  },
-  "web_appearance_label_auto": {
-    "message": "Automatic"
-  },
-  "zen_badge_on": {
-    "message": "Zen: On"
-  },
-  "zen_badge_off": {
-    "message": "Zen: Off"
-  },
-  "zen_enable_title": {
-    "message": "{name}: enter Zen mode"
-  },
-  "zen_disable_title": {
-    "message": "{name}: exit Zen mode"
-  },
-  "presentation_badge_on": {
-    "message": "Presentation: On"
-  },
-  "presentation_badge_off": {
-    "message": "Presentation: Off"
-  },
-  "presentation_enable_title": {
-    "message": "{name}: enter presentation mode, hiding recent sites, bookmarks, and frequent, bookmark and history results"
-  },
-  "presentation_disable_title": {
-    "message": "{name}: exit presentation mode, showing recent sites, bookmarks and all search results again"
   },
   "switch_to_tab": {
     "message": "Switch"
@@ -1954,9 +1864,6 @@
   },
   "search_scope_remove_confirmation": {
     "message": "Press Backspace again to remove the scope."
-  },
-  "search_number_jump_release_hint": {
-    "message": "Release to show numbers"
   },
   "search_scope_menu_shortcut_hint": {
     "message": "Open panel"
@@ -2291,26 +2198,11 @@
   "tab_switcher_close_failed": {
     "message": "Couldn't close this tab"
   },
-  "command_show_tab_switcher": {
-    "message": "Open recent tab switcher"
-  },
-  "command_show_tab_switcher_reverse": {
-    "message": "Open recent tab switcher in reverse"
-  },
   "shortcut_reference_title": {
     "message": "Shortcut list"
   },
   "shortcut_reference_group_search": {
     "message": "Command bar"
-  },
-  "shortcut_reference_group_page_link": {
-    "message": "Page link"
-  },
-  "shortcut_reference_group_tab_switcher": {
-    "message": "Tab switcher"
-  },
-  "shortcut_reference_group_web_clip": {
-    "message": "Web clip"
   },
   "shortcut_reference_unset": {
     "message": "Not set"
@@ -2320,30 +2212,6 @@
   },
   "shortcut_reference_show_search_desc": {
     "message": "Open Lumno on the current page"
-  },
-  "shortcut_reference_show_search_prefill_title": {
-    "message": "Open with current page URL"
-  },
-  "shortcut_reference_show_search_prefill_desc": {
-    "message": "Open Lumno and prefill the current page URL"
-  },
-  "shortcut_reference_copy_url_title": {
-    "message": "Copy current page URL"
-  },
-  "shortcut_reference_copy_url_desc": {
-    "message": "Copy the current page URL without opening Lumno"
-  },
-  "shortcut_reference_tab_switcher_title": {
-    "message": "Open recent tab switcher"
-  },
-  "shortcut_reference_tab_switcher_desc": {
-    "message": "Open the recent tab switcher"
-  },
-  "shortcut_reference_tab_switcher_reverse_title": {
-    "message": "Open recent tab switcher in reverse"
-  },
-  "shortcut_reference_tab_switcher_reverse_desc": {
-    "message": "Open the recent tab switcher with the oldest tab selected"
   },
   "shortcut_reference_search_input_history_title": {
     "message": "Previous or next input"
@@ -2356,15 +2224,6 @@
   },
   "shortcut_reference_search_navigate_desc": {
     "message": "Move the active result in Lumno search and New Tab"
-  },
-  "shortcut_reference_search_number_jump_title": {
-    "message": "Jump to a numbered result"
-  },
-  "shortcut_reference_search_number_jump_desc": {
-    "message": "Hold the primary modifier, release it, then press 0–9 to activate the matching result"
-  },
-  "shortcut_reference_search_number_jump_shortcut": {
-    "message": "Hold {modifier} for 0.4s, release, then press 0–9"
   },
   "shortcut_reference_search_confirm_title": {
     "message": "Run selected action"
@@ -2390,23 +2249,11 @@
   "shortcut_reference_search_close_desc": {
     "message": "Close Lumno search or leave site/open-tabs search mode"
   },
-  "shortcut_reference_search_current_tab_title": {
-    "message": "Open in current tab"
-  },
-  "shortcut_reference_search_current_tab_desc": {
-    "message": "Use the current tab for actions that normally open a new tab"
-  },
   "shortcut_reference_search_switch_new_tab_title": {
     "message": "Open matched tab result in new tab"
   },
   "shortcut_reference_search_switch_new_tab_desc": {
     "message": "When a result matches an opened tab, open its URL in a new tab"
-  },
-  "shortcut_reference_tab_switcher_cycle_title": {
-    "message": "Move selection in tab switcher"
-  },
-  "shortcut_reference_tab_switcher_cycle_desc": {
-    "message": "Move to the previous or next tab in the tab switcher"
   },
   "shortcut_reference_tab_switcher_confirm_title": {
     "message": "Switch to selected tab"
@@ -2645,12 +2492,6 @@
   "settings_tab_switcher_desc": {
     "message": "Quickly switch between recent tabs; {shortcut} by default, customizable"
   },
-  "settings_tab_switcher_ctrl_tab_link": {
-    "message": "Switch with {shortcut}, like Arc"
-  },
-  "settings_tab_switcher_ctrl_tab_guide": {
-    "message": "Guide: {shortcut} like Arc"
-  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "Show only tabs in the current window"
   },
@@ -2666,20 +2507,8 @@
   "settings_link_preview_desc": {
     "message": "Shift+click a link to preview it in a small window over the page, then close it or move it to a tab"
   },
-  "slash_command_empty": {
-    "message": "No matching commands"
-  },
-  "command_tabs_title": {
-    "message": "Search open tabs only"
-  },
-  "command_tabs_action": {
-    "message": "Search tabs"
-  },
   "command_copy_title": {
     "message": "Copy current page link"
-  },
-  "command_copy_action": {
-    "message": "Copy link"
   },
   "settings_tab_account": {
     "message": "Account & sync"

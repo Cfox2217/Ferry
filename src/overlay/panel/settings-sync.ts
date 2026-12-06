@@ -5,25 +5,19 @@ import {
   overlayFontFallback,
   overlayFontFamily,
   overlayOpenTabsDefaultVisible,
-  overlayOpenTabsOrder,
   overlayPageThemeAdaptationEnabled,
   overlaySizeMode,
   overlayTabPriority,
   overlayWidth
 } from '../../domain/settings/overlay-panel';
 import {
-  faviconEnhancedFetchEnabled,
-  numberShortcutInstantEnabled,
-  searchResultDisplayLimit,
-  searchResultPriority,
-  tabRankScoreDebug
+  faviconEnhancedFetchEnabled
 } from '../../domain/settings/search';
 import type { OverlaySettings } from '../overlay-settings';
 import type { DefaultSearchEngine } from '../../shared/search-panel/default-engine';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
 import type { SearchResults } from '../../shared/search-panel/search-results';
-import * as SUGGESTION_NAVIGATION from '../../shared/search/suggestion-navigation';
 import type { OverlayPanelElements } from './panel-elements';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 
@@ -45,7 +39,7 @@ interface SettingsSyncDeps<Row> {
   refreshOverlayFaviconsForPolicyChange(): void;
   settings: OverlaySettings;
   overlayViewportSizeSync: { apply(overlayElement: HTMLElement | null): void };
-  elements: Pick<OverlayPanelElements, 'inputModeController' | 'overlay' | 'suggestionsContainer'>;
+  elements: Pick<OverlayPanelElements, 'overlay'>;
   overlayTabs: Pick<OpenTabs, 'tabs'>;
 }
 
@@ -105,11 +99,7 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
 
   searchEngine.store.subscribe(refreshOverlaySuggestionsFromLastResponse);
 
-  settings.follow([searchResultPriority, overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
-  settings.follow(searchResultDisplayLimit, () => redrawRows());
-  settings.follow(numberShortcutInstantEnabled, () => {
-    SUGGESTION_NAVIGATION.cancelNumberShortcuts(elements.suggestionsContainer);
-  });
+  settings.follow([overlayTabPriority], refreshOverlaySuggestionsFromLastResponse);
   settings.follow(simpleModeEnabled, () => redrawRows({ forceFullRerender: true }));
 
   settings.follow(faviconEnhancedFetchEnabled, () => {
@@ -127,22 +117,9 @@ function createSettingsSync<Row>(deps: SettingsSyncDeps<Row>): Promise<void> {
     }
   });
 
-  // The listed tabs come back in the new order from the worker.
-  settings.follow(overlayOpenTabsOrder, () => {
-    if (!searchQuery.text && (searchMode.openTabs || settings.get(overlayOpenTabsDefaultVisible))) {
-      requestTabsAndRender('');
-    }
-  });
-
   settings.follow([overlaySizeMode, overlayWidth], applyOverlaySize);
   // The fonts are this device's own choice (installed faces).
   settings.follow([overlayFontFamily, overlayFontFallback], applyOverlayFontFamily);
-
-  settings.follow(tabRankScoreDebug, () => {
-    if (!searchQuery.text || !searchQuery.text.trim()) {
-      requestTabsAndRender();
-    }
-  });
 
   return loaded.then(() => {
     overlayThemeChoice.apply(settings.get(themeMode));

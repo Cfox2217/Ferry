@@ -2,10 +2,9 @@
 import {
   newtabOpenInNewTab,
   overlayTabPriority,
-  restrictedAction,
 } from '../../../domain/settings';
 import type { Setting } from '../../../domain/settings/define';
-import { overlayOpenInCurrentTab, overlayOpenTabsDefaultVisible, overlayOpenTabsOrder } from '../../../domain/settings/overlay-panel';
+import { overlayOpenInCurrentTab, overlayOpenTabsDefaultVisible } from '../../../domain/settings/overlay-panel';
 import { SettingRows } from '../../react/setting-rows';
 import { GeneralGlobalSection } from './global-section';
 import { GeneralNewtabSection } from './newtab-section';
@@ -16,9 +15,7 @@ import { GeneralShortcutsSection } from './shortcuts-section';
 export const GENERAL_TAB_SETTINGS: readonly Setting<unknown>[] = [
   overlayOpenInCurrentTab,
   overlayOpenTabsDefaultVisible,
-  overlayOpenTabsOrder,
   newtabOpenInNewTab,
-  restrictedAction,
   overlayTabPriority
 ];
 

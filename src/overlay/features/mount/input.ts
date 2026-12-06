@@ -7,7 +7,6 @@ import { defaultAccentColor } from '../../../shared/favicon/favicon-theme';
 import { parseCssColor, rgbToCss } from '../../../domain/color';
 import * as SEARCH_INPUT_HISTORY from '../../../domain/search/search-input-history';
 import * as SEARCH_INPUT_MODE from '../../../shared/search/search-input-mode';
-import * as SUGGESTION_NAVIGATION from '../../../shared/search/suggestion-navigation';
 import * as LumnoCursorTooltip from '../../../shared/ui/cursor-tooltip';
 import * as LumnoTooltip from '../../../shared/ui/tooltip';
 import * as OVERLAY_KEYBOARD from '../../keyboard';
@@ -48,12 +47,10 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     suggestionInputPreview
   } = deps.core;
   const {
-    numberShortcutOptions,
     searchEngine,
     searchMode,
     searchQuery,
     searchResults,
-    suggestionItems,
     suggestionModifiers
   } = deps.core;
   const {
@@ -71,7 +68,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     resultActivation
   } = deps.panel;
   const {
-    activateOpenTabsSearchMode,
     clearDefaultOpenTabsSuggestions,
     modeMenu,
     renderTabSuggestions,
@@ -86,8 +82,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const {
     applyLanguageStrings,
     applyOverlayCjkFontFace,
-    applyThemeModeChange,
-    applyWebAppearanceMode,
     getDefaultPlaceholderText,
     getSuggestionNavigationKey,
     handleOverlayKeydown,
@@ -209,14 +203,9 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   PANEL_ROW_ACTIONS.createRowActions({
     rowEvents,
     elements,
-    searchQuery,
     resultActivation,
     finishOverlayResultActivation,
     shouldSwitchMatchedTabSuggestion,
-    removeOverlay,
-    activateOpenTabsSearchMode,
-    applyThemeModeChange,
-    applyWebAppearanceMode,
     copySearchResultUrl
   });
 
@@ -292,12 +281,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
   const suggestionsContainer = overlayMount.suggestionsContainer;
   elements.mountResults(suggestionsContainer);
   applyNoTranslate(suggestionsContainer);
-  suggestionsContainer.addEventListener('wheel', function(event) {
-    SUGGESTION_NAVIGATION.preventNumberShortcutWheel(event, suggestionsContainer);
-  }, { passive: false });
-  overlayMount.panel.addEventListener('pointerdown', function() {
-    SUGGESTION_NAVIGATION.cancelNumberShortcuts(suggestionsContainer);
-  }, true);
   suggestionsContainer.addEventListener('animationend', (event) => {
     if (event.animationName !== '_x_ov_scope_result_enter_2026_unique_') {
       return;
@@ -523,12 +506,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     isImeComposition: imeKeyGuard.shouldIgnoreKeydown,
     onKeyUp: imeKeyGuard.markKeyUp,
     syncModifiers: suggestionModifiers.syncFromEvent,
-    handleNumberShortcut: (e) => SUGGESTION_NAVIGATION.handleNumberShortcutKeyEvent(
-      e,
-      suggestionItems,
-      elements.suggestionsContainer,
-      numberShortcutOptions
-    ),
     getSuggestionNavigationKey,
     handleInputKeydown: handleSearchInputKeydown,
     handleTab: handleTabKey,
@@ -538,7 +515,6 @@ function createInputPart(ctx: OverlayContext, deps: InputPartDeps) {
     onEscapeTaken: closeOverlayOnEscape,
     onBlur: () => {
       suggestionModifiers.set(false, false, false);
-      SUGGESTION_NAVIGATION.cancelNumberShortcuts(elements.suggestionsContainer);
     }
   });
   overlayKeyRouter.start();

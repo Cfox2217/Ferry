@@ -377,18 +377,6 @@
   "settings_overlay_open_tabs_default_title": {
     "message": "默认展示所有已打开标签页"
   },
-  "settings_overlay_open_tabs_order_title": {
-    "message": "已打开标签页排序"
-  },
-  "settings_overlay_open_tabs_order_desc": {
-    "message": "未输入时列出的标签页顺序，按最近使用排序时不列出当前标签页"
-  },
-  "overlay_open_tabs_order_recent": {
-    "message": "最近使用"
-  },
-  "overlay_open_tabs_order_frequent": {
-    "message": "最常使用"
-  },
   "settings_favicon_enhanced_fetch_title": {
     "message": "增强图标与主题色获取"
   },
@@ -431,9 +419,6 @@
   "document_pip_command_title": {
     "message": "开启网页剪裁"
   },
-  "document_pip_command_action": {
-    "message": "开始剪裁"
-  },
   "settings_update_notice_title": {
     "message": "更新提示"
   },
@@ -466,12 +451,6 @@
   },
   "settings_pinned_tab_recovery_desc": {
     "message": "记录可恢复的置顶网页标签页，在浏览器重启后自动补回"
-  },
-  "settings_number_shortcut_instant_title": {
-    "message": "单按 Command 显示数字跳转"
-  },
-  "settings_number_shortcut_instant_desc": {
-    "message": "开启后，命令栏与搜索建议中单按 Command/Ctrl 即显示数字跳转标记；「在后台新开」不再占用 Command（鼠标中键仍可后台打开）"
   },
   "settings_macos_ctrl_suggestion_navigation_title": {
     "message": "Mac 键盘导航"
@@ -554,12 +533,6 @@
   "settings_shortcuts_browser_desc_suffix": {
     "message": "修改快捷键"
   },
-  "settings_shortcuts_dia_tag": {
-    "message": "在 Dia 中使用"
-  },
-  "settings_shortcuts_dia_tooltip": {
-    "message": "Dia 不允许扩展替换新标签页，所以 Lumno 的新标签页在 Dia 中暂不可用，聚焦搜索可以正常使用。\n\n想用 ⌘T 唤起聚焦搜索：Dia 自带快捷键的优先级更高，请先在 Dia 的 Settings → Shortcuts 中，把「New Tab」的 ⌘T 改成其他按键，再点击下方右侧按钮，将「Open command bar」设为 ⌘T。\n\n若快捷键在 Dia 中没有反应，请将其作用范围从 In Dia 改成 Global。"
-  },
   "settings_shortcuts_section_title": {
     "message": "快捷键设置"
   },
@@ -604,21 +577,6 @@
   },
   "settings_shortcuts_invalid": {
     "message": "快捷键无效，请按组合键（如 Ctrl+K）。"
-  },
-  "settings_restricted_title": {
-    "message": "在受限页行为"
-  },
-  "settings_restricted_tooltip": {
-    "message": "受限页（如 chrome://、扩展商店、部分 file:// 页面）无法开启聚焦搜索；按下快捷键将按此处规则处理。"
-  },
-  "settings_restricted_tooltip__firefox": {
-    "message": "受限页（如 about: 页面、Firefox 附加组件网站、部分 file:// 页面）无法开启聚焦搜索；按下快捷键将按此处规则处理。"
-  },
-  "restricted_action_default": {
-    "message": "前往 Lumno 新标签页"
-  },
-  "restricted_action_none": {
-    "message": "遵循浏览器设置"
   },
   "newtab_file_access_notice_title": {
     "message": "由于浏览器限制，若要在本地文件页面（如 PDF、HTML）中唤起聚焦搜索，请手动开启“允许访问文件网址”"
@@ -1715,15 +1673,6 @@
   "open_browser_url": {
     "message": "打开 {browser}：{url}"
   },
-  "mode_badge": {
-    "message": "模式：{mode}"
-  },
-  "mode_badge_follow_system": {
-    "message": "模式：{mode}（跟随系统）"
-  },
-  "mode_badge_follow_site": {
-    "message": "模式：{mode}（跟随网站）"
-  },
   "theme_label_dark": {
     "message": "深色"
   },
@@ -1732,9 +1681,6 @@
   },
   "theme_label_system": {
     "message": "跟随系统"
-  },
-  "command_newtab": {
-    "message": "新建标签页"
   },
   "search_input_clear": {
     "message": "清空"
@@ -1750,42 +1696,6 @@
   },
   "command_show_search_prefill_v": {
     "message": "复制当前网页链接"
-  },
-  "mode_switch_title": {
-    "message": "{name}：切换到{mode}模式"
-  },
-  "web_appearance_switch_title": {
-    "message": "网站外观：切换到{mode}"
-  },
-  "web_appearance_badge": {
-    "message": "网站外观：{mode}"
-  },
-  "web_appearance_label_auto": {
-    "message": "自动"
-  },
-  "zen_badge_on": {
-    "message": "Zen：已开启"
-  },
-  "zen_badge_off": {
-    "message": "Zen：已关闭"
-  },
-  "zen_enable_title": {
-    "message": "{name}：进入 Zen 模式"
-  },
-  "zen_disable_title": {
-    "message": "{name}：退出 Zen 模式"
-  },
-  "presentation_badge_on": {
-    "message": "演示模式：已开启"
-  },
-  "presentation_badge_off": {
-    "message": "演示模式：已关闭"
-  },
-  "presentation_enable_title": {
-    "message": "{name}：进入演示模式，隐藏最近访问、书签，搜索时不显示常用、书签和历史"
-  },
-  "presentation_disable_title": {
-    "message": "{name}：退出演示模式，恢复显示最近访问、书签和搜索结果"
   },
   "switch_to_tab": {
     "message": "切换"
@@ -1954,9 +1864,6 @@
   },
   "search_scope_remove_confirmation": {
     "message": "再按一次退格键，移除搜索范围。"
-  },
-  "search_number_jump_release_hint": {
-    "message": "松开显示数字"
   },
   "search_scope_menu_shortcut_hint": {
     "message": "打开面板"
@@ -2291,26 +2198,11 @@
   "tab_switcher_close_failed": {
     "message": "无法关闭该标签页"
   },
-  "command_show_tab_switcher": {
-    "message": "打开最近标签页切换器"
-  },
-  "command_show_tab_switcher_reverse": {
-    "message": "反向打开最近标签页切换器"
-  },
   "shortcut_reference_title": {
     "message": "快捷键列表"
   },
   "shortcut_reference_group_search": {
     "message": "聚焦搜索"
-  },
-  "shortcut_reference_group_page_link": {
-    "message": "页面链接"
-  },
-  "shortcut_reference_group_tab_switcher": {
-    "message": "标签切换器"
-  },
-  "shortcut_reference_group_web_clip": {
-    "message": "网页剪裁"
   },
   "shortcut_reference_unset": {
     "message": "未设置"
@@ -2320,30 +2212,6 @@
   },
   "shortcut_reference_show_search_desc": {
     "message": "在当前页面打开 Lumno"
-  },
-  "shortcut_reference_show_search_prefill_title": {
-    "message": "唤起搜索并填入当前网页链接"
-  },
-  "shortcut_reference_show_search_prefill_desc": {
-    "message": "打开 Lumno，并把当前网页链接放入输入框"
-  },
-  "shortcut_reference_copy_url_title": {
-    "message": "复制当前网页链接"
-  },
-  "shortcut_reference_copy_url_desc": {
-    "message": "不打开 Lumno，直接复制当前页面 URL"
-  },
-  "shortcut_reference_tab_switcher_title": {
-    "message": "打开最近标签页切换器"
-  },
-  "shortcut_reference_tab_switcher_desc": {
-    "message": "打开最近标签页切换器"
-  },
-  "shortcut_reference_tab_switcher_reverse_title": {
-    "message": "反向打开最近标签页切换器"
-  },
-  "shortcut_reference_tab_switcher_reverse_desc": {
-    "message": "打开最近标签页切换器，并选中最早使用的标签页"
   },
   "shortcut_reference_search_input_history_title": {
     "message": "切换上一条或下一条输入"
@@ -2356,15 +2224,6 @@
   },
   "shortcut_reference_search_navigate_desc": {
     "message": "在聚焦搜索和新标签页中移动当前候选项"
-  },
-  "shortcut_reference_search_number_jump_title": {
-    "message": "按编号跳转搜索结果"
-  },
-  "shortcut_reference_search_number_jump_desc": {
-    "message": "长按主修饰键并松开，再按 0–9 执行对应候选项"
-  },
-  "shortcut_reference_search_number_jump_shortcut": {
-    "message": "长按 {modifier} 0.4 秒，松开后按 0–9"
   },
   "shortcut_reference_search_confirm_title": {
     "message": "执行当前候选项"
@@ -2390,23 +2249,11 @@
   "shortcut_reference_search_close_desc": {
     "message": "关闭聚焦搜索，或退出站内搜索/已打开标签页搜索"
   },
-  "shortcut_reference_search_current_tab_title": {
-    "message": "在当前标签页打开"
-  },
-  "shortcut_reference_search_current_tab_desc": {
-    "message": "把通常新开标签页的动作改为当前标签页打开"
-  },
   "shortcut_reference_search_switch_new_tab_title": {
     "message": "已打开标签页结果新开"
   },
   "shortcut_reference_search_switch_new_tab_desc": {
     "message": "当结果匹配已打开标签页时，在新标签页打开它的 URL"
-  },
-  "shortcut_reference_tab_switcher_cycle_title": {
-    "message": "在标签切换器中移动选择"
-  },
-  "shortcut_reference_tab_switcher_cycle_desc": {
-    "message": "在标签切换器中移动到上一个或下一个标签页"
   },
   "shortcut_reference_tab_switcher_confirm_title": {
     "message": "切换到选中标签页"
@@ -2645,12 +2492,6 @@
   "settings_tab_switcher_desc": {
     "message": "快速切换最近标签页，默认 {shortcut}，可自定义"
   },
-  "settings_tab_switcher_ctrl_tab_link": {
-    "message": "像 Arc 一样用 {shortcut} 切换"
-  },
-  "settings_tab_switcher_ctrl_tab_guide": {
-    "message": "Arc 式 {shortcut} 切换说明"
-  },
   "settings_tab_switcher_current_window_only_title": {
     "message": "只显示当前窗口的标签页"
   },
@@ -2666,20 +2507,8 @@
   "settings_link_preview_desc": {
     "message": "按住 Shift 点击链接，在页面上的小窗中预览，可随时关闭或移到新标签页"
   },
-  "slash_command_empty": {
-    "message": "无匹配命令"
-  },
-  "command_tabs_title": {
-    "message": "仅搜索已打开的标签页"
-  },
-  "command_tabs_action": {
-    "message": "搜索标签页"
-  },
   "command_copy_title": {
     "message": "复制当前页面链接"
-  },
-  "command_copy_action": {
-    "message": "复制链接"
   },
   "settings_tab_account": {
     "message": "账号与同步"

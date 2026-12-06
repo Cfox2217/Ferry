@@ -1,5 +1,5 @@
 // A row's icon: its favicon with the browser's fallbacks, or an inline
-// glyph, and the number shortcut over the first ten rows.
+// glyph.
 import { useRef, useState, useLayoutEffect, type RefObject } from 'react';
 import type { NormalizedOptions, FaviconCandidates, IconSpec, SuggestionIconSlotElement } from './types';
 import { surfaceClass } from './surface-options';
@@ -152,11 +152,6 @@ export function SuggestionIcon({
           tone={spec.tone || (failed ? 'subtext' : undefined)}
         />
       )}
-      {index < 10 ? (
-        <span className={surfaceClass(options, 'x-nt-suggestion-number-shortcut')} aria-hidden="true">
-          {index}
-        </span>
-      ) : null}
     </span>
   );
 }

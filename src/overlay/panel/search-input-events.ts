@@ -25,14 +25,10 @@ interface SearchInputEventsDeps {
   searchQuery: SearchQuery;
   applyNoTranslate(element: Element): unknown;
   clearScopeTabHint(): void;
-  isSlashCommandInput(input: string): boolean;
   setScopeTabHint(provider: InputModeProvider): void;
   // Stops the answers on their way.
   suggestionSource: Pick<SuggestionSource, 'cancel'>;
   notifyOverlayLoadingSession(input: HTMLInputElement | null): void;
-  updateModeBadge(rawValue: string): void;
-  // Called with no rows: the list rebuilds from the typed command.
-  updateSearchSuggestions(rows: never[], query: string): void;
   renderCachedTabsOrRequest(query: string): void;
   getDirectUrlSuggestion(query: string): unknown;
   updatePendingSearchSuggestions(query: string): boolean;
@@ -64,12 +60,9 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
     searchQuery,
     applyNoTranslate,
     clearScopeTabHint,
-    isSlashCommandInput,
     setScopeTabHint,
     suggestionSource,
     notifyOverlayLoadingSession,
-    updateModeBadge,
-    updateSearchSuggestions,
     renderCachedTabsOrRequest,
     getDirectUrlSuggestion,
     updatePendingSearchSuggestions,
@@ -124,8 +117,7 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
     const triggerInput = String(rawValue || '').trim();
     if (!triggerInput ||
         searchMode.local ||
-        searchMode.openTabs ||
-        isSlashCommandInput(triggerInput)) {
+        searchMode.openTabs) {
       clearPendingSearchTriggerHint();
       return;
     }
@@ -165,7 +157,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       notifyOverlayLoadingSession(liveInput);
       const rawValue = liveInput ? (liveInput.value || '') : '';
       const query = rawValue.trim();
-      updateModeBadge(rawValue);
       if (searchResults.selectedIndex >= 0) {
         searchResults.select(-1);
       }
@@ -173,10 +164,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       searchAutocomplete.clear();
       syncSearchTriggerHintFromInput(rawValue);
       if (query.length > 0) {
-        if (!searchMode.local && isSlashCommandInput(query)) {
-          updateSearchSuggestions([], query);
-          return;
-        }
         if (searchMode.openTabs) {
           renderCachedTabsOrRequest(query);
           return;
@@ -205,7 +192,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       notifyOverlayLoadingSession(liveInput);
       const rawValue = liveInput ? liveInput.value : '';
       const query = rawValue.trim();
-      updateModeBadge(rawValue);
       const inputType = readInputType(event);
       const isPaste = inputType === 'insertFromPaste';
       const isDelete = inputType.startsWith('delete');
@@ -223,10 +209,6 @@ function createSearchInputEvents(deps: SearchInputEventsDeps) {
       searchAutocomplete.clear();
       syncSearchTriggerHintFromInput(rawValue);
       if (query.length > 0) {
-        if (!searchMode.local && isSlashCommandInput(query)) {
-          updateSearchSuggestions([], query);
-          return;
-        }
         if (searchMode.openTabs) {
           renderCachedTabsOrRequest(query);
           return;

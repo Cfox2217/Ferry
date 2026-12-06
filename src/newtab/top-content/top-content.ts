@@ -22,7 +22,6 @@ import {
   newtabTimeSecondsVisible,
   newtabTopContentMode
 } from '../../domain/settings/newtab-time';
-import { newtabZenMode } from '../../domain/settings/newtab-page';
 import * as SETTINGS from '../../domain/settings';
 import { adaptiveToneEvents } from '../wallpaper/tone-requests';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
@@ -126,7 +125,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
     }
     const transitionOptions = options || {};
     const body = document.body;
-    const nextVisible = Boolean(shown.mode !== 'off' && !settings.get(newtabZenMode));
+    const nextVisible = Boolean(shown.mode !== 'off');
     const wasVisible = container.getAttribute('data-visible') !== 'false';
     const stateChanged = wasVisible !== nextVisible;
     const layoutChanged = stateChanged || Boolean(transitionOptions.contentChanged);

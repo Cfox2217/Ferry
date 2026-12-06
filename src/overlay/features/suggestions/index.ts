@@ -1,11 +1,10 @@
 // The suggestions: the mode actions, the site search tab hint and results
-// layout, the rendering, the slash commands, the sources and remote
-// suggestions, the search modes and the mode menu.
+// layout, the rendering, the sources and remote suggestions, the search
+// modes and the mode menu.
 import { buildTheme } from '../../../shared/favicon/favicon-theme';
 import * as PANEL_REMOTE_SUGGESTIONS from '../../panel/remote-suggestions';
 import * as PANEL_RESULTS_LAYOUT from '../../panel/results-layout';
 import * as PANEL_SEARCH_MODES from '../../panel/search-modes';
-import * as PANEL_SLASH_COMMANDS from '../../panel/slash-commands';
 import * as PANEL_SUGGESTION_SOURCES from '../../panel/suggestion-sources';
 import * as PANEL_SUGGESTIONS_RENDER from '../../panel/suggestions-render';
 import { SearchModeMenu } from '../../../shared/search-panel/mode-menu';
@@ -20,16 +19,13 @@ interface SuggestionsFeatureDeps {
 }
 
 function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureDeps) {
-  const { elements, formatMessage, locale, openOptions, overlaySessionCleanups, overlayTabs, settings, t } = ctx;
+  const { elements, formatMessage, locale, overlaySessionCleanups, overlayTabs, settings, t } = ctx;
   const {
     defaultTheme,
     filterTabsForOverlay,
     getMatchedOpenTabIdForSuggestion,
     getUrlDisplay,
-    isCurrentOverlayTabUrl,
     lastRender,
-    overlayMediaQuery,
-    overlayThemeChoice,
     pauseOverlayAntiTranslateObserverForMutationBurst,
     shouldSwitchMatchedTabSuggestion,
     suggestionInputPreview,
@@ -50,7 +46,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   const {
     applyMarkVariables,
     applyThemeVariables,
-    detectPageTheme,
     faviconRuntime,
     getBrandAccentForUrl,
     getChromeFaviconUrl,
@@ -67,7 +62,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     isLocalNetworkHost,
     isLocalNetworkInput,
     limitOverlaySuggestionsForDisplay,
-    normalizeSearchResultDisplayLimit,
     resultActivation,
     shouldBlockOverlayFaviconForHost
   } = deps.panel;
@@ -98,14 +92,12 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     syncSearchModeMenuResultOffset,
     setOverlayResultsCollapsed,
     shouldShowOpenTabsForEmptyQuery,
-    updateInputRightPadding,
     setScopeTabHint,
     clearScopeTabHint
   } = PANEL_RESULTS_LAYOUT.createResultsLayout({
     elements,
     settings,
     searchMode,
-    normalizeSearchResultDisplayLimit,
     setInputScopedStyle
   });
 
@@ -160,34 +152,11 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     searchEngine,
     getBrandAccentForUrl,
     buildTheme,
-    normalizeSearchResultDisplayLimit,
     pauseOverlayAntiTranslateObserverForMutationBurst,
     setOpenTabsResultsViewport,
     setOverlayResultsCollapsed,
     filterTabsForOverlay,
     shouldShowOpenTabsForEmptyQuery
-  });
-
-  const {
-    getWebAppearanceMode,
-    setWebAppearanceState,
-    getNextWebAppearanceMode,
-    getCommandMatches,
-    isSlashCommandInput,
-    getCommandMatch,
-    buildCommandSuggestion,
-    updateModeBadge,
-    getNextThemeMode,
-    isModeCommand,
-    buildModeSuggestion
-  } = PANEL_SLASH_COMMANDS.createSlashCommands({
-    overlayThemeChoice,
-    elements,
-    overlayMediaQuery,
-    t,
-    formatMessage,
-    updateInputRightPadding,
-    detectPageTheme
   });
 
   const {
@@ -197,11 +166,8 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     clearSearchSuggestions
   } = PANEL_SUGGESTION_SOURCES.createSuggestionSources({
     modeActions,
-    overlayThemeChoice,
     lastRender,
-    overlayTabs,
     elements,
-    prioritizeCurrentPageMatch: openOptions.prioritizeCurrentPageMatch,
     settings,
     searchMatching,
     searchResults,
@@ -216,13 +182,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     isLocalNetworkHost,
     locale,
     t,
-    isSlashCommandInput,
-    isModeCommand,
     searchEngine,
-    getCommandMatches,
-    buildModeSuggestion,
-    buildCommandSuggestion,
-    isCurrentOverlayTabUrl,
     getMatchedOpenTabIdForSuggestion,
     getUrlDisplay,
     setScopeTabHint: setScopeTabHint,
@@ -246,14 +206,11 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
   } = PANEL_REMOTE_SUGGESTIONS.createRemoteSuggestions({
     lastRender,
     elements,
-    settings,
     suggestionSource,
     searchResults,
     searchMode,
     searchQuery,
-    updateSearchSuggestions,
-    isSlashCommandInput,
-    getDirectUrlSuggestion
+    updateSearchSuggestions
   });
 
   const {
@@ -272,8 +229,6 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     clearSearchSuggestions,
     renderCachedTabsForOverlay,
     requestTabsAndRender,
-    isSlashCommandInput,
-    updateSearchSuggestions,
     requestOverlaySearchSuggestions
   });
 
@@ -313,13 +268,7 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     clearOpenTabsSearchMode,
     clearSearchSuggestions,
     clearScopeTabHint,
-    getCommandMatch,
     getDirectUrlSuggestion,
-    getNextThemeMode,
-    getNextWebAppearanceMode,
-    getWebAppearanceMode,
-    isModeCommand,
-    isSlashCommandInput,
     modeActions,
     modeMenu,
     quickNavigation,
@@ -331,11 +280,9 @@ function createSuggestionsFeature(ctx: OverlayContext, deps: SuggestionsFeatureD
     scrollSelectedSuggestionIntoView,
     setInputScopedStyle,
     setScopeTabHint,
-    setWebAppearanceState,
     shouldShowOpenTabsForEmptyQuery,
     syncOpenTabsScrollbarGutter,
     syncSearchModeMenuResultOffset,
-    updateModeBadge,
     updatePendingSearchSuggestions,
     updateSearchSuggestions
   };

@@ -4,7 +4,6 @@ import type { RemixIconName } from '../../../ui/remix-icon';
 import type { Store } from '../../../state/store';
 import type { ColorSchemeState } from '../../../ui/color-scheme';
 import type { PortalHost } from '../../portal-host';
-import type { TabRankFields } from '../../../../domain/messages';
 import type {
   DisplayedSuggestion,
   SearchActionModel,
@@ -32,13 +31,15 @@ export interface Suggestion extends DisplayedSuggestion {
   };
 }
 
-// An open tab as the list draws it, with its switch ranking when known.
-export interface OpenTabSuggestion extends Partial<TabRankFields> {
+// An open tab as the list draws it.
+export interface OpenTabSuggestion {
   id?: number;
   title?: string;
   url?: string;
   favIconUrl?: string;
-  // Which tab list fetch it came from, for the rank debug line.
+  lastAccessed?: number;
+  // Which tab list fetch it came from, so a late answer cannot replace a
+  // newer one.
   _xTabFetchSeq?: number;
 }
 
@@ -67,7 +68,6 @@ interface SuggestionActionModel {
       openInCurrentTab: boolean;
       openSwitchInNewTab: boolean;
       openInBackgroundTab: boolean;
-      openInSplitView: boolean;
     }
   ) => string;
   shouldShowVisitButton?: (
@@ -422,7 +422,6 @@ export interface ModifierState {
   openInCurrentTab: boolean;
   openSwitchInNewTab: boolean;
   openInBackgroundTab: boolean;
-  openInSplitView: boolean;
 }
 
 // The list's own state: the row under the pointer.

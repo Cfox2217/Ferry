@@ -6,7 +6,6 @@ import type { IconSpec, NormalizedOptions, Suggestion } from './types';
 // The glyphs of commands and searches, drawn in the subtext color.
 const GLYPH_ICONS: Readonly<Record<string, RemixIconName>> = {
   newtab: 'ri-search-line',
-  googleSuggest: 'ri-search-line',
   commandNewTab: 'ri-add-line',
   commandSettings: 'ri-settings-3-line',
   commandDocumentPip: 'ri-scissors-cut-line',

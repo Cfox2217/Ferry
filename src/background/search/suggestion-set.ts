@@ -1,7 +1,6 @@
 // The results of one search as they are collected from each source: one row
 // per page, keeping the strongest evidence any source gave for it.
-import type { SearchQueryContext, SearchRankingOptions, SearchSelectionStats, SuggestionLike } from '../../domain/search/types';
-import { getSearchSelectionBoost } from './selection-stats';
+import type { SearchQueryContext, SearchRankingOptions, SuggestionLike } from '../../domain/search/types';
 import { buildSearchSuggestionFavicon, buildSuggestionReasons } from './suggestion-rows';
 import type { OpenTabItem, RowExtras, SourceItem, SuggestionRow } from './types';
 import * as SearchBrandSuggestions from '../../domain/search/utils/brand-suggestions';
@@ -11,7 +10,6 @@ import * as SearchResultDedup from '../../domain/search/utils/result-dedup';
 interface SuggestionSetOptions {
   context: SearchQueryContext;
   scoreOptions: SearchRankingOptions;
-  selectionStats: SearchSelectionStats;
 }
 
 function getSuggestionKey(item: SourceItem | SuggestionLike | null | undefined): string {
@@ -77,7 +75,7 @@ class SuggestionSet {
     if (!rawItem || !rawItem.url) {
       return null;
     }
-    const { context, scoreOptions, selectionStats } = this.options;
+    const { context, scoreOptions } = this.options;
     const { key, index } = this.find(rawItem);
     const existing = typeof index === 'number' ? this.rows[index] : null;
     const item = this.mergeSignals({ ...rawItem, url: rawItem.url }, existing);
@@ -88,11 +86,7 @@ class SuggestionSet {
     const normalizedExtras: RowExtras = extras && typeof extras === 'object' ? { ...extras } : {};
     const scoreAdjustment = Number(normalizedExtras.scoreAdjustment) || 0;
     delete normalizedExtras.scoreAdjustment;
-    const selectionBoost = getSearchSelectionBoost(item, context, selectionStats, scoreOptions);
-    if (selectionBoost > 0) {
-      normalizedExtras.selectionBoost = selectionBoost;
-    }
-    const rankedScore = baseScore + scoreAdjustment + selectionBoost;
+    const rankedScore = baseScore + scoreAdjustment;
     // Open tabs have already passed query matching. Ranking penalties must
     // not make a matching live page disappear from search, and being open
     // earns no extra rank.

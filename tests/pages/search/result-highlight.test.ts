@@ -54,28 +54,24 @@ describe.each(SURFACES)('%s highlighted result', (name) => {
     const surface = await openSearchSurface(name, {
       respond(message: SurfaceMessage) {
         if (message.action === 'getSearchSuggestions') return { suggestions: RESULTS };
-        if (message.action === 'getSearchEngineSuggestions') {
-          const local = Array.isArray(message.localSuggestions) ? message.localSuggestions : [];
-          return new Promise((resolve) => setTimeout(() => resolve({
-            suggestions: local.concat([{ type: 'googleSuggest', title: 'result x', url: 'https://www.google.com/search?q=x' }]),
-            hasRemoteSuggestions: true
-          }), 150));
-        }
         return undefined;
       }
     });
     await surface.type('result');
     await surface.settle(300);
     const rows = surface.suggestions();
+    // The search action row leads; the local results keep their rank below it.
     const markBg = (index: number) => rows[index]?.style.getPropertyValue('--x-ext-mark-bg');
     expect(rows.map((row) => row.getAttribute('data-last'))).toEqual(rows.map((_row, index) => String(index === rows.length - 1)));
     expect(rows.map((row) => row.getAttribute('data-row-state'))).toEqual(['active', ...rows.slice(1).map(() => null)]);
     expect(markBg(0)).not.toBe(markBg(1));
-    expect(rows.slice(0, 2).map((row) => getElement(row, '[data-favicon]').getAttribute('data-favicon'))).toEqual(['true', 'false']);
+    // The first local result carries the favicon; the search action row needs none.
+    expect(rows.slice(0, 2).map((row) => getElement(row, '[data-favicon]').getAttribute('data-favicon'))).toEqual(['false', 'true']);
 
     surface.press('ArrowDown');
     await surface.settle(40);
-    expect(rows.slice(0, 2).map((row) => row.getAttribute('data-row-state'))).toEqual([null, 'active']);
+    expect(rows.slice(0, 3).map((row) => row.getAttribute('data-row-state'))).toEqual([null, 'active', null]);
+    // The demoted row marks neutrally, like the row two below it.
     expect(markBg(0)).toBe(markBg(2));
   });
 });

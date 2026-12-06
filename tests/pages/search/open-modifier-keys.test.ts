@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { SURFACES, openSearchSurface, type SurfaceMessage } from './surfaces';
 
-// Both search boxes: Shift+Enter opens a result in the other of the current
-// and a new tab, and Option/Alt+Enter opens it in a split view beside the
-// current tab where the browser has split views.
+// Both search boxes: Enter opens with the surface's default tab, Shift+Enter
+// opens a result in the other of the current and a new tab, and Ctrl/Cmd+Enter
+// (or a middle click) opens it in the background. Option/Alt does nothing.
 
 const isOpen = (message: SurfaceMessage) => message.action === 'createTab' || message.action === 'searchOrNavigate';
 
@@ -11,10 +11,9 @@ const isOpen = (message: SurfaceMessage) => message.action === 'createTab' || me
 async function openWith(
   name: (typeof SURFACES)[number],
   query: string,
-  init: KeyboardEventInit,
-  splitView = true
+  init: KeyboardEventInit
 ): Promise<unknown> {
-  const surface = await openSearchSurface(name, { splitView });
+  const surface = await openSearchSurface(name);
   await surface.type(query);
   await surface.settle(60);
   const before = surface.messages.length;
@@ -28,24 +27,23 @@ async function openWith(
 }
 
 describe.each(SURFACES)('%s open modifier keys', (name) => {
-  it.each([
-    ['an address', 'example.com/docs'],
-    ['a search', 'cats']
-  ])('opens %s in a split view with Option/Alt+Enter', async (_kind, query) => {
-    expect(await openWith(name, query, { altKey: true })).toBe('splitTab');
-  });
-
   // The overlay opens results in a new tab by default, New Tab in itself.
   const [plain, other] = name === 'overlay' ? ['newTab', 'currentTab'] : ['currentTab', 'newTab'];
 
-  it('opens an address as with Enter alone when the browser has no split views', async () => {
-    expect(await openWith(name, 'example.com/docs', { altKey: true }, false)).toBe(plain);
-  });
-
   it.each([
     ['Enter', {}, plain],
-    ['Shift+Enter', { shiftKey: true }, other]
+    ['Shift+Enter', { shiftKey: true }, other],
+    ['Ctrl+Enter', { ctrlKey: true }, 'backgroundTab'],
+    ['Cmd+Enter', { metaKey: true }, 'backgroundTab']
   ])('opens an address with %s in the %s', async (_keys, init, expected) => {
     expect(await openWith(name, 'example.com/docs', init)).toBe(expected);
+  });
+
+  it('opens an address the same way with Option/Alt+Enter as with Enter alone', async () => {
+    expect(await openWith(name, 'example.com/docs', { altKey: true })).toBe(plain);
+  });
+
+  it('opens a search the same way with Option/Alt+Enter as with Enter alone', async () => {
+    expect(await openWith(name, 'cats', { altKey: true })).toBe(plain);
   });
 });

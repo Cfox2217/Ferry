@@ -1,6 +1,5 @@
 import { act } from 'react';
 import { describe, expect, it } from 'vitest';
-import { searchResultPriority } from '../../../src/domain/settings/search';
 import { openSearchSurface, suggestionOf, type SurfaceMessage } from '../search/surfaces';
 
 // What the New Tab result list shows over time while answers come in: each
@@ -11,20 +10,12 @@ import { openSearchSurface, suggestionOf, type SurfaceMessage } from '../search/
 const TABS = [{ id: 7, windowId: 1, title: 'Dev app', url: 'http://localhost:3000/app' }];
 const later = <T>(value: T, ms: number) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
 
-async function framesWhileTyping(query: string, { localMs, priority }: { localMs: number; priority?: string }) {
+async function framesWhileTyping(query: string, { localMs }: { localMs: number }) {
   const surface = await openSearchSurface('newtab', {
-    settings: priority ? { [searchResultPriority.key]: priority } : {},
     respond(message: SurfaceMessage) {
       if (message.action === 'getTabsForOverlay') return { tabs: TABS };
       if (message.action === 'getSearchSuggestions') {
         return later({ suggestions: [{ type: 'history', title: `Local ${String(message.query)}`, url: 'https://local.test/' }] }, localMs);
-      }
-      if (message.action === 'getSearchEngineSuggestions') {
-        const local = Array.isArray(message.localSuggestions) ? message.localSuggestions : [];
-        return later({
-          suggestions: local.concat([{ type: 'googleSuggest', title: `${String(message.query)} x`, url: 'https://www.google.com/search?q=x' }]),
-          hasRemoteSuggestions: true
-        }, 200);
       }
       return undefined;
     }
@@ -68,10 +59,9 @@ describe('New Tab results while answers come in', () => {
     expect(slow.frames.slice(0, 2)).toEqual(['directUrl,newtab', 'directUrl,newtab,history']);
   });
 
-  it('does not flash local results before the search suggestions when search comes first', async () => {
-    const searchFirst = await framesWhileTyping('cats', { localMs: 50, priority: 'search' });
-    const firstLocal = searchFirst.frames.findIndex((frame) => frame.includes('history'));
-    expect(firstLocal).toBeGreaterThan(0);
-    expect(searchFirst.frames[firstLocal]).toContain('googleSuggest');
+  it('keeps the search action above a slow local answer', async () => {
+    const slow = await framesWhileTyping('cats', { localMs: 600 });
+    expect(slow.frames[0]).toBe('newtab');
+    expect(slow.frames[slow.frames.length - 1]).toBe('newtab,history');
   });
 });

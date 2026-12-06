@@ -1,7 +1,4 @@
-// The worker's tab and window listeners: overlay recovery, favicon marks and
-// the browser's own New Tab provider.
-import { maybeAutoSelectRestrictedBrowserSetting } from './browser-urls-service';
-import type { UrlTabLike } from './browser-urls-service';
+// The worker's tab and window listeners: overlay recovery and favicon marks.
 import { finishOverlayOpening, overlayOpeningByTabId } from './overlay-open-service';
 import { clearOverlayLoadingRecord, clearOverlayNavigationState, rememberOverlayTopFrameNavigation, updateOverlayTopFrameNavigation } from './overlay-loading-records';
 import { markOverlayLoadingRecordUnstable, recoverOverlayAfterLoadingUpdate } from './overlay-loading-service';
@@ -36,19 +33,6 @@ function trackOverlayNavigation(tabId: number, changeInfo: TabChange, tab: chrom
   }
 }
 
-function trackBrowserNewtabProvider(tabId: number, changeInfo: TabChange, tab: chrome.tabs.Tab | undefined): void {
-  if (typeof changeInfo.url !== 'string' && changeInfo.status !== 'complete') {
-    return;
-  }
-  const providerTab: UrlTabLike = {
-    id: tabId,
-    url: typeof changeInfo.url === 'string' ? changeInfo.url : (tab ? tab.url : undefined),
-    pendingUrl: tab ? tab.pendingUrl : undefined,
-    status: changeInfo.status || (tab ? tab.status : undefined)
-  };
-  maybeAutoSelectRestrictedBrowserSetting(providerTab, changeInfo.status === 'complete' ? 'updated-complete' : 'updated');
-}
-
 // A new icon, or a page that finished without one, may mean the site's
 // favicon changed.
 function trackFaviconChange(changeInfo: TabChange, tab: chrome.tabs.Tab | undefined): void {
@@ -64,7 +48,6 @@ function handleTabUpdated(tabId: number, changeInfo: TabChange, tab: chrome.tabs
     return;
   }
   trackOverlayNavigation(tabId, changeInfo, tab);
-  trackBrowserNewtabProvider(tabId, changeInfo, tab);
   trackFaviconChange(changeInfo, tab);
 }
 

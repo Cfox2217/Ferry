@@ -1,18 +1,12 @@
 // Keys inside the panel: Tab into modes and autocomplete, the input's
 // keydown, and navigating, opening and deleting results.
 import type { ImeKeyEvent, ImeKeyGuard } from '../../domain/search/ime-key-guard';
-import type { WebAppearanceMode } from '../../domain/messages';
 import type { SuggestionInputPreview } from '../../domain/search/suggestion-input-preview';
 import type { SuggestionLike } from '../../domain/search/types';
-import type { ThemeMode } from '../../domain/settings/appearance';
 import * as LumnoMessaging from '../../platform/messaging';
 import type { SuggestionElement } from '../../shared/react/search/suggestion-list/types';
-import type { NumberShortcutOptions } from '../../shared/search/suggestion-navigation';
 import type { ActivationEvent } from './result-activation';
-import type { SlashCommand } from './slash-commands';
 import type { OverlaySuggestion } from './types';
-import { macosCtrlSuggestionNavigationEnabled } from '../../domain/settings/search';
-import type { OverlaySettings } from '../overlay-settings';
 import type { SearchQuery } from '../../shared/search-panel/search-query';
 import type { SearchAutocomplete } from '../../shared/search-panel/autocomplete';
 import type { SearchMode } from '../../shared/search-panel/search-mode';
@@ -27,7 +21,6 @@ import type { SearchModeMenu } from '../../shared/search-panel/mode-menu';
 import type { QuickNavigation } from '../../shared/search-panel/quick-navigation';
 import { SearchTabKey } from '../../shared/search-panel/tab-key';
 import type { OverlayPanelElements } from './panel-elements';
-import type { OverlayThemeMode } from './overlay-theme-mode';
 
 interface PanelKeysDeps {
   suggestionModifiers: SuggestionModifiers;
@@ -46,33 +39,16 @@ interface PanelKeysDeps {
   imeKeyGuard: Pick<ImeKeyGuard, 'shouldIgnoreKeydown'>;
   // The rendered rows, in list order.
   suggestionItems: SuggestionElement[];
-  numberShortcutOptions: NumberShortcutOptions;
   removeOverlay(overlay: HTMLElement | null): void;
   closeOverlayWithMotion(overlay: HTMLElement | null): void;
   scrollSelectedSuggestionIntoView(direction: 'up' | 'down', didWrap: boolean): void;
-  getCommandMatch(rawInput: string): { command: SlashCommand; completion: string } | null;
-  applyThemeModeChange(mode: string): void;
-  getNextThemeMode(mode: string): ThemeMode;
-  applyWebAppearanceMode(mode: WebAppearanceMode): void;
-  applyNextWebAppearanceMode(): void;
-  isModeCommand(input: string): boolean;
   finishOverlayResultActivation(event: ActivationEvent | null, canOpenInBackground: boolean): boolean;
   resultActivation: ResultActivation;
-  isSlashCommandInput(input: string): boolean;
-  // Called with no rows: the list rebuilds from the typed command.
-  updateSearchSuggestions(rows: never[], query: string): void;
-  // The address a query leads straight to, or '' to search it.
   quickNavigation: Pick<QuickNavigation, 'resolve'>;
-  settings: Pick<OverlaySettings, 'get'>;
   // The search suggestion the arrows show in the input.
   suggestionInputPreview: SuggestionInputPreview;
   elements: Pick<OverlayPanelElements, 'inputHistoryController' | 'inputModeController' | 'overlay' | 'searchInput' | 'suggestionsContainer'>;
-  overlayThemeChoice: Pick<OverlayThemeMode, 'mode'>;
   shouldSwitchMatchedTabSuggestion(suggestion: SuggestionLike | null, index: number): boolean;
-}
-
-function isWebAppearanceMode(value: unknown): value is WebAppearanceMode {
-  return value === 'auto' || value === 'light' || value === 'dark';
 }
 
 // The IME guard holds back the Enter that commits a candidate by comparing
@@ -90,10 +66,8 @@ function asInputKey(e: KeyboardEvent, input: HTMLInputElement): ImeKeyEvent {
 function createPanelKeys(deps: PanelKeysDeps) {
   const {
     shouldSwitchMatchedTabSuggestion,
-    overlayThemeChoice,
     elements,
     suggestionInputPreview,
-    settings,
     suggestionModifiers,
     modeActions,
     searchMatching,
@@ -108,20 +82,10 @@ function createPanelKeys(deps: PanelKeysDeps) {
     clearOpenTabsSearchMode,
     imeKeyGuard,
     suggestionItems,
-    numberShortcutOptions,
-    removeOverlay,
     closeOverlayWithMotion,
     scrollSelectedSuggestionIntoView,
-    getCommandMatch,
-    applyThemeModeChange,
-    getNextThemeMode,
-    applyWebAppearanceMode,
-    applyNextWebAppearanceMode,
-    isModeCommand,
     finishOverlayResultActivation,
     resultActivation,
-    isSlashCommandInput,
-    updateSearchSuggestions,
     quickNavigation
   } = deps;
 
@@ -289,10 +253,7 @@ function createPanelKeys(deps: PanelKeysDeps) {
   }
 
   function getSuggestionNavigationKey(event: KeyboardEvent): 'ArrowDown' | 'ArrowUp' | '' {
-    return SUGGESTION_NAVIGATION.getSuggestionNavigationKey(event, {
-      macosCtrlEnabled: settings.get(macosCtrlSuggestionNavigationEnabled),
-      navigatorLike: window && window.navigator ? window.navigator : null
-    });
+    return SUGGESTION_NAVIGATION.getSuggestionNavigationKey(event);
   }
 
   // Keys that belong to the overlay (see LumnoOverlayKeyboard), plus the
@@ -303,14 +264,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
       return;
     }
     suggestionModifiers.syncFromEvent(e);
-    if (SUGGESTION_NAVIGATION.handleNumberShortcutKeyEvent(
-      e,
-      suggestionItems,
-      elements.suggestionsContainer,
-      numberShortcutOptions
-    )) {
-      return;
-    }
     if (imeKeyGuard.shouldIgnoreKeydown(asInputKey(e, input))) {
       return;
     }
@@ -378,34 +331,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
       if (query && elements.inputHistoryController) {
         elements.inputHistoryController.record(query);
       }
-      const commandMatch = searchMode.local ? null : getCommandMatch(query);
-      if (commandMatch && searchResults.selectedIndex === -1) {
-        if (commandMatch.command.type === 'modeSwitch') {
-          applyThemeModeChange(getNextThemeMode(overlayThemeChoice.mode || 'system'));
-          input.focus();
-          return;
-        } else if (commandMatch.command.type === 'webAppearanceSwitch') {
-          applyNextWebAppearanceMode();
-          input.focus();
-          return;
-        } else if (commandMatch.command.type === 'commandNewTab') {
-          LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openNewTab' });
-        } else if (commandMatch.command.type === 'commandSettings') {
-          LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
-        } else if (commandMatch.command.type === 'commandOpenTabs') {
-          input.value = '';
-          searchQuery.clear();
-          activateOpenTabsSearchMode();
-          input.focus();
-          return;
-        }
-        removeOverlay(elements.overlay);
-        return;
-      }
-      if (!searchMode.local && isModeCommand(query) && searchResults.selectedIndex === -1) {
-        applyThemeModeChange(getNextThemeMode(overlayThemeChoice.mode || 'system'));
-        return;
-      }
 
       const inputValue = input.value;
       const autocompleteTypedQuery = suggestionInputPreview.isActive()
@@ -423,35 +348,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
 
         if (isSearchSuggestion && searchResults.rows[activeSuggestionIndex]) {
           const selectedSuggestion = searchResults.rows[activeSuggestionIndex];
-          if (selectedSuggestion.type === 'modeSwitch') {
-            applyThemeModeChange(selectedSuggestion.nextMode || '');
-            input.focus();
-            return;
-          }
-          if (selectedSuggestion.type === 'webAppearanceSwitch') {
-            if (isWebAppearanceMode(selectedSuggestion.nextMode)) {
-              applyWebAppearanceMode(selectedSuggestion.nextMode);
-            }
-            input.focus();
-            return;
-          }
-          if (selectedSuggestion.type === 'commandNewTab') {
-            LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openNewTab' });
-            removeOverlay(elements.overlay);
-            return;
-          }
-          if (selectedSuggestion.type === 'commandSettings') {
-            LumnoMessaging.sendBackgroundMessage(chrome.runtime, { action: 'openOptionsPage' });
-            removeOverlay(elements.overlay);
-            return;
-          }
-          if (selectedSuggestion.type === 'commandOpenTabs') {
-            input.value = '';
-            searchQuery.clear();
-            activateOpenTabsSearchMode();
-            input.focus();
-            return;
-          }
           if (shouldSwitchMatchedTabSuggestion(selectedSuggestion, activeSuggestionIndex)) {
             resultActivation.openMatchedTab(selectedSuggestion, e, activeItem, query);
             canKeepOverlayOpen = Boolean(selectedSuggestion.url);
@@ -482,10 +378,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
         }
         finishOverlayResultActivation(e, canKeepOverlayOpen);
       } else if (query) {
-        if (!searchMode.local && isSlashCommandInput(query)) {
-          updateSearchSuggestions([], query);
-          return;
-        }
         if (searchMode.local || searchMode.openTabs) {
           return;
         }
@@ -521,12 +413,6 @@ function createPanelKeys(deps: PanelKeysDeps) {
 
   function handleOverlayKeyup(e: KeyboardEvent): void {
     suggestionModifiers.syncFromEvent(e);
-    SUGGESTION_NAVIGATION.handleNumberShortcutKeyEvent(
-      e,
-      suggestionItems,
-      elements.suggestionsContainer,
-      numberShortcutOptions
-    );
   }
 
   function isSearchInputActive(): boolean {

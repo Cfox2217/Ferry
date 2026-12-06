@@ -23,9 +23,6 @@ interface SearchModesDeps {
   clearSearchSuggestions(): void;
   renderCachedTabsForOverlay(query: string): void;
   requestTabsAndRender(query?: string): void;
-  isSlashCommandInput(input: string): boolean;
-  // Called with no rows: the list rebuilds from the typed command.
-  updateSearchSuggestions(rows: never[], query: string): void;
   requestOverlaySearchSuggestions(query: string): void;
   defaultTheme: InputModeTheme;
   elements: Pick<OverlayPanelElements, 'inputModeController' | 'searchInput'>;
@@ -50,8 +47,6 @@ function createSearchModes(deps: SearchModesDeps) {
     clearSearchSuggestions,
     renderCachedTabsForOverlay,
     requestTabsAndRender,
-    isSlashCommandInput,
-    updateSearchSuggestions,
     requestOverlaySearchSuggestions
   } = deps;
 
@@ -140,10 +135,6 @@ function createSearchModes(deps: SearchModesDeps) {
     searchQuery.set(rawValue, query);
     if (!query) {
       clearSearchSuggestions();
-      return;
-    }
-    if (isSlashCommandInput(query)) {
-      updateSearchSuggestions([], query);
       return;
     }
     requestOverlaySearchSuggestions(query);

@@ -1,5 +1,5 @@
-// The relevance score of a suggestion for a query, the selection boost,
-// source ranks and the comparison results are sorted by.
+// The relevance score of a suggestion for a query, the source ranks and the
+// comparison results are sorted by.
 import type {
   BrowserItem,
   SearchQueryContext,
@@ -9,18 +9,13 @@ import type {
 } from '../types';
 import { isSearchItemMatchedInsideWords, readSearchItemFields, scoreSearchItemText } from './item-matching';
 import { getOwnExtensionUtilityPenalty, getSearchSourceAdjustment, getSearchSuggestionCategoryAdjustment, getSearchSuggestionClusterInfo, getSearchTermCoverageStats } from './query-intent';
-import { buildSearchDedupUrlKey, getSearchSuggestionDisplayTitle } from './result-dedup';
-import { SEARCH_POLICY, SEARCH_SELECTION_POLICY } from './search-policy';
-import { getNow, normalizeSearchSelectionQuery } from './selection-stats';
+import { getSearchSuggestionDisplayTitle } from './result-dedup';
+import { SEARCH_POLICY } from './search-policy';
+import { getNow } from './selection-stats';
 import { getSearchDirectNavigationAdjustment } from './navigation-signals';
 
 // What a ranking pass scores: a browser page, with the source it came from.
 type ScoredItem = Pick<BrowserItem, 'url' | 'title' | 'lastVisitTime' | 'visitCount' | 'typedCount' | 'type'>;
-
-// Selection stats as they come from storage; read defensively.
-interface StoredSelectionStats {
-  queries?: Record<string, { entries?: Record<string, { lastSelectedAt?: number; count?: number } | undefined> } | undefined>;
-}
 
 // Extra fields for createSearchSuggestion; they are copied onto the result.
 interface SuggestionExtras {
@@ -88,67 +83,6 @@ function calculateSearchRelevanceScore(
     });
 }
 
-type SelectionEntry = { lastSelectedAt?: number; count?: number };
-
-// The stats entry for this query and page.
-function findSelectionEntry(
-  item: SuggestionLike & { url: string },
-  context: Pick<SearchQueryContext, 'lookupQuery' | 'queryLower'>,
-  stats: StoredSelectionStats
-): SelectionEntry | null {
-  const queryKey = normalizeSearchSelectionQuery(context.lookupQuery || context.queryLower);
-  const bucket = queryKey && stats.queries && stats.queries[queryKey] ? stats.queries[queryKey] : null;
-  if (!bucket || !bucket.entries) {
-    return null;
-  }
-  const urlKey = buildSearchDedupUrlKey(item.url);
-  return (urlKey && bucket.entries[urlKey]) || null;
-}
-
-function positiveSetting(value: unknown, fallback: number): number {
-  return Number(value) > 0 ? Number(value) : fallback;
-}
-
-function getRecencyBoost(ageDays: number): number {
-  if (ageDays < 1) return 64;
-  if (ageDays < 7) return 44;
-  return ageDays < 30 ? 24 : 10;
-}
-
-// A brand query's deep pages are capped, so the site itself stays first.
-function capBrandDeepPage(boost: number, item: SuggestionLike & { url: string }, intentType: unknown, settings: SearchRankingOptions): number {
-  if (intentType !== 'brand' || getSearchSuggestionClusterInfo(item.url).depth <= 0) {
-    return boost;
-  }
-  return Math.min(boost, positiveSetting(settings.brandDeepSelectionBoostLimit, SEARCH_POLICY.brandDeepSelectionBoostLimit));
-}
-
-function getSearchSelectionBoost(
-  item: SuggestionLike | null | undefined,
-  context: Pick<SearchQueryContext, 'lookupQuery' | 'queryLower' | 'intentType'> | null | undefined,
-  stats: StoredSelectionStats | null | undefined,
-  options?: SearchRankingOptions | null
-): number {
-  if (!item || !item.url || !context || !stats || typeof stats !== 'object') {
-    return 0;
-  }
-  const page = { ...item, url: item.url };
-  const entry = findSelectionEntry(page, context, stats);
-  const lastSelectedAt = Number(entry && entry.lastSelectedAt) || 0;
-  if (!entry || !lastSelectedAt) {
-    return 0;
-  }
-  const settings: SearchRankingOptions = options && typeof options === 'object' ? options : {};
-  const ageDays = (getNow(settings) - lastSelectedAt) / (1000 * 60 * 60 * 24);
-  if (ageDays > positiveSetting(settings.retentionDays, SEARCH_SELECTION_POLICY.retentionDays)) {
-    return 0;
-  }
-  const count = Math.max(1, Number(entry.count) || 1);
-  const frequencyBoost = Math.min(256, Math.log2(count + 1) * 64);
-  const maxBoost = positiveSetting(settings.maxSelectionBoost, SEARCH_SELECTION_POLICY.maxSelectionBoost);
-  return capBrandDeepPage(Math.min(maxBoost, frequencyBoost + getRecencyBoost(ageDays)), page, context.intentType, settings);
-}
-
 function getSearchSuggestionSourceRank(suggestion: SuggestionLike | null | undefined): number {
   if (!suggestion) {
     return 0;
@@ -210,7 +144,6 @@ export {
   calculateSearchRelevanceScore,
   compareSearchSuggestions,
   createSearchSuggestion,
-  getSearchSelectionBoost,
   getSearchSuggestionSourceRank
 };
-export type { ScoredItem, StoredSelectionStats, SuggestionExtras };
+export type { ScoredItem, SuggestionExtras };

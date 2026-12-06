@@ -48,31 +48,7 @@ const BROWSER_SHORTCUTS: ShortcutDefinition[] = [
       default: 'Ctrl+Shift+K',
       mac: 'Command+Shift+K'
     }
-  },
-  {
-    id: 'show-search-prefill',
-    commandName: 'show-search-prefill',
-    titleKey: 'shortcut_reference_show_search_prefill_title',
-    titleFallback: 'Open with current page URL',
-    descKey: 'shortcut_reference_show_search_prefill_desc',
-    descFallback: 'Open Lumno and prefill the current page URL',
-    defaultShortcut: {
-      default: 'Ctrl+Shift+L',
-      mac: 'Command+Shift+L'
-    }
-  },
-  {
-    id: 'show-search-prefill-v',
-    commandName: 'show-search-prefill-v',
-    titleKey: 'shortcut_reference_copy_url_title',
-    titleFallback: 'Copy current page URL',
-    descKey: 'shortcut_reference_copy_url_desc',
-    descFallback: 'Copy the current page URL without opening the command bar',
-    defaultShortcut: {
-      default: 'Ctrl+Shift+C',
-      mac: 'Command+Shift+C'
-    }
-  },
+  }
 ];
 
 const FIXED_SHORTCUTS: ShortcutDefinition[] = [
@@ -93,32 +69,19 @@ const FIXED_SHORTCUTS: ShortcutDefinition[] = [
     shortcut: 'ArrowUp / ArrowDown'
   },
   {
-    id: 'search-number-jump',
-    titleKey: 'shortcut_reference_search_number_jump_title',
-    titleFallback: 'Jump to a numbered result',
-    descKey: 'shortcut_reference_search_number_jump_desc',
-    descFallback: 'Hold the primary modifier, release it, then press 0–9 to activate the matching result',
-    shortcutLabelKey: 'shortcut_reference_search_number_jump_shortcut',
-    shortcutLabelFallback: 'Hold {modifier} for 0.4s, release, then press 0–9',
-    defaultShortcut: {
-      default: 'Ctrl 0.4s → 0–9',
-      mac: 'Command 0.4s → 0–9'
-    }
-  },
-  {
     id: 'search-confirm',
     titleKey: 'shortcut_reference_search_confirm_title',
     titleFallback: 'Run selected action',
     descKey: 'shortcut_reference_search_confirm_desc',
-    descFallback: 'Open, search, switch tab, or run the selected command',
+    descFallback: 'Open, search, or switch to the tab a result is open in',
     shortcut: 'Enter'
   },
   {
     id: 'search-tab-mode',
     titleKey: 'shortcut_reference_search_tab_mode_title',
-    titleFallback: 'Complete or enter search mode',
+    titleFallback: 'Complete or enter search scope',
     descKey: 'shortcut_reference_search_tab_mode_desc',
-    descFallback: 'Complete the suggestion or enter site/open-tabs search mode',
+    descFallback: 'Complete the suggestion, or narrow search to the scope the input names',
     shortcut: 'Tab'
   },
   {
@@ -134,25 +97,17 @@ const FIXED_SHORTCUTS: ShortcutDefinition[] = [
     titleKey: 'shortcut_reference_search_close_title',
     titleFallback: 'Close or leave mode',
     descKey: 'shortcut_reference_search_close_desc',
-    descFallback: 'Close Lumno search or leave site/open-tabs search mode',
+    descFallback: 'Close Lumno search or leave the search scope',
     shortcut: 'Escape'
-  },
-  {
-    id: 'search-current-tab',
-    titleKey: 'shortcut_reference_search_current_tab_title',
-    titleFallback: 'Open in current tab',
-    descKey: 'shortcut_reference_search_current_tab_desc',
-    descFallback: 'Use the current tab for actions that normally open a new tab',
-    shortcut: 'Alt+Enter'
   },
   {
     id: 'search-switch-new-tab',
     titleKey: 'shortcut_reference_search_switch_new_tab_title',
-    titleFallback: 'Open matched tab result in new tab',
+    titleFallback: 'Open in the other tab',
     descKey: 'shortcut_reference_search_switch_new_tab_desc',
-    descFallback: 'When a result matches an opened tab, open its URL in a new tab',
+    descFallback: 'Flip where a result opens, and open a matched tab result in a new tab',
     shortcut: 'Shift+Enter'
-  },
+  }
 ];
 
 const REFERENCE_GROUPS: Array<{ id: string; titleKey: string; titleFallback: string; itemIds: string[] }> = [
@@ -161,35 +116,13 @@ const REFERENCE_GROUPS: Array<{ id: string; titleKey: string; titleFallback: str
     titleKey: 'shortcut_reference_group_search',
     titleFallback: 'Command bar',
     itemIds: [
-      'show-search',
       'search-input-history',
       'search-navigate',
-      'search-number-jump',
       'search-confirm',
       'search-tab-mode',
       'search-open-scope-menu',
       'search-close',
-      'search-current-tab',
       'search-switch-new-tab'
-    ]
-  },
-  {
-    id: 'page-link',
-    titleKey: 'shortcut_reference_group_page_link',
-    titleFallback: 'Page link',
-    itemIds: [
-      'show-search-prefill',
-      'show-search-prefill-v'
-    ]
-  },
-
-  {
-    id: 'web-clip',
-    titleKey: 'shortcut_reference_group_web_clip',
-    titleFallback: 'Web clip',
-    itemIds: [
-      'document-pip-picker-parent',
-      'document-pip-picker-child'
     ]
   }
 ];

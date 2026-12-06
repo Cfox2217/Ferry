@@ -47,7 +47,6 @@ function repairStoredSettings(
 // The New Tab's settings that are kept normalized in storage.
 const NEWTAB_SETTING_REPAIRS: RepairLists = {
   saved: [
-    SearchSettings.tabRankScoreDebug,
     newtabTopContentMode,
     newtabTimeFontWeight,
     newtabTimeSecondsVisible,
@@ -65,8 +64,6 @@ const NEWTAB_SETTING_REPAIRS: RepairLists = {
   // A missing column count is worked out from the older width setting.
   invalidOnly: [
     newtabShortcutColumns,
-    SearchSettings.searchResultPriority,
-    SearchSettings.searchResultDisplayLimit,
     SearchSettings.faviconEnhancedFetchEnabled,
     newtabTimeFont,
     bookmarkViewMode

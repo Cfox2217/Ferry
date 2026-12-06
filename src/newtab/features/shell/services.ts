@@ -20,7 +20,6 @@ import { createSelectMenuController } from '../../react/select-menu';
 import * as FaviconBrowserIconIndex from '../../../domain/favicon/browser-icon-index';
 import { getPagePortals } from '../../app/portals';
 import { SearchBoxParts } from '../../search/search-box-parts';
-import { WebAppearance } from '../../search/web-appearance';
 import { AppliedThemeMode } from '../../theme/applied-theme-mode';
 import { DragSessions } from '../../drag-sessions';
 import { FaviconParts } from '../../theme/favicon-parts';
@@ -58,7 +57,6 @@ function createServicesPart(ctx: PageContext) {
   const dismissStack = LumnoNewtabDismissStack.getDismissStack();
 
   // Firefox's website appearance setting, and the slash commands typed in the search box.
-  const webAppearance = new WebAppearance();
   const {
     getPageFaviconUrlResolver,
     logFaviconDecision,
@@ -220,8 +218,7 @@ function createServicesPart(ctx: PageContext) {
     showToast,
     showTopActionTooltip,
     topActionTooltipController,
-    waitForFaviconRenderCaches,
-    webAppearance
+    waitForFaviconRenderCaches
   };
 }
 

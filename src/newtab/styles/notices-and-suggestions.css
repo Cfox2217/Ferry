@@ -163,9 +163,6 @@
   visibility: visible;
   pointer-events: auto;
 }
-#_x_extension_newtab_suggestions_container_2024_unique_[data-number-shortcuts-scroll-locked="true"] {
-  overflow-y: hidden;
-}
 /* As in the command bar's open tabs list: a thin bar in a stable gutter that
    the right inset gives up, so rows keep their width and an even inset
    whether or not a long result list scrolls, instead of Windows' wide bar. */

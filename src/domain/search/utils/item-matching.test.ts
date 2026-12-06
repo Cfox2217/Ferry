@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { getSearchHostNameLabels } from './item-matching';
-import { promoteStrongNavigationMatch } from './navigation-matching';
 import { matchesSearchQueryText } from './query-intent';
 import { calculateSearchRelevanceScore } from './relevance-score';
 import { buildSearchQueryContext } from './selection-stats';
@@ -146,10 +145,5 @@ describe('search item matching', () => {
     const insideRoot = score('sign', 'Dribbble - Discover the World’s Top Designers', 'https://dribbble.com/');
     const wordPage = score('sign', 'Sign up for the newsletter', 'https://example.com/newsletter/subscribe');
     expect(insideRoot < wordPage, 'a site root showing "sign" inside a word should rank below a page whose title starts with it').toBe(true);
-    const list = [
-      { type: 'history', title: 'Dribbble - Discover the World', url: 'https://dribbble.com/' },
-      { type: 'history', title: 'Release notes', url: 'https://example.com/notes/overview-2' }
-    ];
-    expect(promoteStrongNavigationMatch(list, 'over'), 'a title holding the query inside a word should not be promoted').toBe(null);
   });
 });

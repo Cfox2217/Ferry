@@ -38,30 +38,11 @@ interface OpenTabItem extends BrowserItem {
   _xMatchedTabId: number;
 }
 
-// One search engine suggestion fetch, shared by the prefetch and the request
-// that consumes it.
-interface EngineSuggestionRequest {
-  requestKey: string;
-  query: string;
-  controller: AbortController;
-  startTimer: ReturnType<typeof setTimeout> | null;
-  releaseTimer: ReturnType<typeof setTimeout> | null;
-  // The engine's raw answer, read by normalizeSearchEngineSuggestions.
-  promise: Promise<unknown[]> | null;
-  consumed: boolean;
-}
-
 interface SearchSuggestionOptions {
   sourceTypes?: unknown;
   includeOpenTabs?: unknown;
   // Retry with the query read in other keyboard layouts when nothing matched.
   keyboardLayoutRetry?: boolean;
-}
-
-interface EngineSuggestionOptions {
-  signal?: AbortSignal | null;
-  rawEngineSuggestionsPromise?: Promise<unknown> | null;
-  searchFirst?: boolean;
 }
 
 // A page from one of the local sources, as ranking reads it.
@@ -95,7 +76,6 @@ const SUGGESTION_FIELD_CHECKS: Readonly<Record<string, (value: unknown) => boole
   url: (value: unknown) => typeof value === 'string',
   title: (value: unknown) => typeof value === 'string',
   score: (value: unknown) => typeof value === 'number',
-  selectionBoost: (value: unknown) => typeof value === 'number',
   lastVisitTime: (value: unknown) => typeof value === 'number',
   visitCount: (value: unknown) => typeof value === 'number',
   typedCount: (value: unknown) => typeof value === 'number',
@@ -121,8 +101,6 @@ export type {
   BookmarkItem,
   BookmarkNodeInfo,
   DefaultSearchEngineState,
-  EngineSuggestionOptions,
-  EngineSuggestionRequest,
   OpenTabItem,
   RowExtras,
   SearchSuggestionOptions,

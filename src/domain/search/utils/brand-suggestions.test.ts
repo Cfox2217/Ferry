@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SuggestionLike } from '../types';
-import { applySearchSuggestionHostDiversity, buildSearchBrandDirectSuggestion, composeSearchSuggestionSlate, limitSearchSuggestionsForDisplay } from './brand-suggestions';
+import { applySearchSuggestionHostDiversity, buildSearchBrandDirectSuggestion, limitSearchSuggestionsForDisplay } from './brand-suggestions';
 import { getSearchSuggestionFamilyKey } from './direct-navigation';
 import { getSearchSuggestionClusterInfo } from './query-intent';
 import { calculateSearchRelevanceScore } from './relevance-score';
@@ -64,17 +64,6 @@ describe('brand suggestions and the result slate', () => {
     expect(xiaohongshuDiverse.length <= 3 &&
         xiaohongshuDiverse.every((item) => getSearchSuggestionFamilyKey(item.url) === 'xiaohongshu.com'), 'a pure brand query should cap one brand family at three local results').toBeTruthy();
     expect(xiaohongshuDiverse.some((item) => item && item._xMatchedTabId === 26), 'a brand-family cap should reserve one slot for an already-open matching tab').toBeTruthy();
-    const xiaohongshuSlate = composeSearchSuggestionSlate([
-      ...xiaohongshuDiverse,
-      {
-        type: 'googleSuggest',
-        title: '小红书薯币购买',
-        url: 'https://www.google.com/search?q=%E5%B0%8F%E7%BA%A2%E4%B9%A6%E8%96%AF%E5%B8%81%E8%B4%AD%E4%B9%B0'
-      }
-    ], xiaohongshuContext);
-    expect(xiaohongshuSlate[1]._xMatchedTabId, 'an already-open brand page should stay ahead of supplemental search suggestions').toBe(26);
-    expect(xiaohongshuSlate[xiaohongshuSlate.length - 1].type, 'brand result composition should keep search suggestions after the contiguous navigation group').toBe('googleSuggest');
-    expect(xiaohongshuSlate.slice(0, -1).every((item) => item.type !== 'googleSuggest'), 'brand result composition should not interleave webpages and search suggestions').toBeTruthy();
   });
 
   it("names the row that goes to a site by the part of a page title that names it", () => {
@@ -109,21 +98,6 @@ describe('brand suggestions and the result slate', () => {
     expect(limitSearchSuggestionsForDisplay(withLateTab, { limit: 5 }).map((item) => item.title), 'a matching open tab past the cap should take the last visible place').toEqual(['Result 1', 'Result 2', 'Result 3', 'Result 4', 'Open tab']);
     const withShownTab = [{ ...displaySuggestionItems[0], _xMatchedTabId: 1 }, ...withLateTab.slice(1)];
     expect(limitSearchSuggestionsForDisplay(withShownTab, { limit: 5 }).map((item) => item.title), 'one visible open tab is enough').toEqual(['Result 1', 'Result 2', 'Result 3', 'Result 4', 'Result 5']);
-  });
-
-  it("does not collapse search engine suggestions by host", () => {
-    const engineSuggestionItems = [
-      '什么东西补血',
-      '什么东西解酒',
-      '什么东西补钙',
-      '什么东西补铁',
-      '什么东西化痰'
-    ].map((query) => ({
-      type: 'googleSuggest',
-      title: query,
-      url: `https://www.google.com/search?q=${encodeURIComponent(query)}`
-    }));
-    expect(applySearchSuggestionHostDiversity(engineSuggestionItems).map((item) => item.title), 'search engine keyword suggestions should not be collapsed by same-host diversity limits').toEqual(engineSuggestionItems.map((item) => item.title));
   });
 
   it("does not move a reserved top-site slot ahead of stronger results", () => {

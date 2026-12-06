@@ -1,10 +1,8 @@
-// The panel's controls: the command actions, the keys, the input's events,
-// the language, the theme the panel is drawn in, the font faces and the
-// viewport size sync.
+// The panel's controls: the keys, the input's events, the language, the
+// theme the panel is drawn in, the font faces and the viewport size sync.
 import * as PANEL_PANEL_KEYS from '../../panel/panel-keys';
 import * as PANEL_PANEL_LANGUAGE from '../../panel/panel-language';
 import * as PANEL_SEARCH_INPUT_EVENTS from '../../panel/search-input-events';
-import * as PANEL_COMMAND_ACTIONS from '../../panel/command-actions';
 import type { ThemeMode } from '../../../domain/settings/appearance';
 import { getSystemLocale } from '../../../shared/i18n/surface-locale';
 import { installOverlayFontFaces } from '../../dom/font-faces';
@@ -20,7 +18,7 @@ interface ControlsFeatureDeps {
 }
 
 function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
-  const { elements, locale, settings, t } = ctx;
+  const { elements, locale } = ctx;
   const addOverlaySessionCleanup = ctx.overlaySessionCleanups.add;
   const {
     applyNoTranslate,
@@ -33,7 +31,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
   } = deps.core;
   const {
     colorScheme,
-    numberShortcutOptions,
     searchAutocomplete,
     searchMatching,
     searchMode,
@@ -61,13 +58,7 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     clearOpenTabsSearchMode,
     clearSearchSuggestions,
     clearScopeTabHint,
-    getCommandMatch,
     getDirectUrlSuggestion,
-    getNextThemeMode,
-    getNextWebAppearanceMode,
-    getWebAppearanceMode,
-    isModeCommand,
-    isSlashCommandInput,
     modeActions,
     modeMenu,
     quickNavigation,
@@ -76,30 +67,9 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     requestTabsAndRender,
     scrollSelectedSuggestionIntoView,
     setScopeTabHint,
-    setWebAppearanceState,
-    updateModeBadge,
     updatePendingSearchSuggestions,
     updateSearchSuggestions
   } = deps.suggestions;
-
-  const {
-    applyThemeModeChange,
-    applyWebAppearanceMode,
-    applyNextWebAppearanceMode
-  } = PANEL_COMMAND_ACTIONS.createCommandActions({
-    removeOverlay,
-    t,
-    isModeCommand,
-    isSlashCommandInput,
-    updateModeBadge,
-    getWebAppearanceMode,
-    setWebAppearanceState,
-    getNextWebAppearanceMode,
-    settings,
-    overlayThemeChoice,
-    updateSearchSuggestions,
-    elements
-  });
 
   const {
     isApplyingInputHistory,
@@ -111,10 +81,8 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     isSearchInputActive
   } = PANEL_PANEL_KEYS.createPanelKeys({
     shouldSwitchMatchedTabSuggestion,
-    overlayThemeChoice,
     elements,
     suggestionInputPreview,
-    settings,
     suggestionModifiers,
     modeActions,
     searchMatching,
@@ -129,20 +97,11 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     clearOpenTabsSearchMode,
     imeKeyGuard,
     suggestionItems,
-    numberShortcutOptions,
     removeOverlay,
     closeOverlayWithMotion,
     scrollSelectedSuggestionIntoView,
-    getCommandMatch,
-    applyThemeModeChange,
-    getNextThemeMode,
-    applyWebAppearanceMode,
-    applyNextWebAppearanceMode,
-    isModeCommand,
     finishOverlayResultActivation,
     resultActivation,
-    isSlashCommandInput,
-    updateSearchSuggestions,
     quickNavigation
   });
 
@@ -165,12 +124,9 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     searchQuery,
     applyNoTranslate,
     clearScopeTabHint,
-    isSlashCommandInput,
     setScopeTabHint,
     suggestionSource,
     notifyOverlayLoadingSession,
-    updateModeBadge,
-    updateSearchSuggestions,
     renderCachedTabsOrRequest,
     getDirectUrlSuggestion,
     updatePendingSearchSuggestions,
@@ -189,7 +145,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     searchMode,
     searchQuery,
     locale,
-    updateModeBadge,
     updateSearchSuggestions,
     requestTabsAndRender
   });
@@ -209,7 +164,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
     applyOverlayThemeVariables(mode);
     const resolvedTheme = elements.overlay ? elements.overlay.getAttribute('data-theme') : '';
     colorScheme.setState({ dark: resolvedTheme === 'dark' });
-    updateModeBadge(elements.searchInput ? elements.searchInput.value : '');
     syncOverlayPageThemeObservation();
     if (mode === 'system') {
       if (!overlayThemeMediaListener) {
@@ -259,8 +213,6 @@ function createControlsFeature(ctx: OverlayContext, deps: ControlsFeatureDeps) {
   return {
     applyLanguageStrings,
     applyOverlayCjkFontFace,
-    applyThemeModeChange,
-    applyWebAppearanceMode,
     ensureOverlayFontFaces,
     getDefaultPlaceholderText,
     getSuggestionNavigationKey,

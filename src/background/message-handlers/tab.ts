@@ -88,15 +88,7 @@ const TAB_MESSAGE_HANDLERS: HandlersFor<TabAction> = Object.freeze({
       const fetchSeq = nextTabOverlayFetchSeq();
       const withSeq = sortedTabs.map((tab) => ({
         ...tab,
-        _xTabFetchSeq: fetchSeq,
-        _xTabRankScore: 0,
-        _xTabSwitchCount30m: 0,
-        _xTabSwitchCount24h: 0,
-        _xTabDebugEventTotal: 0,
-        _xTabLastAccessedRaw: tab.lastAccessed,
-        _xTabSortAt: Date.now(),
-        _xTabRankHighFreq: false,
-        _xTabRankHint: ''
+        _xTabFetchSeq: fetchSeq
       }));
       sendResponse({ tabs: withSeq, currentTabId: currentTabId });
     });

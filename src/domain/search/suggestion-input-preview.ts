@@ -20,15 +20,6 @@ interface PreviewSuggestion {
 // Rows that open a page whose address Tab can take.
 const PAGE_ROW_TYPES = new Set(['bookmark', 'browserPage']);
 
-// The query a row puts in the input, or '' for a row that keeps what was
-// typed (pages, tabs, commands, the search action itself).
-function getSuggestionInputText(suggestion: PreviewSuggestion | null | undefined): string {
-  if (!suggestion || suggestion.type !== 'googleSuggest') {
-    return '';
-  }
-  return String(suggestion.searchQuery || '');
-}
-
 // The address a page row puts in the input on Tab, as one would type it:
 // https:// and a lone trailing slash dropped, http:// and ports kept. ''
 // for rows that are not pages.
@@ -56,18 +47,10 @@ function setInputValue(input: PreviewInput, value: string): void {
 function createSuggestionInputPreview() {
   let active = false;
 
-  // Writes the selected row's query into the input, or puts the typed text
-  // back for a row without one.
-  function show(input: PreviewInput | null, suggestion: PreviewSuggestion | null | undefined, typedValue: string): void {
-    const text = getSuggestionInputText(suggestion);
-    if (!text) {
-      restore(input, typedValue);
-      return;
-    }
-    if (input) {
-      setInputValue(input, text);
-      active = true;
-    }
+  // Puts the typed text back; no row writes its own query into the input
+  // any more.
+  function show(input: PreviewInput | null, _suggestion: PreviewSuggestion | null | undefined, typedValue: string): void {
+    restore(input, typedValue);
   }
 
   // Puts the typed text back; true when a suggestion was showing.
@@ -111,4 +94,4 @@ function createSuggestionInputPreview() {
 type SuggestionInputPreview = ReturnType<typeof createSuggestionInputPreview>;
 
 export type { PreviewInput, PreviewSuggestion, SuggestionInputPreview };
-export { createSuggestionInputPreview, getSuggestionEditText, getSuggestionInputText };
+export { createSuggestionInputPreview, getSuggestionEditText };

@@ -1,10 +1,7 @@
-// The limits search ranking works within, and how long chosen results are
-// remembered.
-import type { SearchPolicy, SearchSelectionPolicy } from '../types';
+// The limits search ranking works within.
+import type { SearchPolicy } from '../types';
 
 const SEARCH_POLICY: Readonly<SearchPolicy> = Object.freeze({
-  maxEngineSuggestions: 5,
-  maxEngineSuggestionsWithLocalResults: 3,
   candidatePoolLimit: 20,
   finalSuggestionLimit: 12,
   displaySuggestionLimit: 10,
@@ -15,16 +12,7 @@ const SEARCH_POLICY: Readonly<SearchPolicy> = Object.freeze({
   brandPrimaryFamilyLimit: 2,
   brandSecondaryFamilyLimit: 3,
   brandProtectedOpenTabLimit: 1,
-  brandDeepSelectionBoostLimit: 64,
   genericBrandDeepTitlePenalty: 180
 });
 
-const SEARCH_SELECTION_POLICY: Readonly<SearchSelectionPolicy> = Object.freeze({
-  retentionDays: 45,
-  maxQueries: 80,
-  maxEntriesPerQuery: 12,
-  maxSelectionBoost: 320
-});
-
-export { SEARCH_POLICY, SEARCH_SELECTION_POLICY };
-
+export { SEARCH_POLICY };

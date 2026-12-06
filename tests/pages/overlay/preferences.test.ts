@@ -3,7 +3,7 @@ import * as settings from '../../../src/domain/settings';
 import { bootOverlayPage, settle, waitFor } from './boot';
 
 // The overlay reads its preferences as it opens and follows them while open:
-// the opening animation, simple mode, and the global theme /mode writes.
+// the opening animation and simple mode.
 describe('Overlay preferences', () => {
   it('reads the synchronized opening animation in its batched startup read', async () => {
     const page = await bootOverlayPage();
@@ -26,22 +26,5 @@ describe('Overlay preferences', () => {
     await page.type('cats!');
     await waitFor(() => page.suggestions().length > 0 && page.suggestions().every((row) => row.getAttribute('data-simple-mode') === 'false'),
       'turning simple mode off did not show the decorated rows again');
-  });
-
-  it('writes the global theme with /mode, leaves New Tab’s own theme alone, and shows it', async () => {
-    const THEME = settings.themeMode.key;
-    const NEWTAB_THEME = settings.newtabThemeMode.key;
-    const page = await bootOverlayPage({ settings: { [THEME]: 'light', [NEWTAB_THEME]: 'light' } });
-    const root = await page.open();
-    await page.type('/mode');
-    await waitFor(() => page.suggestions().length > 0, '/mode offered no theme');
-    const before = page.storageWrites.length;
-
-    page.press('Enter');
-    await settle(150);
-
-    expect(page.storageWrites.slice(before).filter((write) => Object.hasOwn(write, THEME) || Object.hasOwn(write, NEWTAB_THEME)))
-      .toEqual([settings.createGlobalThemeModeStorageUpdate('dark')]);
-    expect(root.querySelector('[data-theme]')?.getAttribute('data-theme')).toBe('dark');
   });
 });

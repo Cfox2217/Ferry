@@ -1,14 +1,10 @@
 import * as SearchNavigationMatching from '../../domain/search/utils/navigation-matching';
 import type { OpenTabs } from '../../shared/search-panel/open-tabs';
 import type { SuggestionLike } from '../../domain/search/types';
-import { overlayOpenTabsOrder, overlayTabPriority } from '../../domain/settings/overlay-panel';
+import { overlayTabPriority } from '../../domain/settings/overlay-panel';
 import type { OverlaySettings } from '../overlay-settings';
 
 interface TabMatchingDeps {
-  // A result for the page already open counts as that open tab.
-  prioritizeCurrentPageMatch: boolean;
-  // That tab's address, for before its entry is in tabs.
-  initialContextTabUrl: string;
   overlayTabs: Pick<OpenTabs, 'currentTabId' | 'tabs'>;
   settings: Pick<OverlaySettings, 'get'>;
 }
@@ -22,7 +18,7 @@ interface TabTextSource {
 // Matching open tabs: the text a tab is searched by, filtering them for
 // the query, and finding the tab a suggestion already has open.
 function createTabMatching(deps: TabMatchingDeps) {
-  const { prioritizeCurrentPageMatch, initialContextTabUrl, overlayTabs, settings } = deps;
+  const { overlayTabs, settings } = deps;
 
   function isEnglishQuery(query: string): boolean {
     if (!query) {
@@ -75,22 +71,14 @@ function createTabMatching(deps: TabMatchingDeps) {
     return parts.join(' ').toLowerCase();
   }
 
-  // With no query, the tabs to switch to: by recent use, every tab but the
-  // current one; by frequency, the current tab moved to second place so
-  // another tab comes first.
+  // With no query, the tabs to switch to: every tab but the current one,
+  // by recent use.
   function listTabsForEmptyQuery<T extends { id?: number }>(list: T[]): T[] {
     const currentTabId = overlayTabs.currentTabId;
     if (typeof currentTabId !== 'number') {
       return list.slice();
     }
-    if (settings.get(overlayOpenTabsOrder) === 'recent') {
-      return list.filter((tab) => tab.id !== currentTabId);
-    }
-    if (list.length < 2 || list[0].id !== currentTabId) {
-      return list.slice();
-    }
-    const [currentTab, ...others] = list;
-    return [others[0], currentTab, ...others.slice(1)];
+    return list.filter((tab) => tab.id !== currentTabId);
   }
 
   // The tabs matching every word of the query; with no query, the tabs to
@@ -118,10 +106,6 @@ function createTabMatching(deps: TabMatchingDeps) {
     return SearchNavigationMatching.buildTabMatchUrl(url);
   }
 
-  function normalizeTabMatchUrlWithoutSearch(url: string): string {
-    return SearchNavigationMatching.buildTabMatchUrl(url, { includeSearch: false });
-  }
-
   // The open tab that already shows a suggestion's page, if any.
   function getMatchedOpenTabIdForSuggestion(suggestion: { url?: string } | null): number | null {
     if (!suggestion || !suggestion.url || !Array.isArray(overlayTabs.tabs) || overlayTabs.tabs.length === 0) {
@@ -141,38 +125,7 @@ function createTabMatching(deps: TabMatchingDeps) {
         return tab.id;
       }
     }
-    if (prioritizeCurrentPageMatch && typeof overlayTabs.currentTabId === 'number') {
-      const currentTab = overlayTabs.tabs.find((tab) => tab && tab.id === overlayTabs.currentTabId) || null;
-      const targetNoSearch = normalizeTabMatchUrlWithoutSearch(suggestion.url);
-      const currentNoSearch = currentTab ? normalizeTabMatchUrlWithoutSearch(currentTab.url) : '';
-      if (targetNoSearch && currentNoSearch && targetNoSearch === currentNoSearch) {
-        return overlayTabs.currentTabId;
-      }
-    }
     return null;
-  }
-
-  function isCurrentOverlayTabUrl(url: string): boolean {
-    if (!prioritizeCurrentPageMatch || !url) {
-      return false;
-    }
-    const currentTab = typeof overlayTabs.currentTabId === 'number'
-      ? (overlayTabs.tabs.find((tab) => tab && tab.id === overlayTabs.currentTabId) || null)
-      : null;
-    const currentUrl = currentTab && currentTab.url
-      ? currentTab.url
-      : initialContextTabUrl;
-    if (!currentUrl) {
-      return false;
-    }
-    const targetFull = normalizeTabMatchUrl(url);
-    const currentFull = normalizeTabMatchUrl(currentUrl);
-    if (targetFull && currentFull && targetFull === currentFull) {
-      return true;
-    }
-    const targetNoSearch = normalizeTabMatchUrlWithoutSearch(url);
-    const currentNoSearch = normalizeTabMatchUrlWithoutSearch(currentUrl);
-    return Boolean(targetNoSearch && currentNoSearch && targetNoSearch === currentNoSearch);
   }
 
   // Enter on this row switches to the tab it is open in, wherever the row
@@ -181,10 +134,9 @@ function createTabMatching(deps: TabMatchingDeps) {
     if (!suggestion || typeof suggestion._xMatchedTabId !== 'number') {
       return false;
     }
-    if (prioritizeCurrentPageMatch &&
-      typeof overlayTabs.currentTabId === 'number' &&
-      suggestion._xMatchedTabId === overlayTabs.currentTabId &&
-      index === 0) {
+    if (typeof overlayTabs.currentTabId === 'number' &&
+        suggestion._xMatchedTabId === overlayTabs.currentTabId &&
+        index === 0) {
       return true;
     }
     return settings.get(overlayTabPriority);
@@ -195,8 +147,7 @@ function createTabMatching(deps: TabMatchingDeps) {
     isEnglishQuery,
     getUrlDisplay,
     filterTabsForOverlay,
-    getMatchedOpenTabIdForSuggestion,
-    isCurrentOverlayTabUrl
+    getMatchedOpenTabIdForSuggestion
   };
 }
 

@@ -5,7 +5,8 @@ import type { Translate } from './newtab-types';
 import * as FaviconHostPolicy from '../domain/favicon/host-policy';
 import type { FaviconUrlResolver } from '../domain/favicon/resolver';
 import * as SearchBrandSuggestions from '../domain/search/utils/brand-suggestions';
-import { faviconEnhancedFetchEnabled, searchResultDisplayLimit } from '../domain/settings/search';
+import { SEARCH_POLICY } from '../domain/search/utils/search-policy';
+import { faviconEnhancedFetchEnabled } from '../domain/settings/search';
 import type { SettingsStore } from '../platform/settings-store';
 import type { SuggestionLike } from '../domain/search/types';
 import * as EXTENSION_ROUTES from '../domain/extension-routes';
@@ -205,7 +206,7 @@ function createUrlPolicy(deps: UrlPolicyDeps) {
       return list || [];
     }
     return SearchBrandSuggestions.limitSearchSuggestionsForDisplay(list, {
-      limit: settings.get(searchResultDisplayLimit)
+      limit: SEARCH_POLICY.displaySuggestionLimit
     });
   }
 

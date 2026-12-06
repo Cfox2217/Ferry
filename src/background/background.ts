@@ -34,10 +34,6 @@ import {
   pendingSearchTabId,
   setPendingSearchTabId
 } from './search/pending-search';
-import {
-  maybeAutoSelectRestrictedBrowserSetting,
-  rememberBrowserNewtabProviderCandidate
-} from './browser-urls-service';
 import type { BackgroundHandler } from './message-router';
 import { SEARCH_MESSAGE_HANDLERS } from './search-service';
 import {
@@ -96,11 +92,6 @@ chrome.commands.onCommand.addListener(function(command) {
   chrome.tabs.query({active: true, currentWindow: true}, function(activeTabs) {
     triggerShowSearchForTab(activeTabs[0], 'commands');
   });
-});
-
-chrome.tabs.onCreated.addListener((tab) => {
-  rememberBrowserNewtabProviderCandidate(tab);
-  maybeAutoSelectRestrictedBrowserSetting(tab, 'created');
 });
 
 // A development build in August 2026 restricted chrome.storage.local to
@@ -176,16 +167,14 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   FAVICON_MESSAGE_HANDLERS
 );
 
-// Actions the in-page surfaces (content scripts, the injected overlay and the
-// tab switcher) send. Those run inside web pages; every other action is
-// accepted from extension pages only.
+// Actions the in-page surfaces (content scripts and the injected overlay)
+// send. Those run inside web pages; every other action is accepted from
+// extension pages only.
 const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
-  'switchToTab', 'closeTabFromTabSwitcher', 'notifyOverlayClosed', 'notifyTopFrameDocumentStarted',
+  'switchToTab', 'notifyOverlayClosed', 'notifyTopFrameDocumentStarted',
   'updateOverlayLoadingSession', 'getTabsForOverlay', 'closeOtherTabsForOverlay',
-  'getShowSearchShortcut', 'triggerShowSearchFromPageHotkey',
-  'notifyTabSwitcherShortcutModifierReleased', 'getShortcutRules',
-  'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
-  'recordSearchSuggestionSelection',
+  'getShowSearchShortcut', 'getShortcutRules',
+  'searchOrNavigate', 'getSearchSuggestions',
   'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab', 'getFaviconData'
 ]);
 

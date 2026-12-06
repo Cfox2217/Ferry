@@ -1,26 +1,14 @@
 // URL classification for the tabs commands act on: restricted and browser-
-// internal pages, Lumno's own pages and New Tab, other extensions, and which
-// browser New Tab provider a fresh tab belongs to. Also opens search-result
-// tabs next to the tab they came from, in its tab group.
+// internal pages, Lumno's own pages and New Tab, and other extensions. Also
+// opens search-result tabs next to the tab they came from, in its tab group.
 //
 // A module of the service worker; background.ts imports it before its own code
 // runs.
 
 import * as LumnoUrlGuards from '../platform/url-guards';
 import * as EXTENSION_ROUTES from '../domain/extension-routes';
-import {
-  areBackgroundSettingsLoaded,
-  isRestrictedActionAutoBrowserSettingDone,
-  logHotkeyDebug,
-  markRestrictedActionAutoSelected,
-  whenBackgroundSettingsReady,
-} from './worker-context';
 import { openTab } from './open-tab';
 import type { CreatedTabCallback, TabLike } from './open-tab';
-
-// Which page a browser's fresh tab shows: Lumno's New Tab, another
-// extension's, or the browser's own.
-type BrowserNewtabProviderType = 'lumno' | 'other-extension' | 'browser' | '';
 
 // The fields of a tab the URL helpers read.
 export type UrlTabLike = Partial<Pick<chrome.tabs.Tab, 'id' | 'url' | 'pendingUrl' | 'status'>>;
@@ -158,147 +146,6 @@ export function isOwnExtensionUrl(url: unknown): boolean {
     return isBrowserExtensionProtocol(protocol) && Boolean(origin) && getExtensionUrlKey(url) === origin;
   } catch (_error) {
     return false;
-  }
-}
-
-function isLumnoBrowserOverrideNewtabUrl(url: unknown): boolean {
-  const value = String(url || '');
-  if (!value || !isOwnExtensionUrl(value) || !chrome || !chrome.runtime || typeof chrome.runtime.getURL !== 'function') {
-    return false;
-  }
-  const newtabPrefix = EXTENSION_ROUTES.buildNewtabUrl(chrome);
-  return value === newtabPrefix || value.startsWith(`${newtabPrefix}?`);
-}
-
-function isOtherExtensionUrl(url: unknown): boolean {
-  if (!url || !chrome || !chrome.runtime || !chrome.runtime.id) {
-    return false;
-  }
-  try {
-    const parsed = new URL(String(url));
-    return isBrowserExtensionProtocol(parsed.protocol) &&
-      String(parsed.hostname || '') !== String(chrome.runtime.id);
-  } catch (_error) {
-    return false;
-  }
-}
-
-// How long a fresh tab may take to show which New Tab provider it belongs to.
-const BROWSER_NEWTAB_PROVIDER_DETECTION_MS = 6000;
-// Fresh tabs that may turn out to be the browser's New Tab, by creation time.
-// A suspension drops them, which only skips detection for those tabs.
-const browserNewtabProviderCandidateTabIds = new Map<number, number>();
-
-function pruneBrowserNewtabProviderCandidates(now?: number): void {
-  const currentTime = Number.isFinite(Number(now)) ? Number(now) : Date.now();
-  browserNewtabProviderCandidateTabIds.forEach((createdAt, tabId) => {
-    if (currentTime - Number(createdAt || 0) > BROWSER_NEWTAB_PROVIDER_DETECTION_MS) {
-      browserNewtabProviderCandidateTabIds.delete(tabId);
-    }
-  });
-}
-
-function isPotentialBrowserNewtabProviderCandidate(tab: UrlTabLike | null | undefined): tab is UrlTabLike & { id: number } {
-  if (!tab || typeof tab.id !== 'number') {
-    return false;
-  }
-  const directUrl = typeof tab.url === 'string' ? tab.url : '';
-  const pendingUrl = typeof tab.pendingUrl === 'string' ? tab.pendingUrl : '';
-  const resolvedUrl = getResolvedTabUrl(tab);
-  return isBrowserNewtabUrl(directUrl) ||
-    isBrowserNewtabUrl(pendingUrl) ||
-    isBrowserNewtabUrl(resolvedUrl) ||
-    (!directUrl && !pendingUrl && tab.status === 'loading');
-}
-
-export function rememberBrowserNewtabProviderCandidate(tab: UrlTabLike | null | undefined): void {
-  pruneBrowserNewtabProviderCandidates();
-  if (!isPotentialBrowserNewtabProviderCandidate(tab)) {
-    return;
-  }
-  browserNewtabProviderCandidateTabIds.set(tab.id, Date.now());
-}
-
-function isRecentBrowserNewtabProviderCandidate(tab: UrlTabLike | null | undefined): boolean {
-  if (!tab || typeof tab.id !== 'number') {
-    return false;
-  }
-  pruneBrowserNewtabProviderCandidates();
-  return browserNewtabProviderCandidateTabIds.has(tab.id);
-}
-
-function getBrowserNewtabProviderType(tab: UrlTabLike | null | undefined): BrowserNewtabProviderType {
-  const url = getResolvedTabUrl(tab);
-  if (!url) {
-    return '';
-  }
-  if (isLumnoBrowserOverrideNewtabUrl(url)) {
-    return 'lumno';
-  }
-  if (isOtherExtensionUrl(url)) {
-    return 'other-extension';
-  }
-  if (isBrowserNewtabUrl(url) && tab && tab.status === 'complete') {
-    return 'browser';
-  }
-  return '';
-}
-
-// Another extension's New Tab replaces the browser's: commands on it then
-// do nothing instead of opening Lumno's fallback, once, unless the person
-// chose otherwise.
-function setRestrictedActionFromBrowserNewtabProvider(
-  providerType: BrowserNewtabProviderType,
-  tab: UrlTabLike | null | undefined,
-  stage: unknown
-): void {
-  if (providerType !== 'other-extension') {
-    return;
-  }
-  if (!areBackgroundSettingsLoaded()) {
-    // The one-time auto choice must not overwrite a later manual choice just
-    // because the done flag has not been read yet on this wake.
-    whenBackgroundSettingsReady(() => {
-      setRestrictedActionFromBrowserNewtabProvider(providerType, tab, stage);
-    });
-    return;
-  }
-  if (isRestrictedActionAutoBrowserSettingDone()) {
-    return;
-  }
-  const url = getResolvedTabUrl(tab);
-  void markRestrictedActionAutoSelected();
-  logHotkeyDebug('restricted-action-auto-browser-setting', {
-    providerType,
-    stage: stage || '',
-    url: String(url || '')
-  });
-}
-
-export function maybeAutoSelectRestrictedBrowserSetting(tab: UrlTabLike | null | undefined, stage?: string): void {
-  if (!tab || typeof tab.id !== 'number') {
-    return;
-  }
-  if (isRestrictedActionAutoBrowserSettingDone()) {
-    return;
-  }
-  const isCandidate = isRecentBrowserNewtabProviderCandidate(tab) ||
-    isPotentialBrowserNewtabProviderCandidate(tab);
-  if (!isCandidate) {
-    return;
-  }
-  const providerType = getBrowserNewtabProviderType(tab);
-  if (!providerType) {
-    return;
-  }
-  if (providerType === 'lumno') {
-    browserNewtabProviderCandidateTabIds.delete(tab.id);
-    return;
-  }
-  if (providerType === 'other-extension') {
-    setRestrictedActionFromBrowserNewtabProvider(providerType, tab, stage);
-    browserNewtabProviderCandidateTabIds.delete(tab.id);
-    return;
   }
 }
 

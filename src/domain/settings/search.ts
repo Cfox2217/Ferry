@@ -1,49 +1,12 @@
-// Search: result order, sources, limits and tabs, the default engine,
-// and what search remembers.
+// Search: sources, the default engine, and what search remembers.
 import { defineSetting } from './define';
-import { custom, flag, opaque } from './schema';
-
-// Whether search engine suggestions or matching pages come first.
-type SearchResultPriority = 'search' | 'autocomplete';
+import { flag, opaque } from './schema';
 
 // Where a result opened in a new tab goes.
 type SearchResultTabPosition = 'afterCurrent' | 'beforeCurrent' | 'end';
 
-const searchResultPriority = defineSetting({
-  key: '_x_extension_search_result_priority_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): SearchResultPriority => (value === 'search' ? 'search' : 'autocomplete'))
-});
-
-
-const searchResultDisplayLimit = defineSetting({
-  key: '_x_extension_search_result_display_limit_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value) => {
-    const parsed = Number(value);
-    return Number.isInteger(parsed) && parsed >= 5 && parsed <= 10 ? parsed : 10;
-  })
-});
-
-
 const searchFuzzyPinyinEnabled = defineSetting({
   key: '_x_extension_search_fuzzy_pinyin_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-const numberShortcutInstantEnabled = defineSetting({
-  key: '_x_extension_number_shortcut_instant_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-const macosCtrlSuggestionNavigationEnabled = defineSetting({
-  key: '_x_extension_macos_ctrl_suggestion_navigation_enabled_2026_unique_',
   area: 'preferences',
   sync: 'browser',
   schema: flag(false)
@@ -67,13 +30,6 @@ const faviconEnhancedFetchEnabled = defineSetting({
 // What was typed into the search box, for the arrow keys to bring back.
 const searchInputHistory = defineSetting({
   key: '_x_extension_search_input_history_2026_unique_',
-  area: 'device',
-  schema: opaque()
-});
-
-// How often each result was chosen for a query, for ranking.
-const searchSelectionStats = defineSetting({
-  key: '_x_extension_search_selection_stats_2026_unique_',
   area: 'device',
   schema: opaque()
 });
@@ -105,27 +61,14 @@ const faviconVisitDirty = defineSetting({
   schema: opaque()
 });
 
-// Shows each tab's ranking score in the results (a developer aid).
-const tabRankScoreDebug = defineSetting({
-  key: '_x_extension_tab_rank_score_debug_2026_unique_',
-  area: 'preferences',
-  schema: flag(false)
-});
-
 export {
   defaultSearchEngine,
   faviconDataCache,
   faviconEnhancedFetchEnabled,
   faviconUrlCache,
   faviconVisitDirty,
-  macosCtrlSuggestionNavigationEnabled,
-  numberShortcutInstantEnabled,
   searchFuzzyPinyinEnabled,
   searchInputHistory,
-  searchResultDisplayLimit,
-  searchResultPriority,
-  searchSelectionStats,
-  siteThemeCache,
-  tabRankScoreDebug
+  siteThemeCache
 };
-export type { SearchResultPriority, SearchResultTabPosition };
+export type { SearchResultTabPosition };

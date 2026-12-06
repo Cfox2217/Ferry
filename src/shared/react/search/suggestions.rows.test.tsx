@@ -13,29 +13,6 @@ import {
 afterEach(destroyViews);
 
 describe('Suggestion rows: shortcuts, tags, text and highlights', () => {
-  it('maps visible result rows to 0-9 on both search surfaces', () => {
-    (['newtab', 'overlay'] as const).forEach((surface) => {
-      const { view, container } = createView({ surface });
-      const className = surface === 'overlay'
-        ? '.x-ov-suggestion-number-shortcut'
-        : '.x-nt-suggestion-number-shortcut';
-      render(
-        view,
-        Array.from({ length: 11 }, (_, index) => ({
-          type: 'bookmark',
-          title: `Result ${index}`,
-          url: `https://example.com/${index}`
-        }))
-      );
-
-      expect(
-        Array.from(container.querySelectorAll(className)).map(
-          (badge) => badge.textContent
-        )
-      ).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']);
-    });
-  });
-
   it('styles the bookmark tag neutrally on both surfaces', () => {
     (['newtab', 'overlay'] as const).forEach((surface) => {
       const { view, items } = createView({ surface });
