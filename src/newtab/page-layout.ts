@@ -309,16 +309,14 @@ function createPageLayout(deps: PageLayoutDeps) {
   }
 
   function updateBookmarkSectionPosition(
-    options?: { preserveSearchEntryLayout?: boolean; stabilizeDockDensity?: boolean }
+    options?: { preserveSearchEntryLayout?: boolean }
   ): void {
     const layoutOptions = options || {};
     if (bottomDockParts.layoutController) {
       bottomDockParts.layoutController.updateBottomDockLayout({
         preserveSearchEntryLayout: Boolean(layoutOptions.preserveSearchEntryLayout) ||
           viewport.locked ||
-          shouldPreserveSearchEntryLayout(),
-        // A live resize holds the dock's density until the resize settles.
-        stabilizeDockDensity: Boolean(layoutOptions.stabilizeDockDensity) || viewport.locked
+          shouldPreserveSearchEntryLayout()
       });
     }
     if (bottomDockParts.layoutMotion) {
@@ -356,7 +354,7 @@ function createPageLayout(deps: PageLayoutDeps) {
     const applyLayout = () => {
       applyNewtabShortcutsVisibility();
       applyNewtabShortcutLayoutPreferences();
-      updateBookmarkSectionPosition({ preserveSearchEntryLayout: true, stabilizeDockDensity: true });
+      updateBookmarkSectionPosition({ preserveSearchEntryLayout: true });
     };
     settings.subscribe([newtabShortcutsVisible, newtabShortcutColumns, newtabShortcutSize, newtabShortcutGap], applyLayout);
     preview.store.subscribe(applyLayout);

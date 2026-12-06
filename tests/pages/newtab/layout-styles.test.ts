@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePageCss, type CssCondition, type ParsedCss } from '../../fakes/css';
 
 // New Tab's layout as its stylesheets ship it: page scrolling, the bottom
-// dock's densities and scrollbar, the mobile flow and touch targets.
+// dock's leftover densities and scrollbar, the narrow page and touch targets.
 
 const css = parsePageCss('newtab.html');
 const DOCK = '#_x_extension_newtab_bottom_dock_2024_unique_';
@@ -33,9 +33,10 @@ function hasConditionalValue(condition: RegExp, name: string, value: string): bo
 
 describe('New Tab scrolling', () => {
   it('suppresses rubber-band overscroll at the root but keeps document scrolling as the fallback', () => {
-    ['html', 'body'].forEach((selector) => expectRule(selector, { height: '100%', 'overscroll-behavior': 'none' }));
-    expectRule('body', { 'overflow-x': 'hidden', 'overflow-y': 'auto' });
-    expectRule('body.x-nt-bottom-layout:not(.x-nt-mobile-flow)', { 'overflow-y': 'hidden' });
+    expectRule('html', { height: '100%', 'overscroll-behavior': 'none' });
+    // The body grows with the page so the document, not a fixed-height body,
+    // scrolls once the bookmarks run past the window.
+    expectRule('body', { height: 'auto', 'min-height': '100%', 'overscroll-behavior': 'none', 'overflow-x': 'hidden', 'overflow-y': 'auto' });
   });
 
   it('draws a thin translucent dock scrollbar instead of the classic system one', () => {
@@ -119,7 +120,7 @@ describe('the mobile flow', () => {
   });
 
   it('scrolls the document, respecting the safe areas and the visual viewport top', () => {
-    expectRule('body.x-nt-mobile-flow', {
+    expectRule('body.x-nt-narrow', {
       'min-height': '100dvh',
       'overflow-y': 'auto',
       'padding-top': /^max\(.*48px.*var\(--x-nt-visual-viewport-top-inset,.*env\(safe-area-inset-top\)/,

@@ -1,7 +1,9 @@
-// Creates the bottom shortcut dock and the layout motion that moves the
-// page's blocks when the dock, sections or search entry change size.
+// Creates the page's layout controller, which places the search box and
+// measures the sections, and the motion that slides the page's blocks
+// together. The bookmark section is appended to the page's flow after the
+// shortcuts, where its own margin sets the gap.
 import * as LumnoNewtabLayoutMotion from '../layout-motion';
-import { createDock } from '../react/dock';
+import { createLayoutController } from '../dom/layout';
 import { NEWTAB_MOBILE_FLOW_BREAKPOINT_PX } from '../newtab-config';
 import type { ViewportActivity } from '../viewport-activity';
 import type { SearchBoxParts } from '../search/search-box-parts';
@@ -43,7 +45,7 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
 
 
   if (!bookmarkSection) {
-    throw new Error('The New Tab dock or bookmark section is unavailable.');
+    throw new Error('The New Tab bookmark section is unavailable.');
   }
   const SEARCH_LAYOUT_MIN_TOP_PX = 28;
   const SEARCH_LAYOUT_MIN_BOTTOM_PX = 20;
@@ -59,14 +61,13 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
   const SEARCH_LAYOUT_SHORT_VIEWPORT_MAX_HEIGHT_PX = 680;
   const SEARCH_LAYOUT_SHORT_MIN_TOP_PX = 44;
 
-  const bottomDockRuntime = createDock({
+  const layoutController = createLayoutController({
     documentObj: document,
     windowObj: window,
     root,
     searchLayer: () => searchLayer,
     inputParts: () => searchBox.inputParts,
     topContentContainer: () => topContentContainer,
-    shortcutSection: () => shortcutSection,
     bookmarkSection,
     suggestionsContainer: suggestionsContainer,
     suggestionsSurface,
@@ -86,11 +87,10 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       narrowTopInsetTransitionPx: SEARCH_LAYOUT_NARROW_TOP_INSET_TRANSITION_PX,
       shortViewportMaxHeightPx: SEARCH_LAYOUT_SHORT_VIEWPORT_MAX_HEIGHT_PX,
       shortMinTopPx: SEARCH_LAYOUT_SHORT_MIN_TOP_PX,
-      mobileFlowBreakpointPx: NEWTAB_MOBILE_FLOW_BREAKPOINT_PX
+      narrowLayoutBreakpointPx: NEWTAB_MOBILE_FLOW_BREAKPOINT_PX
     }
   });
-  const bottomDock = bottomDockRuntime.element;
-  // The dock moves as a whole when its sections slide together.
+  // Every block moves on its own when its sections change size.
   const layoutMotion = LumnoNewtabLayoutMotion.createLayoutMotion({
     documentObj: document,
     windowObj: window,
@@ -98,23 +98,26 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       { key: 'topContent', element: topContentContainer },
       { key: 'search', element: root },
       { key: 'shortcuts', element: shortcutSection },
-      { key: 'bookmarks', element: bookmarkSection, mover: bottomDock },
+      { key: 'bookmarks', element: bookmarkSection },
     ],
     canAnimate: () => shouldAnimateNewtabLayoutShift() &&
       !viewport.locked &&
       document.visibilityState === 'visible'
   });
   bottomDockParts.mount({
-    scroller: bottomDockRuntime.scroller,
-    layoutController: bottomDockRuntime.layoutController,
+    layoutController,
     layoutMotion
   });
   applyNewtabWidthMode();
 
-  return {
-    bottomDockRuntime,
-    bottomDock
+  // Puts the bookmark section after the shortcuts, in the page's flow.
+  const bottomDockRuntime = {
+    mount(parent?: HTMLElement | null): void {
+      (parent || document.body).insertBefore(bookmarkSection, shortcutSection.nextSibling);
+    }
   };
+
+  return { bottomDockRuntime };
 }
 
 export { createBottomDockRuntime };

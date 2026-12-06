@@ -4,7 +4,6 @@
 // dialog, each with the part of the page its tone is sampled from.
 import { queryHtmlElements } from '../../shared/dom-lookup';
 import { NEWTAB_GLASS_ADAPTIVE_SELECTOR } from '../newtab-config';
-import type { BottomDockParts } from '../shortcuts/bottom-dock-parts';
 import type { AdaptiveToneTarget } from '../wallpaper/wallpaper-adaptive-tone';
 import { getShortcutTileIcon } from './shortcut-tiles';
 import { getTopContentSample } from './top-content';
@@ -17,7 +16,6 @@ interface AdaptiveToneTargetsDeps {
   shortcutGroupHeaders: readonly HTMLElement[];
   topContentContainer: HTMLElement;
   bookmarkPagerPrevButton: HTMLElement;
-  bottomDockParts: Pick<BottomDockParts, 'scroller'>;
 }
 
 function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => AdaptiveToneTarget[] {
@@ -27,8 +25,7 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
-    bookmarkPagerPrevButton,
-    bottomDockParts
+    bookmarkPagerPrevButton
   } = deps;
 
   function createWallpaperAdaptiveToneTargets(): AdaptiveToneTarget[] {
@@ -89,15 +86,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
         minWidth: 92,
         minHeight: 42,
         iconButton: true
-      },
-      // The dock's scrollbar sits on the wallpaper beside the cards; sample
-      // only its track so a thin thumb follows the tone right under it.
-      {
-        element: bottomDockParts.scroller,
-        sampleElement: bottomDockScrollbarTrackArea,
-        minWidth: 24,
-        minHeight: 64,
-        disabled: !isBottomDockScrollbarShown()
       }
     ];
     return targets.concat(shortcutToneTargets, createGlassToneTargets());
@@ -177,45 +165,6 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     });
     return targets;
   }
-
-  function getBottomDockScrollbarGutter(): number {
-    return bottomDockParts.scroller
-      ? Math.max(0, bottomDockParts.scroller.offsetWidth - bottomDockParts.scroller.clientWidth)
-      : 0;
-  }
-
-  // Overlay scrollbars (macOS) take no gutter but still show while scrolling.
-  function isBottomDockScrollbarShown(): boolean {
-    return Boolean(
-      bottomDockParts.scroller &&
-      bottomDockParts.scroller.scrollHeight > bottomDockParts.scroller.clientHeight + 1
-    );
-  }
-
-  const bottomDockScrollbarTrackArea = {
-    getBoundingClientRect() {
-      const scroller = bottomDockParts.scroller;
-      if (!scroller) {
-        return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 };
-      }
-      const rect = scroller.getBoundingClientRect();
-      // An overlay bar draws about 10px wide over the scroller's right edge.
-      const gutter = getBottomDockScrollbarGutter() || 10;
-      const endInset = Number.parseFloat(
-        scroller.style.getPropertyValue('--x-nt-bottom-dock-scrollbar-end-inset')
-      ) || 0;
-      const top = rect.top + 10;
-      const bottom = Math.max(top, rect.bottom - Math.max(10, endInset));
-      return {
-        left: rect.right - gutter,
-        right: rect.right,
-        top,
-        bottom,
-        width: gutter,
-        height: bottom - top
-      };
-    }
-  };
 
   return createWallpaperAdaptiveToneTargets;
 }

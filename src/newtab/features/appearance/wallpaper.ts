@@ -39,7 +39,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     setThemeScope
   } = deps.theme;
   const {
-    bottomDockParts,
     finishEntryAnimationWait,
     getEffectiveNewtabSearchWidth,
     getSearchEntryViewportSnapshot,
@@ -84,8 +83,7 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     shortcutTiles,
     shortcutGroupHeaders,
     topContentContainer,
-    bookmarkPagerPrevButton: pageStructureRuntime.bookmark.previousButton,
-    bottomDockParts
+    bookmarkPagerPrevButton: pageStructureRuntime.bookmark.previousButton
   });
   const {
     wallpaperRuntime,

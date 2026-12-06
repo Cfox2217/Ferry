@@ -15,7 +15,7 @@ interface PageResizeDeps {
   keepBookmarkPageAnchorAfterLimitChange(previousLimit: number): void;
   renderCurrentBookmarkPage(): void;
   updateBookmarkGridHeightLock(): void;
-  updateBookmarkSectionPosition(options?: { preserveSearchEntryLayout?: boolean; stabilizeDockDensity?: boolean }): void;
+  updateBookmarkSectionPosition(options?: { preserveSearchEntryLayout?: boolean }): void;
   positionBookmarkCascadeLevels(): void;
   updateSuggestionsFloatingLayout(): void;
   viewport: Pick<ViewportActivity, 'revision' | 'locked' | 'store'>;
@@ -54,8 +54,7 @@ function createPageResize(deps: PageResizeDeps): void {
     }
     updateBookmarkGridHeightLock();
     updateBookmarkSectionPosition({
-      preserveSearchEntryLayout: true,
-      stabilizeDockDensity: true
+      preserveSearchEntryLayout: true
     });
     positionBookmarkCascadeLevels();
     updateSuggestionsFloatingLayout();

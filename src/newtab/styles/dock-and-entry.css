@@ -4,7 +4,7 @@
 #_x_extension_newtab_bookmarks_2024_unique_ {
   width: min(var(--x-nt-content-viewport-width, 96vw), var(--x-nt-content-max-width, 1040px));
   position: relative;
-  margin: 28px auto 0;
+  margin: var(--x-nt-bookmarks-gap, 28px) auto 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -25,12 +25,6 @@
   width: 100%;
   margin: 0;
   pointer-events: auto;
-}
-body.x-nt-bottom-layout #_x_extension_newtab_bookmarks_2024_unique_ {
-  margin: auto auto 0;
-}
-body.x-nt-stack-layout #_x_extension_newtab_bookmarks_2024_unique_ {
-  margin: 28px auto 0;
 }
 #_x_extension_newtab_bottom_dock_2024_unique_ {
   all: unset;

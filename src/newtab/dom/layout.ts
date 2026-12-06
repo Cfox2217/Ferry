@@ -1,9 +1,6 @@
-import { queryHtmlElement } from '../../shared/dom-lookup';
 import { createSuggestionsMotion, SUGGESTIONS_MOTION_HEIGHT_PROPERTY } from './suggestions-motion';
 import * as SUGGESTIONS_HEIGHT_LAYOUT from '../../shared/search/suggestions-height-layout';
 import { isPinchZoomed } from '../viewport-insets';
-
-type DockDensity = 'mobile' | 'tiny' | 'compact' | 'default';
 
 // An element, or a function that reads it when the layout runs.
 type ElementSource<T = HTMLElement> = T | null | undefined | (() => T | null | undefined);
@@ -13,11 +10,7 @@ type LayoutConstantName =
   | 'contentSectionsExtraUpshiftPx' | 'emptySectionsExtraUpshiftPx'
   | 'narrowViewportMinWidthPx' | 'narrowViewportMaxWidthPx' | 'narrowTopInsetPx' | 'narrowTopInsetTransitionPx'
   | 'shortViewportMaxHeightPx' | 'shortMinTopPx' | 'occupiedTopUpshiftMaxPx'
-  | 'bottomDockTopReservePx' | 'compactDockViewportMaxHeightPx' | 'compactDockSearchGapPx'
-  | 'compactDockShortcutGapPx' | 'compactDockMinTopReservePx'
-  | 'shortcutAreaDockGapPx' | 'shortcutAreaMinHeightPx' | 'shortcutAreaMinDockHeightPx'
-  | 'mobileFlowBreakpointPx' | 'mobileMinTopPx' | 'mobileUpshiftRatio' | 'mobileMinTopGapPx'
-  | 'suggestionsBottomInsetPx' | 'scrollbarControlGapPx' | 'scrollbarMinTrackPx';
+  | 'narrowLayoutBreakpointPx' | 'suggestionsBottomInsetPx';
 
 type LayoutConstants = Partial<Record<LayoutConstantName, number>>;
 
@@ -34,11 +27,7 @@ interface LayoutControllerOptions {
   searchLayer?: ElementSource;
   inputParts?: ElementSource<SearchInputPartsLike>;
   topContentContainer?: ElementSource;
-  shortcutSection?: ElementSource;
-  bottomDock?: ElementSource;
   bookmarkSection?: ElementSource;
-  // The dock's scroller, whose scrollbar the sections sit inside.
-  bottomDockScroller?: ElementSource;
   suggestionsContainer?: ElementSource;
   suggestionsSurface?: ElementSource;
   suggestionsOutline?: ElementSource;
@@ -52,21 +41,13 @@ interface SearchEntryLayoutOptions {
   preserveCurrentTop?: boolean;
 }
 
-interface BottomDockLayoutOptions {
+interface PageLayoutOptions {
   preserveSearchEntryLayout?: boolean;
-  // Holds the dock at its denser density until a live change settles.
-  stabilizeDockDensity?: boolean;
 }
 
 interface WidthModeConfig {
   searchMaxWidth?: number;
   contentMaxWidth?: number;
-}
-
-interface DockDensityOptions {
-  mobileFlow?: boolean;
-  holdPromotion?: boolean;
-  isPromotionStable?: (candidate: DockDensity) => boolean;
 }
 
 interface ResponsiveWidthOptions {
@@ -84,12 +65,6 @@ interface AdaptiveGridOptions extends ResponsiveWidthOptions {
   maxColumns?: number;
   targetColumnWidth?: number;
   gap?: number;
-}
-
-interface SettledRect {
-  top: number;
-  bottom: number;
-  height: number;
 }
 
 interface FixedFrame {
@@ -134,48 +109,6 @@ function getOptionNumber(options: LayoutConstants, key: LayoutConstantName, fall
 function getFiniteNumber(value: unknown, fallback: number): number {
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;
-}
-
-function getDockDensityRank(density: string | null | undefined): number {
-  if (density === 'tiny') {
-    return 2;
-  }
-  if (density === 'compact') {
-    return 1;
-  }
-  return 0;
-}
-
-// Dock density hysteresis. The density sets how much room the shortcuts
-// above the dock take, and that room sets the density, so a measurement
-// can ask for a roomier density that would then measure as denser again
-// (a wrapped shortcut row flipping compact <-> default every frame).
-//
-//   - On a mobile-width page the dock flows: 'mobile'.
-//   - Getting denser (less room) always happens at once.
-//   - Getting roomier is held while `holdPromotion` is set (a live resize
-//     or a layout preference change), and otherwise happens only if the
-//     roomier density would still measure as itself
-//     (`isPromotionStable(candidate)`), so it cannot flip back.
-function nextDockDensity(
-  previous: string | null | undefined,
-  measured: DockDensity,
-  options?: DockDensityOptions
-): string {
-  const opts = options || {};
-  if (opts.mobileFlow) {
-    return 'mobile';
-  }
-  if (!previous || previous === 'mobile' ||
-      getDockDensityRank(measured) >= getDockDensityRank(previous)) {
-    return measured;
-  }
-  if (opts.holdPromotion) {
-    return previous;
-  }
-  return typeof opts.isPromotionStable === 'function' && !opts.isPromotionStable(measured)
-    ? previous
-    : measured;
 }
 
 function getGridContentWidthForColumns(columnCount: number, columnWidth: number, gap: number): number {
@@ -238,25 +171,8 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
   const shortViewportMaxHeightPx = getOptionNumber(constants, 'shortViewportMaxHeightPx', 0);
   const shortMinTopPx = getOptionNumber(constants, 'shortMinTopPx', minTopPx);
   const occupiedTopUpshiftMaxPx = getOptionNumber(constants, 'occupiedTopUpshiftMaxPx', 36);
-  const bottomDockTopReservePx = getOptionNumber(constants, 'bottomDockTopReservePx', 240);
-  const compactDockViewportMaxHeightPx = getOptionNumber(constants, 'compactDockViewportMaxHeightPx', 0);
-  const compactDockSearchGapPx = getOptionNumber(constants, 'compactDockSearchGapPx', 32);
-  const compactDockShortcutGapPx = getOptionNumber(constants, 'compactDockShortcutGapPx', 8);
-  const compactDockMinTopReservePx = getOptionNumber(constants, 'compactDockMinTopReservePx', 168);
-  // A tall shortcut area stops above the bottom dock, leaves the dock at
-  // least this much room, and scrolls inside.
-  const shortcutAreaDockGapPx = getOptionNumber(constants, 'shortcutAreaDockGapPx', 8);
-  const shortcutAreaMinHeightPx = getOptionNumber(constants, 'shortcutAreaMinHeightPx', 120);
-  const shortcutAreaMinDockHeightPx = getOptionNumber(constants, 'shortcutAreaMinDockHeightPx', 220);
-  const mobileFlowBreakpointPx = getOptionNumber(constants, 'mobileFlowBreakpointPx', 0);
-  const mobileMinTopPx = getOptionNumber(constants, 'mobileMinTopPx', 48);
-  const mobileUpshiftRatio = getOptionNumber(constants, 'mobileUpshiftRatio', 0.04);
-  const mobileMinTopGapPx = getOptionNumber(constants, 'mobileMinTopGapPx', 12);
+  const narrowLayoutBreakpointPx = getOptionNumber(constants, 'narrowLayoutBreakpointPx', 0);
   const suggestionsBottomInsetPx = getOptionNumber(constants, 'suggestionsBottomInsetPx', 14);
-  const scrollbarControlGapPx = getOptionNumber(constants, 'scrollbarControlGapPx', 8);
-  // Includes the track's 10px top margin.
-  const scrollbarMinTrackPx = getOptionNumber(constants, 'scrollbarMinTrackPx', 72);
-  const cornerControlSelector = '.x-nt-wallpaper-control, .x-nt-feedback-control';
   const suggestionsViewportFitMaxHeightProperty =
     '--x-nt-suggestions-viewport-fit-max-height';
   const suggestionsMotion = createSuggestionsMotion(windowObj, documentObj);
@@ -270,8 +186,6 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     : function() {
       return 0;
     };
-  // Shortcut sections whose scroll already updates their edge fades.
-  const edgeTrackedSections = new WeakSet<HTMLElement>();
 
   function getRoot(): HTMLElement | null {
     return resolveElement(options.root);
@@ -289,20 +203,8 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     return resolveElement(options.topContentContainer);
   }
 
-  function getBottomDock(): HTMLElement | null {
-    return resolveElement(options.bottomDock);
-  }
-
-  function getShortcutSection(): HTMLElement | null {
-    return resolveElement(options.shortcutSection);
-  }
-
   function getBookmarkSection(): HTMLElement | null {
     return resolveElement(options.bookmarkSection);
-  }
-
-  function getBottomDockScroller(): HTMLElement | null {
-    return resolveElement(options.bottomDockScroller);
   }
 
   function getSuggestionsContainer(): HTMLElement | null {
@@ -317,9 +219,9 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     return resolveElement(options.suggestionsOutline);
   }
 
-  function isMobileFlowViewport(): boolean {
+  function isNarrowLayoutViewport(): boolean {
     const viewportWidth = Math.max(0, windowObj.innerWidth || 0);
-    return mobileFlowBreakpointPx > 0 && viewportWidth <= mobileFlowBreakpointPx;
+    return narrowLayoutBreakpointPx > 0 && viewportWidth <= narrowLayoutBreakpointPx;
   }
 
   function setBooleanAttribute(element: Element | null | undefined, name: string, value: boolean): void {
@@ -487,138 +389,6 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     return section.style.getPropertyValue('display') !== 'none';
   }
 
-  function getDockDensityForAvailableHeight(availableHeight: number, mobileFlow: boolean): DockDensity {
-    if (mobileFlow) {
-      return 'mobile';
-    }
-    if (availableHeight <= 260) {
-      return 'tiny';
-    }
-    if (availableHeight <= 360) {
-      return 'compact';
-    }
-    return 'default';
-  }
-
-  function isCompactDockViewport(viewportHeight: number): boolean {
-    return compactDockViewportMaxHeightPx > 0 && viewportHeight <= compactDockViewportMaxHeightPx;
-  }
-
-  // A block's box without the translate layout motion may be playing on
-  // it, so a pass during a move measures where the block settles.
-  function getSettledRect(element: Element): SettledRect {
-    const rect = element.getBoundingClientRect();
-    let shiftY = 0;
-    if (typeof windowObj.getComputedStyle === 'function') {
-      const translate = windowObj.getComputedStyle(element).translate;
-      const parts = translate && translate !== 'none' ? String(translate).trim().split(/\s+/) : [];
-      shiftY = Number.parseFloat(parts[1]) || 0;
-    }
-    return {
-      top: (Number(rect && rect.top) || 0) - shiftY,
-      bottom: (Number(rect && rect.bottom) || 0) - shiftY,
-      height: Number(rect && rect.height) || 0
-    };
-  }
-
-  // How far the dock's scroller, which takes the clicks, reaches above the
-  // dock (its top padding is room for hovered cards).
-  function getBottomDockScrollerBleed(bottomDock: HTMLElement | null): number {
-    if (!bottomDock) {
-      return 0;
-    }
-    const scroller = bottomDock.firstElementChild;
-    if (!scroller || typeof scroller.getBoundingClientRect !== 'function') {
-      return 0;
-    }
-    return Math.max(0,
-      (Number(bottomDock.getBoundingClientRect().top) || 0) -
-      (Number(scroller.getBoundingClientRect().top) || 0));
-  }
-
-  function getBottomDockTopReserve(viewportHeight: number): number {
-    let topReserve = bottomDockTopReservePx;
-    const shortcutSection = getShortcutSection();
-    if (!isCompactDockViewport(viewportHeight)) {
-      // A tall shortcut area scrolls to make room for the dock, down to
-      // its minimum height; past that (a row or two of shortcuts under a
-      // clock, over many bookmarks) the dock stops instead, or
-      // its scroller would cover the shortcuts and take their clicks.
-      if (shortcutSection && isSectionVisible(shortcutSection)) {
-        const shortcutRect = getSettledRect(shortcutSection);
-        if (shortcutRect.bottom > 0) {
-          topReserve = Math.max(topReserve, Math.ceil(
-            shortcutRect.top + Math.min(shortcutRect.height, shortcutAreaMinHeightPx) +
-            shortcutAreaDockGapPx + getBottomDockScrollerBleed(getBottomDock())
-          ));
-        }
-      }
-      return topReserve;
-    }
-    // A short screen keeps everything above the dock whole: the search
-    // box and every shortcut.
-    const root = getRoot();
-    const rootBottom = root ? getSettledRect(root).bottom : 0;
-    let compactTopReserve = compactDockMinTopReservePx;
-    if (rootBottom > 0) {
-      compactTopReserve = Math.max(
-        compactTopReserve,
-        Math.ceil(rootBottom + compactDockSearchGapPx)
-      );
-    }
-    const shortcutGap = Math.max(compactDockShortcutGapPx, getBottomDockScrollerBleed(getBottomDock()));
-    if (shortcutSection && isSectionVisible(shortcutSection)) {
-      const shortcutBottom = getSettledRect(shortcutSection).bottom;
-      if (shortcutBottom > 0) {
-        compactTopReserve = Math.max(
-          compactTopReserve,
-          Math.ceil(shortcutBottom + shortcutGap)
-        );
-      }
-    }
-    topReserve = compactTopReserve;
-    return topReserve;
-  }
-
-  function restoreAttribute(element: Element | null, name: string, value: string | null | undefined): void {
-    if (!element || typeof element.setAttribute !== 'function') {
-      return;
-    }
-    if (value === null || typeof value === 'undefined') {
-      if (typeof element.removeAttribute === 'function') {
-        element.removeAttribute(name);
-      }
-      return;
-    }
-    element.setAttribute(name, value);
-  }
-
-  function isDockDensityPromotionStable(
-    body: HTMLElement | null,
-    bottomDock: HTMLElement | null,
-    candidateDensity: DockDensity,
-    viewportHeight: number
-  ): boolean {
-    if (!body || !bottomDock || !candidateDensity) {
-      return true;
-    }
-    const bodyDensityAttribute = 'data-nt-bottom-dock-density';
-    const dockDensityAttribute = 'data-density';
-    const previousBodyDensity = body.getAttribute(bodyDensityAttribute);
-    const previousDockDensity = bottomDock.getAttribute(dockDensityAttribute);
-    body.setAttribute(bodyDensityAttribute, candidateDensity);
-    bottomDock.setAttribute(dockDensityAttribute, candidateDensity);
-    const candidateTopReserve = getBottomDockTopReserve(viewportHeight);
-    const candidateAvailableHeight = Math.max(0, viewportHeight - candidateTopReserve);
-    const resolvedDensity = getDockDensityForAvailableHeight(
-      candidateAvailableHeight,
-      false
-    );
-    restoreAttribute(body, bodyDensityAttribute, previousBodyDensity);
-    restoreAttribute(bottomDock, dockDensityAttribute, previousDockDensity);
-    return resolvedDensity === candidateDensity;
-  }
-
   function getCssPixelValue(style: CSSStyleDeclaration | null | undefined, property: string): number {
     if (!style || !property) {
       return 0;
@@ -687,139 +457,8 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     return Number.isFinite(value) ? Math.round(value) : null;
   }
 
-  function isSearchEntryEngaged(body: HTMLElement): boolean {
-    if (body.getAttribute && body.getAttribute(suggestionsOpenAttribute) === 'true') {
-      return true;
-    }
-    const root = getRoot();
-    const activeElement = documentObj && documentObj.activeElement;
-    return Boolean(
-      root && activeElement && activeElement !== body &&
-      typeof root.contains === 'function' && root.contains(activeElement)
-    );
-  }
-
-  // Mobile keeps the desktop composition in document flow: the dock rests at the
-  // bottom (CSS margin-top: auto) and the logo, search and shortcuts are centered
-  // in the space above it. Content taller than the screen falls back to the minimum
-  // top inset and scrolls.
-  function updateMobileSearchEntryLayout(body: HTMLElement, layoutOptions?: SearchEntryLayoutOptions): void {
-    const viewportHeight = Math.max(0, windowObj.innerHeight || 0);
-    if (viewportHeight <= 0) {
-      return;
-    }
-    const hasCurrentTop = getCurrentBodyPaddingTop(body) !== null;
-    // The soft keyboard resizes the viewport while typing; keep the entry still.
-    if (hasCurrentTop && (
-      (layoutOptions && layoutOptions.preserveCurrentTop) || isSearchEntryEngaged(body)
-    )) {
-      return;
-    }
-    const bottomDock = getBottomDock();
-    const dockHeight = bottomDock && bottomDock.style.getPropertyValue('display') !== 'none'
-      ? Math.max(0, Number(bottomDock.getBoundingClientRect().height) || 0)
-      : 0;
-    const shortcutSection = getShortcutSection();
-    const groupHeight = getElementOuterHeight(getTopContentContainer()) +
-      getSearchEntryBlockHeight() +
-      (isSectionVisible(shortcutSection) ? getElementOuterHeight(shortcutSection) : 0);
-    // Center below the bookmark top bar, not under it.
-    const occupiedTopHeight = Math.max(0, Number(getTopInsetPx()) || 0);
-    const availableHeight = Math.max(0, viewportHeight - occupiedTopHeight - dockHeight);
-    const upwardOffset = Math.min(
-      upshiftMaxPx,
-      Math.max(0, availableHeight * mobileUpshiftRatio)
-    );
-    const minTop = Math.max(mobileMinTopPx, occupiedTopHeight + mobileMinTopGapPx);
-    let targetTop = occupiedTopHeight + ((availableHeight - groupHeight) / 2) - upwardOffset;
-    if (!Number.isFinite(targetTop)) {
-      targetTop = minTop;
-    }
-    const nextTop = `${Math.round(Math.max(minTop, targetTop))}px`;
-    if (body.style.getPropertyValue('padding-top') !== nextTop) {
-      body.style.setProperty('padding-top', nextTop, 'important');
-    }
-  }
-
-  // Marks the edges with rows beyond them, which the section fades out.
-  function updateShortcutAreaEdges(section: HTMLElement): void {
-    const scrollable = section.getAttribute('data-shortcuts-scrollable') === 'true';
-    const top = Number(section.scrollTop) || 0;
-    const rest = (Number(section.scrollHeight) || 0) - (Number(section.clientHeight) || 0) - top;
-    setBooleanAttribute(section, 'data-shortcuts-more-above', scrollable && top > 1);
-    setBooleanAttribute(section, 'data-shortcuts-more-below', scrollable && rest > 1);
-  }
-
-  // The section scrolls only when its grid is taller than the room above
-  // the dock. Mobile flow scrolls the page instead. Returns whether the
-  // limit changed, since the dock's own reserve can depend on it.
-  function updateShortcutAreaLimit(): boolean {
-    const section = getShortcutSection();
-    if (!section || !section.style || typeof section.getBoundingClientRect !== 'function') {
-      return false;
-    }
-    const grid = typeof section.querySelector === 'function'
-      ? queryHtmlElement(section, '.x-nt-shortcuts-grid')
-      : null;
-    const bottomDock = getBottomDock();
-    const viewportHeight = Math.max(0, windowObj.innerHeight || 0);
-    let limit = 0;
-    if (grid && isSectionVisible(section) && !isMobileFlowViewport() && bottomDock &&
-        bottomDock.style.getPropertyValue('display') !== 'none' && viewportHeight > 0) {
-      const sectionTop = Number(section.getBoundingClientRect().top) || 0;
-      // The dock's scroller reaches above the dock itself, and drops count
-      // from where it starts.
-      const dockSurface = bottomDock.firstElementChild || null;
-      const dockTop = Math.min(
-        Number(bottomDock.getBoundingClientRect().top) || viewportHeight,
-        dockSurface ? Number(dockSurface.getBoundingClientRect().top) || viewportHeight : viewportHeight
-      );
-      // The dock keeps what its content needs, up to the usual floor: on
-      // short screens that room is where a last row of shortcuts or the
-      // add tile fits.
-      const dockOverflow = dockSurface
-        ? Math.max(0, (Number(dockSurface.scrollHeight) || 0) - (Number(dockSurface.clientHeight) || 0))
-        : 0;
-      const dockNeed = dockSurface && Number(dockSurface.scrollHeight) > 0
-        ? Math.min(shortcutAreaMinDockHeightPx, viewportHeight - dockTop + dockOverflow)
-        : shortcutAreaMinDockHeightPx;
-      const room = Math.min(
-        dockTop - shortcutAreaDockGapPx,
-        viewportHeight - dockNeed
-      ) - sectionTop;
-      const gridHeight = Math.max(0, Number(grid.offsetHeight) || 0);
-      if (gridHeight > Math.max(shortcutAreaMinHeightPx, room)) {
-        limit = Math.floor(Math.max(shortcutAreaMinHeightPx, room));
-      }
-    }
-    if (!edgeTrackedSections.has(section) && typeof section.addEventListener === 'function') {
-      edgeTrackedSections.add(section);
-      section.addEventListener('scroll', () => updateShortcutAreaEdges(section), { passive: true });
-    }
-    const previous = section.style.getPropertyValue('--x-nt-shortcuts-max-height');
-    const next = limit > 0 ? `${limit}px` : '';
-    if (previous === next) {
-      updateShortcutAreaEdges(section);
-      return false;
-    }
-    if (next) {
-      section.style.setProperty('--x-nt-shortcuts-max-height', next);
-      section.setAttribute('data-shortcuts-scrollable', 'true');
-      // Keep the columns' width when a classic scrollbar takes some of it.
-      const gutter = Math.max(0, (Number(section.offsetWidth) || 0) - (Number(section.clientWidth) || 0));
-      section.style.setProperty('--x-nt-shortcuts-scrollbar-gutter', `${gutter}px`);
-    } else {
-      section.style.removeProperty('--x-nt-shortcuts-max-height');
-      section.style.removeProperty('--x-nt-shortcuts-scrollbar-gutter');
-      section.removeAttribute('data-shortcuts-scrollable');
-    }
-    updateShortcutAreaEdges(section);
-    return true;
-  }
-
   function updateSearchEntryLayout(layoutOptions?: SearchEntryLayoutOptions): void {
     positionSearchEntry(layoutOptions);
-    updateShortcutAreaLimit();
   }
 
   function positionSearchEntry(layoutOptions?: SearchEntryLayoutOptions): void {
@@ -828,40 +467,17 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     if (!body || !root) {
       return;
     }
-    if (isMobileFlowViewport()) {
-      updateMobileSearchEntryLayout(body, layoutOptions);
-      return;
-    }
     const viewportHeight = Math.max(0, windowObj.innerHeight || 0);
     if (viewportHeight <= 0) {
       return;
     }
-    const bottomDock = getBottomDock();
-    const bottomDockVisible = Boolean(
-      bottomDock &&
-      bottomDock.style.getPropertyValue('display') !== 'none'
-    );
-    let occupiedBottomHeight = 0;
-    if (bottomDockVisible && bottomDock) {
-      const dockRect = bottomDock.getBoundingClientRect();
-      occupiedBottomHeight = Math.max(0, Number(dockRect && dockRect.height) || 0);
-      // A dock stopped above the content counts as the height it takes
-      // without that stop; centering against the shorter dock would move
-      // the content down, and the dock with it, a little more each pass.
-      const dockSurface = bottomDock.firstElementChild || null;
-      const dockMaxHeight = Number.parseFloat(bottomDock.style.getPropertyValue('max-height'));
-      if (dockSurface && Number.isFinite(dockMaxHeight) && occupiedBottomHeight >= dockMaxHeight - 1) {
-        const dockOverflow = Math.max(0,
-          (Number(dockSurface.scrollHeight) || 0) - (Number(dockSurface.clientHeight) || 0));
-        const floorReserve = isCompactDockViewport(viewportHeight)
-          ? compactDockMinTopReservePx
-          : bottomDockTopReservePx;
-        occupiedBottomHeight = Math.max(occupiedBottomHeight, Math.min(
-          occupiedBottomHeight + dockOverflow,
-          viewportHeight - floorReserve
-        ));
-      }
-    }
+    const bookmarkSection = getBookmarkSection();
+    const bookmarkVisible = isSectionVisible(bookmarkSection);
+    // The section sits in the page's flow after the shortcuts, so the room it
+    // takes from the bottom is its own box, top margin included.
+    const occupiedBottomHeight = bookmarkVisible
+      ? getElementOuterHeight(bookmarkSection)
+      : 0;
     const occupiedTopHeight = Math.max(0, Number(getTopInsetPx()) || 0);
     const centeringHeight = Math.max(
       0,
@@ -869,8 +485,6 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     );
     const topContentOuterHeight = getElementOuterHeight(getTopContentContainer());
     const searchBlockHeight = topContentOuterHeight + getSearchEntryBlockHeight();
-    const bookmarkSection = getBookmarkSection();
-    const bookmarkVisible = isSectionVisible(bookmarkSection);
     const viewportWidth = Math.max(0, windowObj.innerWidth || 0);
     const minimumTopGap = shortViewportMaxHeightPx > 0 && viewportHeight <= shortViewportMaxHeightPx
       ? Math.max(minTopPx, shortMinTopPx)
@@ -926,110 +540,35 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     body.style.setProperty('padding-top', `${nextTop}px`, 'important');
   }
 
-  function setStylePixels(element: HTMLElement | null, property: string, value: number): void {
-    if (!element || !element.style || typeof element.style.setProperty !== 'function') {
-      return;
-    }
-    const next = `${Math.max(0, Math.ceil(Number(value) || 0))}px`;
-    if (element.style.getPropertyValue(property) !== next) {
-      element.style.setProperty(property, next);
-    }
-  }
-
-  // The dock reserves a stable scrollbar gutter beside the cards. Feed its
-  // width back to CSS so the cards keep the dock's width, and end the track
-  // above the corner controls when they sit over the scrollbar.
-  function updateBottomDockScrollbarInsets(scroller: HTMLElement | null, mobileFlow: boolean): void {
-    if (!scroller || typeof scroller.getBoundingClientRect !== 'function') {
-      return;
-    }
-    const gutter = mobileFlow
-      ? 0
-      : Math.max(0, (Number(scroller.offsetWidth) || 0) - (Number(scroller.clientWidth) || 0));
-    setStylePixels(scroller, '--x-nt-bottom-dock-scrollbar-gutter', gutter);
-    let endInset = 0;
-    if (gutter > 0 && typeof documentObj.querySelectorAll === 'function') {
-      const rect = scroller.getBoundingClientRect();
-      const barLeft = rect.right - gutter;
-      documentObj.querySelectorAll(cornerControlSelector).forEach((control) => {
-        const controlRect = control.getBoundingClientRect();
-        if (!controlRect.width || !controlRect.height ||
-            controlRect.left >= rect.right || controlRect.right <= barLeft ||
-            controlRect.top >= rect.bottom || controlRect.bottom <= rect.top) {
-          return;
-        }
-        endInset = Math.max(endInset, rect.bottom - controlRect.top + scrollbarControlGapPx);
-      });
-      // Keep a usable track on very short docks; the controls then cover its end.
-      endInset = Math.min(endInset, Math.max(0, rect.height - scrollbarMinTrackPx));
-    }
-    setStylePixels(scroller, '--x-nt-bottom-dock-scrollbar-end-inset', endInset);
-  }
-
-  // Returns whether the pass changed what it measured.
-  function layoutBottomDockPass(callbacks?: BottomDockLayoutOptions): boolean {
+  // Marks whether the page is narrow enough for the phone layout (100% wide
+  // sections, 24px side paddings) and whether the bookmark section shows;
+  // then places the search entry in the room above the bookmarks.
+  // Returns whether the pass moved the search entry.
+  function layoutPagePass(callbacks?: PageLayoutOptions): boolean {
     const body = documentObj.body;
-    const bookmarkSection = getBookmarkSection();
-    const bottomDock = getBottomDock();
-    const bottomDockScroller = getBottomDockScroller();
-    if (!body || !bookmarkSection || !bottomDock || !bottomDockScroller) {
+    if (!body) {
       return false;
     }
-    const viewportHeight = Math.max(0, windowObj.innerHeight || 0);
-    const mobileFlow = isMobileFlowViewport();
-    const bottomDockTopReserve = getBottomDockTopReserve(viewportHeight);
-    const bottomDockMaxHeight = Math.max(0, viewportHeight - bottomDockTopReserve);
-    const bookmarkVisible = isSectionVisible(bookmarkSection);
-    body.classList.remove('x-nt-stack-layout');
-    body.classList.add('x-nt-bottom-layout');
-    body.classList.toggle('x-nt-mobile-flow', mobileFlow);
-    body.classList.toggle('x-nt-no-bookmarks', !bookmarkVisible);
-    bottomDock.setAttribute('data-layout', mobileFlow ? 'flow' : 'fixed');
-    const previousDockDensity = typeof bottomDock.getAttribute === 'function'
-      ? bottomDock.getAttribute('data-density')
-      : '';
-    const measuredDensity = getDockDensityForAvailableHeight(bottomDockMaxHeight, mobileFlow);
-    const dockDensity = nextDockDensity(previousDockDensity, measuredDensity, {
-      mobileFlow,
-      holdPromotion: Boolean(callbacks && callbacks.stabilizeDockDensity),
-      isPromotionStable: (candidate) => isDockDensityPromotionStable(body, bottomDock, candidate, viewportHeight)
-    });
-    body.setAttribute('data-nt-bottom-dock-density', dockDensity);
-    bottomDock.setAttribute('data-density', dockDensity);
-    if (mobileFlow) {
-      bottomDock.style.removeProperty('max-height');
-    } else {
-      bottomDock.style.setProperty('max-height', `${bottomDockMaxHeight}px`, 'important');
-    }
-    bottomDock.style.setProperty('display', bookmarkVisible ? 'flex' : 'none', 'important');
-    updateBottomDockScrollbarInsets(bottomDockScroller, mobileFlow);
+    body.classList.remove('x-nt-bottom-layout', 'x-nt-stack-layout', 'x-nt-mobile-flow');
+    body.classList.toggle('x-nt-narrow', isNarrowLayoutViewport());
+    body.classList.toggle('x-nt-no-bookmarks', !isSectionVisible(getBookmarkSection()));
     const previousSearchEntryTop = body.style.getPropertyValue('padding-top');
     positionSearchEntry({
       preserveCurrentTop: Boolean(callbacks && callbacks.preserveSearchEntryLayout)
     });
-    // The dock's height above was measured against where the shortcuts sat,
-    // so moving the search entry (say, as the bookmarks top bar leaves)
-    // moves what it was measured against. A new density moves the
-    // shortcuts too, and on short screens a new shortcut area limit moves
-    // the dock; any of these sends the caller round once more.
-    const searchEntryMoved = !mobileFlow &&
-      body.style.getPropertyValue('padding-top') !== previousSearchEntryTop;
-    const shortcutAreaLimitChanged = updateShortcutAreaLimit();
-    return previousDockDensity !== dockDensity || shortcutAreaLimitChanged || searchEntryMoved;
+    return body.style.getPropertyValue('padding-top') !== previousSearchEntryTop;
   }
 
-  // Lays the dock out, then again while a pass changed its own inputs (the
-  // search entry's place, a density or a shortcut-area limit). Follow-up
-  // passes keep the search box where it is and only make the dock denser,
-  // so this settles within the call instead of over painted frames.
-  const BOTTOM_DOCK_LAYOUT_MAX_PASSES = 3;
-  function updateBottomDockLayout(callbacks?: BottomDockLayoutOptions): void {
+  // Lays the page out, then again while a pass moved the search entry, so
+  // this settles within the call instead of over painted frames.
+  const PAGE_LAYOUT_MAX_PASSES = 3;
+  function updateBottomDockLayout(callbacks?: PageLayoutOptions): void {
     let passOptions = callbacks;
-    for (let pass = 0; pass < BOTTOM_DOCK_LAYOUT_MAX_PASSES; pass += 1) {
-      if (!layoutBottomDockPass(passOptions)) {
+    for (let pass = 0; pass < PAGE_LAYOUT_MAX_PASSES; pass += 1) {
+      if (!layoutPagePass(passOptions)) {
         break;
       }
-      passOptions = { ...(callbacks || {}), preserveSearchEntryLayout: true, stabilizeDockDensity: true };
+      passOptions = { ...(callbacks || {}), preserveSearchEntryLayout: true };
     }
     updateSuggestionsFloatingLayout();
   }
@@ -1143,18 +682,16 @@ export {
   CONTENT_MAX_WIDTH_PX,
   SEARCH_WIDTH_CONFIG,
   createLayoutController,
-  nextDockDensity,
   getAdaptiveGridColumnCount,
   getGridContentWidthForColumns,
   getResponsiveContentWidth
 };
 export type {
-  BottomDockLayoutOptions,
-  DockDensity,
   ElementSource,
   LayoutConstants,
   LayoutController,
   LayoutControllerOptions,
+  PageLayoutOptions,
   SearchEntryLayoutOptions,
   WidthModeConfig
 };

@@ -15,6 +15,7 @@ import type { WallpaperPart } from '../appearance/wallpaper';
 import type { DragsPart } from '../sections/drags';
 import type { SectionViewsPart } from '../sections/section-views';
 import type { SearchUiPart } from './search-ui';
+import type { LayoutPart } from '../appearance/layout';
 
 interface MountPartDeps {
   shell: ServicesPart;
@@ -27,6 +28,7 @@ interface MountPartDeps {
   drags: DragsPart;
   sectionViews: SectionViewsPart;
   searchUi: SearchUiPart;
+  layout: Pick<LayoutPart, 'updateSuggestionsFloatingLayout'>;
 }
 
 function createMountPart(ctx: PageContext, deps: MountPartDeps) {
@@ -49,6 +51,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   const { finishBookmarkDrag, finishShortcutDrag } = deps.drags;
   const { bottomDockRuntime, handleVisibilityChange } = deps.sectionViews;
   const { inputParts } = deps.searchUi;
+  const { updateSuggestionsFloatingLayout } = deps.layout;
 
   renderNewtabTopContent(!shouldSkipNewtabEntryMotion());
   applyNewtabTopContentVisibility();
@@ -97,19 +100,26 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   window.addEventListener('resize', () => adaptiveToneEvents.emit('stale', {}), { passive: true });
   // An open folder menu follows its anchor once per frame while the page
   // scrolls; scroll events run before that frame's animation callbacks, so
-  // the menu never trails the page.
+  // the menu never trails the page. The fixed suggestions layers anchor to
+  // the search box, which scrolls with the page, so they follow it too.
   let bookmarkCascadeScrollFrame = 0;
+  let suggestionsScrollFrame = 0;
   window.addEventListener('scroll', () => {
     adaptiveToneEvents.emit('stale', {});
-    if (bookmarkCascadeScrollFrame || !bookmarkParts.cascade || !bookmarkParts.cascade.isOpen()) {
-      return;
+    if (!bookmarkCascadeScrollFrame && bookmarkParts.cascade && bookmarkParts.cascade.isOpen()) {
+      bookmarkCascadeScrollFrame = window.requestAnimationFrame(() => {
+        bookmarkCascadeScrollFrame = 0;
+        positionBookmarkCascadeLevels();
+      });
     }
-    bookmarkCascadeScrollFrame = window.requestAnimationFrame(() => {
-      bookmarkCascadeScrollFrame = 0;
-      positionBookmarkCascadeLevels();
-    });
+    if (!suggestionsScrollFrame &&
+        suggestionsContainer.getAttribute('data-visible') === 'true') {
+      suggestionsScrollFrame = window.requestAnimationFrame(() => {
+        suggestionsScrollFrame = 0;
+        updateSuggestionsFloatingLayout();
+      });
+    }
   }, { passive: true });
-  bottomDockRuntime.onScroll(() => adaptiveToneEvents.emit('stale', {}), { passive: true });
 
   return {};
 }

@@ -125,7 +125,7 @@ body[data-lumno-page="newtab"] [role="button"] .ri-icon {
     --x-nt-shortcut-tile-size: min(var(--x-nt-shortcut-user-tile-size), 52px);
     --x-nt-shortcut-icon-size: min(var(--x-nt-shortcut-user-icon-size), 40px);
   }
-  body.x-nt-mobile-flow {
+  body.x-nt-narrow {
     width: 100%;
     height: auto;
     min-height: 100vh;
@@ -143,10 +143,11 @@ body[data-lumno-page="newtab"] [role="button"] .ri-icon {
     overflow-x: hidden;
     overflow-y: auto;
   }
-  body.x-nt-mobile-flow #_x_extension_newtab_wordmark_2026_unique_,
-  body.x-nt-mobile-flow #_x_extension_newtab_root_2024_unique_,
-  body.x-nt-mobile-flow .x-nt-shortcuts-section,
-  body.x-nt-mobile-flow #_x_extension_newtab_bottom_dock_2024_unique_ {
+  body.x-nt-narrow #_x_extension_newtab_wordmark_2026_unique_,
+  body.x-nt-narrow #_x_extension_newtab_root_2024_unique_,
+  body.x-nt-narrow .x-nt-shortcuts-section,
+  body.x-nt-narrow #_x_extension_newtab_bookmarks_2024_unique_,
+  body.x-nt-narrow #_x_extension_newtab_bottom_dock_2024_unique_ {
     width: 100%;
     max-width: none;
   }

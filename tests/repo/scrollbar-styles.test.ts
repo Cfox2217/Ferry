@@ -28,7 +28,7 @@ const OVERLAY_SCOPE = ':root:not([data-lumno-scrollbars="overlay"])';
 // Body overflow scrolls the viewport, whose bar is styled on :root below.
 const PAGE_LEVEL_SCROLLERS = new Map([
   ['body', 'the page scrolls the viewport, styled through :root'],
-  ['body.x-nt-mobile-flow', 'the narrow New Tab scrolls the viewport, styled through :root'],
+  ['body.x-nt-narrow', 'the narrow New Tab scrolls the viewport, styled through :root'],
   ['._x_extension_confirm_mask_2024_unique_', 'a dialog taller than the window scrolls the page-wide mask']
 ]);
 

@@ -156,10 +156,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     isBookmarkContextMenuNode
   });
 
-  const {
-    bottomDockRuntime,
-    bottomDock
-  } = NEWTAB_BOTTOM_DOCK_RUNTIME.createBottomDockRuntime({
+  const { bottomDockRuntime } = NEWTAB_BOTTOM_DOCK_RUNTIME.createBottomDockRuntime({
     topContentContainer,
     bottomDockParts,
     shortcutSection,
@@ -229,7 +226,6 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   });
 
   return {
-    bottomDock,
     bottomDockRuntime,
     handleVisibilityChange,
     scheduleBookmarkReloadIfVisible,
