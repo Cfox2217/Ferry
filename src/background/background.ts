@@ -32,7 +32,6 @@ import '../platform/browser-profile';
 import './shortcut-rules';
 import '../domain/progress-match';
 import '../domain/progress-history';
-import { startProgressTracking } from './worker-controllers';
 import './overlay-loading-lifecycle';
 import { refreshDefaultSearchEngineState, updateDefaultSearchEngineFromUrl } from './search/default-engine';
 import {
@@ -89,7 +88,6 @@ if (importScriptsForInstall && typeof globalThis.addEventListener === 'function'
   });
 }
 
-startProgressTracking();
 function migrateStorageIfNeeded(keys: string[]): void {
   if (isPrimaryStorageAreaName('local')) {
     return;

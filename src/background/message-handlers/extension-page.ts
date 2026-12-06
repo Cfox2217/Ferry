@@ -1,28 +1,16 @@
 // Opening the extension's own pages, bookmark folders and new tabs.
 import { getExtensionDetailsUrl, openBookmarkManagerPage, openExtensionOptionsPage, openExtensionShortcutsPage, openReleasePage, openSiteSearchOptionsPage } from '../extension-pages';
-import { isProgressTrackingEnabled, progressTracker } from '../worker-controllers';
 import { createTabWithSourceGroup, openSearchResultTab } from '../browser-urls-service';
 import type { HandlersFor } from '../message-router';
 import { readDisposition, readString } from './readers';
 
 type ExtensionPageAction =
-  | 'probeProgressSeries' | 'openOptionsPage' | 'openReleasePage'
+  | 'openOptionsPage' | 'openReleasePage'
   | 'openExtensionShortcutsPage' | 'openSiteSearchOptionsPage' | 'openBookmarkManager'
   | 'createTab' | 'openNewTab' | 'openExtensionDetailsPage';
 
 // Extension pages, tab creation and progress probes.
 const EXTENSION_PAGE_MESSAGE_HANDLERS: HandlersFor<ExtensionPageAction> = Object.freeze({
-  probeProgressSeries(request, sender, sendResponse) {
-    // Pinning from New Tab: does the open page read as an episode or chapter?
-    if (!isProgressTrackingEnabled()) {
-      sendResponse({ ok: true, series: false });
-      return false;
-    }
-    progressTracker.probeSeries(String(request.url || '')).then((series) => {
-      sendResponse({ ok: true, series: series === true });
-    }, () => sendResponse({ ok: false, series: false }));
-    return true;
-  },
   openOptionsPage(request, sender, sendResponse) {
     openExtensionOptionsPage({ disposition: readDisposition(request.disposition), hash: readString(request.hash) }, (ok) => {
       sendResponse({ ok: ok !== false });
