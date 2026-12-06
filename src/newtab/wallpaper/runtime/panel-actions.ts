@@ -249,8 +249,8 @@ function createPanelActions(deps: PanelActionsDeps) {
     return Object.freeze(actions);
   }
 
-  // The bookmark, site card and quote sections belong to their own runtimes; they
-  // join the panel the first time it opens.
+  // The bookmark section belongs to its own runtime; it joins the panel the
+  // first time it opens.
   function bindWallpaperPanelSectionRuntimes(): void {
     if (wallpaperPanelRendered) {
       return;

@@ -600,7 +600,6 @@
   gap: var(--x-nt-panel-content-gap);
 }
 .x-nt-panel-section-body,
-.x-nt-quote-body,
 .x-nt-wallpaper-body {
   padding-left: var(--x-nt-section-indent);
 }
@@ -614,7 +613,6 @@
 /* Rows keep their height while their body animates open or shut, so they slide in
    with it instead of squeezing together and spreading apart. */
 .x-nt-panel-section-body > *,
-.x-nt-quote-body > *,
 .x-nt-panel-field-group > * {
   flex-shrink: 0;
 }
@@ -706,7 +704,7 @@ body[data-glass-style] .x-nt-range-slider-row[data-glass-ink-theme="dark"] .x-ra
   margin-top: var(--x-nt-effect-block-gap);
   padding-left: 0;
 }
-/* Dropdowns on the right of a setting row (wallpaper filter, quote position).
+/* Dropdowns on the right of a setting row (wallpaper filter).
    The page-level control fills are translucent white for wallpapers; inside the
    panel the trigger takes the filled field look the Options page uses. */
 .x-nt-row-select {

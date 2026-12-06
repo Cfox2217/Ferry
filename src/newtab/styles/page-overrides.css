@@ -153,10 +153,6 @@ body[data-lumno-page="newtab"] [role="button"] .ri-icon {
     width: 100%;
     max-width: none;
   }
-  /* Flow stretches full-width children; the quote keeps its narrower width, so center it. */
-  body.x-nt-mobile-flow .x-nt-quote:not([data-position="bottom"]) {
-    align-self: center;
-  }
   #_x_extension_newtab_bottom_dock_2024_unique_ {
     position: static;
     left: auto;

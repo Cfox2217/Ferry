@@ -49,7 +49,6 @@ export interface BottomDockRuntimeConfig {
   inputParts?: LayoutControllerOptions['inputParts'];
   topContentContainer?: ElementSource;
   shortcutSection?: ElementSource;
-  quoteSection?: ElementSource;
   bookmarkSection: HTMLElement;
   suggestionsContainer?: ElementSource;
   suggestionsSurface?: ElementSource;
@@ -95,7 +94,6 @@ export function createDock(
     inputParts: config.inputParts,
     topContentContainer: config.topContentContainer,
     shortcutSection: config.shortcutSection,
-    quoteSection: config.quoteSection,
     bottomDock,
     bookmarkSection: config.bookmarkSection,
     bottomDockScroller: scroller,

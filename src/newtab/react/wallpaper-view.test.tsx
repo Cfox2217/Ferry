@@ -3,17 +3,13 @@ import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
   createDefaultPanelState,
   createPanelActions,
-  createQuoteSettingsModel,
   createSectionSettingsModel
 } from './wallpaper-view.fixtures';
 import {
   createWallpaperViewController,
   type WallpaperPanelActions,
   type WallpaperPanelModel,
-  type QuoteSettingsActions,
   type SectionSettingsActions,
-  type QuoteSettingsModel,
-  type QuoteSettingsSlot,
   type SectionSettingsModel,
   type SectionSettingsSlot,
   type WallpaperPanelState,
@@ -88,18 +84,6 @@ function mount(state: WallpaperPanelState, model: WallpaperPanelModel = MODEL) {
   return controller;
 }
 
-function createQuoteActions(): Record<keyof QuoteSettingsActions, Mock> {
-  return {
-    toggleExpanded: vi.fn(),
-    setEnabled: vi.fn(),
-    setProvider: vi.fn(),
-    importFile: vi.fn(),
-    shuffleLibrary: vi.fn(),
-    setCategory: vi.fn(),
-    setFontSize: vi.fn()
-  };
-}
-
 function createSectionActions(): Record<keyof SectionSettingsActions, Mock> {
   return {
     toggleBookmarkExpanded: vi.fn(),
@@ -120,10 +104,6 @@ function rerender(state: WallpaperPanelState) {
 // Joins a section's model to the panel, as its runtime does on the first open.
 function showSectionSettings(view: WallpaperViewController | null, model: SectionSettingsModel) {
   act(() => view?.attachSettings({ section: createViewStore<SectionSettingsSlot>({ model }) }));
-}
-
-function showQuoteSettings(view: WallpaperViewController | null, model: QuoteSettingsModel) {
-  act(() => view?.attachSettings({ quote: createViewStore<QuoteSettingsSlot>({ model }) }));
 }
 
 function refs() {
@@ -228,33 +208,9 @@ describe('New Tab React wallpaper view', () => {
     mount(state);
     const view = required(controller, 'controller');
     showSectionSettings(view, createSectionSettingsModel(createSectionActions()));
-    const quoteActions = createQuoteActions();
-    const onQuotePositionChange = vi.fn();
-    showQuoteSettings(view, createQuoteSettingsModel(quoteActions, (model) => {
-      model.quote.positionSelect.onChange = onQuotePositionChange;
-    }));
     expect(view.control.dataset.reactIsland).toBe('newtab-wallpaper');
     expect(view.control.dataset.panelOpen).toBe('false');
     expect(refs().builtInGrid).toBeTruthy();
-    // Sections other runtimes hand models for keep their element contract.
-    expect(refs().quoteEnabledToggle.getAttribute('role')).toBe('switch');
-    expect(refs().quoteBody.hidden).toBe(true);
-    expect(refs().quoteFileInput.getAttribute('accept')).toContain('.txt');
-    expect(refs().quoteFileInput.getAttribute('accept')).toContain('.md');
-    const quoteTabGroups = refs().quoteBody.querySelectorAll('.x-nt-segmented-tabs');
-    expect(Array.from(quoteTabGroups, (group) => group.getAttribute('data-wallpaper-ref')))
-      .toEqual(['quoteSource', 'quoteCategory']);
-    expect(quoteTabGroups[0].querySelector('.x-nt-segmented-tabs-indicator')).not.toBeNull();
-    const quotePositionHost = refs().quotePositionSelectHost;
-    expect(quotePositionHost.classList.contains('_x_extension_custom_select_2024_unique_')).toBe(true);
-    expect(quotePositionHost.querySelector('select')?.value).toBe('search');
-    const topOption = queryHtmlElement(document, '[data-react-select-owner="x-nt-quote-position"] [data-value="top"]');
-    expect(view.containsSelectMenuTarget(topOption)).toBe(true);
-    act(() => {
-      topOption?.click();
-    });
-    expect(onQuotePositionChange).toHaveBeenCalledWith('top');
-    expect(refs().quoteInfoButton.previousElementSibling).toBe(refs().quoteAccordionTrigger);
     const sectionTriggers = Array.from(
       getTags(view.control, '.x-nt-section-trigger', 'button')
     );
@@ -264,7 +220,6 @@ describe('New Tab React wallpaper view', () => {
       'searchSectionTrigger',
       'shortcutsAccordionTrigger',
       'bookmarkSettingsTrigger',
-      'quoteAccordionTrigger',
       'wallpaperAccordionTrigger',
       'faviconSectionTrigger'
     ]);
@@ -287,7 +242,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
       .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
-    expect(sliderRows).toHaveLength(20);
+    expect(sliderRows).toHaveLength(19);
     sliderRows.forEach((row) => {
       const slider = queryHtmlTag(row, 'input[type="range"]', 'input');
       const valueInput = queryHtmlTag(row, 'input[type="number"]', 'input');
@@ -355,13 +310,8 @@ describe('New Tab React wallpaper view', () => {
       }));
       draft.favicon.options = draft.favicon.options.map((option) => ({ ...option, selected: option.id === 'alternate' }));
     });
-    // A section another runtime drew stays as it drew it.
-    showQuoteSettings(controller, createQuoteSettingsModel(createQuoteActions(), (model) => {
-      model.quote.enabled = true;
-    }));
     rerender(next);
     expect(required(controller, 'controller').panel).toBe(panel);
-    expect(refs().quoteBody.hidden).toBe(false);
     expect(panel.dataset.open).toBe('true');
     expect(required(controller, 'controller').control.dataset.panelOpen).toBe('true');
     expect(refs().button.getAttribute('aria-expanded')).toBe('true');
@@ -781,14 +731,11 @@ describe('New Tab React wallpaper view', () => {
     const { state } = createState();
     mount(state);
     expect(refs().bookmarkSettingsSection).toBeUndefined();
-    showQuoteSettings(controller, createQuoteSettingsModel(createQuoteActions()));
     const shortcutsSection = refs().shortcutsAccordion.parentElement;
-    expect(shortcutsSection?.nextElementSibling).toBe(refs().quoteDivider);
 
     const actions = createSectionActions();
     showSectionSettings(controller, createSectionSettingsModel(actions));
     expect(shortcutsSection?.nextElementSibling?.nextElementSibling).toBe(refs().bookmarkSettingsSection);
-    expect(refs().bookmarkSettingsSection.nextElementSibling).toBe(refs().quoteDivider);
     const [trigger, body, toggle] = [
       refs().bookmarkSettingsTrigger,
       refs().bookmarkSettingsBody,
@@ -818,55 +765,6 @@ describe('New Tab React wallpaper view', () => {
     // A panel re-render keeps the sections as their runtime last drew them.
     rerender(createState().state);
     expect(refs().bookmarkTopbarSettings.hidden).toBe(false);
-  });
-
-  it('draws the quote section from its runtime\'s model', () => {
-    const { state, actions: panelActions } = createState();
-    mount(state);
-    expect(refs().quoteSection).toBeUndefined();
-    const actions = createQuoteActions();
-    showQuoteSettings(controller, createQuoteSettingsModel(actions));
-    expect(expectTag(refs().quoteAccordionTrigger, 'button').disabled).toBe(true);
-    expect(refs().quoteBody.hidden).toBe(true);
-    act(() => expectTag(refs().quoteEnabledToggle, 'input').click());
-    expect(actions.setEnabled).toHaveBeenCalledWith(true);
-
-    showQuoteSettings(controller, createQuoteSettingsModel(actions, (model) => {
-      model.quote.enabled = true;
-      model.quote.customMode = true;
-      model.quote.source.active = 'custom';
-      model.quote.library.status = { text: 'Import failed', error: true };
-      model.quote.library.count = { text: '3 quotes', label: 'mine.txt · 3 quotes', filename: 'mine.txt' };
-      model.quote.library.shuffleVisible = true;
-      model.quote.fontSize.value = 20;
-    }));
-    expect(refs().quoteBody.hidden).toBe(false);
-    expect(refs().quoteCustomBody.hidden).toBe(false);
-    expect(refs().quoteCategory.closest('.x-nt-appearance-setting-row')?.hasAttribute('hidden')).toBe(true);
-    expect(refs().quoteImportStatus.textContent).toBe('Import failed');
-    expect(refs().quoteImportStatus.getAttribute('role')).toBe('alert');
-    expect(refs().quoteLibraryCountText.textContent).toBe('3 quotes');
-    expect(refs().quoteLibraryCount.getAttribute('aria-label')).toBe('mine.txt · 3 quotes');
-    act(() => {
-      refs().quoteLibraryCount.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body }));
-    });
-    expect(panelActions.showTooltip).toHaveBeenCalledWith(refs().quoteLibraryCount, 'mine.txt');
-    expect(refs().quoteLibraryShuffleButton.hidden).toBe(false);
-    act(() => refs().quoteLibraryShuffleButton.click());
-    expect(actions.shuffleLibrary).toHaveBeenCalledTimes(1);
-    expect(expectTag(refs().quoteFontSizeSlider, 'input').value).toBe('20');
-
-    const fileInput = expectTag(refs().quoteFileInput, 'input');
-    const file = new File(['海上生明月'], 'mine.txt', { type: 'text/plain' });
-    Object.defineProperty(fileInput, 'files', { configurable: true, value: [file] });
-    act(() => fileInput.dispatchEvent(new Event('change', { bubbles: true })));
-    expect(actions.importFile).toHaveBeenCalledWith(file);
-
-    showQuoteSettings(controller, createQuoteSettingsModel(actions, (model) => {
-      model.quote.enabled = true;
-    }));
-    act(() => getTag(refs().quoteCategory, '[data-quote-category="poetry"]', 'button').click());
-    expect(actions.setCategory).toHaveBeenCalledWith('poetry');
   });
 
   it('closes an open select menu on request', () => {

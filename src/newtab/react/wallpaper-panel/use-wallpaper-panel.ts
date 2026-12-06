@@ -7,7 +7,6 @@ import {
   type WallpaperSourceTab,
   sourceTabId,
   sourcePanelId,
-  type QuoteSettingsModel,
   type SectionSettingsModel,
   type WallpaperPanelModel,
   type WallpaperPanelState
@@ -17,16 +16,14 @@ import type { SelectMenuControls } from '../../../shared/react/select-menu';
 export interface WallpaperPanelProps {
   documentObj: Document;
   model: WallpaperPanelModel;
-  // Null until the quote runtime hands it over.
-  quoteSettings: QuoteSettingsModel | null;
   registerSelect(id: string, controls: SelectMenuControls): void;
-  // Null until the bookmark and site card runtime hands it over.
+  // Null until the bookmark section runtime hands it over.
   sectionSettings: SectionSettingsModel | null;
   state: WallpaperPanelState;
 }
 
 export function useWallpaperPanel(props: WallpaperPanelProps) {
-  const { documentObj, model, quoteSettings, registerSelect, sectionSettings, state } = props;
+  const { documentObj, model, registerSelect, sectionSettings, state } = props;
   const { actions, glassStyle } = state;
   const marks = model.marks || {};
   const { bubble, node: bubbleNode } = useSliderValueBubble(documentObj, state.open);
@@ -79,7 +76,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
   return {
     documentObj,
     model,
-    quoteSettings,
     registerSelect,
     sectionSettings,
     state,

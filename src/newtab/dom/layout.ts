@@ -35,7 +35,6 @@ interface LayoutControllerOptions {
   inputParts?: ElementSource<SearchInputPartsLike>;
   topContentContainer?: ElementSource;
   shortcutSection?: ElementSource;
-  quoteSection?: ElementSource;
   bottomDock?: ElementSource;
   bookmarkSection?: ElementSource;
   // The dock's scroller, whose scrollbar the sections sit inside.
@@ -298,17 +297,6 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     return resolveElement(options.shortcutSection);
   }
 
-  function getInlineQuoteSection(): HTMLElement | null {
-    const element = resolveElement(options.quoteSection);
-    const position = element && element.getAttribute('data-position');
-    return element && !element.hidden && (position === 'search' || position === 'input') ? element : null;
-  }
-
-  function getTopQuoteSection(): HTMLElement | null {
-    const element = resolveElement(options.quoteSection);
-    return element && !element.hidden && element.getAttribute('data-position') === 'top' ? element : null;
-  }
-
   function getBookmarkSection(): HTMLElement | null {
     return resolveElement(options.bookmarkSection);
   }
@@ -554,7 +542,7 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     if (!isCompactDockViewport(viewportHeight)) {
       // A tall shortcut area scrolls to make room for the dock, down to
       // its minimum height; past that (a row or two of shortcuts under a
-      // clock and a quote, over many bookmarks) the dock stops instead, or
+      // clock, over many bookmarks) the dock stops instead, or
       // its scroller would cover the shortcuts and take their clicks.
       if (shortcutSection && isSectionVisible(shortcutSection)) {
         const shortcutRect = getSettledRect(shortcutSection);
@@ -568,7 +556,7 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
       return topReserve;
     }
     // A short screen keeps everything above the dock whole: the search
-    // box, an inline quote and every shortcut.
+    // box and every shortcut.
     const root = getRoot();
     const rootBottom = root ? getSettledRect(root).bottom : 0;
     let compactTopReserve = compactDockMinTopReservePx;
@@ -579,11 +567,6 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
       );
     }
     const shortcutGap = Math.max(compactDockShortcutGapPx, getBottomDockScrollerBleed(getBottomDock()));
-    const quoteSection = getInlineQuoteSection();
-    if (quoteSection) {
-      compactTopReserve = Math.max(compactTopReserve,
-        Math.ceil(getSettledRect(quoteSection).bottom + shortcutGap));
-    }
     if (shortcutSection && isSectionVisible(shortcutSection)) {
       const shortcutBottom = getSettledRect(shortcutSection).bottom;
       if (shortcutBottom > 0) {
@@ -738,10 +721,8 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
       : 0;
     const shortcutSection = getShortcutSection();
     const groupHeight = getElementOuterHeight(getTopContentContainer()) +
-      getElementOuterHeight(getTopQuoteSection()) +
       getSearchEntryBlockHeight() +
-      (isSectionVisible(shortcutSection) ? getElementOuterHeight(shortcutSection) : 0) +
-      getElementOuterHeight(getInlineQuoteSection());
+      (isSectionVisible(shortcutSection) ? getElementOuterHeight(shortcutSection) : 0);
     // Center below the bookmark top bar, not under it.
     const occupiedTopHeight = Math.max(0, Number(getTopInsetPx()) || 0);
     const availableHeight = Math.max(0, viewportHeight - occupiedTopHeight - dockHeight);
@@ -887,9 +868,7 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
       viewportHeight - occupiedBottomHeight
     );
     const topContentOuterHeight = getElementOuterHeight(getTopContentContainer());
-    // Inline quotes below the search entry must not shift it upward; one above it is part of the block.
-    const searchBlockHeight = topContentOuterHeight +
-      getElementOuterHeight(getTopQuoteSection()) + getSearchEntryBlockHeight();
+    const searchBlockHeight = topContentOuterHeight + getSearchEntryBlockHeight();
     const bookmarkSection = getBookmarkSection();
     const bookmarkVisible = isSectionVisible(bookmarkSection);
     const viewportWidth = Math.max(0, windowObj.innerWidth || 0);

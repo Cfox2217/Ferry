@@ -8,7 +8,6 @@ import {
   SELECT_IDS,
   SELECT_HOST_REFS,
   type WallpaperPanelModel,
-  type QuoteSettingsSlot,
   type SectionSettingsSlot,
   type WallpaperPanelStateSlot
 } from './wallpaper-panel/panel-model';
@@ -20,7 +19,6 @@ import { ShortcutsSection } from './wallpaper-panel/shortcuts-section';
 import { BookmarkSettingsSection } from './wallpaper-panel/bookmark-settings-section';
 import { WallpaperSection } from './wallpaper-panel/wallpaper-section';
 import { FaviconSection } from './wallpaper-panel/favicon-section';
-import { QuoteSection } from './wallpaper-panel/quote-section';
 import { getPagePortals } from '../app/portals';
 import { useLayoutEffect } from 'react';
 import { useStore } from '../../shared/react/use-store';
@@ -30,7 +28,7 @@ import type { Store } from '../../shared/state/store';
 import { getWallpaperPanelRef, getWallpaperPanelRefTag, getWallpaperPanelRefs } from '../dom/wallpaper-panel-refs';
 import { getSelectMenuByOwner, getSelectTrigger } from '../dom/select-menus';
 export { EFFECT_SLIDER_KEYS } from './wallpaper-panel/panel-model';
-export type { WallpaperSourceTab, WallpaperMode, ThemeScope, TopContentMode, TimeInk, EffectSliderKey, WallpaperPanelModel, TileState, PanelSelectModel, WallpaperPanelActions, WallpaperPanelState, SectionSettingsActions, SectionSettingsModel, QuoteSettingsActions, QuoteSettingsModel, WallpaperPanelStateSlot, SectionSettingsSlot, QuoteSettingsSlot } from './wallpaper-panel/panel-model';
+export type { WallpaperSourceTab, WallpaperMode, ThemeScope, TopContentMode, TimeInk, EffectSliderKey, WallpaperPanelModel, TileState, PanelSelectModel, WallpaperPanelActions, WallpaperPanelState, SectionSettingsActions, SectionSettingsModel, WallpaperPanelStateSlot, SectionSettingsSlot } from './wallpaper-panel/panel-model';
 
 function WallpaperPanel(props: WallpaperPanelProps) {
   const panel = useWallpaperPanel(props);
@@ -83,12 +81,6 @@ function WallpaperPanel(props: WallpaperPanelProps) {
             <>
               <div className="x-nt-panel-divider" />
               <BookmarkSettingsSection panel={panel} settings={panel.sectionSettings} />
-            </>
-          ) : null}
-                    {panel.quoteSettings ? (
-            <>
-              <div {...ref('quoteDivider')} className="x-nt-panel-divider" />
-              <QuoteSection panel={panel} settings={panel.quoteSettings} />
             </>
           ) : null}
           <div className="x-nt-panel-divider" />
@@ -152,20 +144,17 @@ export interface WallpaperViewController {
   /** Elements by data-wallpaper-ref, for the sections other runtimes fill in. */
   getRefs(): Record<string, HTMLElement>;
   panel: HTMLDivElement;
-  // The bookmark, site card and quote sections join the panel with the
-  // stores their runtimes set.
+  // The bookmark section joins the panel with the store its runtime sets.
   attachSettings(stores: Partial<PanelSettingsStores>): void;
 }
 
 interface PanelSettingsStores {
   section: Store<SectionSettingsSlot>;
-  quote: Store<QuoteSettingsSlot>;
 }
 
 const NO_SECTION_SETTINGS = createStore<SectionSettingsSlot>({ model: null });
-const NO_QUOTE_SETTINGS = createStore<QuoteSettingsSlot>({ model: null });
 
-interface WallpaperPanelRootProps extends Omit<WallpaperPanelProps, 'state' | 'sectionSettings' | 'quoteSettings'> {
+interface WallpaperPanelRootProps extends Omit<WallpaperPanelProps, 'state' | 'sectionSettings'> {
   control: HTMLElement;
   stateStore: Store<WallpaperPanelStateSlot>;
   settingsStores: Store<Partial<PanelSettingsStores>>;
@@ -176,11 +165,10 @@ function WallpaperPanelRoot({ control, stateStore, settingsStores, ...props }: W
   const { state } = useStore(stateStore);
   const stores = useStore(settingsStores);
   const sectionSettings = useStore(stores.section || NO_SECTION_SETTINGS).model;
-  const quoteSettings = useStore(stores.quote || NO_QUOTE_SETTINGS).model;
   useLayoutEffect(() => {
     control.dataset.panelOpen = state.open ? 'true' : 'false';
   }, [control, state.open]);
-  return <WallpaperPanel {...props} quoteSettings={quoteSettings} sectionSettings={sectionSettings} state={state} />;
+  return <WallpaperPanel {...props} sectionSettings={sectionSettings} state={state} />;
 }
 
 export function createWallpaperViewController(

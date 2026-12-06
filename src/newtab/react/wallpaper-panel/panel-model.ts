@@ -13,8 +13,8 @@ import type { SvgNode } from '../../../shared/ui/svg-tree';
 // The appearance panel renders from two inputs: a static model (asset URLs, icons,
 // slider marks) given once, and the state the wallpaper runtime rebuilds whenever a
 // setting changes. Every control reports through `state.actions`; the runtime owns
-// the data and its storage. The bookmark and site card sections, and the quote
-// section, render from models of their own, which their runtimes hand the panel.
+// the data and its storage. The bookmark section renders from a model of its own,
+// which its runtime hands the panel.
 
 export type WallpaperSourceTab = 'built-in' | 'local';
 export type WallpaperMode = 'light' | 'dark';
@@ -110,53 +110,6 @@ export interface SectionSettingsActions {
 export interface SectionSettingsModel {
   bookmark: BookmarkSettingsState;
   actions: SectionSettingsActions;
-}
-
-// The quote section's settings in the panel.
-export interface QuoteSettingsState {
-  title: string;
-  enabled: boolean;
-  expanded: boolean;
-  // Where the quotes come from, beside the title.
-  infoTooltip: string;
-  sourceLabel: string;
-  source: SegmentState<'hitokoto' | 'custom'>;
-  customMode: boolean;
-  library: {
-    title: string;
-    infoTooltip: string;
-    importLabel: string;
-    importing: boolean;
-    shuffleLabel: string;
-    shuffleVisible: boolean;
-    // Shown under the title when an import fails.
-    status: { text: string; error: boolean } | null;
-    // How many quotes the collection holds; hovering it names the file.
-    count: { text: string; label: string; filename: string } | null;
-  };
-  categoryLabel: string;
-  category: SegmentState<'literature' | 'poetry'>;
-  positionLabel: string;
-  positionSelect: PanelSelectModel;
-  fontLabel: string;
-  fontSelect: PanelSelectModel;
-  fontSize: SliderState;
-}
-
-export interface QuoteSettingsActions {
-  toggleExpanded(): void;
-  setEnabled(enabled: boolean): void;
-  setProvider(provider: 'hitokoto' | 'custom'): void;
-  importFile(file: File): void;
-  shuffleLibrary(): void;
-  setCategory(category: 'literature' | 'poetry'): void;
-  setFontSize(size: number, change: SliderChange): void;
-}
-
-// What the quote runtime hands the panel.
-export interface QuoteSettingsModel {
-  quote: QuoteSettingsState;
-  actions: QuoteSettingsActions;
 }
 
 export interface WallpaperPanelActions extends TooltipActions {
@@ -310,8 +263,6 @@ export const sourceTabId = (tab: string) => `_x_extension_newtab_wallpaper_tab_$
 export const sourcePanelId = (tab: string) => `_x_extension_newtab_wallpaper_panel_${tab}_2026_unique_`;
 
 export const EFFECT_SELECT_ID = 'x-nt-wallpaper-effect';
-export const QUOTE_POSITION_SELECT_ID = 'x-nt-quote-position';
-export const QUOTE_FONT_SELECT_ID = 'x-nt-quote-font';
 export const BOOKMARK_VIEW_MODE_SELECT_ID = 'x-nt-bookmark-view-mode';
 export const BOOKMARK_TOPBAR_SURFACE_SELECT_ID = 'x-nt-bookmark-topbar-surface';
 export const GLASS_STYLE_SELECT_ID = 'x-nt-glass-style';
@@ -320,8 +271,6 @@ export const SELECT_HOST_REFS: Record<string, string> = {
   [GLASS_STYLE_SELECT_ID]: 'glassStyleSelectHost',
   [TIME_FONT_SELECT_ID]: 'timeFontSelectHost',
   [EFFECT_SELECT_ID]: 'effectSelectHost',
-  [QUOTE_POSITION_SELECT_ID]: 'quotePositionSelectHost',
-  [QUOTE_FONT_SELECT_ID]: 'quoteFontSelectHost',
   [BOOKMARK_VIEW_MODE_SELECT_ID]: 'bookmarkViewModeSelectHost',
   [BOOKMARK_TOPBAR_SURFACE_SELECT_ID]: 'bookmarkTopbarSurfaceSelectHost'
 };
@@ -360,8 +309,4 @@ export interface WallpaperPanelStateSlot {
 // A section's model as its runtime last set it; null until the panel first opens.
 export interface SectionSettingsSlot {
   model: SectionSettingsModel | null;
-}
-
-export interface QuoteSettingsSlot {
-  model: QuoteSettingsModel | null;
 }

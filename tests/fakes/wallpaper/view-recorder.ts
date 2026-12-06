@@ -7,7 +7,6 @@
 //     createWallpaperViewController: (await import('./view-recorder')).createRecordingWallpaperView
 //   }));
 import type {
-  QuoteSettingsModel,
   SectionSettingsModel,
   WallpaperPanelModel,
   WallpaperPanelState,
@@ -23,7 +22,6 @@ interface RecordingPanel {
   renders: number;
   // The refs focus() was asked for, in order.
   focused: string[];
-  quoteSettings: QuoteSettingsModel | null;
   sectionSettings: SectionSettingsModel | null;
   // Whether one of the panel's select menus is open, and its menu.
   selectOpen: boolean;
@@ -33,8 +31,7 @@ interface RecordingPanel {
 const REF_NAMES = [
   'appearanceOptions', 'builtInGrid', 'localGrid', 'modeRow',
   'effectInkToneControl', 'effectStrengthControl', 'effectSizeControl', 'effectSpacingControl',
-  'effectTextureControl', 'effectCrtBloomControl', 'effectCrtRgbOffsetControl', 'effectCrtCurvatureControl',
-  'quoteBody'
+  'effectTextureControl', 'effectCrtBloomControl', 'effectCrtRgbOffsetControl', 'effectCrtCurvatureControl'
 ];
 
 const panels = new WeakMap<Element, RecordingPanel>();
@@ -66,13 +63,6 @@ function createRecordingWallpaperView(config: {
     button,
     getRefs: () => refs,
     attachSettings(stores) {
-      if (stores.quote) {
-        const quote = stores.quote;
-        recording.quoteSettings = quote.getSnapshot().model;
-        quote.subscribe(() => {
-          recording.quoteSettings = quote.getSnapshot().model;
-        });
-      }
       if (stores.section) {
         const section = stores.section;
         recording.sectionSettings = section.getSnapshot().model;
@@ -100,7 +90,6 @@ function createRecordingWallpaperView(config: {
     state: config.state.getSnapshot().state,
     renders: 0,
     focused: [],
-    quoteSettings: null,
     sectionSettings: null,
     selectOpen: false,
     selectMenu: documentObj.createElement('div')
