@@ -57,7 +57,7 @@ function startNewtab(): void {
       sectionPolicy: sectionPolicyReady,
       shortcuts: shortcutsReady,
       fonts: fontsReady,
-      timeFont: appearance.initialTimeFontReadyTask
+      topContent: appearance.initialTopContentReady
     },
     loadData: () => sections.startSectionDataPass().bookmarks,
     // The wallpaper leads: content enters once its tones are on the controls.

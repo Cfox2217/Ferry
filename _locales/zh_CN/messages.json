@@ -141,13 +141,19 @@
     "message": "隐藏"
   },
   "newtab_time_font_title": {
-    "message": "时间字体"
+    "message": "时钟字体"
   },
-  "newtab_time_font_system": {
-    "message": "系统"
+  "newtab_time_font_mono": {
+    "message": "等宽"
+  },
+  "newtab_time_font_sans": {
+    "message": "无衬线"
+  },
+  "newtab_time_font_serif": {
+    "message": "衬线"
   },
   "newtab_time_font_size_title": {
-    "message": "时间字号"
+    "message": "时钟字号"
   },
   "newtab_time_font_size_reset": {
     "message": "恢复默认字号"

@@ -108,17 +108,17 @@ export function createDefaultPanelState(): WallpaperPanelState {
       seconds: { title: 'Show seconds', toggle: toggle('Show seconds'), visible: false },
       twelveHour: { title: '12-hour clock', toggle: toggle('12-hour clock'), visible: false },
       timeFont: {
-        ariaLabel: 'Time font',
+        ariaLabel: 'Clock font',
         options: [
-          { value: 'system', label: 'System' },
-          { value: 'bitcount', label: 'Bitcount' }
+          { value: 'system', label: 'Sans' },
+          { value: 'serif', label: 'Serif' }
         ],
-        title: 'Time font',
+        title: 'Clock font',
         value: 'system',
         visible: false
       },
       timeSize: {
-        ...slider('Time size', 54, 32, 96, { suffix: ' px' }),
+        ...slider('Clock size', 72, 32, 96, { suffix: ' px' }),
         resetLabel: '',
         resetVisible: false,
         visible: false

@@ -11,14 +11,15 @@ import * as SettingsStorage from '../../platform/settings-storage';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
 import {
+  NEWTAB_TIME_FONT_SIZE_DEFAULT,
   NEWTAB_TOP_CONTENT_SETTINGS,
+  getNewtabTimeFont,
   newtabTime12Hour,
   newtabTimeFont,
   newtabTimeFontSize,
   newtabTimeSecondsVisible,
   newtabTopContentMode
 } from '../../domain/settings/newtab-time';
-import * as SETTINGS from '../../domain/settings';
 import { adaptiveToneEvents } from '../wallpaper/tone-requests';
 import type { SurfaceLocale } from '../../shared/i18n/surface-locale';
 import type { AppliedThemeMode } from '../theme/applied-theme-mode';
@@ -69,10 +70,9 @@ function createTopContentRuntime(deps: TopContentDeps) {
   const WORDMARK_WALLPAPER_SOLID_OPACITY = 0.6;
   const WORDMARK_LIGHT_SRC = '../../assets/images/lumno-wordmark.svg';
   const WORDMARK_DARK_SRC = '../../assets/images/lumno-wordmark-dark.svg';
-  // The area fits the wordmark and the default 54px clock; a larger clock
-  // gets the same headroom for its size.
+  // The area fits the wordmark and the default clock; a larger clock gets
+  // the same headroom for its size.
   const TOP_CONTENT_MAX_HEIGHT_PX = 74;
-  const TOP_CONTENT_DEFAULT_TIME_FONT_SIZE = Number(SETTINGS.NEWTAB_TIME_FONT_SIZE_DEFAULT) || 54;
 
   function getTopContentMaxHeight(): number {
     if (shown.mode !== 'time') {
@@ -81,7 +81,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
     const fontSize = preview.get(newtabTimeFontSize);
     return Math.max(
       TOP_CONTENT_MAX_HEIGHT_PX,
-      Math.ceil((fontSize * TOP_CONTENT_MAX_HEIGHT_PX) / TOP_CONTENT_DEFAULT_TIME_FONT_SIZE)
+      Math.ceil((fontSize * TOP_CONTENT_MAX_HEIGHT_PX) / NEWTAB_TIME_FONT_SIZE_DEFAULT)
     );
   }
 
@@ -249,21 +249,19 @@ function createTopContentRuntime(deps: TopContentDeps) {
   }
 
   function renderNewtabTopContent(animateEntry?: boolean): void {
-    const timeFont = SETTINGS.getNewtabTimeFont(shown.font);
-    const fontWeight = SETTINGS.getNewtabTimeFontWeight(timeFont.id);
+    const font = getNewtabTimeFont(shown.font);
     topContentState.setState({ model: {
       animateEntry: Boolean(animateEntry),
       ariaLabel: 'Lumno',
       font: {
-        id: timeFont.id,
-        colonGap: timeFont.colonGap,
-        colonShift: timeFont.colonShift,
-        family: timeFont.family,
-        stretch: timeFont.stretch,
-        tracking: SETTINGS.getNewtabTimeFontTracking(timeFont.id, fontWeight)
+        id: font.id,
+        colonGap: font.colonGap,
+        colonShift: font.colonShift,
+        family: font.family,
+        tracking: font.tracking,
+        weight: font.weight
       },
       fontSize: preview.get(newtabTimeFontSize),
-      fontWeight,
       appearance: getWordmarkAppearance(),
       locale: document.documentElement ? document.documentElement.lang : undefined,
       mode: shown.mode === 'time' ? 'time' : 'brand',
@@ -321,11 +319,7 @@ function createTopContentRuntime(deps: TopContentDeps) {
       applyNewtabTopContentVisibility({ contentChanged: true });
     } else if (next.mode === 'time') {
       if (next.font !== previous.font) {
-        void loadNewtabTimeFont(next.font).then(() => {
-          if (shown.font === next.font && shown.mode === 'time') {
-            renderNewtabTopContent(false);
-          }
-        });
+        renderNewtabTopContent(false);
       } else if (next.fontSize !== previous.fontSize) {
         applyTimeFontSize();
       } else if (next.secondsVisible !== previous.secondsVisible || next.twelveHour !== previous.twelveHour) {
@@ -334,32 +328,15 @@ function createTopContentRuntime(deps: TopContentDeps) {
     }
   }
 
-  // Draws the stored settings once read, then follows them.
-  function followTopContentSettings(): Promise<boolean> {
+  // Draws the stored settings once read, then follows them. The promise
+  // settles after that first draw, so the startup reveal waits for it.
+  function followTopContentSettings(): Promise<void> {
     settings.subscribe(NEWTAB_TOP_CONTENT_SETTINGS, applyTopContentSettings);
     preview.store.subscribe(applySettingPreview);
     return settings.include(NEWTAB_TOP_CONTENT_SETTINGS).then(() => {
-      // The face loads before the first clock draws, and the startup reveal waits for it.
-      const fontReady = settings.get(newtabTopContentMode) === 'time'
-        ? loadNewtabTimeFont(settings.get(newtabTimeFont))
-        : Promise.resolve(true);
       applyTopContentSettings();
-      return fontReady;
     });
   }
-
-  // Starts loading the face so the clock never draws in a fallback; the
-  // promise settles once the face is usable (or failed to load).
-  function loadNewtabTimeFont(fontId: unknown): Promise<boolean> {
-    const timeFont = SETTINGS.getNewtabTimeFont(fontId);
-    if (!document.fonts || typeof document.fonts.load !== 'function') {
-      return Promise.resolve(true);
-    }
-    const weight = SETTINGS.getNewtabTimeFontWeight(timeFont.id);
-    return document.fonts.load(`${weight} 54px ${timeFont.family}`, '0123456789:')
-      .then(() => true, () => true);
-  }
-
 
   // The mark draws in the page's theme and in the ink the wallpaper's tone gives it.
   appliedTheme.events.on('changed', () => applyWordmarkThemeAppearance());

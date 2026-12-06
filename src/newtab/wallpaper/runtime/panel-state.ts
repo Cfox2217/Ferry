@@ -269,7 +269,7 @@ function createPanelState(deps: PanelStateDeps) {
   function buildWallpaperSearchState(): WallpaperPanelState['search'] {
     const topContentMode = settings.get(newtabTopContentMode);
     const timeFont = SETTINGS.getNewtabTimeFont(settings.get(newtabTimeFont));
-    const timeFontTitle = t('newtab_time_font_title', 'Time font');
+    const timeFontTitle = t('newtab_time_font_title', 'Clock font');
     const timeFontSize = preview.get(newtabTimeFontSize);
     const width = normalizeSearchWidthValue(getSearchWidth());
     const timeVisible = topContentMode === 'time';
@@ -316,17 +316,17 @@ function createPanelState(deps: PanelStateDeps) {
         value: timeFont.id,
         options: SETTINGS.NEWTAB_TIME_FONTS.map((font) => ({
           value: font.id,
-          label: font.labelKey ? t(font.labelKey, font.label) : font.label
+          label: t(font.labelKey, font.label)
         }))
       },
       timeSize: {
         visible: timeVisible,
-        label: t('newtab_time_font_size_title', 'Time size'),
+        label: t('newtab_time_font_size_title', 'Clock size'),
         value: timeFontSize,
         min: SETTINGS.NEWTAB_TIME_FONT_SIZE_MIN,
         max: SETTINGS.NEWTAB_TIME_FONT_SIZE_MAX,
         suffix: ' px',
-        resetLabel: t('newtab_time_font_size_reset', 'Reset time size'),
+        resetLabel: t('newtab_time_font_size_reset', 'Reset clock size'),
         resetVisible: timeFontSize !== SETTINGS.NEWTAB_TIME_FONT_SIZE_DEFAULT
       },
       seconds: {

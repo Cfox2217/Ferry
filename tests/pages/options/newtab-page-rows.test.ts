@@ -53,7 +53,7 @@ describe('Settings rows for the New Tab page', () => {
 
     expect(getElementById(TIME_SUBROWS).getAttribute('data-expanded')).toBe('true');
     const slider = getTag(document, `#${timeRow('font_size')} input[type="range"]`, 'input');
-    expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['32', '96', '1', '54']);
+    expect([slider.min, slider.max, slider.step, slider.value]).toEqual(['32', '96', '1', '72']);
   });
 
   it('offers input auto-focus as a labelled switch, off by default, and keeps the shortcuts switch', async () => {

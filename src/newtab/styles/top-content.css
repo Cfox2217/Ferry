@@ -25,8 +25,30 @@
   cursor: default;
   pointer-events: none;
 }
+/* The colon rests between the digits: each face lifts it to their middle
+   (its own place is low, cut for lowercase text) and it is fainter, so the
+   hour and the minute read as two marks. */
+#_x_extension_newtab_wordmark_2026_unique_ .x-nt-time-colon {
+  display: inline-block;
+  margin: 0 var(--x-nt-clock-colon-gap, 0em);
+  opacity: 0.5;
+  transform: translateY(var(--x-nt-clock-colon-shift, -0.11em));
+}
+/* Seconds are an aside: a third of the digits' size on their baseline, and
+   fainter still. */
+#_x_extension_newtab_wordmark_2026_unique_ .x-nt-time-seconds-value,
+#_x_extension_newtab_wordmark_2026_unique_ .x-nt-time-colon-seconds {
+  font-size: 0.36em;
+}
 .x-nt-time-seconds-value {
   display: inline-block;
+  letter-spacing: 0;
+  margin-left: 0.08em;
+  opacity: 0.6;
+}
+#_x_extension_newtab_wordmark_2026_unique_ .x-nt-time-colon-seconds {
+  margin: 0 0.02em 0 0.14em;
+  opacity: 0.38;
 }
 .x-nt-time-seconds-digit {
   display: inline-block;

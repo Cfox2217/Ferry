@@ -35,8 +35,7 @@ describe('the content above the search bar', () => {
     expect(search().timeFont.visible).toBe(false);
     expect(search().seconds.visible).toBe(false);
     expect(search().timeFont.value).toBe('system');
-    expect(search().timeFont.options.map((option) => option.label))
-      .toEqual(['System', 'Geist', 'JetBrains Mono', 'Bricolage Grotesque', 'Unbounded', 'Bitcount']);
+    expect(search().timeFont.options.map((option) => option.label)).toEqual(['Sans', 'Serif', 'Mono']);
   });
 
   it('shows the time\'s font and seconds once the time is chosen', async () => {
@@ -50,8 +49,8 @@ describe('the content above the search bar', () => {
   it('follows a face another device picks, and falls back to the system face for an unknown one', async () => {
     const { runtime, settings, search } = await setup();
     panelActions(runtime).selectTopContent('time');
-    await settings.set(newtabTimeFont, 'geist');
-    expect(search().timeFont.value).toBe('geist');
+    await settings.set(newtabTimeFont, 'serif');
+    expect(search().timeFont.value).toBe('serif');
     await settings.set(newtabTimeFont, 'papyrus');
     expect(settings.get(newtabTimeFont)).toBe('system');
   });

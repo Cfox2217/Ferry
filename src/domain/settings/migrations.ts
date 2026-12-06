@@ -8,6 +8,7 @@
 // convert data this device's own older versions left behind.
 import type { StorageItems } from '../storage-port';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
+import { NEWTAB_TIME_FONT_SIZE_DEFAULT, newtabTimeFontSize } from './newtab-time';
 import {
   LANGUAGE_MESSAGES_KEY,
   LANGUAGE_SETTING_KEY,
@@ -102,6 +103,24 @@ function migrateNewtabGlassTheme(snapshot: SettingsSnapshot): SettingsPatch {
   const patch = removeKeys({ sync: [NEWTAB_GLASS_THEME_KEY], local: [NEWTAB_GLASS_THEME_KEY] });
   convertNewtabGlassTheme(snapshot.sync, patch.sync);
   convertNewtabGlassTheme(snapshot.local, patch.local);
+  return patch;
+}
+
+// The clock was redrawn at display size, and its default size went from this
+// to the current one.
+const NEWTAB_TIME_FONT_SIZE_FORMER_DEFAULT = 54;
+
+// A clock left at the old default size takes the new one. Preferences live in
+// browser sync or, when the user keeps them on this device, in the local
+// area, so each area converts what it holds; a size of the user's own stays.
+function migrateNewtabTimeFontSize(snapshot: SettingsSnapshot): SettingsPatch {
+  const patch = createEmptyPatch();
+  const areas: readonly SettingsArea[] = ['sync', 'local'];
+  areas.forEach((area) => {
+    if (Number(snapshot[area][newtabTimeFontSize.key]) === NEWTAB_TIME_FONT_SIZE_FORMER_DEFAULT) {
+      patch[area].set[newtabTimeFontSize.key] = NEWTAB_TIME_FONT_SIZE_DEFAULT;
+    }
+  });
   return patch;
 }
 
@@ -228,6 +247,13 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
       'browser\'s own language.',
     reads: NO_READS,
     migrate: () => removeKeys({ sync: [LANGUAGE_SETTING_KEY], local: [LANGUAGE_SETTING_KEY] })
+  },
+  {
+    version: 16,
+    summary: 'Redraw the clock larger and lighter: a size still at the old default of 54 takes ' +
+      'the new one.',
+    reads: { sync: [newtabTimeFontSize.key], local: [newtabTimeFontSize.key] },
+    migrate: migrateNewtabTimeFontSize
   }
 ]);
 

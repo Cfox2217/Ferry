@@ -55,16 +55,3 @@ only to identify those brands. They are not licensed under the GPL, and the
 names and marks in every brand icon, including those from the icon sets above,
 remain the property of their owners. [`SOURCES.md`](assets/images/glyphs/SOURCES.md)
 records where each shortcut glyph came from.
-
-## Fonts
-
-All fonts are licensed under the SIL Open Font License 1.1. The clock faces
-ship as subsets.
-
-| Font | Files | License text |
-| --- | --- | --- |
-| [Geist](https://github.com/vercel/geist-font) | `assets/fonts/clock/geist.woff2` | [`OFL-geist.txt`](assets/fonts/clock/OFL-geist.txt) |
-| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | `assets/fonts/clock/jetbrains-mono.woff2` | [`OFL-jetbrains-mono.txt`](assets/fonts/clock/OFL-jetbrains-mono.txt) |
-| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | `assets/fonts/clock/bricolage-grotesque.woff2` | [`OFL-bricolage-grotesque.txt`](assets/fonts/clock/OFL-bricolage-grotesque.txt) |
-| [Unbounded](https://github.com/googlefonts/unbounded) | `assets/fonts/clock/unbounded.woff2` | [`OFL-unbounded.txt`](assets/fonts/clock/OFL-unbounded.txt) |
-| [Bitcount](https://github.com/petrvanblokland/TYPETR-Bitcount) | `assets/fonts/clock/bitcount.woff2` | [`OFL-bitcount.txt`](assets/fonts/clock/OFL-bitcount.txt) |

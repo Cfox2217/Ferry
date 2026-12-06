@@ -4,6 +4,7 @@ import type { SettingsMigration, SettingsSnapshot } from './migrations';
 import { REMOVED_OVERLAY_FONT_KEYS } from './removed';
 import { BROWSER_SYNC_KEYS } from './registry';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabThemeMode, newtabThemeScope } from './newtab-page';
+import { NEWTAB_TIME_FONT_SIZE_DEFAULT, newtabTimeFontSize } from './newtab-time';
 import { LANGUAGE_MESSAGES_KEY, LANGUAGE_SETTING_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_APPEARANCE_KEYS, REMOVED_BLACKLIST_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_BOOKMARK_BAR_KEYS, REMOVED_NEWTAB_CLOCK_LOOK_KEYS, REMOVED_NEWTAB_FAVICON_KEYS, REMOVED_NEWTAB_LAYOUT_KEYS, REMOVED_NEWTAB_WALLPAPER_EFFECT_KEYS, REMOVED_OVERLAY_TUNING_KEYS, REMOVED_RELEASE_PAGE_KEYS, REMOVED_SEARCH_HOTKEY_DEVICE_KEYS, REMOVED_SEARCH_HOTKEY_SYNC_KEYS, REMOVED_SHORTCUT_ICON_KEYS, REMOVED_SHORTCUT_STORE_DEVICE_KEYS, REMOVED_SHORTCUT_STORE_SYNC_KEYS, REMOVED_SITE_SEARCH_CACHE_KEYS, REMOVED_SITE_SEARCH_KEYS } from './removed';
 import { settingsSchemaVersion } from './sync-state';
 import { AI_SEARCH_LOCAL, AI_SEARCH_SYNC, BOOKMARK_TOPBAR_SYNC, LANGUAGE_MESSAGES_CACHE, LEGACY_ICON_CACHES, OVERLAY_FONT_SYNC, SHARED_SYNC_PREFERENCES } from '../../../tests/fakes/older-device-settings';
@@ -78,6 +79,20 @@ describe('settings migrations', () => {
         ...REMOVED_BLACKLIST_KEYS, ...REMOVED_SHORTCUT_STORE_SYNC_KEYS,
         ...REMOVED_SEARCH_HOTKEY_SYNC_KEYS, ...V11_KEYS, ...V13_KEYS, ...V15_KEYS].sort());
     expect(planSettingsMigrations(SETTINGS_SCHEMA_VERSION, EMPTY).patch).toEqual({ sync: { set: {}, remove: [] }, local: { set: {}, remove: [] } });
+  });
+
+  it('moves a clock left at the old default size to the new one, and keeps a size of the user\'s own', () => {
+    const left = planSettingsMigrations(15, {
+      sync: { [newtabTimeFontSize.key]: 54 },
+      local: { [newtabTimeFontSize.key]: '54' }
+    });
+    expect(left.patch.sync.set).toEqual({ [newtabTimeFontSize.key]: NEWTAB_TIME_FONT_SIZE_DEFAULT });
+    expect(left.patch.local.set).toEqual({ [newtabTimeFontSize.key]: NEWTAB_TIME_FONT_SIZE_DEFAULT });
+    expect(left.patch.sync.remove).toEqual([]);
+
+    const chosen = planSettingsMigrations(15, { sync: { [newtabTimeFontSize.key]: 64 }, local: {} });
+    expect(chosen.patch.sync.set).toEqual({});
+    expect(chosen.patch.local.set).toEqual({});
   });
 
   it('turns a material held light or dark into the New Tab\'s own theme with the glass not adapting', () => {

@@ -138,7 +138,7 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
   const sizeMin = NEWTAB_TIME_FONT_SIZE_MIN;
   const sizeMax = NEWTAB_TIME_FONT_SIZE_MAX;
   const sizeDefault = NEWTAB_TIME_FONT_SIZE_DEFAULT;
-  const fontTitle = t('newtab_time_font_title', '时间字体');
+  const fontTitle = t('newtab_time_font_title', '时钟字体');
   const secondsTitle = t('newtab_time_show_seconds_title', '显示秒数');
   const twelveHourTitle = t('newtab_time_12_hour_title', '12 小时制');
   return [
@@ -150,11 +150,9 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
       title: { id: '_x_extension_newtab_time_font_select_2026_unique__title', text: fontTitle },
       select: {
         id: '_x_extension_newtab_time_font_select_2026_unique_',
-        // Proper face names come straight from settings; the system face's
-        // label is localized.
         items: NEWTAB_TIME_FONTS.map((font) => ({
           value: font.id,
-          label: font.labelKey ? t(font.labelKey, font.label) : font.label,
+          label: t(font.labelKey, font.label),
           labelKey: font.labelKey
         })),
         labelledBy: '_x_extension_newtab_time_font_select_2026_unique__title',
@@ -166,15 +164,15 @@ function getTimeRows(t: GetMessage, values: NewtabLookValues): SettingsRowModel[
       key: newtabTimeFontSize.key,
       rowId: '_x_extension_newtab_time_font_size_row_2026_unique_',
       subrow: true,
-      title: { text: t('newtab_time_font_size_title', '时间字号') },
+      title: { text: t('newtab_time_font_size_title', '时钟字号') },
       hostId: '_x_extension_newtab_time_font_size_control_2026_unique_',
       slider: {
-        ariaLabel: t('newtab_time_font_size_title', 'Time size'),
+        ariaLabel: t('newtab_time_font_size_title', 'Clock size'),
         defaultValue: sizeDefault,
         id: '_x_extension_newtab_time_font_size_slider_2026_unique_',
         min: sizeMin,
         max: sizeMax,
-        resetAriaLabel: t('newtab_time_font_size_reset', 'Reset time size'),
+        resetAriaLabel: t('newtab_time_font_size_reset', 'Reset clock size'),
         resetButtonId: '_x_extension_newtab_time_font_size_reset_2026_unique_',
         step: 1,
         ticks: [

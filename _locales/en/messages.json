@@ -141,16 +141,22 @@
     "message": "Hide"
   },
   "newtab_time_font_title": {
-    "message": "Time font"
+    "message": "Clock font"
   },
-  "newtab_time_font_system": {
-    "message": "System"
+  "newtab_time_font_mono": {
+    "message": "Mono"
+  },
+  "newtab_time_font_sans": {
+    "message": "Sans"
+  },
+  "newtab_time_font_serif": {
+    "message": "Serif"
   },
   "newtab_time_font_size_title": {
-    "message": "Time size"
+    "message": "Clock size"
   },
   "newtab_time_font_size_reset": {
-    "message": "Reset time size"
+    "message": "Reset clock size"
   },
   "newtab_time_show_seconds_title": {
     "message": "Show seconds"

@@ -2,20 +2,22 @@ import NumberFlow, { NumberFlowGroup } from '@number-flow/react';
 import type { CSSProperties } from 'react';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getPagePortals } from '../app/portals';
+import { NEWTAB_TIME_FONT_SIZE_DEFAULT } from '../../domain/settings/newtab-time';
 import { useStore } from '../../shared/react/use-store';
 import type { Store } from '../../shared/state/store';
 import { getWordmarkButton, getWordmarkContent, getWordmarkImage } from '../dom/top-content';
 
 export type NewtabTopContentMode = 'brand' | 'time';
 
-// One of the clock faces from NEWTAB_TIME_FONTS in src/domain/settings.ts.
+// One of the clock's faces from NEWTAB_TIME_FONTS in
+// src/domain/settings/newtab-time.ts.
 export interface TopContentClockFont {
   colonGap: number;
   colonShift: number;
   family: string;
   id: string;
-  stretch: string;
   tracking: number;
+  weight: number;
 }
 
 // How the brand mark sits on the page: the image for the theme, or on a
@@ -34,7 +36,6 @@ export interface TopContentModel {
   font?: TopContentClockFont;
   /** The clock's size at full window width, in px. */
   fontSize?: number;
-  fontWeight?: number;
   locale?: string;
   mode: NewtabTopContentMode;
   /** The clock's opacity, 0-1. */
@@ -96,13 +97,26 @@ const buttonStyle: CSSProperties = {
   position: 'relative'
 };
 
+// A narrow window shrinks the clock with its width, down to this share of its
+// size: the default face is 56px below 1000px wide and 72px from 1286px. A
+// custom size narrows the same way.
+const CLOCK_NARROW_SHARE = 56 / 72;
+const CLOCK_WIDTH_PER_PX = 5.6 / 72;
+
+function getClockFontSize(fontSize?: number) {
+  const size = typeof fontSize === 'number' && Number.isFinite(fontSize)
+    ? fontSize
+    : NEWTAB_TIME_FONT_SIZE_DEFAULT;
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return `clamp(${round(size * CLOCK_NARROW_SHARE)}px, ${round(size * CLOCK_WIDTH_PER_PX)}vw, ${round(size)}px)`;
+}
+
 const clockStyle: CSSProperties = {
   alignItems: 'center',
   color: 'var(--x-nt-wordmark-solid-fill, rgb(31 41 55))',
   display: 'inline-flex',
   fontFamily: 'var(--lumno-font-sans, sans-serif)',
-  fontSize: 'clamp(42px, 4.2vw, 54px)',
-  fontStretch: 'normal',
+  fontSize: getClockFontSize(),
   fontVariantNumeric: 'tabular-nums',
   justifyContent: 'center',
   lineHeight: 0.86,
@@ -111,31 +125,9 @@ const clockStyle: CSSProperties = {
   textRendering: 'geometricPrecision'
 };
 
-const CLOCK_DEFAULT_FONT_SIZE = 54;
-
-// The default clamp(42px, 4.2vw, 54px), scaled so narrow windows shrink a
-// custom size the same way.
-function getClockFontSize(fontSize: number | undefined) {
-  if (typeof fontSize !== 'number' || !Number.isFinite(fontSize) ||
-      fontSize === CLOCK_DEFAULT_FONT_SIZE) {
-    return clockStyle.fontSize;
-  }
-  const scale = fontSize / CLOCK_DEFAULT_FONT_SIZE;
-  const round = (value: number) => Math.round(value * 100) / 100;
-  return `clamp(${round(42 * scale)}px, ${round(4.2 * scale)}vw, ${round(fontSize)}px)`;
-}
-
 const clockDigitsStyle = {
   '--number-flow-mask-height': '0.16em',
   '--number-flow-mask-width': '0.24em'
-};
-
-// Each face sets these on the clock; the defaults are the system face's.
-const colonStyle: CSSProperties = {
-  display: 'inline-block',
-  margin: '0 var(--x-nt-clock-colon-gap, 0.02em)',
-  opacity: 0.72,
-  transform: 'translateY(var(--x-nt-clock-colon-shift, -0.02em))'
 };
 
 const twoDigitFormat = Object.freeze({
@@ -153,11 +145,10 @@ const twelveHourFormat = Object.freeze({
 // clock's size it needs more weight than the digits to read as clearly.
 const dayPeriodStyle: CSSProperties = {
   fontSize: '0.34em',
-  fontStretch: 'normal',
-  letterSpacing: '0.02em',
+  letterSpacing: '0.06em',
   lineHeight: 1,
   marginLeft: '0.3em',
-  opacity: 0.72,
+  opacity: 0.6,
   whiteSpace: 'nowrap'
 };
 
@@ -236,7 +227,7 @@ const ClockHourMinuteDigits = memo(function ClockHourMinuteDigits({
         trend={0}
         value={twelveHour ? getTwelveHour(hours) : hours}
       />
-      <span style={colonStyle}>:</span>
+      <span className="x-nt-time-colon">:</span>
       <NumberFlow
         digits={minuteDigits}
         format={twoDigitFormat}
@@ -359,17 +350,18 @@ function ClockMark({
 }) {
   const showSeconds = model.showSeconds === true;
   const twelveHour = model.twelveHour === true;
-  const fontWeight = model.fontWeight ?? 320;
   const font = model.font;
+  // A face sets its family, weight and spacing on the clock, and the colon
+  // its placement through the two variables.
   const fontStyle = font
     ? ({
         fontFamily: font.family,
-        fontStretch: font.stretch || 'normal',
+        fontWeight: font.weight,
         letterSpacing: `${font.tracking}em`,
         '--x-nt-clock-colon-gap': `${font.colonGap}em`,
         '--x-nt-clock-colon-shift': `${font.colonShift}em`
       })
-    : {};
+    : { fontWeight: 300, letterSpacing: '-0.02em' };
   const [time, setTime] = useState(getCurrentTime);
   const dateTime = getClockDateTime(time, showSeconds);
   const secondsText = String(time.seconds).padStart(2, '0');
@@ -443,8 +435,7 @@ function ClockMark({
         ...clockStyle,
         '--x-nt-wordmark-solid-fill': model.appearance.solidFill,
         ...fontStyle,
-        fontSize: getClockFontSize(model.fontSize),
-        fontWeight
+        fontSize: getClockFontSize(model.fontSize)
       }}
     >
       {/* The entry animation runs on the <time> element's opacity, so the
@@ -463,7 +454,7 @@ function ClockMark({
         />
         {showSeconds ? (
           <>
-            <span style={colonStyle}>:</span>
+            <span className="x-nt-time-colon x-nt-time-colon-seconds">:</span>
             <span
               className="x-nt-time-seconds-value"
               data-second={time.seconds}
@@ -491,7 +482,7 @@ function ClockMark({
           <span
             className="x-nt-time-day-period"
             data-day-period={isAfternoon ? 'pm' : 'am'}
-            style={{ ...dayPeriodStyle, fontWeight: Math.min(700, fontWeight + 200) }}
+            style={{ ...dayPeriodStyle, fontWeight: Math.min(700, (font?.weight ?? 300) + 200) }}
           >
             {isAfternoon ? 'PM' : 'AM'}
           </span>

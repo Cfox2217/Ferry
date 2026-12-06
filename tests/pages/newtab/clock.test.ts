@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { act } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import newtabHtml from '../../../newtab.html?raw';
@@ -11,13 +9,13 @@ import {
   newtabTopContentMode
 } from '../../../src/domain/settings/newtab-time';
 import { createBrowserFake } from '../../fakes/browser';
-import { REPO_ROOT, parsePageCss, readRepoFile } from '../../fakes/css';
+import { parsePageCss, readRepoFile } from '../../fakes/css';
 import { getElement, required } from '../../fakes/dom';
 import { bootReadyNewtab } from './boot';
 import { pause } from './search-page';
 
-// The New Tab clock follows its font and seconds settings; its faces and its
-// seconds swap ship with the page.
+// The New Tab clock follows its face and seconds settings; its colons, its
+// seconds and the seconds swap ship with the page, and no font does.
 describe('New Tab clock', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('lang');
@@ -28,7 +26,7 @@ describe('New Tab clock', () => {
       sync: {
         [newtabTopContentMode.key]: NEWTAB_TOP_CONTENT_TIME,
         [newtabTimeSecondsVisible.key]: true,
-        [newtabTimeFont.key]: 'jetbrains-mono'
+        [newtabTimeFont.key]: 'serif'
       }
     });
     // The page's markup names its language before its scripts set it.
@@ -36,13 +34,17 @@ describe('New Tab clock', () => {
     await bootReadyNewtab(browser);
     await pause(100);
     const clock = () => getElement(document, '#_x_extension_newtab_wordmark_2026_unique_ time.x-nt-time-mark');
-    const font = required(NEWTAB_TIME_FONTS.find((item) => item.id === 'jetbrains-mono'), 'the JetBrains Mono face');
+    const face = required(NEWTAB_TIME_FONTS.find((item) => item.id === 'serif'), 'the serif face');
+    const style = () => clock().getAttribute('style') || '';
 
-    expect(clock().getAttribute('data-time-font')).toBe('jetbrains-mono');
+    expect(clock().getAttribute('data-time-font')).toBe('serif');
     expect(clock().getAttribute('data-show-seconds')).toBe('true');
     expect(clock().getAttribute('datetime')).toMatch(/^\d\d:\d\d:\d\d$/);
-    expect(clock().getAttribute('style') || '').toContain(font.family.split(',')[0]);
-    expect(clock().getAttribute('style') || '').toMatch(new RegExp(`font-weight: ${font.defaultWeight}`));
+    expect(style()).toContain('ui-serif');
+    expect(style()).toMatch(/font-weight: 300/);
+    // The default size at full width, narrowing with the window.
+    expect(style()).toContain('clamp(56px, 5.6vw, 72px)');
+    expect(face.weight).toBe(300);
 
     await act(async () => browser.storage.sync.externalSet({ [newtabTimeSecondsVisible.key]: false }));
     await pause(150);
@@ -50,18 +52,23 @@ describe('New Tab clock', () => {
     expect(document.querySelectorAll('.x-nt-time-seconds-digit')).toHaveLength(0);
   });
 
-  it('declares every Lumno Clock face with its weight range, and New Tab links them', () => {
-    const clockFontsCss = readRepoFile('assets/fonts/clock/clock-fonts.css');
-    NEWTAB_TIME_FONTS.filter((font) => font.family.startsWith('"Lumno Clock')).forEach((font) => {
-      const family = required(font.family.match(/^"([^"]+)"/), `${font.id} family`)[1];
-      const face = required(clockFontsCss.match(
-        new RegExp(`font-family: "${family}";\\s*src: url\\("\\./([^"]+)"\\)[\\s\\S]*?font-weight: (\\d+) (\\d+);`)
-      ), `${family} in clock-fonts.css`);
-      expect(existsSync(join(REPO_ROOT, 'assets/fonts/clock', face[1]))).toBe(true);
-      expect([Number(face[2]), Number(face[3])]).toEqual([font.minWeight, font.maxWeight]);
-    });
+  it('ships no font of its own: every face is one the system already has', () => {
+    NEWTAB_TIME_FONTS.forEach((font) => expect(font.family).not.toMatch(/Lumno Clock/));
     const page = new DOMParser().parseFromString(newtabHtml, 'text/html');
-    expect(page.querySelector('link[rel="stylesheet"][href$="assets/fonts/clock/clock-fonts.css"]')).not.toBeNull();
+    const stylesheets = Array.from(page.querySelectorAll('link[rel="stylesheet"]'), (link) => link.getAttribute('href') || '');
+    expect(stylesheets.filter((href) => /clock/.test(href))).toEqual([]);
+  });
+
+  it('rests a faint colon between the digits and sets the seconds apart from them', () => {
+    const css = parsePageCss('newtab.html');
+    const colon = css.rule('#_x_extension_newtab_wordmark_2026_unique_ .x-nt-time-colon');
+    const seconds = css.rule('#_x_extension_newtab_wordmark_2026_unique_ .x-nt-time-seconds-value');
+
+    // The face decides how far the colon rises, through the variable it sets on the clock.
+    expect(colon?.get('transform')).toBe('translateY(var(--x-nt-clock-colon-shift, -0.11em))');
+    expect(Number(colon?.get('opacity'))).toBeLessThan(0.6);
+    expect(seconds?.get('font-size')).toBe('0.36em');
+    expect(Number(seconds?.get('opacity'))).toBeLessThan(0.7);
   });
 
   it('swaps the seconds with a slight scale, without blinking or moving off the line', () => {
@@ -77,11 +84,15 @@ describe('New Tab clock', () => {
   });
 
   it.each([
-    ['en', 'Time font', 'Show seconds'],
-    ['zh_CN', '时间字体', '显示秒数'],
+    ['en', 'Clock font', 'Show seconds'],
+    ['zh_CN', '时钟字体', '显示秒数'],
   ])('names the clock settings in %s', (locale, fontTitle, secondsTitle) => {
     const messages: Record<string, { message?: string } | undefined> = JSON.parse(readRepoFile(`_locales/${locale}/messages.json`));
     expect([messages.newtab_time_font_title?.message, messages.newtab_time_show_seconds_title?.message])
       .toEqual([fontTitle, secondsTitle]);
+    // Every face has a name of its own in the page's language.
+    expect(NEWTAB_TIME_FONTS.map((font) => messages[font.labelKey]?.message)).toEqual(
+      locale === 'en' ? ['Sans', 'Serif', 'Mono'] : ['无衬线', '衬线', '等宽']
+    );
   });
 });

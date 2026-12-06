@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createTopContentController,
   type TopContentState,
-  type TopContentClockFont,
   type TopContentController,
+  type TopContentModel,
   type WordmarkAppearance
 } from './wordmark';
+import { NEWTAB_TIME_FONTS } from '../../domain/settings/newtab-time';
 import { getElement, getElements } from '../../../tests/fakes/dom';
 import { queryHtmlElement } from '../../shared/dom-lookup';
 
@@ -24,8 +25,7 @@ function createController(
   animateEntry = true,
   mode: 'brand' | 'time' = 'brand',
   showSeconds = false,
-  fontWeight?: number,
-  font?: TopContentClockFont
+  clock: Partial<Pick<TopContentModel, 'font' | 'fontSize'>> = {}
 ) {
   const host = document.createElement('div');
   const onActivate = vi.fn();
@@ -45,8 +45,7 @@ function createController(
       locale: 'zh-CN',
       mode,
       showSeconds,
-      fontWeight,
-      font
+      ...clock
     } });
   });
   return { controller, host, onActivate, onEntryAnimationComplete, store };
@@ -125,8 +124,7 @@ describe('New Tab top-content React island', () => {
     expect(clock?.dataset.showSeconds).toBe('false');
     expect(clock?.style.display).toBe('inline-flex');
     expect(clock?.style.fontFamily).toContain('var(--lumno-font-sans');
-    expect(clock?.style.fontWeight).toBe('320');
-    expect(clock?.style.letterSpacing).toBe('');
+    expect(clock?.style.fontSize).toBe('clamp(56px, 5.6vw, 72px)');
     expect(clock?.querySelectorAll('number-flow-react')).toHaveLength(2);
     expect(clock?.querySelector('br')).toBeNull();
     expect(controller.getButton()).toBeNull();
@@ -134,51 +132,45 @@ describe('New Tab top-content React island', () => {
     expect(host.querySelector('.x-nt-wordmark-solid')).toBeNull();
   });
 
-  it('applies a custom variable-font weight to the clock', () => {
-    const { host } = createController(true, 'time', false, 650);
-    const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
-
-    expect(clock?.style.fontWeight).toBe('650');
-    expect(clock?.style.letterSpacing).toBe('');
-  });
-
-  it('draws the clock in the chosen face with its own tracking and colon placement', () => {
-    const { host } = createController(true, 'time', false, 480, {
-      colonGap: -0.08,
-      colonShift: 0,
-      family: '"Lumno Clock Bitcount", -apple-system, BlinkMacSystemFont, sans-serif, monospace',
-      id: 'bitcount',
-      stretch: '',
-      tracking: 0
+  it.each(NEWTAB_TIME_FONTS)('draws the $id face with its family, weight, tracking and colon placement', (face) => {
+    const { host } = createController(true, 'time', false, {
+      font: {
+        id: face.id,
+        family: face.family,
+        tracking: face.tracking,
+        weight: face.weight,
+        colonGap: face.colonGap,
+        colonShift: face.colonShift
+      }
     });
     const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
 
-    expect(clock?.dataset.timeFont).toBe('bitcount');
-    expect(clock?.style.fontFamily).toContain('Lumno Clock Bitcount');
-    expect(clock?.style.fontStretch).toBe('normal');
-    expect(clock?.style.fontWeight).toBe('480');
-    expect(clock?.style.letterSpacing).toBe('0em');
-    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-gap')).toBe('-0.08em');
-    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-shift')).toBe('0em');
+    expect(clock?.dataset.timeFont).toBe(face.id);
+    expect(clock?.style.fontFamily).toContain(face.family.split(',')[0].replace(/["']/g, ''));
+    expect(clock?.style.fontWeight).toBe(String(face.weight));
+    expect(clock?.style.letterSpacing).toBe(`${face.tracking}em`);
+    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-gap')).toBe(`${face.colonGap}em`);
+    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-shift')).toBe(`${face.colonShift}em`);
   });
 
-  it('draws the system face with neutral tracking and its own colon placement', () => {
-    const { host } = createController(true, 'time', false, 400, {
-      colonGap: 0.02,
-      colonShift: -0.02,
-      family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', sans-serif",
-      id: 'system',
-      stretch: '',
-      tracking: 0
-    });
+  it('narrows a custom size with the window the way the default narrows', () => {
+    const { host } = createController(true, 'time', false, { fontSize: 96 });
     const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
 
-    expect(clock?.dataset.timeFont).toBe('system');
-    expect(clock?.style.fontFamily).toContain('-apple-system');
-    expect(clock?.style.fontStretch).toBe('normal');
-    expect(clock?.style.letterSpacing).toBe('0em');
-    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-gap')).toBe('0.02em');
-    expect(clock?.style.getPropertyValue('--x-nt-clock-colon-shift')).toBe('-0.02em');
+    // 96 is 4/3 of the default 72: so are its narrow size and the width it stops shrinking at.
+    expect(clock?.style.fontSize).toBe('clamp(74.67px, 7.47vw, 96px)');
+  });
+
+  it('marks the colons and sets the seconds apart from the digits', () => {
+    const { host } = createController(true, 'time', true);
+    const clock = queryHtmlElement(host, 'time.x-nt-time-mark');
+    const colons = clock ? getElements(clock, '.x-nt-time-colon') : [];
+    const seconds = clock ? queryHtmlElement(clock, '.x-nt-time-seconds-value') : null;
+
+    expect(colons.map((colon) => colon.textContent)).toEqual([':', ':']);
+    expect(colons[1]?.classList.contains('x-nt-time-colon-seconds')).toBe(true);
+    // Seconds come after the minutes, with nothing else between.
+    expect(seconds?.previousElementSibling).toBe(colons[1]);
   });
 
   it('draws a 12-hour clock with AM/PM after the digits in every language', () => {
@@ -214,7 +206,7 @@ describe('New Tab top-content React island', () => {
     expect(english.getAttribute('aria-label')).toMatch(/^9:05\sPM$/);
     expect(englishPeriod?.textContent).toBe('PM');
     expect(englishPeriod?.dataset.dayPeriod).toBe('pm');
-    expect(englishPeriod?.style.fontWeight).toBe('520');
+    expect(englishPeriod?.style.fontWeight).toBe('500');
     expect(englishDigits.lastElementChild).toBe(englishPeriod);
 
     const chinese = render('zh-CN', true);

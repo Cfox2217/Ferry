@@ -1,5 +1,5 @@
 // The content above the search box: the wordmark or clock with its
-// settings, its clock face and its entry animation.
+// settings and its entry animation.
 import * as NEWTAB_TOP_CONTENT_RUNTIME from '../../top-content/top-content';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
@@ -36,14 +36,14 @@ function createTopContentPart(ctx: PageContext, deps: TopContentPartDeps) {
     settings,
     preview
   });
-  // Settles once the stored clock face has loaded, so the first reveal never
-  // draws the clock in a fallback face.
-  const initialTimeFontReadyTask = followTopContentSettings();
+  // Settles once the stored settings are drawn, so the first reveal never
+  // shows a wordmark where the clock is set, or the other way round.
+  const initialTopContentReady = followTopContentSettings();
 
   return {
     applyNewtabTopContentVisibility,
     finishWordmarkEntryAnimation,
-    initialTimeFontReadyTask,
+    initialTopContentReady,
     renderNewtabTopContent,
     shouldAnimateNewtabLayoutShift,
     shouldSkipNewtabEntryMotion
