@@ -58,13 +58,10 @@ describe('the shortcut rail', () => {
     expect(anyDeclares(newtab, '--x-nt-shortcut-user-favicon-size', '28px')).toBe(true);
   });
 
-  it.each(['compact', 'tiny'])('keeps the size and spacing chosen in Settings at %s dock density, and the horizontal padding', (density) => {
-    const rule = newtab.rule(`body[data-nt-bottom-dock-density="${density}"]`);
-    expect(rule).not.toBeNull();
-    (rule?.names() || []).forEach((name) => {
-      expect(name).not.toMatch(/--x-nt-shortcut-(tile|icon|favicon)-size|--x-nt-shortcut-tile-padding|--x-nt-shortcuts-grid-(row|column)-gap/);
-    });
-    expect(rule?.get('--x-nt-shortcuts-grid-padding')).toMatch(/^\d+px 8px \d+px$/);
+  // The dock densities are gone with the dock, so no density rule can
+  // override the size and spacing chosen in Settings any more.
+  it('keeps the size and spacing chosen in Settings, with no density overrides left', () => {
+    expect(newtab.selectors().filter((selector) => /data-nt-bottom-dock-density|\[data-density/.test(selector))).toEqual([]);
   });
 
   it('does not cap the chosen size in short windows', () => {

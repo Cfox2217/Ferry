@@ -111,7 +111,6 @@ function expandIs(part: string): string[] {
 
 describe('scrollbar styles', () => {
   const scrollBoxes = findScrollBoxes();
-  const newtabCss = stripComments(readStylesheetSource('src/newtab/newtab.css'));
 
   it('gives every scroll box the thin bar or hides it', () => {
     expect(scrollBoxes.size).toBeGreaterThanOrEqual(8);
@@ -120,19 +119,11 @@ describe('scrollbar styles', () => {
   });
 
   it.each([
-    '#_x_extension_newtab_bottom_dock_scroller_2024_unique_',
     '#_x_extension_newtab_suggestions_container_2024_unique_',
     '._x_extension_aggregate_search_sources_2026_unique_'
   ])('keeps a stable gutter in %s so rows do not shift when the bar appears', (key) => {
     expect(scrollBoxes.has(key)).toBe(true);
     expect(ALL_RULES.some(({ selector, body }) => selector.includes(key) && /scrollbar-gutter:\s*stable/.test(body))).toBe(true);
-  });
-
-  // Over a wallpaper the dock's thumb takes the ink sampled under its track.
-  it('draws the dock thumb in the sampled wallpaper ink with an opposite-tone hairline', () => {
-    expect(newtabCss).toMatch(
-      /body #_x_extension_newtab_bottom_dock_scroller_2024_unique_\[data-wallpaper-ink\]::-webkit-scrollbar-thumb\s*\{[^}]*background-color:\s*var\(--x-nt-wallpaper-adaptive-ink-muted\);[^}]*box-shadow:\s*inset 0 0 0 1px var\(--x-nt-bottom-dock-scrollbar-hairline\);/
-    );
   });
 
   // The viewport on Settings and New Tab.
@@ -182,14 +173,8 @@ describe('scrollbar styles', () => {
   });
 
   // macOS overlay bars can't be styled, only toned through color-scheme, so
-  // the dark themes declare it and the dock follows the wallpaper under its track.
+  // the dark themes declare it.
   it.each(['src/newtab/newtab.css', 'src/options/options.css'])('declares the dark color-scheme in %s so overlay bars turn light', (file) => {
     expect(stripComments(readStylesheetSource(file))).toMatch(/:root:has\(> body\[data-theme="dark"\]\)\s*\{\s*color-scheme:\s*dark;/);
-  });
-
-  it('tones overlay bars over the dock against the wallpaper ink', () => {
-    expect(newtabCss).toMatch(
-      /:root\[data-lumno-scrollbars="overlay"\] #_x_extension_newtab_bottom_dock_scroller_2024_unique_\[data-wallpaper-ink="light"\]\s*\{\s*color-scheme:\s*dark;[\s\S]*?\[data-wallpaper-ink="dark"\]\s*\{\s*color-scheme:\s*light;/
-    );
   });
 });

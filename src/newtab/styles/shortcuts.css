@@ -24,8 +24,8 @@ body:not([data-nt-ready="1"]) .x-nt-bookmark-cascade-debug-control {
 .x-nt-shortcuts-section[data-visible="false"] {
   display: none;
 }
-/* Shortcuts taller than the room above the bottom dock scroll inside their
-   section; the layout controller sets the limit only when it is needed. The
+/* When the page gives the shortcuts less room than their grid needs, the
+   section scrolls inside instead; the layout sets the limit only then. The
    stable gutters keep the columns centered and as wide as without them. */
 .x-nt-shortcuts-section[data-shortcuts-scrollable="true"] {
   width: calc(min(90vw, var(--x-nt-shortcuts-target-width, 692px)) + var(--x-nt-shortcuts-scrollbar-gutter, 0px));
@@ -103,7 +103,7 @@ body[data-zen-mode="true"] .x-lumno-feature-hint--update-notice-newtab {
   z-index: 8;
 }
 /* The dragged tile moves by transform inside this section, so lift the
-   section above the bottom dock and bookmarks bar while it can leave the
+   section above the bookmark section while it can leave the
    grid; pointer capture keeps delivering events to the tile. */
 body[data-drag-source="shortcut"] .x-nt-shortcuts-section {
   z-index: var(--lumno-z-drag-lift);
@@ -416,36 +416,6 @@ body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-shortcut-icon--add,
 body[data-glass-style] .x-nt-shortcut-icon--add[data-glass-ink-theme="dark"] {
   color: var(--x-nt-shortcut-add-color, #e5e7eb);
   background: var(--x-nt-shortcut-add-bg, rgba(255, 255, 255, 0.13));
-}
-body[data-nt-bottom-dock-density="compact"] {
-  --x-nt-shortcuts-reserved-height: 54px;
-  --x-nt-shortcuts-section-margin-top: 8px;
-  --x-nt-shortcuts-grid-padding: 5px 8px 7px;
-  --x-nt-shortcut-hover-scale-near: 1.16;
-  --x-nt-shortcut-hover-rise-near: -4px;
-  --x-nt-shortcut-hover-scale-drag: 1.12;
-  --x-nt-shortcut-hover-rise-drag: -3px;
-  --x-nt-shortcut-hover-scale-mid: 1.08;
-  --x-nt-shortcut-hover-rise-mid: -2px;
-  --x-nt-shortcut-hover-shift-mid: 2px;
-  --x-nt-shortcut-hover-scale-far: 1.02;
-  --x-nt-shortcut-hover-rise-far: 0px;
-  --x-nt-shortcut-hover-shift-far: 0px;
-}
-body[data-nt-bottom-dock-density="tiny"] {
-  --x-nt-shortcuts-reserved-height: 42px;
-  --x-nt-shortcuts-section-margin-top: 6px;
-  --x-nt-shortcuts-grid-padding: 3px 8px 5px;
-  --x-nt-shortcut-hover-scale-near: 1.08;
-  --x-nt-shortcut-hover-rise-near: -2px;
-  --x-nt-shortcut-hover-scale-drag: 1.06;
-  --x-nt-shortcut-hover-rise-drag: -2px;
-  --x-nt-shortcut-hover-scale-mid: 1.03;
-  --x-nt-shortcut-hover-rise-mid: 0px;
-  --x-nt-shortcut-hover-shift-mid: 0px;
-  --x-nt-shortcut-hover-scale-far: 1;
-  --x-nt-shortcut-hover-rise-far: 0px;
-  --x-nt-shortcut-hover-shift-far: 0px;
 }
 .x-nt-shortcuts-grid[data-dock-following="true"] {
   --x-nt-shortcut-dock-duration: var(--x-nt-shortcut-dock-follow-duration, 0ms);

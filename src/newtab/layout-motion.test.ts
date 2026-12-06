@@ -3,9 +3,9 @@ import { LAYOUT_MOTION_EASING, createLayoutMotion, parseTranslate, type LayoutMo
 import { FakeAnimation } from '../../tests/fakes/animation';
 import { createLayout } from '../../tests/fakes/layout';
 
-// The page's blocks as boxes the test moves: the search entry, and the
-// bookmarks inside the bottom dock, which moves them. A played animation
-// draws its block at its first frame until it is canceled.
+// The page's blocks as boxes the test moves: the search entry and the
+// bookmark section, inside a scroller the page can scroll. A played
+// animation draws its block at its first frame until it is canceled.
 
 interface Played {
   element: Element;
@@ -59,12 +59,13 @@ function createFixture(options: { hidden?: string[] } = {}) {
     return state;
   };
   const search = block(156, document.body);
-  const dock = block(400, document.body);
-  const bookmarks = block(408, dock.element);
+  const scroller = document.createElement('div');
+  document.body.append(scroller);
+  const bookmarks = block(408, scroller);
   let allowed = true;
   const targets = (): LayoutMotionTarget[] => [
     { key: 'search', element: search.element },
-    { key: 'bookmarks', element: bookmarks.element, mover: dock.element }
+    { key: 'bookmarks', element: bookmarks.element }
   ];
   const motion = createLayoutMotion({
     documentObj: document,
@@ -76,7 +77,7 @@ function createFixture(options: { hidden?: string[] } = {}) {
     layout,
     motion,
     search,
-    dock,
+    scroller,
     bookmarks,
     setAllowed(value: boolean) {
       allowed = value;
@@ -116,7 +117,7 @@ describe('layout motion', () => {
     expect(played[1].keyframes[0]).toEqual({ translate: '0px 57px' });
   });
 
-  it('moves the dock once when its section slides', () => {
+  it('eases the bookmark section when it moves', () => {
     const fixture = createFixture();
     fixture.motion.commit();
     fixture.bookmarks.top = 678;
@@ -124,14 +125,14 @@ describe('layout motion', () => {
     fixture.motion.commit();
 
     expect(played).toHaveLength(1);
-    expect(played[0].element).toBe(fixture.dock.element);
+    expect(played[0].element).toBe(fixture.bookmarks.element);
     expect(played[0].keyframes[0]).toEqual({ translate: '0px -270px' });
   });
 
-  it('does not take scrolling the dock for a move', () => {
+  it('does not take scrolling a container for a move', () => {
     const fixture = createFixture();
     fixture.motion.commit();
-    fixture.dock.element.scrollTop = 120;
+    fixture.scroller.scrollTop = 120;
 
     fixture.motion.commit();
 

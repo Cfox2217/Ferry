@@ -53,8 +53,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  height: var(--x-nt-dock-bookmark-card-height, 51px);
-  padding: var(--x-nt-dock-bookmark-card-padding, 13px 15px);
+  height: var(--x-nt-bookmark-card-height, 51px);
+  padding: var(--x-nt-bookmark-card-padding, 13px 15px);
   border-radius: 16px;
   background:
     linear-gradient(
@@ -275,8 +275,8 @@ body[data-drag-blocked="true"] {
   outline-offset: 2px;
 }
 .x-nt-bookmark-icon {
-  width: var(--x-nt-dock-bookmark-icon-size, 22px);
-  height: var(--x-nt-dock-bookmark-icon-size, 22px);
+  width: var(--x-nt-bookmark-icon-size, 22px);
+  height: var(--x-nt-bookmark-icon-size, 22px);
   border-radius: 7px;
   background: var(--x-nt-bookmark-icon-color, var(--x-nt-bookmark-icon-bg, rgba(241, 245, 249, 0.92)));
   object-fit: contain;
@@ -335,7 +335,7 @@ img[data-favicon-load-state="loaded"] {
 .x-nt-bookmark-title {
   min-width: 0;
   flex: 1 1 auto;
-  font-size: var(--x-nt-dock-bookmark-title-size, 14px);
+  font-size: var(--x-nt-bookmark-title-size, 14px);
   font-weight: 500;
   color: var(--x-nt-bookmark-title, #111827);
   line-height: 1.35;

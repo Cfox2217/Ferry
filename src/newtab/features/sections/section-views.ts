@@ -1,9 +1,9 @@
-// The bookmark section's view, the bottom dock, its data loading, reloads,
-// and the startup preferences that wait for the first pass.
+// The bookmark section's view, the page's layout runtime, its data loading,
+// reloads, and the startup preferences that wait for the first pass.
 import * as NEWTAB_BOOKMARK_SECTION from '../../bookmarks/bookmark-section';
 import * as NEWTAB_SECTION_LOADERS from './section-loaders';
 import * as NEWTAB_SECTION_RELOAD from './section-reload';
-import * as NEWTAB_BOTTOM_DOCK_RUNTIME from '../../shortcuts/bottom-dock-runtime';
+import * as NEWTAB_LAYOUT_RUNTIME from '../../layout-runtime';
 import * as NEWTAB_STARTUP_PREFERENCES from './startup-preferences';
 import { normalizeHost } from '../../../domain/favicon/brand-accents';
 import { stableHashCode } from '../../../domain/color';
@@ -94,7 +94,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   const {
     applyBookmarkGridColumns,
     applyNewtabWidthMode,
-    bottomDockParts,
+    layoutParts,
     getBookmarkLimit,
     isCardActivationSuppressed,
     keepBookmarkPageAnchorAfterLimitChange,
@@ -156,9 +156,9 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
     isBookmarkContextMenuNode
   });
 
-  const { bottomDockRuntime } = NEWTAB_BOTTOM_DOCK_RUNTIME.createBottomDockRuntime({
+  const { layoutRuntime } = NEWTAB_LAYOUT_RUNTIME.createLayoutRuntime({
     topContentContainer,
-    bottomDockParts,
+    layoutParts,
     shortcutSection,
     searchLayer,
     suggestionsContainer,
@@ -226,7 +226,7 @@ function createSectionViewsPart(ctx: PageContext, deps: SectionViewsPartDeps) {
   });
 
   return {
-    bottomDockRuntime,
+    layoutRuntime,
     handleVisibilityChange,
     scheduleBookmarkReloadIfVisible,
     startSectionDataPass

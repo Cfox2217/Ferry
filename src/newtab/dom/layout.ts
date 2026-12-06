@@ -549,9 +549,7 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
     if (!body) {
       return false;
     }
-    body.classList.remove('x-nt-bottom-layout', 'x-nt-stack-layout', 'x-nt-mobile-flow');
     body.classList.toggle('x-nt-narrow', isNarrowLayoutViewport());
-    body.classList.toggle('x-nt-no-bookmarks', !isSectionVisible(getBookmarkSection()));
     const previousSearchEntryTop = body.style.getPropertyValue('padding-top');
     positionSearchEntry({
       preserveCurrentTop: Boolean(callbacks && callbacks.preserveSearchEntryLayout)
@@ -562,7 +560,7 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
   // Lays the page out, then again while a pass moved the search entry, so
   // this settles within the call instead of over painted frames.
   const PAGE_LAYOUT_MAX_PASSES = 3;
-  function updateBottomDockLayout(callbacks?: PageLayoutOptions): void {
+  function updatePageLayout(callbacks?: PageLayoutOptions): void {
     let passOptions = callbacks;
     for (let pass = 0; pass < PAGE_LAYOUT_MAX_PASSES; pass += 1) {
       if (!layoutPagePass(passOptions)) {
@@ -667,7 +665,7 @@ function createLayoutController(layoutOptions?: LayoutControllerOptions) {
 
   return {
     applyWidthMode,
-    updateBottomDockLayout,
+    updatePageLayout,
     updateSearchEntryLayout,
     setSuggestionsVisible,
     updateSuggestionsFloatingLayout,

@@ -1,7 +1,8 @@
 // Puts the page together once its parts exist: the top content, the search
 // layer, the shortcuts and results in the document, the wallpaper control
 // with its outside presses, the bookmark
-// bar and the dock, and the window events the parts follow from then on.
+// bar and the section's place in the flow, and the window events the parts
+// follow from then on.
 import { isNode } from '../../../shared/dom-guards';
 import { adaptiveToneEvents } from '../../wallpaper/tone-requests';
 import type { PageContext } from '../../app/context';
@@ -49,7 +50,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   } = deps.topContent;
   const { wallpaperRuntime } = deps.wallpaper;
   const { finishBookmarkDrag, finishShortcutDrag } = deps.drags;
-  const { bottomDockRuntime, handleVisibilityChange } = deps.sectionViews;
+  const { layoutRuntime, handleVisibilityChange } = deps.sectionViews;
   const { inputParts } = deps.searchUi;
   const { updateSuggestionsFloatingLayout } = deps.layout;
 
@@ -86,7 +87,7 @@ function createMountPart(ctx: PageContext, deps: MountPartDeps) {
   document.body.insertBefore(suggestionsSurface, newtabAnchor);
   document.body.insertBefore(suggestionsOutline, newtabAnchor);
   document.body.insertBefore(suggestionsContainer, newtabAnchor);
-  bottomDockRuntime.mount(document.body);
+  layoutRuntime.mount(document.body);
   const wallpaperControl = wallpaperRuntime.getControlElement();
   if (wallpaperControl) {
     document.body.appendChild(wallpaperControl);

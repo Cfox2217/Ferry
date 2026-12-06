@@ -13,12 +13,12 @@ import type { SettingPreview } from './setting-preview';
 import { newtabSearchWidth } from '../domain/settings/newtab-page';
 import { bookmarkColumns, bookmarkCount } from '../domain/settings/bookmarks';
 import * as NEWTAB_LAYOUT from './dom/layout';
-import { NEWTAB_CONTENT_WIDTH_CONFIG, NEWTAB_MOBILE_FLOW_BREAKPOINT_PX } from './newtab-config';
+import { NEWTAB_CONTENT_WIDTH_CONFIG, NEWTAB_NARROW_BREAKPOINT_PX } from './newtab-config';
 import { DEFAULT_MAX_SHORTCUTS } from '../domain/shortcuts/constants';
 import { SEARCH_WIDTH_CONFIG } from './dom/layout';
 import type { ViewportActivity } from './viewport-activity';
 import type { ShortcutList } from './shortcuts/shortcut-list';
-import type { BottomDockParts } from './shortcuts/bottom-dock-parts';
+import type { LayoutParts } from './layout-parts';
 import type { BookmarksShown } from './bookmarks/bookmarks-shown';
 import { adaptiveToneEvents } from './wallpaper/tone-requests';
 import { normalizeNewtabSearchWidth } from '../domain/settings/newtab-page';
@@ -46,7 +46,7 @@ interface PageLayoutDeps extends
   shortcutList: Pick<ShortcutList, 'items'>;
   shortcutSection: HTMLElement;
   shortcutGrid: HTMLElement;
-  bottomDockParts: Pick<BottomDockParts, 'layoutController' | 'layoutMotion'>;
+  layoutParts: Pick<LayoutParts, 'layoutController' | 'layoutMotion'>;
   bookmarksShown: Pick<BookmarksShown, 'currentPage' | 'showPage'>;
   bookmarkGrid: HTMLElement;
 }
@@ -55,7 +55,7 @@ function createPageLayout(deps: PageLayoutDeps) {
   const {
     bookmarkGrid,
     bookmarksShown,
-    bottomDockParts,
+    layoutParts,
     shortcutGrid,
     shortcutSection,
     shortcutList,
@@ -94,7 +94,7 @@ function createPageLayout(deps: PageLayoutDeps) {
     const maxColumns = Math.max(2, columns);
     return NEWTAB_LAYOUT.getAdaptiveGridColumnCount({
       viewportWidth: window.innerWidth,
-      mobileBreakpointPx: NEWTAB_MOBILE_FLOW_BREAKPOINT_PX,
+      mobileBreakpointPx: NEWTAB_NARROW_BREAKPOINT_PX,
       mobileColumns: 2,
       compactBreakpointPx: 860,
       compactColumns: 2,
@@ -138,8 +138,8 @@ function createPageLayout(deps: PageLayoutDeps) {
   }
 
   function applyNewtabWidthMode(): void {
-    if (bottomDockParts.layoutController) {
-      bottomDockParts.layoutController.applyWidthMode(getNewtabWidthModeConfig());
+    if (layoutParts.layoutController) {
+      layoutParts.layoutController.applyWidthMode(getNewtabWidthModeConfig());
     }
   }
 
@@ -312,26 +312,26 @@ function createPageLayout(deps: PageLayoutDeps) {
     options?: { preserveSearchEntryLayout?: boolean }
   ): void {
     const layoutOptions = options || {};
-    if (bottomDockParts.layoutController) {
-      bottomDockParts.layoutController.updateBottomDockLayout({
+    if (layoutParts.layoutController) {
+      layoutParts.layoutController.updatePageLayout({
         preserveSearchEntryLayout: Boolean(layoutOptions.preserveSearchEntryLayout) ||
           viewport.locked ||
           shouldPreserveSearchEntryLayout()
       });
     }
-    if (bottomDockParts.layoutMotion) {
-      bottomDockParts.layoutMotion.commit();
+    if (layoutParts.layoutMotion) {
+      layoutParts.layoutMotion.commit();
     }
     rememberSearchEntryViewport();
     adaptiveToneEvents.emit('stale', {});
   }
 
   function updateSearchEntryLayout(options?: SearchEntryLayoutOptions): void {
-    if (bottomDockParts.layoutController) {
-      bottomDockParts.layoutController.updateSearchEntryLayout(options);
+    if (layoutParts.layoutController) {
+      layoutParts.layoutController.updateSearchEntryLayout(options);
     }
-    if (bottomDockParts.layoutMotion) {
-      bottomDockParts.layoutMotion.commit();
+    if (layoutParts.layoutMotion) {
+      layoutParts.layoutMotion.commit();
     }
   }
 

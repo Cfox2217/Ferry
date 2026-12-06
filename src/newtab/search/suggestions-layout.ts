@@ -8,15 +8,15 @@ interface SuggestionsLayoutDeps {
   // Only the mode menu's fit below the results is read from the mode controller.
   searchBox: { readonly modeController: Pick<InputModeController, 'placeModeMenuBelowResults'> | null };
   suggestionsContainer: HTMLElement;
-  // The dock's layout, once the dock is made.
-  bottomDockParts: {
+  // The page's layout, once it is made.
+  layoutParts: {
     readonly layoutController: Pick<LayoutController, 'setSuggestionsVisible' | 'updateSuggestionsFloatingLayout'> | null;
     readonly layoutMotion: Pick<LayoutMotion, 'cancelAll'> | null;
   };
 }
 
 function createSuggestionsLayout(deps: SuggestionsLayoutDeps) {
-  const { suggestionsContainer, searchBox, bottomDockParts } = deps;
+  const { suggestionsContainer, searchBox, layoutParts } = deps;
 
   function syncSearchModeMenuResultOffset(): void {
     const container = suggestionsContainer;
@@ -39,18 +39,18 @@ function createSuggestionsLayout(deps: SuggestionsLayoutDeps) {
   function setSuggestionsVisible(visible: boolean): void {
     // The open list is placed from the search box's drawn position, so the
     // box lands first.
-    if (visible && bottomDockParts.layoutMotion) {
-      bottomDockParts.layoutMotion.cancelAll();
+    if (visible && layoutParts.layoutMotion) {
+      layoutParts.layoutMotion.cancelAll();
     }
-    if (bottomDockParts.layoutController) {
-      bottomDockParts.layoutController.setSuggestionsVisible(visible);
+    if (layoutParts.layoutController) {
+      layoutParts.layoutController.setSuggestionsVisible(visible);
     }
     syncSearchModeMenuResultOffset();
   }
 
   function updateSuggestionsFloatingLayout(): void {
-    if (bottomDockParts.layoutController) {
-      bottomDockParts.layoutController.updateSuggestionsFloatingLayout();
+    if (layoutParts.layoutController) {
+      layoutParts.layoutController.updateSuggestionsFloatingLayout();
     }
   }
 

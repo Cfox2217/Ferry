@@ -2,15 +2,15 @@
 // measures the sections, and the motion that slides the page's blocks
 // together. The bookmark section is appended to the page's flow after the
 // shortcuts, where its own margin sets the gap.
-import * as LumnoNewtabLayoutMotion from '../layout-motion';
-import { createLayoutController } from '../dom/layout';
-import { NEWTAB_MOBILE_FLOW_BREAKPOINT_PX } from '../newtab-config';
-import type { ViewportActivity } from '../viewport-activity';
-import type { SearchBoxParts } from '../search/search-box-parts';
-import type { BottomDockParts } from './bottom-dock-parts';
-import { getNewtabTopOccupiedInsetPx } from '../dom/top-inset';
+import * as LumnoNewtabLayoutMotion from './layout-motion';
+import { createLayoutController } from './dom/layout';
+import { NEWTAB_NARROW_BREAKPOINT_PX } from './newtab-config';
+import { getNewtabTopOccupiedInsetPx } from './dom/top-inset';
+import type { ViewportActivity } from './viewport-activity';
+import type { SearchBoxParts } from './search/search-box-parts';
+import type { LayoutParts } from './layout-parts';
 
-interface BottomDockRuntimeDeps {
+interface LayoutRuntimeDeps {
   root: HTMLElement;
   bookmarkSection: HTMLElement | null;
   suggestionsSurface: HTMLElement | null;
@@ -23,10 +23,10 @@ interface BottomDockRuntimeDeps {
   searchLayer: HTMLElement;
   shortcutSection: HTMLElement;
   topContentContainer: HTMLElement;
-  bottomDockParts: Pick<BottomDockParts, 'mount'>;
+  layoutParts: Pick<LayoutParts, 'mount'>;
 }
 
-function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
+function createLayoutRuntime(deps: LayoutRuntimeDeps) {
   const {
     topContentContainer,
     shortcutSection,
@@ -40,7 +40,7 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
     shouldAnimateNewtabLayoutShift,
     applyNewtabWidthMode,
     viewport,
-    bottomDockParts
+    layoutParts
   } = deps;
 
 
@@ -87,7 +87,7 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       narrowTopInsetTransitionPx: SEARCH_LAYOUT_NARROW_TOP_INSET_TRANSITION_PX,
       shortViewportMaxHeightPx: SEARCH_LAYOUT_SHORT_VIEWPORT_MAX_HEIGHT_PX,
       shortMinTopPx: SEARCH_LAYOUT_SHORT_MIN_TOP_PX,
-      narrowLayoutBreakpointPx: NEWTAB_MOBILE_FLOW_BREAKPOINT_PX
+      narrowLayoutBreakpointPx: NEWTAB_NARROW_BREAKPOINT_PX
     }
   });
   // Every block moves on its own when its sections change size.
@@ -104,21 +104,21 @@ function createBottomDockRuntime(deps: BottomDockRuntimeDeps) {
       !viewport.locked &&
       document.visibilityState === 'visible'
   });
-  bottomDockParts.mount({
+  layoutParts.mount({
     layoutController,
     layoutMotion
   });
   applyNewtabWidthMode();
 
   // Puts the bookmark section after the shortcuts, in the page's flow.
-  const bottomDockRuntime = {
+  const layoutRuntime = {
     mount(parent?: HTMLElement | null): void {
       (parent || document.body).insertBefore(bookmarkSection, shortcutSection.nextSibling);
     }
   };
 
-  return { bottomDockRuntime };
+  return { layoutRuntime };
 }
 
-export { createBottomDockRuntime };
-export type { BottomDockRuntimeDeps };
+export { createLayoutRuntime };
+export type { LayoutRuntimeDeps };

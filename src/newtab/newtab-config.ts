@@ -39,7 +39,7 @@ const WORDMARK_ENTRY_ANIMATION_NAME = '_x_nt_wordmark_enter_2026_unique_';
 // columns from.
 const WIDE_CONTENT_MAX_WIDTH_PX = 1548;
 // Narrower than this, the page flows as one column, as on a phone.
-const NEWTAB_MOBILE_FLOW_BREAKPOINT_PX = 640;
+const NEWTAB_NARROW_BREAKPOINT_PX = 640;
 const NEWTAB_CONTENT_WIDTH_CONFIG: Readonly<NewtabContentWidthConfig> = Object.freeze({
   searchMaxWidth: 920,
   contentMaxWidth: WIDE_CONTENT_MAX_WIDTH_PX
@@ -104,7 +104,7 @@ export {
   FAVICON_CACHE_BOOT_WAIT_MS,
   NEWTAB_GLASS_ADAPTIVE_SELECTOR,
   NEWTAB_CONTENT_WIDTH_CONFIG,
-  NEWTAB_MOBILE_FLOW_BREAKPOINT_PX,
+  NEWTAB_NARROW_BREAKPOINT_PX,
   SYNCED_PAGE_STORAGE_KEYS,
   WORDMARK_ENTRY_ANIMATION_NAME,
   createSiteDisplayNameOptions

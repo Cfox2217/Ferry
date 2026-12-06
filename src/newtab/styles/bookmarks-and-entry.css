@@ -1,0 +1,138 @@
+/* The bookmark section frame and the page's staged entry. */
+
+#_x_extension_newtab_bookmarks_2024_unique_ {
+  --x-nt-bookmarks-heading-size: 14px;
+  --x-nt-bookmark-card-height: 51px;
+  --x-nt-bookmark-card-padding: 13px 15px;
+  --x-nt-bookmark-icon-size: 22px;
+  --x-nt-bookmark-title-size: 14px;
+  width: min(var(--x-nt-content-viewport-width, 96vw), var(--x-nt-content-max-width, 1040px));
+  position: relative;
+  margin: var(--x-nt-bookmarks-gap, 28px) auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  gap: var(--x-nt-section-inner-gap, 20px);
+  z-index: 1;
+}
+#_x_extension_newtab_bookmarks_2024_unique_[data-visible="false"] {
+  display: none;
+}
+@media (max-width: 520px) {
+  #_x_extension_newtab_bookmarks_2024_unique_ {
+    min-width: 0;
+    width: min(96vw, var(--x-nt-content-max-width, 1040px));
+  }
+}
+#_x_extension_newtab_bookmarks_grid_2024_unique_ {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--x-nt-bookmark-columns, 6), minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: var(--x-nt-grid-row-gap, 16px);
+  align-content: start;
+  box-sizing: border-box;
+}
+@media (max-width: 860px) {
+  #_x_extension_newtab_bookmarks_grid_2024_unique_ {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+body:not([data-nt-ready="1"]) :is(*, #_x_extension_newtab_root_2024_unique_),
+body:not([data-nt-ready="1"]) :is(*, #_x_extension_newtab_root_2024_unique_)::before,
+body:not([data-nt-ready="1"]) :is(*, #_x_extension_newtab_root_2024_unique_)::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body[data-nt-enter="run"] .x-nt-shortcuts-section[data-visible="true"] .x-nt-shortcut-tile {
+  --x-nt-shortcut-enter-index: 0;
+  animation: _x_nt_shortcut_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1)
+    calc(20ms + (var(--x-nt-shortcut-enter-index) * 10ms)) both;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(2) {
+  --x-nt-shortcut-enter-index: 1;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(3) {
+  --x-nt-shortcut-enter-index: 2;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(4) {
+  --x-nt-shortcut-enter-index: 3;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(5) {
+  --x-nt-shortcut-enter-index: 4;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(6) {
+  --x-nt-shortcut-enter-index: 5;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(7) {
+  --x-nt-shortcut-enter-index: 6;
+}
+body[data-nt-enter="run"] .x-nt-shortcut-tile:nth-child(n + 8) {
+  --x-nt-shortcut-enter-index: 7;
+}
+body[data-nt-enter="run"] #_x_extension_newtab_bookmarks_2024_unique_[data-visible="true"] {
+  animation: _x_nt_content_section_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+}
+body[data-nt-enter="run"] .x-nt-wallpaper-control,
+body[data-nt-enter="run"] .x-nt-feedback-control,
+body[data-nt-enter="run"] .x-nt-bookmark-cascade-debug-control {
+  animation: _x_nt_corner_control_entry_2026_unique_ var(--lumno-duration-sm) cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+}
+@keyframes _x_nt_shortcut_entry_2026_unique_ {
+  0% {
+    opacity: 0.01;
+    scale: 0.96;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes _x_nt_content_section_entry_2026_unique_ {
+  /* Starts just above 0: Chrome does not count content painted at opacity 0 for LCP until the
+     entry animation is torn down (~260ms later), so a 0 start made the bookmark section look slow in metrics. */
+  0% {
+    opacity: 0.01;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes _x_nt_corner_control_entry_2026_unique_ {
+  0% {
+    opacity: 0;
+    scale: 0.96;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* Reduced motion: no staged entry; everything is in place at once. */
+@media (prefers-reduced-motion: reduce) {
+  body[data-nt-enter] .x-nt-shortcut-tile,
+  body[data-nt-enter] #_x_extension_newtab_bookmarks_2024_unique_,
+  body[data-nt-enter] .x-nt-wallpaper-control,
+  body[data-nt-enter] .x-nt-feedback-control,
+  body[data-nt-enter] .x-nt-bookmark-cascade-debug-control {
+    animation: none;
+    filter: none;
+    opacity: 1;
+    scale: 1;
+  }
+}
+.x-nt-bookmarks-heading {
+  font-size: var(--x-nt-bookmarks-heading-size, 14px);
+  font-weight: 500;
+  color: var(--x-nt-bookmark-heading-color, #000000);
+  line-height: 1;
+}
+.x-nt-bookmarks-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

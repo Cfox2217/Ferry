@@ -32,10 +32,6 @@ describe('top safe areas', () => {
         .toMatch(/^max\(env\(safe-area-inset-top\), var\(--x-nt-visual-viewport-top-inset, 0px\)\)$/);
     });
 
-    it('hides the bottom dock until the stored layout mode is restored', () => {
-      expect(rule(newtab, 'body:not([data-nt-ready="1"]) #_x_extension_newtab_bottom_dock_2024_unique_').get('visibility')).toBe('hidden');
-    });
-
     it('keeps the appearance panel below the top bar, scrolling inside its body under a fixed heading', () => {
       const panel = rule(newtab, '.x-nt-wallpaper-panel');
       const scroll = rule(newtab, '.x-nt-wallpaper-panel-scroll');

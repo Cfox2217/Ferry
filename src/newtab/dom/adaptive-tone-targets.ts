@@ -1,6 +1,6 @@
 // The surfaces whose text and glass follow the wallpaper's tone: the
 // shortcut icons and group headers, the top content, the bookmark pager,
-// the dock's scrollbar, and under a glass style every plate, panel and
+// and under a glass style every plate, panel and
 // dialog, each with the part of the page its tone is sampled from.
 import { queryHtmlElements } from '../../shared/dom-lookup';
 import { NEWTAB_GLASS_ADAPTIVE_SELECTOR } from '../newtab-config';
@@ -45,7 +45,7 @@ function createAdaptiveToneTargets(deps: AdaptiveToneTargetsDeps): () => Adaptiv
     queryHtmlElements(shortcutGrid, '.x-nt-shortcut-tile--add').forEach((addTile) => {
       shortcutIconTargets.push({ element: addTile, forcedIconBackground: 'shortcut-add' });
     });
-    // The dock's icons read one sample over the whole row and keep one ink, so a
+    // The shortcuts' icons read one sample over the whole row and keep one ink, so a
     // folder or the add button never flips tone against its neighbor where the
     // wallpaper under the row changes from light to dark.
     const shortcutIconSample = shortcutIconTargets.map(({ element }) => getShortcutTileIcon(element) || element);

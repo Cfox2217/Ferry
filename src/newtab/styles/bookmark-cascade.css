@@ -159,46 +159,29 @@
   }
 }
 /* Chrome ignores ::-webkit-scrollbar rules once scrollbar-width/color are set,
-   which drops the track inset and lets the bar collide with the rounded corners.
-   The bottom dock shares the thin bar so Windows and always-on macOS scrollbars
-   don't draw the system's wide one beside the bookmarks. */
+   which drops the track inset and lets the bar collide with the rounded corners. */
 @supports not selector(::-webkit-scrollbar) {
-  .x-nt-bookmark-cascade-content,
-  #_x_extension_newtab_bottom_dock_scroller_2024_unique_ {
+  .x-nt-bookmark-cascade-content {
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 163, 184, 0.62) transparent;
   }
   body[data-theme="dark"] .x-nt-bookmark-cascade-content,
-  body[data-theme="dark"] #_x_extension_newtab_bottom_dock_scroller_2024_unique_,
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-cascade-content,
-body[data-glass-style] [data-glass-ink-theme="dark"] #_x_extension_newtab_bottom_dock_scroller_2024_unique_,
-body[data-glass-style] .x-nt-bookmark-cascade-content[data-glass-ink-theme="dark"],
-body[data-glass-style] #_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-glass-ink-theme="dark"] {
+body[data-glass-style] .x-nt-bookmark-cascade-content[data-glass-ink-theme="dark"] {
     scrollbar-color: rgba(148, 163, 184, 0.56) transparent;
-  }
-  body #_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink] {
-    scrollbar-color: var(--x-nt-wallpaper-adaptive-ink-muted) transparent;
   }
 }
 :root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar,
-:root:not([data-lumno-scrollbars="overlay"]) #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar {
   width: 10px;
 }
 :root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-track,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-track,
-:root:not([data-lumno-scrollbars="overlay"]) #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-track {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-track {
   margin-block: 10px;
   background: transparent;
 }
-/* The layout controller measures how far the corner controls rise over the
-   scrollbar and ends the track above them. */
-:root:not([data-lumno-scrollbars="overlay"]) #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-track {
-  margin-bottom: max(10px, var(--x-nt-bottom-dock-scrollbar-end-inset, 0px));
-}
 :root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb,
-:root:not([data-lumno-scrollbars="overlay"]) #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-thumb {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb {
   min-height: 34px;
   border: 3px solid transparent;
   border-radius: var(--lumno-radius-pill);
@@ -206,13 +189,11 @@ body[data-glass-style] #_x_extension_newtab_bottom_dock_scroller_2024_unique_[da
   background-clip: padding-box;
 }
 :root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb:hover,
-:root:not([data-lumno-scrollbars="overlay"]) #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-thumb:hover {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb:hover {
   background-color: rgba(100, 116, 139, 0.82);
 }
 :root:not([data-lumno-scrollbars="overlay"]) .x-nt-bookmark-cascade-content::-webkit-scrollbar-corner,
-:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-corner,
-:root:not([data-lumno-scrollbars="overlay"]) #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-corner {
+:root:not([data-lumno-scrollbars="overlay"]) .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-corner {
   background: transparent;
 }
 .x-nt-bookmark-cascade-level[data-vertical="below"][data-horizontal="left"],
@@ -447,13 +428,11 @@ body[data-glass-style] .x-nt-bookmark-cascade-icon[data-builtin-monochrome="true
   box-sizing: border-box;
 }
 :root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb,
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb,
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-thumb {
+:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb {
   background-color: rgba(148, 163, 184, 0.58);
 }
 :root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover,
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb:hover,
-:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] #_x_extension_newtab_bottom_dock_scroller_2024_unique_::-webkit-scrollbar-thumb:hover {
+:root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-shortcuts-section[data-shortcuts-scrollable="true"]::-webkit-scrollbar-thumb:hover {
   background-color: rgba(203, 213, 225, 0.7);
 }
 /* The cascade menu's thumb stays faint until the pointer is on it or drags it.
@@ -474,30 +453,6 @@ body[data-glass-style] .x-nt-bookmark-cascade-icon[data-builtin-monochrome="true
 :root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:hover,
 :root:not([data-lumno-scrollbars="overlay"]) body[data-theme="dark"] .x-nt-bookmark-cascade-content::-webkit-scrollbar-thumb:active {
   background-color: rgba(203, 213, 225, 0.66);
-}
-/* macOS overlay bars can't be colored, but they follow color-scheme: light
-   ink means a dark wallpaper under the track, so ask for a light thumb. */
-:root[data-lumno-scrollbars="overlay"] #_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink="light"] {
-  color-scheme: dark;
-}
-:root[data-lumno-scrollbars="overlay"] #_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink="dark"] {
-  color-scheme: light;
-}
-/* Over a wallpaper the thumb takes the ink sampled under its track, as the
-   section headings and pager beside it do. A hairline in the opposite tone
-   disappears on even ground and only separates the thumb from busy texture. */
-#_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink="dark"] {
-  --x-nt-bottom-dock-scrollbar-hairline: rgb(255 255 255 / 42%);
-}
-#_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink="light"] {
-  --x-nt-bottom-dock-scrollbar-hairline: rgb(15 23 42 / 26%);
-}
-:root:not([data-lumno-scrollbars="overlay"]) body #_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink]::-webkit-scrollbar-thumb {
-  background-color: var(--x-nt-wallpaper-adaptive-ink-muted);
-  box-shadow: inset 0 0 0 1px var(--x-nt-bottom-dock-scrollbar-hairline);
-}
-:root:not([data-lumno-scrollbars="overlay"]) body #_x_extension_newtab_bottom_dock_scroller_2024_unique_[data-wallpaper-ink]::-webkit-scrollbar-thumb:hover {
-  background-color: var(--x-nt-wallpaper-adaptive-ink);
 }
 body[data-theme="dark"] .x-nt-bookmark-cascade-debug-label,
 body[data-glass-style] [data-glass-ink-theme="dark"] .x-nt-bookmark-cascade-debug-label,

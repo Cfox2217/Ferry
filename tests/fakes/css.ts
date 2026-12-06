@@ -49,7 +49,7 @@ export function resolveLumnoTokens(css: string): string {
 // against the whole stylesheet reads the parts joined, in that order.
 export const SPLIT_STYLESHEETS: Readonly<Record<string, readonly string[]>> = {
   'src/newtab/newtab.css': [
-    'page', 'shortcuts', 'top-content', 'dock-and-entry', 'sections',
+    'page', 'shortcuts', 'top-content', 'bookmarks-and-entry', 'sections',
     'bookmark-cascade', 'notices-and-suggestions', 'corner-controls',
     'wallpaper-ink', 'appearance-panel', 'appearance-options', 'suggestions', 'page-overrides'
   ].map((name) => `src/newtab/styles/${name}.css`),

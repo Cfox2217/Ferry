@@ -40,7 +40,7 @@ function createGlassSurfaces(deps: GlassSurfacesDeps) {
   } = deps;
 
   // Surfaces whose rim bends the wallpaper under the liquid style; the search bar, the results
-  // plate it grows into and the site search panel that opens under it, and the dock's cards.
+  // plate it grows into and the site search panel that opens under it, and the bookmark cards.
   // Chrome 155 sometimes draws a lens on a layer of its own (will-change: transform) as its
   // displacement map instead of the bent backdrop when another layer appears, such as a tooltip:
   // menus and the Appearance panel, which need their layers, go without the bend, and the cards drop

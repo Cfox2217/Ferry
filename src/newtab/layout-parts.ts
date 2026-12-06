@@ -1,10 +1,10 @@
 // The page layout's mounted parts: the layout controller that places the
 // search box and the sections, and the motion that slides them together.
 // Each is null until the page is put together.
-import type { LayoutController } from '../dom/layout';
-import type { LayoutMotion } from '../layout-motion';
+import type { LayoutController } from './dom/layout';
+import type { LayoutMotion } from './layout-motion';
 
-class BottomDockParts {
+class LayoutParts {
   private controller: LayoutController | null = null;
   private motion: LayoutMotion | null = null;
 
@@ -22,4 +22,4 @@ class BottomDockParts {
   }
 }
 
-export { BottomDockParts };
+export { LayoutParts };

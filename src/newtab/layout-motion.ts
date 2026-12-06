@@ -9,22 +9,15 @@
 // ancestors' offsets added back, so scrolling a container is not a move,
 // and without the offset this module is playing, so a pass during a move
 // picks up from where the block is drawn.
-//
-// Each target names the element to measure and the one to move (`mover`,
-// itself by default). Targets sharing a mover move only when they all
-// shifted alike: the bottom dock moves as a whole when its sections slide
-// together, since its scroller clips a section moved on its own past the
-// dock's new edge.
 interface Shift {
   x: number;
   y: number;
 }
 
-// A block to follow: the element to measure, and the one to move.
+// A block to follow: the element to measure and move.
 interface LayoutMotionTarget {
   key: string;
   element: HTMLElement | null | undefined;
-  mover?: HTMLElement;
 }
 
 interface LayoutMotionOptions {
@@ -37,7 +30,6 @@ interface LayoutMotionOptions {
 
 interface BlockPosition {
   element: HTMLElement;
-  mover: HTMLElement;
   x: number;
   top: number;
 }
@@ -45,7 +37,6 @@ interface BlockPosition {
 const LAYOUT_MOTION_DURATION_MS = 340;
 const LAYOUT_MOTION_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const MIN_SHIFT_PX = 0.5;
-const SHARED_SHIFT_TOLERANCE_PX = 1;
 
 function parseTranslate(value: unknown): Shift {
   if (!value || value === 'none') {
@@ -58,22 +49,6 @@ function parseTranslate(value: unknown): Shift {
     x: Number.isFinite(x) ? x : 0,
     y: Number.isFinite(y) ? y : 0
   };
-}
-
-// Shifts that may move one mover: all alike, or none.
-function resolveSharedShift(shifts: readonly Shift[] | null | undefined): Shift | null {
-  if (!shifts || shifts.length === 0) {
-    return null;
-  }
-  const first = shifts[0];
-  const shared = shifts.every((shift) => (
-    Math.abs(shift.x - first.x) <= SHARED_SHIFT_TOLERANCE_PX &&
-    Math.abs(shift.y - first.y) <= SHARED_SHIFT_TOLERANCE_PX
-  ));
-  if (!shared || (Math.abs(first.x) < MIN_SHIFT_PX && Math.abs(first.y) < MIN_SHIFT_PX)) {
-    return null;
-  }
-  return first;
 }
 
 function createLayoutMotion(options?: LayoutMotionOptions) {
@@ -93,11 +68,11 @@ function createLayoutMotion(options?: LayoutMotionOptions) {
     };
   }
 
-  function getPlayingOffset(mover: HTMLElement): Shift {
-    if (!animations.has(mover) || typeof windowObj.getComputedStyle !== 'function') {
+  function getPlayingOffset(element: HTMLElement): Shift {
+    if (!animations.has(element) || typeof windowObj.getComputedStyle !== 'function') {
       return { x: 0, y: 0 };
     }
-    return parseTranslate(windowObj.getComputedStyle(mover).translate);
+    return parseTranslate(windowObj.getComputedStyle(element).translate);
   }
 
   function getAncestorScroll(element: HTMLElement): Shift {
@@ -125,14 +100,12 @@ function createLayoutMotion(options?: LayoutMotionOptions) {
           (rect.width <= 0 && rect.height <= 0)) {
         return;
       }
-      const mover = target.mover || element;
-      const offset = getPlayingOffset(mover);
+      const offset = getPlayingOffset(element);
       const scroll = getAncestorScroll(element);
       // Blocks sit centered across the page, so their center is where they
       // are: a block that only grows or shrinks around it has not moved.
       positions.set(target.key, {
         element,
-        mover,
         x: rect.left + (rect.width / 2) + scrollX + scroll.x - offset.x,
         top: rect.top + scrollY + scroll.y - offset.y
       });
@@ -140,18 +113,18 @@ function createLayoutMotion(options?: LayoutMotionOptions) {
     return positions;
   }
 
-  function play(mover: HTMLElement, shift: Shift): void {
-    if (typeof mover.animate !== 'function') {
+  function play(element: HTMLElement, shift: Shift): void {
+    if (typeof element.animate !== 'function') {
       return;
     }
-    const offset = getPlayingOffset(mover);
-    cancel(mover);
+    const offset = getPlayingOffset(element);
+    cancel(element);
     const fromX = offset.x + shift.x;
     const fromY = offset.y + shift.y;
     if (Math.abs(fromX) < MIN_SHIFT_PX && Math.abs(fromY) < MIN_SHIFT_PX) {
       return;
     }
-    const animation = mover.animate(
+    const animation = element.animate(
       [
         { translate: `${fromX}px ${fromY}px` },
         { translate: '0px 0px' }
@@ -162,10 +135,10 @@ function createLayoutMotion(options?: LayoutMotionOptions) {
         fill: 'both'
       }
     );
-    animations.set(mover, animation);
+    animations.set(element, animation);
     const release = () => {
-      if (animations.get(mover) === animation) {
-        animations.delete(mover);
+      if (animations.get(element) === animation) {
+        animations.delete(element);
       }
     };
     animation.oncancel = release;
@@ -175,12 +148,12 @@ function createLayoutMotion(options?: LayoutMotionOptions) {
     };
   }
 
-  function cancel(mover: HTMLElement): void {
-    const animation = animations.get(mover);
+  function cancel(element: HTMLElement): void {
+    const animation = animations.get(element);
     if (!animation) {
       return;
     }
-    animations.delete(mover);
+    animations.delete(element);
     animation.cancel();
   }
 
@@ -198,21 +171,12 @@ function createLayoutMotion(options?: LayoutMotionOptions) {
       lastViewport.width === viewport.width &&
       lastViewport.height === viewport.height;
     if (sameViewport && canAnimate()) {
-      const shiftsByMover = new Map<HTMLElement, Shift[]>();
       positions.forEach((position, key) => {
         const previous = lastPositions.get(key);
-        if (!previous || previous.element !== position.element || previous.mover !== position.mover) {
+        if (!previous || previous.element !== position.element) {
           return;
         }
-        const shifts = shiftsByMover.get(position.mover) || [];
-        shifts.push({ x: previous.x - position.x, y: previous.top - position.top });
-        shiftsByMover.set(position.mover, shifts);
-      });
-      shiftsByMover.forEach((shifts, mover) => {
-        const shift = resolveSharedShift(shifts);
-        if (shift) {
-          play(mover, shift);
-        }
+        play(position.element, { x: previous.x - position.x, y: previous.top - position.top });
       });
     } else if (!sameViewport) {
       cancelAll();
@@ -228,8 +192,7 @@ export {
   LAYOUT_MOTION_DURATION_MS,
   LAYOUT_MOTION_EASING,
   createLayoutMotion,
-  parseTranslate,
-  resolveSharedShift
+  parseTranslate
 };
 type LayoutMotion = ReturnType<typeof createLayoutMotion>;
 

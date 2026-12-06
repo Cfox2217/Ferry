@@ -110,12 +110,12 @@ describe('the search entry', () => {
   it('stays put when a restore pass refreshes the sections', () => {
     const layout = createLayout();
     const { body, bookmarkSection, controller } = createFixture(layout);
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
     const initialTop = body.style.getPropertyValue('padding-top');
     expect(initialTop).toMatch(/px$/);
 
     layout.place(bookmarkSection, () => ({ ...box(120, 600, 1040, 360) }));
-    controller.updateBottomDockLayout({ preserveSearchEntryLayout: true });
+    controller.updatePageLayout({ preserveSearchEntryLayout: true });
 
     expect(body.style.getPropertyValue('padding-top')).toBe(initialTop);
   });
@@ -124,7 +124,7 @@ describe('the search entry', () => {
     const layout = createLayout();
     const { controller } = createFixture(layout);
 
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     // The section's 220px box plus its 28px top margin.
     expect(searchTop()).toBe(expectedTop(900, 220 + 28));
@@ -134,19 +134,18 @@ describe('the search entry', () => {
     const layout = createLayout();
     const { controller } = createFixture(layout, { bookmarkMarginTopPx: 0 });
 
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     expect(searchTop()).toBe(expectedTop(900, 220));
   });
 
   it('centres as if no section were below when the bookmarks are hidden', () => {
     const layout = createLayout();
-    const { body, controller } = createFixture(layout, { bookmarkVisible: false });
+    const { controller } = createFixture(layout, { bookmarkVisible: false });
 
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     expect(searchTop()).toBe(expectedTop(900, 0, 96));
-    expect(body.classList.contains('x-nt-no-bookmarks')).toBe(true);
   });
 
   it('reserves an occupied top surface plus the normal gap on short viewports', () => {
@@ -166,7 +165,7 @@ describe('the search entry', () => {
       innerHeight: 600, bookmarkBox: { top: 100, height: 500 }
     });
 
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     expect(searchTop()).toBe(28);
   });
@@ -207,13 +206,10 @@ describe('the page modes', () => {
     const { body, controller } = createFixture(layout, {
       innerWidth: 500, innerHeight: 900, constants: { narrowLayoutBreakpointPx: 640 }
     });
-    body.classList.add('x-nt-bottom-layout', 'x-nt-mobile-flow');
 
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     expect(body.classList.contains('x-nt-narrow')).toBe(true);
-    expect(body.classList.contains('x-nt-mobile-flow')).toBe(false);
-    expect(body.classList.contains('x-nt-bottom-layout')).toBe(false);
     // The same formula as the wide page, not a phone-only centring.
     expect(searchTop()).toBe(expectedTop(900, 220 + 28));
   });
@@ -223,11 +219,11 @@ describe('the page modes', () => {
     const { body, controller } = createFixture(layout, {
       innerWidth: 500, constants: { narrowLayoutBreakpointPx: 640 }
     });
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
     expect(body.classList.contains('x-nt-narrow')).toBe(true);
 
     layout.viewport({ width: 1024 });
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     expect(body.classList.contains('x-nt-narrow')).toBe(false);
   });
@@ -243,7 +239,7 @@ describe('the page modes', () => {
     layout.measure(grid, { offsetHeight: 900 });
     layout.measure(shortcutSection, { offsetWidth: 260, clientWidth: 240, clientHeight: 200, scrollHeight: 900 });
 
-    controller.updateBottomDockLayout();
+    controller.updatePageLayout();
 
     expect(shortcutSection.getAttribute('data-shortcuts-scrollable')).toBeNull();
     expect(shortcutSection.style.getPropertyValue('--x-nt-shortcuts-max-height')).toBe('');

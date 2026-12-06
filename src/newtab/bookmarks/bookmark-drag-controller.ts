@@ -406,7 +406,7 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
   }
 
   // A scrolling shortcut section shows only part of its grid; the rest,
-  // scrolled under the search box or the bottom dock, takes no drops.
+  // scrolled under the search box or off the page, takes no drops.
   function isPointOverShortcutDropSurface(pointerX: number, pointerY: number): boolean {
     const section = shortcutSection;
     return Boolean(
@@ -451,7 +451,7 @@ function createBookmarkDragController(deps: BookmarkDragControllerDeps) {
     }
     // The row shows no line: the two tiles beside the slot lean apart, and
     // the gap they open is the mark. A line read off-center beside icons
-    // the dock magnifies, grows and nudges.
+    // the shortcut row magnifies, grows and nudges.
     return {
       kind: 'insertion',
       surface: 'shortcuts',

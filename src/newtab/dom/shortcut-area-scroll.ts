@@ -16,8 +16,8 @@ class ShortcutAreaScroll {
     this.grid = grid;
   }
 
-  // The shortcut section scrolls only when it is taller than the room above
-  // the bottom dock.
+  // The shortcut section scrolls only when the layout gives it a limit (the
+  // page scrolls instead now, so it keeps its full height).
   area(): HTMLElement | null {
     const area = this.grid.closest('.x-nt-shortcuts-section');
     return isHtmlElement(area) && area.getAttribute('data-shortcuts-scrollable') === 'true' ? area : null;
@@ -25,8 +25,8 @@ class ShortcutAreaScroll {
 
   // Scrolls a step while a drag holds the pointer near the area's top or
   // bottom edge; the caller asks for another frame while it returns true.
-  // A drag coming in from the dock crosses the bottom edge, so scrolling
-  // waits until the pointer has stayed by an edge for a moment.
+  // A drag coming in from below crosses the bottom edge, so scrolling waits
+  // until the pointer has stayed by an edge for a moment.
   step(pointerX: number, pointerY: number): boolean {
     const area = this.area();
     if (!area || !Number.isFinite(pointerX) || !Number.isFinite(pointerY)) {

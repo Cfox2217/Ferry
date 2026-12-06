@@ -1,13 +1,13 @@
 // The page's layout: the section positions and grid sizes, the floating
 // results' layout, the stored page preferences, the window's resizes, the
-// bottom dock's parts, the wait for the entry animation, and the guard that
+// page layout's parts, the wait for the entry animation, and the guard that
 // keeps a drag's release from opening a card.
 import * as NEWTAB_CARD_ACTIVATION_GUARD from '../../dom/card-activation-guard';
 import * as NEWTAB_PAGE_LAYOUT from '../../page-layout';
 import * as NEWTAB_PAGE_PREFERENCES from './page-preferences';
 import * as NEWTAB_SUGGESTIONS_LAYOUT from '../../search/suggestions-layout';
 import { ViewportActivity } from '../../viewport-activity';
-import { BottomDockParts } from '../../shortcuts/bottom-dock-parts';
+import { LayoutParts } from '../../layout-parts';
 import type { PageContext } from '../../app/context';
 import type { ServicesPart } from '../shell/services';
 import type { BookmarkStorePart } from '../stores/bookmark-store';
@@ -32,8 +32,8 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
   const { closeShortcutDialog, getVisibleShortcuts, shortcutList } = deps.shortcutStore;
   const { closeShortcutContextMenu, resetShortcutDockHover } = deps.shortcutMenus;
 
-  // The bottom dock's parts and the layout it drives, mounted with the dock.
-  const bottomDockParts = new BottomDockParts();
+  // The layout's parts, mounted with the page's layout runtime.
+  const layoutParts = new LayoutParts();
   // Settles once the entry animation finished or was skipped.
   let finishEntryAnimationWait = (): void => {};
   const newtabEntryAnimationReadyPromise = new Promise<void>((resolve) => {
@@ -49,7 +49,7 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
     setSuggestionsVisible,
     updateSuggestionsFloatingLayout
   } = NEWTAB_SUGGESTIONS_LAYOUT.createSuggestionsLayout({
-    bottomDockParts,
+    layoutParts,
     suggestionsContainer,
     searchBox
   });
@@ -78,7 +78,7 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
   } = NEWTAB_PAGE_LAYOUT.createPageLayout({
     bookmarkGrid: pageStructureRuntime.bookmark.grid,
     bookmarksShown,
-    bottomDockParts,
+    layoutParts,
     shortcutGrid,
     shortcutSection,
     shortcutList,
@@ -113,7 +113,7 @@ function createLayoutPart(ctx: PageContext, deps: LayoutPartDeps) {
     applyNewtabShortcutsVisibility,
     applyNewtabWidthMode,
     beginSearchEntryRestoreLayoutLock,
-    bottomDockParts,
+    layoutParts,
     finishEntryAnimationWait,
     followNewtabSearchWidth,
     followShortcutGridLayout,
