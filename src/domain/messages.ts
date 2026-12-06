@@ -243,7 +243,6 @@ interface BackgroundMessages {
     reply: ShortcutFaviconData;
   };
   resolveSiteThemeColor: { request: { url: string; host?: string; preferredTheme?: string }; reply: SiteThemeColor };
-  runSelectionQuickAction: { request: { text: string; intent?: string; locale?: string }; reply: OkReply };
   searchOrNavigate: {
     request: { query: string; forceSearch?: boolean; disposition?: OpenDisposition };
     reply: OkReply & { url?: string };

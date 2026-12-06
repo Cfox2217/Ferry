@@ -28,7 +28,6 @@ import '../domain/search/utils/brand-suggestions';
 import '../domain/search/utils/navigation-matching';
 import '../domain/search/utils/site-search-providers';
 import '../domain/search/utils/site-search-matching';
-import '../domain/selection-intent';
 import '../shared/search/site-search-store';
 import '../domain/community-links';
 import '../domain/search/aggregate-search-store';
@@ -36,9 +35,6 @@ import './ai-provider-submit';
 import './tab-groups';
 import './search-result-tabs';
 import './bookmark-tab-groups';
-import './selection-target';
-import './selection-quick-action-provider';
-import * as LumnoSelectionScriptRegistration from './selection-script-registration';
 import * as BACKGROUND_MESSAGE_ROUTER from './message-router';
 import './newtab-fallback';
 import '../platform/browser-profile';
@@ -75,13 +71,12 @@ import {
 } from './browser-urls-service';
 import { ensureTabSwitchStatsLoaded } from './tab-switch-stats-service';
 import type { BackgroundHandler } from './message-router';
-import { SELECTION_QUICK_ACTION_MESSAGE_HANDLERS } from './selection-quick-actions-service';
 import {
   SEARCH_MESSAGE_HANDLERS,
   SITE_SEARCH_MESSAGE_HANDLERS,
   readSiteSearchProvider
 } from './site-search-service';
-import { selectionQuickActionsEnabled, siteSearchCustom, siteSearchDisabled } from '../domain/settings';
+import { siteSearchCustom, siteSearchDisabled } from '../domain/settings';
 import {
   PINYIN_DATA_SCRIPT_PATH,
   SHOW_SEARCH_COMMAND_NAME,
@@ -289,14 +284,6 @@ LumnoSettingsMigration.runSettingsMigrations(chrome)
 
 registerTabLifecycleEvents();
 
-const selectionScriptRegistration = LumnoSelectionScriptRegistration
-  .createSelectionScriptRegistration({ chromeApi: chrome });
-void workerSettings.ready.then(() => selectionScriptRegistration.sync(workerSettings.get(selectionQuickActionsEnabled)));
-workerSettings.subscribe(selectionQuickActionsEnabled, () => {
-  const enabled = workerSettings.get(selectionQuickActionsEnabled);
-  selectionScriptRegistration.sync(enabled, { injectOpenTabs: enabled });
-});
-
 const shortcutFolderSyncController = chrome.bookmarks && typeof chrome.bookmarks.getTree === 'function'
   ? LumnoBookmarkFolderBindings.createSyncController({ chrome, provider: providerStorageRuntime, settingsStore: workerSettings,
     onError: (error) => console.warn('[Lumno] Could not refresh folder shortcuts.', error) }) : null;
@@ -346,7 +333,6 @@ export const backgroundMessageRouter = BACKGROUND_MESSAGE_ROUTER.createRouter(
   SHORTCUT_MESSAGE_HANDLERS,
   SEARCH_MESSAGE_HANDLERS,
   SITE_SEARCH_MESSAGE_HANDLERS,
-  SELECTION_QUICK_ACTION_MESSAGE_HANDLERS,
   webAppearance.messageHandlers,
   LOCALE_AND_PERMISSION_MESSAGE_HANDLERS,
   EXTENSION_PAGE_MESSAGE_HANDLERS,
@@ -366,7 +352,7 @@ const WEB_PAGE_MESSAGE_ACTIONS = Object.freeze([
   'searchOrNavigate', 'getSearchSuggestions', 'getSearchEngineSuggestions',
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
-  'runAggregateSearchQuery', 'runSelectionQuickAction',
+  'runAggregateSearchQuery',
   'getLocaleMessages', 'openOptionsPage', 'openReleasePage', 'createTab', 'openNewTab',
   'checkGraphicsRendering', 'openGraphicsSettings', 'getFaviconData'
 ]);

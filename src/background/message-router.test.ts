@@ -118,7 +118,6 @@ const EXPECTED_BACKGROUND_ACTIONS = [
   'recordSearchSuggestionSelection', 'deleteHistoryUrl',
   'getSiteSearchProviders', 'getHelpCenterSearchResults', 'runSiteSearchProviderQuery',
   'runAggregateSearchQuery',
-  'runSelectionQuickAction',
   'getWebAppearance', 'setWebAppearance',
   'getLocaleMessages', 'getFileSchemeAccessStatus',
   'openOptionsPage', 'openExtensionShortcutsPage', 'openSiteSearchOptionsPage',
@@ -144,8 +143,6 @@ describe("the worker's message routes", () => {
     expect(await fake.sendMessage({ action: 'getShowSearchShortcut' })).toMatchObject({ shortcut: expect.stringMatching(/.+/) });
     expect(await fake.sendMessage({ action: 'notifyTabSwitcherShortcutModifierReleased', key: 'Alt' }, { tab: senderTab }))
       .toMatchObject({ ok: true, committed: false });
-    expect(await fake.sendMessage({ action: 'runSelectionQuickAction' }, { tab: senderTab }))
-      .toMatchObject({ ok: false, reason: expect.stringMatching(/.+/) });
   });
 
   it('copies the current page URL in the sender tab for the slash command', async () => {

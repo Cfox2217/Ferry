@@ -1,27 +1,8 @@
 // The features the worker and content scripts run, and the state each keeps:
-// picture-in-picture, the tab switcher, pinned tab recovery, link preview,
-// the selection toolbar, and the update and engagement notices.
+// the tab switcher, pinned tab recovery, and the update and engagement
+// notices.
 import { defineSetting, defineSettingFamily } from './define';
-import { custom, flag, isOneOf, isRecord, opaque } from './schema';
-
-type SelectionQuickActionsProvider =
-  | 'gpt' | 'gm' | 'dbai' | 'qw' | 'yb' | 'mx' | 'ds' | 'kimi' | 'cp' | 'grok' | 'qwen' | 'ais' | 'af';
-
-const SELECTION_QUICK_ACTIONS_PROVIDER_KEYS: readonly SelectionQuickActionsProvider[] = Object.freeze([
-  'gpt',
-  'gm',
-  'dbai',
-  'qw',
-  'yb',
-  'mx',
-  'ds',
-  'kimi',
-  'cp',
-  'grok',
-  'qwen',
-  'ais',
-  'af'
-]);
+import { custom, flag, isRecord, opaque } from './schema';
 
 // Whether the browser draws with the GPU. 'software' when neither WebGL nor
 // WebGPU reaches a GPU: graphics acceleration is off, or the browser blocks
@@ -117,30 +98,6 @@ const pinnedTabSnapshot = defineSetting({
   schema: opaque()
 });
 
-const selectionQuickActionsEnabled = defineSetting({
-  key: '_x_extension_selection_quick_actions_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
-const selectionQuickActionsProvider = defineSetting({
-  key: '_x_extension_selection_quick_actions_provider_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: custom((value): SelectionQuickActionsProvider => {
-    const key = String(value || '').trim().toLowerCase();
-    return isOneOf(SELECTION_QUICK_ACTIONS_PROVIDER_KEYS, key) ? key : 'gpt';
-  })
-});
-
-const selectionQuickActionsGroupEnabled = defineSetting({
-  key: '_x_extension_selection_quick_actions_group_enabled_2026_unique_',
-  area: 'preferences',
-  sync: 'browser',
-  schema: flag(false)
-});
-
 // The shortcut the content scripts listen for when the browser's own
 // shortcut is unset.
 const fallbackShortcut = defineSetting({
@@ -207,7 +164,6 @@ const featureHintDismissedThisSession = defineSettingFamily({
 });
 
 export {
-  SELECTION_QUICK_ACTIONS_PROVIDER_KEYS,
   engagementNoticeState,
   fallbackShortcut,
   featureHintDismissedEverywhere,
@@ -221,9 +177,6 @@ export {
   pinnedTabRecoveryEnabled,
   pinnedTabSnapshot,
   releasePageOpened,
-  selectionQuickActionsEnabled,
-  selectionQuickActionsGroupEnabled,
-  selectionQuickActionsProvider,
   tabSwitchStats,
   tabSwitcherCurrentWindowOnly,
   tabSwitcherEnabled,
@@ -233,4 +186,4 @@ export {
   updateNoticeEnabled,
   updateNoticeState
 };
-export type { GraphicsProbe, GraphicsRendering, SelectionQuickActionsProvider };
+export type { GraphicsProbe, GraphicsRendering };

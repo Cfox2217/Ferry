@@ -60,7 +60,6 @@ describe('store package', () => {
       'src/newtab/app/main.ts',
       'src/options/app/main.ts',
       'src/overlay/app/main.ts',
-      'src/content/selection-quick-actions.ts',
       'src/background/background.ts',
       'src/content/youtube-auto-pip-page.js'
     ].forEach((file) => expect(entries).not.toContain(file));
