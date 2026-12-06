@@ -17,12 +17,6 @@ import * as ProviderStorage from '../../platform/provider-storage';
 type OverlayPosition = 'top' | 'mid' | 'bottom';
 type OverlayStops = Record<WallpaperMode, Record<OverlayPosition, number>>;
 
-// A copy of an online photo in the image cache, under the URL it copies.
-interface CachedImageRef {
-  id: string;
-  url: string;
-}
-
 // An upload in the local wallpaper library, under its store key.
 interface CustomImageRef {
   id: string;
@@ -38,13 +32,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 (function() {
   const providerStorageRuntime = ProviderStorage.createProviderStorageRuntime(window.chrome);
-  // Only bundled files paint on the first frame. Online photos and links paint from this device's
-  // IndexedDB copy as soon as it is read, so a slow or failing network never holds the tab's spinner
-  // or blanks the page; uploads paint from the local wallpaper library the same way.
+  // Only bundled files paint on the first frame. Uploads paint from the local wallpaper
+  // library's IndexedDB record as soon as it is read, so a slow store never holds the tab's
+  // spinner or blanks the page.
   const WALLPAPER_PATH_PATTERN = /^(?:assets\/wallpapers|output\/imagegen)\/[-.\w]+\.webp$/;
-  // Shared with createWallpaperImageCache in wallpaper-caches.ts.
-  const IMAGE_CACHE_DB_NAME = 'lumno-newtab-wallpaper-cache';
-  const IMAGE_CACHE_STORE_NAME = 'images';
   // Shared with createWallpaperLocalStore in wallpaper-local-store.ts.
   const CUSTOM_WALLPAPER_DB_NAME = 'lumno-newtab-wallpaper';
   const CUSTOM_WALLPAPER_STORE_NAME = 'wallpapers';
@@ -131,18 +122,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
       if (!overlayStops) {
         return null;
       }
-      // A daily photo's slot also names tomorrow's photo once its copy is cached, so the first tab
-      // after midnight paints the new photo. Its luminance is not measured yet.
-      const next = entry && isRecord(entry.next) ? entry.next : null;
-      const nextImage = next && next.day === getLocalDay(Date.now()) ? normalizeCachedImage(next.cachedImage) : null;
       return {
         mode,
         id: entry && typeof entry.id === 'string' ? entry.id : '',
         path: WALLPAPER_PATH_PATTERN.test(path) ? path : '',
         sourceSize: normalizeSourceSize(entry),
-        cachedImage: nextImage || normalizeCachedImage(entry && entry.cachedImage),
         customImage: normalizeCustomImage(entry && entry.customImage),
-        luminance: nextImage ? null : normalizeLuminance(entry && entry.luminance),
+        luminance: normalizeLuminance(entry && entry.luminance),
         overlayStops,
         effectPrefs: getEffectPrefsForMode(data.wallpaperEffects, mode)
       };
@@ -157,19 +143,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     const width = Math.round(Number(source.width));
     const height = Math.round(Number(source.height));
     return width > 0 && height > 0 ? { width, height } : { width: 0, height: 0 };
-  }
-
-  // Matches localDay in remote-content.ts, which loads after this script.
-  function getLocalDay(timestamp: number): string {
-    const date = new Date(timestamp);
-    return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-  }
-
-  function normalizeCachedImage(value: unknown): CachedImageRef | null {
-    const source = isRecord(value) ? value : {};
-    const id = typeof source.id === 'string' ? source.id : '';
-    const url = typeof source.url === 'string' ? source.url : '';
-    return id && url ? { id, url } : null;
   }
 
   function normalizeCustomImage(value: unknown): CustomImageRef | null {
@@ -231,12 +204,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
   function isImageRecord(record: Record<string, unknown>): record is PreloadImageRecord {
     return typeof record.imageDataUrl === 'string' && record.imageDataUrl.startsWith('data:image/');
-  }
-
-  // The copy wallpaper.ts saved, and only when it is still the copy of the same image.
-  function readCachedImage(cachedImage: CachedImageRef): Promise<PreloadImageRecord | null> {
-    return readStoredImageRecord(IMAGE_CACHE_DB_NAME, IMAGE_CACHE_STORE_NAME, cachedImage.id,
-      (record) => record.url === cachedImage.url);
   }
 
   // The upload itself, from the local wallpaper library. Uploads never reuse an ID, so the record
@@ -450,30 +417,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return;
   }
   const customImage = cachedWallpaper.customImage;
-  const cachedImage = cachedWallpaper.cachedImage;
-  // The stored image this page paints from: an upload, else an online photo's copy.
-  const storedImage = customImage
-    ? { id: customImage.id, read: () => readCustomImage(customImage) }
-    : (cachedImage ? { id: cachedImage.id, read: () => readCachedImage(cachedImage) } : null);
-  if (!storedImage) {
+  if (!customImage) {
     return;
   }
-  // wallpaper.ts sets runtimeApplied once it paints, and reuses cachedImageRecord instead of reading
-  // the same copy or upload again.
+  // wallpaper.ts adopts the blob URL (cssObjectUrl) instead of making its own, so the background
+  // never swaps to a second, still undecoded copy of the same image.
   const preloadState = createPreloadState({
     imageUrl: '',
     sample: null,
     imageReady: null,
     cachedImageRecord: null,
-    customImageId: customImage ? customImage.id : '',
+    customImageId: customImage.id,
     cssObjectUrl: null,
     decodedImage: null,
     runtimeApplied: false,
     wallpaper: {
-      id: customImage ? customImage.id : cachedWallpaper.id || storedImage.id
+      id: customImage.id
     }
   });
-  const recordRead = storedImage.read();
+  const recordRead = readCustomImage(customImage);
   preloadState.imageReady = recordRead.then((record) => {
     preloadState.cachedImageRecord = record;
     if (!record || preloadState.runtimeApplied) {

@@ -1,13 +1,11 @@
 // What the appearance panel's controls do: the action table the React view
-// calls, slider value inputs, and the wallpaper sources feature hint.
+// calls, and slider value inputs.
 import type { Translate } from '../../newtab-types';
 import type { EffectSliderKey, ThemeScope, WallpaperPanelActions } from '../../react/wallpaper-panel/panel-model';
 import type { SliderChange } from '../../react/wallpaper-panel/panel-primitives';
 import type { Store } from '../../../shared/state/store';
 import type { SectionSettingsSlot } from '../../react/wallpaper-view';
 import type { WallpaperEffectPrefs } from '../../dom/wallpaper-effects';
-import type { CustomWallpapers } from './custom-wallpapers';
-import type { DailyWallpapers } from './daily-wallpapers';
 import type { FaviconChooser } from './favicon-chooser';
 import type { PanelMotion } from './panel-motion';
 import type { PanelSettings, SliderConfig } from './panel-settings';
@@ -15,15 +13,12 @@ import type { CrtParameterKey, PanelState } from './panel-state';
 import type { WallpaperEffectPrefsRuntime } from './wallpaper-effect-prefs';
 import type { WallpaperOverlay } from './wallpaper-overlay';
 import type { WallpaperSelection } from './wallpaper-selection';
-import type { WallpaperSources } from './wallpaper-sources';
-import type { WallpaperStorage } from './wallpaper-storage';
+import type { CustomWallpapers } from './custom-wallpapers';
 import type { SettingsStore } from '../../../platform/settings-store';
 import { newtabTimeFont } from '../../../domain/settings/newtab-time';
-import * as REMOTE_CONTENT from '../../remote-content';
 import * as SETTINGS from '../../../domain/settings';
-import { CRT_PARAMETER_PHYSICAL_MAX, NEWTAB_WALLPAPER_DEFAULT_ID } from '../wallpaper-options';
+import { CRT_PARAMETER_PHYSICAL_MAX } from '../wallpaper-options';
 import type { WallpaperPanelUi } from './panel-ui';
-import type { WallpaperLibrary } from './wallpaper-library';
 import type { WallpaperChoice } from './wallpaper-choice';
 import type { WallpaperPanelView } from './panel-view';
 
@@ -38,12 +33,7 @@ interface SectionPanelSettings {
 
 interface PanelActionsDeps extends
   Pick<WallpaperEffectPrefsRuntime, 'getWallpaperEffectPrefsForEditMode' | 'persistWallpaperEffectPrefs'>,
-  Pick<PanelState, 'getWallpaperStyleSliderValue' | 'getWallpaperButtonLabel' | 'renderWallpaperPanelState' | 'drawWallpaperPanelState' |
-    'isWallpaperTileSelected'>,
-  Pick<WallpaperSources, 'getWallpaperById'>,
-  Pick<DailyWallpapers, 'clearDailyWallpaperPick' | 'selectBingWallpaper' | 'loadBingCatalog' |
-    'setCuratedDailyWallpaper' | 'selectCuratedCategory' | 'setCuratedMixCategory' | 'showMoreCuratedWallpapers' |
-    'getActiveDailyWallpaperId' | 'setDailyWallpaperPick'>,
+  Pick<PanelState, 'getWallpaperStyleSliderValue' | 'getWallpaperButtonLabel' | 'renderWallpaperPanelState' | 'drawWallpaperPanelState'>,
   Pick<WallpaperSelection, 'persistNewtabWallpaper' | 'persistWallpaperEnabled' | 'persistWallpaperModeConsistency' |
     'primeWallpaperImage' | 'loadCustomWallpapers'>,
   Pick<PanelMotion, 'isWallpaperPanelOpen' | 'animateWallpaperAppearanceScopeChange' | 'setWallpaperActiveMode' |
@@ -53,10 +43,8 @@ interface PanelActionsDeps extends
     'persistTimeInk' | 'persistTimeFont' |
     'persistTimeSecondsVisible' | 'persistTime12Hour' | 'persistShortcutColumnsFromSlider' |
     'persistShortcutSizeFromSlider' | 'persistShortcutGapFromSlider' | 'getShortcutLayoutDefault'>,
-  Pick<CustomWallpapers, 'deleteCustomWallpaper' | 'importCustomWallpaperFile' | 
-    'showLocalWallpaperLimitToast' | 'setCustomWallpaperUrlFormOpen' | 'openOnlineWallpaperMenu' | 'closeOnlineWallpaperMenu' |
-    'submitCustomWallpaperUrl'>,
-  Pick<WallpaperStorage, 'getWallpaperSelectionIdForUi'>,
+  Pick<CustomWallpapers, 'deleteCustomWallpaper' | 'importCustomWallpaperFile' |
+    'showLocalWallpaperLimitToast'>,
   Pick<FaviconChooser, 'persistNewtabFavicon'> {
   settings: Pick<SettingsStore, 'get'>;
   getCrtParameterPercent(key: CrtParameterKey, value: unknown): number;
@@ -79,7 +67,6 @@ interface PanelActionsDeps extends
   document: Document;
   t: Translate;
   panelUi: WallpaperPanelUi;
-  library: Pick<WallpaperLibrary, 'isFull'>;
   choice: WallpaperChoice;
   overlay: Pick<WallpaperOverlay, 'getResolvedMode' | 'persist' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
@@ -94,12 +81,10 @@ function isCrtParameterKey(key: EffectParameterKey): key is CrtParameterKey {
 
 function createPanelActions(deps: PanelActionsDeps) {
   const {
-    closeOnlineWallpaperMenu,
     drawWallpaperPanelState,
     panelView,
     overlay,
     choice,
-    library,
     panelUi,
     settings,
     getWallpaperEffectPrefsForEditMode,
@@ -107,10 +92,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     getWallpaperStyleSliderValue,
     persistWallpaperEffectPrefs,
     getCrtParameterPhysicalValue,
-    getWallpaperById,
-    clearDailyWallpaperPick,
-    selectBingWallpaper,
-    persistNewtabWallpaper,
     showTopActionTooltip,
     hideTopActionTooltip,
     isWallpaperPanelOpen,
@@ -145,22 +126,11 @@ function createPanelActions(deps: PanelActionsDeps) {
     persistWallpaperModeConsistency,
     setWallpaperActiveMode,
     setWallpaperActiveTab,
+    persistNewtabWallpaper,
     primeWallpaperImage,
     deleteCustomWallpaper,
     importCustomWallpaperFile,
     showLocalWallpaperLimitToast,
-    setCustomWallpaperUrlFormOpen,
-    openOnlineWallpaperMenu,
-    submitCustomWallpaperUrl,
-    getWallpaperSelectionIdForUi,
-    loadBingCatalog,
-    isWallpaperTileSelected,
-    setCuratedDailyWallpaper,
-    selectCuratedCategory,
-    setCuratedMixCategory,
-    showMoreCuratedWallpapers,
-    getActiveDailyWallpaperId,
-    setDailyWallpaperPick,
     persistNewtabFavicon,
     options,
     document,
@@ -187,19 +157,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     const nextPrefs: Partial<WallpaperEffectPrefs> = {};
     nextPrefs[key] = crtKey ? getCrtParameterPhysicalValue(crtKey, sliderValue) : sliderValue;
     persistWallpaperEffectPrefs(nextPrefs);
-  }
-
-  function setBingDailyWallpaper(enabled: boolean): void {
-    const daily = getWallpaperById(REMOTE_CONTENT.BING_DAILY_ID);
-    if (enabled) {
-      clearDailyWallpaperPick(REMOTE_CONTENT.BING_DAILY_ID);
-      void selectBingWallpaper(REMOTE_CONTENT.BING_DAILY_ID);
-    } else if (daily && daily.dailyId) {
-      void selectBingWallpaper(daily.dailyId);
-    } else {
-      // An unresolved daily photo shows the built-in default, so keep that one.
-      persistNewtabWallpaper(NEWTAB_WALLPAPER_DEFAULT_ID);
-    }
   }
 
   function createWallpaperPanelActions(): WallpaperPanelActions {
@@ -274,52 +231,7 @@ function createPanelActions(deps: PanelActionsDeps) {
       primeWallpaper: (id) => { void primeWallpaperImage(id); },
       deleteWallpaper: deleteCustomWallpaper,
       importWallpaperFile: importCustomWallpaperFile,
-      toggleUrlForm() {
-        if (panelUi.state.importing) {
-          return;
-        }
-        if (!panelUi.state.urlFormOpen && library.isFull()) {
-          showLocalWallpaperLimitToast();
-          return;
-        }
-        setCustomWallpaperUrlFormOpen(!panelUi.state.urlFormOpen);
-      },
-      openOnlineWallpaperMenu,
       showLocalWallpaperLimit: () => showLocalWallpaperLimitToast(),
-      submitWallpaperUrl(url) {
-        if (!panelUi.state.importing) {
-          submitCustomWallpaperUrl(url);
-        }
-      },
-      clearUrlInvalid() {
-        panelUi.setUrlInvalid(false);
-      },
-      setBingDaily: setBingDailyWallpaper,
-      restoreDailyWallpaper() {
-        const dailyId = getWallpaperSelectionIdForUi();
-        if (REMOTE_CONTENT.isDailyWallpaperId(dailyId)) {
-          clearDailyWallpaperPick(dailyId);
-        }
-      },
-      refreshBing: () => { void loadBingCatalog(true); },
-      selectBingWallpaper(id) {
-        // The highlighted tile is already applied; re-clicking it should not leave daily mode.
-        if (!isWallpaperTileSelected(id)) {
-          void selectBingWallpaper(id, { asDailyPick: true });
-        }
-      },
-      setCuratedDaily: setCuratedDailyWallpaper,
-      selectCuratedCategory,
-      setCuratedMixCategory,
-      showMoreCurated: () => showMoreCuratedWallpapers(),
-      selectCuratedWallpaper(id) {
-        if (isWallpaperTileSelected(id)) {
-          return;
-        }
-        const daily = getActiveDailyWallpaperId('curated');
-        if (daily) setDailyWallpaperPick(daily, id);
-        else persistNewtabWallpaper(id);
-      },
       setOverlay(value, change) {
         const mode = overlay.getResolvedMode();
         overlay.persist(mode, getWallpaperStyleSliderValue(
@@ -378,7 +290,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     if (panelUi.state.tab === 'local') {
       void loadCustomWallpapers();
     }
-    if (panelUi.state.tab === 'bing') void loadBingCatalog();
   }
   function toggleWallpaperPanel(): void {
     if (isWallpaperPanelOpen()) {
@@ -407,7 +318,6 @@ function createPanelActions(deps: PanelActionsDeps) {
     if (panelView.controller) {
       panelView.controller.closeOpenSelect();
     }
-    closeOnlineWallpaperMenu();
     const wasOpen = panelUi.state.open;
     panelUi.setOpen(false);
     // The close itself is drawn, so the panel animates out.

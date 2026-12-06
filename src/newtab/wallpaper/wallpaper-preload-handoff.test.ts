@@ -9,13 +9,13 @@ import {
   readPreloadCache,
   shownWallpaperImage
 } from '../../../tests/fakes/wallpaper/runtime';
-import { readField, resetOnlineMocks, settle, useLocalLibrary } from '../../../tests/fakes/wallpaper/online';
 import { cacheWallpaperPreload, lightPreloadCache, runWallpaperPreload } from '../../../tests/fakes/wallpaper/preload';
 import { installCanvasFake, installImageFake } from '../../../tests/fakes/canvas';
 import { WALLPAPER_DATABASES, installIndexedDb } from '../../../tests/fakes/indexed-db';
 import { createBrowserFake } from '../../../tests/fakes/browser';
 import { required } from '../../../tests/fakes/dom';
-import type { WallpaperRecord } from '../../shared/wallpaper-records';
+import * as WALLPAPER_LOCAL_STORE from '../../../src/shared/wallpaper-local-store';
+import type { WallpaperLocalStore, WallpaperRecord } from '../../shared/wallpaper-records';
 
 vi.mock('../react/wallpaper-view', async () => ({
   createWallpaperViewController: (await import('../../../tests/fakes/wallpaper/view-recorder')).createRecordingWallpaperView
@@ -26,7 +26,11 @@ vi.mock('../../shared/wallpaper-local-store', async (importOriginal) => {
 });
 
 beforeEach(() => {
-  resetOnlineMocks();
+  [
+    WALLPAPER_LOCAL_STORE.createWallpaperLocalStore
+  ].forEach((factory) => {
+    if (vi.isMockFunction(factory)) factory.mockReset();
+  });
   installMatchMedia();
   installBroadcastChannel();
   installImageFake();
@@ -37,6 +41,58 @@ beforeEach(() => {
 afterEach(async () => {
   await settle();
 });
+
+// A value read from storage or a record, as an object; null otherwise.
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+// Lets the tasks the runtime queued run.
+async function settle(rounds = 10): Promise<void> {
+  for (let round = 0; round < rounds; round += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
+
+// The local wallpaper library, kept in memory, as the runtime's uploads use it.
+function useLocalLibrary(options: { records?: WallpaperRecord[]; reads?: unknown[][] } = {}): void {
+  const records = options.records || [];
+  const store: WallpaperLocalStore = {
+    isCustomWallpaperId: (id) => typeof id === 'string' && id.startsWith('custom-wallpaper-'),
+    normalizeRecord: (record) => {
+      if (!isRecord(record) || typeof record.imageDataUrl !== 'string' || !record.imageDataUrl) return null;
+      const id = String(record.id || '');
+      return {
+        id,
+        key: String(record.key || id),
+        name: String(record.name || ''),
+        imageDataUrl: record.imageDataUrl,
+        thumbnailDataUrl: String(record.thumbnailDataUrl || record.imageDataUrl),
+        sampleDataUrl: String(record.sampleDataUrl || ''),
+        width: Number(record.width) || 0,
+        height: Number(record.height) || 0,
+        updatedAt: Number(record.updatedAt) || 1
+      };
+    },
+    readAll: async () => records,
+    readByIds: async (ids) => {
+      const requested = Array.isArray(ids) ? ids.slice() : [];
+      if (options.reads) options.reads.push(requested);
+      return records.filter((record) => requested.includes(record.id));
+    },
+    write: () => Promise.reject(new Error('not written in this test')),
+    remove: async () => {},
+    replaceAll: async () => {},
+    buildRecordFromFile: () => Promise.reject(new Error('no file in this test')),
+    buildTileThumbnail: async () => ''
+  };
+  vi.mocked(WALLPAPER_LOCAL_STORE.createWallpaperLocalStore).mockImplementation(() => store);
+}
+
+// A field of a stored value, or undefined.
+function readField(value: unknown, ...path: string[]): unknown {
+  return path.reduce<unknown>((current, key) => (isRecord(current) ? current[key] : undefined), value);
+}
 
 // The page's blob URLs, as the preload and the runtime make them.
 function recordObjectUrls() {
@@ -52,53 +108,10 @@ function recordObjectUrls() {
   return { created, revoked };
 }
 
-function seedImageCache(records: Array<Record<string, unknown>>) {
-  const { name, store, keyPath } = WALLPAPER_DATABASES.images;
-  return installIndexedDb({ [name]: { [store]: { keyPath, records } } });
-}
-
 function seedLibrary(records: Array<Record<string, unknown>>) {
   const { name, store, keyPath } = WALLPAPER_DATABASES.uploads;
   return installIndexedDb({ [name]: { [store]: { keyPath, records } } });
 }
-
-describe('the preload\'s copy of an online photo', () => {
-  const photoUrl = 'https://www.bing.com/th?id=OHR.River_ZH-CN123_1920x1080.jpg&pid=hp';
-  const dataUrl = 'data:image/webp;base64,cml2ZXI=';
-  const entry = { id: 'bing-daily', cachedImage: { id: 'bing-20261002-OHR.River_ZH-CN123', url: photoUrl } };
-  const record = { id: entry.cachedImage.id, url: photoUrl, imageDataUrl: dataUrl };
-
-  it('paints while the page is still loading, once IndexedDB has read it', async () => {
-    const indexedDb = seedImageCache([record]);
-    cacheWallpaperPreload(lightPreloadCache(entry));
-    const preload = required(await runWallpaperPreload(), 'the preload state');
-    // IndexedDB is asynchronous, so nothing paints before the copy is read.
-    expect(shownWallpaperImage()).toBe('');
-    expect(await preload.imageReady).toBe(dataUrl);
-    expect(shownWallpaperImage()).toContain(dataUrl);
-    expect(document.documentElement.getAttribute('data-wallpaper-active')).toBe('true');
-    expect(indexedDb.calls.open).toEqual([['lumno-newtab-wallpaper-cache', 1]]);
-    // The runtime reuses the copy instead of reading it again.
-    expect(preload.cachedImageRecord).toEqual(record);
-  });
-
-  it('never paints a copy of another image', async () => {
-    seedImageCache([{ ...record, url: 'https://www.bing.com/th?id=OHR.Other' }]);
-    cacheWallpaperPreload(lightPreloadCache(entry));
-    const preload = required(await runWallpaperPreload(), 'the preload state');
-    expect(await preload.imageReady).toBe('');
-    expect(shownWallpaperImage()).toBe('');
-  });
-
-  it('leaves the runtime\'s choice when the copy is read after the runtime painted', async () => {
-    seedImageCache([record]);
-    cacheWallpaperPreload(lightPreloadCache(entry));
-    const preload = required(await runWallpaperPreload(), 'the preload state');
-    preload.runtimeApplied = true;
-    expect(await preload.imageReady).toBe('');
-    expect(shownWallpaperImage()).toBe('');
-  });
-});
 
 describe('the preload\'s upload from the local library', () => {
   const id = 'custom-wallpaper-1760000000000';

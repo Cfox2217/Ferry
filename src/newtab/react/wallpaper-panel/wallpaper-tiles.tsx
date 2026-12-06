@@ -1,17 +1,10 @@
-// Wallpaper and favicon tiles: built-in, custom and online wallpapers, the
-// selected source and the daily row.
+// Wallpaper and favicon tiles: built-in and custom wallpapers.
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
 import type {
   TileState,
   FaviconItem,
-  WallpaperPanelActions,
-  SelectedSourceState,
-  DailyState,
-  OnlineTileState
+  WallpaperPanelActions
 } from './panel-model';
-import { ref, tooltipHandlers, Switch } from './panel-primitives';
-import { LinkButton } from '../../../shared/react/link-button';
-import { InfoButton } from './panel-controls';
 import { RemixIcon } from '../../../shared/react/remix-icon';
 import { SvgTree } from '../../../shared/react/svg-tree';
 import { isWallpaperDeleteTarget } from '../../dom/event-targets';
@@ -23,7 +16,7 @@ export function WallpaperTile({
 }: {
   onPrime?(): void;
   onSelect(): void;
-  tile: TileState & { disabled?: boolean; tooltip?: string };
+  tile: TileState;
 }) {
   return (
     <button
@@ -33,7 +26,6 @@ export function WallpaperTile({
       data-selected={tile.selected ? 'true' : 'false'}
       data-wallpaper-id={tile.id}
       data-wallpaper-path={tile.path}
-      disabled={tile.disabled}
       onClick={onSelect}
       onFocus={onPrime}
       onPointerDown={onPrime}
@@ -173,119 +165,5 @@ export function CustomWallpaperTile({
         <RemixIcon name="ri-close-line" />
       </button>
     </div>
-  );
-}
-
-export function SelectedSource({ name, source }: { name: string; source: SelectedSourceState }) {
-  return (
-    <div {...ref(`${name}SelectedSource`)} className="x-nt-bing-source" hidden={!source.visible}>
-      <LinkButton
-        {...ref(`${name}SelectedLink`)}
-        aria-label={source.linkLabel || undefined}
-        className="x-nt-bing-source-link"
-        external
-        href={source.visible ? source.url : undefined}
-        labelProps={ref(`${name}SelectedTitle`)}
-      >
-        {source.title}
-      </LinkButton>
-      <p {...ref(`${name}SelectedMeta`)} className="x-nt-bing-source-meta">{source.meta}</p>
-    </div>
-  );
-}
-
-export function DailyRow({
-  actions,
-  daily: state,
-  name,
-  onToggle
-}: {
-  actions: WallpaperPanelActions;
-  daily: DailyState;
-  name: string;
-  onToggle(enabled: boolean): void;
-}) {
-  return (
-    <div className="x-nt-wallpaper-mode-sync">
-      <span className="x-nt-appearance-setting-title-group">
-        <span {...ref(`${name}DailyLabel`)} className="x-nt-wallpaper-mode-sync-title">{state.label}</span>
-        <InfoButton
-          actions={actions}
-          label={state.infoTooltip}
-          name={`${name}DailyInfoButton`}
-          tooltip={state.infoTooltip}
-        />
-      </span>
-      <span className="x-nt-daily-actions">
-        <button
-          {...ref(`${name}DailyRestore`)}
-          {...tooltipHandlers(actions, state.restoreLabel)}
-          aria-label={state.restoreLabel || undefined}
-          className="x-nt-panel-icon-button x-nt-daily-restore"
-          hidden={!state.restoreVisible}
-          onClick={() => {
-            actions.hideTooltip();
-            actions.restoreDailyWallpaper();
-          }}
-          type="button"
-        >
-          <RemixIcon name="ri-arrow-go-back-line" />
-        </button>
-        <Switch name={`${name}DailyToggle`} onChange={onToggle} toggle={state.toggle} />
-      </span>
-    </div>
-  );
-}
-
-export function OnlineTiles({
-  actions,
-  name,
-  onSelect,
-  tiles
-}: {
-  actions: WallpaperPanelActions;
-  name: string;
-  onSelect(id: string): void;
-  tiles: OnlineTileState[];
-}) {
-  return (
-    <>
-      {tiles.map((tile) => (
-        <button
-          {...tooltipHandlers(actions, tile.tooltip)}
-          aria-label={tile.label || undefined}
-          aria-pressed={tile.selected ? 'true' : 'false'}
-          className="x-nt-wallpaper-tile"
-          data-context-menu-open={tile.contextMenuOpen ? 'true' : undefined}
-          data-selected={tile.selected ? 'true' : 'false'}
-          data-wallpaper-id={tile.id}
-          disabled={tile.disabled}
-          key={tile.id}
-          onClick={() => onSelect(tile.id)}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            actions.hideTooltip();
-            actions.openOnlineWallpaperMenu(tile.id, event.currentTarget, { x: event.clientX, y: event.clientY });
-          }}
-          onPointerEnter={name === 'curated' ? () => actions.primeWallpaper(tile.id) : undefined}
-          type="button"
-        >
-          <span className="x-nt-wallpaper-thumb">
-            <img
-              alt=""
-              decoding="async"
-              draggable={false}
-              loading="lazy"
-              src={tile.thumbnailUrl}
-            />
-          </span>
-          <span
-            className="x-nt-wallpaper-check"
-          >
-            <RemixIcon name="ri-check-line" size={16} />
-          </span>
-        </button>
-      ))}
-    </>
   );
 }

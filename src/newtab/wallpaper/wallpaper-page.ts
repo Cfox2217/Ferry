@@ -1,6 +1,5 @@
 // The page's wallpaper: the wallpaper runtime and its panel controls, and
 // the first wallpaper, overlay and effect shown at startup.
-import type { StorageAreaLike } from '../../domain/storage-port';
 import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
@@ -19,8 +18,6 @@ import * as EXTENSION_ROUTES from '../../domain/extension-routes';
 import { SEARCH_WIDTH_CONFIG } from '../dom/layout';
 import { adaptiveToneEvents } from './tone-requests';
 
-type StorageArea = Pick<StorageAreaLike, 'get' | 'set'>;
-
 // Whether a layout change is only shown or also saved.
 type PersistOptions = { persist: boolean };
 
@@ -31,9 +28,6 @@ interface WallpaperPageDeps {
   getAdaptiveToneTargets(): AdaptiveToneTarget[];
   settings: SettingsStore;
   preview: SettingPreview;
-  // A dock tile's icon, which its tone samples.
-  // The search box.
-  localStorageArea: StorageArea | null;
   t: Translate;
   formatMessage: FormatMessage;
   getSelectedThemeMode(): string;
@@ -68,7 +62,6 @@ function createWallpaperPage(deps: WallpaperPageDeps) {
     getAdaptiveToneTargets,
     settings,
     preview,
-    localStorageArea,
     t,
     formatMessage,
     getSelectedThemeMode,
@@ -103,7 +96,6 @@ function createWallpaperPage(deps: WallpaperPageDeps) {
     windowObj: window,
     chromeObj: chrome,
     extensionRoutes: EXTENSION_ROUTES,
-    localWallpaperStorageArea: localStorageArea,
     getSectionPanelSettings: () => sectionPanelSettings,
     searchWidthConfig: SEARCH_WIDTH_CONFIG,
     t,

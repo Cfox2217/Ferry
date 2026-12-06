@@ -36,13 +36,34 @@ const REMOVED_RECENT_SITES_KEYS: readonly string[] = Object.freeze([
   '_x_extension_progress_tracking_enabled_2026_unique_'
 ]);
 
+// The online wallpapers, removed with their sources: the picks kept apart
+// from the shared wallpaper key, the synced link wallpapers, the photo a
+// daily slot picked for the day, and the categories left out of the random
+// mix.
+const REMOVED_ONLINE_WALLPAPER_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_newtab_online_wallpaper_2026_unique_',
+  '_x_extension_newtab_link_wallpapers_2026_unique_',
+  '_x_extension_newtab_daily_wallpaper_picks_2026_unique_',
+  '_x_extension_newtab_curated_mix_excluded_2026_unique_'
+]);
+
+// The Bing wallpapers' caches on this device, kept for the removed online
+// wallpapers: the catalog, the day's photo and the chosen photos' credits.
+const REMOVED_BING_CACHE_KEYS: readonly string[] = Object.freeze([
+  '_x_extension_bing_catalog_cache_2026_unique_',
+  '_x_extension_bing_daily_cache_2026_unique_',
+  '_x_extension_bing_wallpaper_meta_2026_unique_'
+]);
+
 const REMOVED_KEYS: readonly string[] = Object.freeze([
   LANGUAGE_MESSAGES_KEY,
   ...REMOVED_AI_SYNC_KEYS,
   ...REMOVED_AI_LOCAL_KEYS,
   ...LEGACY_SITE_SEARCH_ICON_KEYS,
   NEWTAB_GLASS_THEME_KEY,
-  ...REMOVED_RECENT_SITES_KEYS
+  ...REMOVED_RECENT_SITES_KEYS,
+  ...REMOVED_ONLINE_WALLPAPER_KEYS,
+  ...REMOVED_BING_CACHE_KEYS
 ]);
 
-export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_KEYS, REMOVED_RECENT_SITES_KEYS };
+export { LANGUAGE_MESSAGES_KEY, LEGACY_SITE_SEARCH_ICON_KEYS, NEWTAB_GLASS_THEME_KEY, REMOVED_AI_LOCAL_KEYS, REMOVED_AI_SYNC_KEYS, REMOVED_BING_CACHE_KEYS, REMOVED_KEYS, REMOVED_ONLINE_WALLPAPER_KEYS, REMOVED_RECENT_SITES_KEYS };

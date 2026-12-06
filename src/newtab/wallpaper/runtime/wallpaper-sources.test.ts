@@ -1,26 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createWallpaperSources } from './wallpaper-sources';
 import { WallpaperLibrary } from './wallpaper-library';
-import type { CachedWallpaperImage } from './wallpaper-runtime-types';
-import type { RemoteWallpaper } from '../../remote-content-types';
 import type { WallpaperRecord } from '../../../shared/wallpaper-records';
 
 function upload(id: string, fields: Partial<WallpaperRecord>): WallpaperRecord {
   return { id, key: id, name: '', imageDataUrl: '', thumbnailDataUrl: '', sampleDataUrl: '', width: 0, height: 0, updatedAt: 1, ...fields };
 }
 
-function remotePhoto(id: string, fields: Partial<RemoteWallpaper>): RemoteWallpaper {
-  return { id, provider: 'curated', name: '', sourceUrl: '', ...fields };
-}
-
-function cachedCopy(id: string, fields: Partial<CachedWallpaperImage>): CachedWallpaperImage {
-  return { id, url: '', imageDataUrl: '', thumbnailDataUrl: '', sampleDataUrl: '', width: 0, height: 0, ...fields };
-}
-
 function setup() {
-  const cachedWallpaperImages = new Map<string, CachedWallpaperImage>();
-  const wallpaperNetworkImageStates = new Map<string, 'loaded' | 'failed'>();
-  const remoteWallpapers = new Map<string, RemoteWallpaper>();
   const library = new WallpaperLibrary();
   library.setUploads([
     upload('custom-wallpaper-a', {
@@ -38,12 +25,7 @@ function setup() {
   ]);
   const sources = createWallpaperSources({
     localWallpaperStore: { isCustomWallpaperId: (id) => /^custom-wallpaper-/.test(String(id)) },
-    online: { getDailyPick: () => '' },
-    remoteClient: { getWallpaper: (id) => remoteWallpapers.get(id) || null },
-    cachedWallpaperImages,
-    dailyWallpaperStandIns: new Map(),
     chrome: { runtime: { getURL: (path) => `chrome-extension://abc/${path}` } },
-    wallpaperNetworkImageStates,
     t: (_key, fallback) => fallback || '',
     library
   });
@@ -51,7 +33,7 @@ function setup() {
     const value = sources.getWallpaperSample(sources.getWallpaperById(id));
     return value && { ...value };
   };
-  return { cachedWallpaperImages, library, remoteWallpapers, sample, sources, wallpaperNetworkImageStates };
+  return { library, sample, sources };
 }
 
 const bundledSample = {
@@ -75,55 +57,54 @@ describe('the image a wallpaper is sampled from', () => {
     expect(setup().sample('custom-wallpaper-old')).toBeNull();
   });
 
-  it('is a photo\'s cached sampling copy, or the cached thumbnail of an older copy', () => {
-    const { cachedWallpaperImages, remoteWallpapers, sample } = setup();
-    const id = 'bing-20260101-OHR.Test_1';
-    remoteWallpapers.set(id, remotePhoto(id, {
-      provider: 'bing', cacheImage: true, imageUrl: 'https://example.test/bing.jpg', thumbnailUrl: 'https://example.test/bing-tile.jpg'
-    }));
-    expect(sample(id)).toBeNull();
-
-    cachedWallpaperImages.set(id, cachedCopy(id, {
-      url: 'https://example.test/bing.jpg',
-      imageDataUrl: 'data:image/webp;base64,YmluZw==',
-      thumbnailDataUrl: 'data:image/webp;base64,YmluZy1zbWFsbA==',
-      sampleDataUrl: 'data:image/webp;base64,YmluZy1zYW1wbGU=',
-      width: 1920,
-      height: 1080
-    }));
-    expect(sample(id)).toEqual({ url: 'data:image/webp;base64,YmluZy1zYW1wbGU=', width: 1920, height: 1080 });
-
-    cachedWallpaperImages.set(id, cachedCopy(id, {
-      url: 'https://example.test/bing.jpg',
-      imageDataUrl: 'data:image/webp;base64,YmluZw==',
-      thumbnailDataUrl: 'data:image/webp;base64,YmluZy1zbWFsbA=='
-    }));
-    expect(sample(id)).toEqual({ url: 'data:image/webp;base64,YmluZy1zbWFsbA==', width: 0, height: 0 });
-  });
-
-  it('is nothing for a network photo still loading, and the default it shows once it failed', () => {
-    const { remoteWallpapers, sample, wallpaperNetworkImageStates } = setup();
-    remoteWallpapers.set('picsum-2', remotePhoto('picsum-2', { imageUrl: 'https://example.test/curated.jpg' }));
-    expect(sample('picsum-2')).toBeNull();
-    wallpaperNetworkImageStates.set('https://example.test/curated.jpg', 'failed');
-    expect(sample('picsum-2')).toEqual(bundledSample);
-  });
-
-  it('is a link\'s cached thumbnail once it is cached', () => {
-    const { cachedWallpaperImages, library, sample } = setup();
-    library.setLinks([{ id: 'link-abcd', url: 'https://example.test/link.jpg', addedAt: 1 }]);
-    expect(sample('link-abcd')).toBeNull();
-    cachedWallpaperImages.set('link-abcd', cachedCopy('link-abcd', {
-      url: 'https://example.test/link.jpg',
-      imageDataUrl: 'data:image/webp;base64,bGluaw==',
-      thumbnailDataUrl: 'data:image/webp;base64,bGluay1zbWFsbA==',
-      width: 1600,
-      height: 900
-    }));
-    expect(sample('link-abcd')).toEqual({ url: 'data:image/webp;base64,bGluay1zbWFsbA==', width: 1600, height: 900 });
-  });
-
   it('is nothing without a wallpaper', () => {
     expect(setup().sources.getWallpaperSample(null)).toBeNull();
+  });
+});
+
+describe('wallpaper ids and their sources', () => {
+  it('resolves a built-in id, its legacy .png file, and its asset paths', () => {
+    const { sources } = setup();
+    expect(sources.normalizeNewtabWallpaperId('monet-coastal-white')).toBe('monet-coastal-white');
+    expect(sources.normalizeNewtabWallpaperId('assets/wallpapers/lumno-newtab-monet-coastal-white.webp'))
+      .toBe('monet-coastal-white');
+    // Older versions stored the .png file name of the same bundled wallpaper.
+    expect(sources.normalizeNewtabWallpaperId('assets/wallpapers/lumno-newtab-monet-coastal-white.png'))
+      .toBe('monet-coastal-white');
+    expect(sources.normalizeNewtabWallpaperId('unknown-photo-id')).toBe('');
+  });
+
+  it('resolves the single-upload id to the first upload, and upload ids to themselves', () => {
+    const { sources, library } = setup();
+    expect(sources.normalizeNewtabWallpaperId('custom-wallpaper-b')).toBe('custom-wallpaper-b');
+    expect(sources.normalizeNewtabWallpaperId('custom-upload')).toBe('custom-wallpaper-a');
+    library.setUploads([]);
+    expect(sources.normalizeNewtabWallpaperId('custom-upload')).toBe('');
+  });
+
+  it('tells built-in and upload wallpapers apart, and an unknown id belongs to neither', () => {
+    const { sources } = setup();
+    expect(sources.getWallpaperById('monet-coastal-white')?.file).toContain('monet-coastal-white');
+    expect(sources.getWallpaperById('custom-wallpaper-b')?.imageDataUrl).toBe('data:image/webp;base64,ZnVsbC1i');
+    expect(sources.getWallpaperById('link-gone')).toBeNull();
+    expect(sources.getWallpaperById('')).toBeNull();
+  });
+
+  it('resolves an upload\'s image and thumbnail to its record, and a built-in\'s to its bundled files', () => {
+    const { sources } = setup();
+    const bundled = sources.getWallpaperById('monet-coastal-white');
+    expect(sources.getWallpaperImageUrl(bundled))
+      .toBe('chrome-extension://abc/assets/wallpapers/lumno-newtab-monet-coastal-white.webp');
+    expect(sources.getWallpaperThumbnailUrl(bundled))
+      .toBe('chrome-extension://abc/assets/wallpapers/lumno-newtab-monet-coastal-white-thumb.webp');
+    const uploadItem = sources.getWallpaperById('custom-wallpaper-a');
+    expect(sources.getWallpaperImageUrl(uploadItem)).toBe('data:image/webp;base64,ZnVsbA==');
+    expect(sources.getWallpaperThumbnailUrl(uploadItem)).toBe('data:image/webp;base64,c21hbGw=');
+  });
+
+  it('names a built-in wallpaper by its message, and an upload as a local wallpaper', () => {
+    const { sources } = setup();
+    expect(sources.getWallpaperDisplayName(sources.getWallpaperById('monet-coastal-white'))).toBe('Monet coast');
+    expect(sources.getWallpaperDisplayName(sources.getWallpaperById('custom-wallpaper-a'))).toBe('Local wallpaper');
   });
 });

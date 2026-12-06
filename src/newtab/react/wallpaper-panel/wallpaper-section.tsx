@@ -1,9 +1,8 @@
-// The wallpaper section: per-mode wallpapers, the source tabs (built-in,
-// daily, curated, Bing, local and links) with their tiles, the overlay and
-// the effect controls.
+// The wallpaper section: per-mode wallpapers, the source tabs (built-in and
+// local) with their tiles, the overlay and the effect controls.
 import type { ChangeEvent } from 'react';
-import { ref, Switch, SegmentedChoice, tooltipHandlers, PanelSlider } from './panel-primitives';
-import { SectionTrigger, CuratedMixSelect, PanelSelect } from './panel-controls';
+import { ref, Switch, SegmentedChoice, PanelSlider } from './panel-primitives';
+import { SectionTrigger, PanelSelect } from './panel-controls';
 import {
   controlVisibility,
   collapsible,
@@ -15,14 +14,7 @@ import {
   EFFECT_SLIDER_KEYS,
   EFFECT_SLIDER_REFS
 } from './panel-model';
-import {
-  WallpaperTile,
-  activateOnKey,
-  CustomWallpaperTile,
-  DailyRow,
-  OnlineTiles,
-  SelectedSource
-} from './wallpaper-tiles';
+import { WallpaperTile, activateOnKey, CustomWallpaperTile } from './wallpaper-tiles';
 import type { WallpaperPanelContext } from './use-wallpaper-panel';
 import { isNode } from '../../../shared/dom-guards';
 import { RemixIcon } from '../../../shared/react/remix-icon';
@@ -40,11 +32,6 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
     local,
     openFilePicker,
     showUploadTooltip,
-    urlInput,
-    urlDraft,
-    setUrlDraft,
-    bing,
-    curated,
     documentObj,
     registerSelect,
     sliderBubble,
@@ -192,28 +179,6 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
               </span>
             </span>
           </div>
-          <div
-            {...ref('urlTile')}
-            {...tooltipHandlers(actions, local.url.tileLabel)}
-            aria-controls="_x_extension_newtab_wallpaper_url_form_2026_unique_"
-            aria-disabled={local.url.disabled ? 'true' : 'false'}
-            aria-expanded={local.url.open ? 'true' : 'false'}
-            aria-label={local.url.tileLabel || undefined}
-            className="x-nt-wallpaper-tile x-nt-wallpaper-upload-tile x-nt-wallpaper-url-tile"
-            data-selected="false"
-            onClick={actions.toggleUrlForm}
-            onKeyDown={activateOnKey(actions.toggleUrlForm)}
-            role="button"
-            tabIndex={0}
-          >
-            <span className="x-nt-wallpaper-thumb x-nt-wallpaper-upload-thumb">
-              <span
-                className="x-nt-wallpaper-upload-placeholder"
-              >
-                <RemixIcon name="ri-link" />
-              </span>
-            </span>
-          </div>
           {local.tiles.map((tile) => (
             <CustomWallpaperTile
               actions={actions}
@@ -222,153 +187,6 @@ export function WallpaperSection({ panel }: { panel: WallpaperPanelContext }) {
               tile={tile}
             />
           ))}
-        </div>
-        <form
-          {...ref('urlForm')}
-          className="x-nt-wallpaper-url-form x-nt-panel-collapsible"
-          hidden={!local.url.open}
-          id="_x_extension_newtab_wallpaper_url_form_2026_unique_"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            actions.submitWallpaperUrl(urlInput.current ? urlInput.current.value : urlDraft);
-          }}
-        >
-          <input
-            {...ref('urlInput')}
-            aria-invalid={local.url.invalid ? 'true' : undefined}
-            aria-label={local.url.inputLabel || undefined}
-            autoComplete="off"
-            className="_x_extension_shortcut_input_2024_unique_ x-nt-wallpaper-url-input"
-            disabled={local.url.disabled}
-            inputMode="url"
-            onChange={(event) => {
-              setUrlDraft(event.currentTarget.value);
-              if (local.url.invalid) actions.clearUrlInvalid();
-            }}
-            placeholder={local.url.placeholder || undefined}
-            ref={urlInput}
-            spellCheck={false}
-            type="url"
-            value={urlDraft}
-          />
-          <button
-            {...ref('urlSubmit')}
-            className="x-lumno-action-button x-lumno-action-button--secondary x-nt-wallpaper-url-submit"
-            disabled={local.url.disabled}
-            type="submit"
-          >
-            {local.url.submitLabel}
-          </button>
-        </form>
-        <div {...ref('bingPanel')} {...sourceTabPanel('bing')} aria-label={bing.label || undefined} className="x-nt-bing-panel">
-          <DailyRow
-            actions={actions}
-            daily={{ ...bing.daily, toggle: { ...bing.daily.toggle, disabled: bing.daily.busy } }}
-            name="bing"
-            onToggle={actions.setBingDaily}
-          />
-          <div className="x-nt-bing-recent">
-            <div className="x-nt-overlay-control-header">
-              <span {...ref('bingRecentLabel')} className="x-nt-appearance-setting-title">{bing.recentLabel}</span>
-              <button
-                {...ref('bingRefresh')}
-                {...tooltipHandlers(actions, bing.refresh.label)}
-                aria-busy={bing.refresh.busy ? 'true' : 'false'}
-                aria-label={bing.refresh.label || undefined}
-                className="x-nt-panel-icon-button x-nt-bing-refresh"
-                disabled={bing.refresh.disabled}
-                onClick={actions.refreshBing}
-                type="button"
-              >
-                <span
-                  aria-hidden="true"
-                  className="x-nt-bing-refresh-glyph x-lumno-busy-spin"
-                >
-                  <RemixIcon name="ri-refresh-line" />
-                </span>
-              </button>
-            </div>
-            <div
-              {...ref('bingItemsHost')}
-              aria-busy={bing.busy ? 'true' : 'false'}
-              className="x-nt-wallpaper-grid x-nt-wallpaper-grid--bing"
-              data-loading={bing.loading ? 'true' : 'false'}
-            >
-              <OnlineTiles
-                actions={actions}
-                name="bing"
-                onSelect={actions.selectBingWallpaper}
-                tiles={bing.tiles}
-              />
-            </div>
-            <div {...ref('bingStatus')} aria-live="polite" className="x-nt-bing-status" role="status">
-              {bing.status}
-            </div>
-            <SelectedSource name="bing" source={bing.selected} />
-          </div>
-        </div>
-        <div {...ref('curatedPanel')} {...sourceTabPanel('curated')} aria-label={curated.label || undefined} className="x-nt-curated-panel">
-          <DailyRow
-            actions={actions}
-            daily={curated.daily}
-            name="curated"
-            onToggle={actions.setCuratedDaily}
-          />
-          <div className="x-nt-appearance-setting-row">
-            <span {...ref('curatedCategoryLabel')} className="x-nt-appearance-setting-title">
-              {curated.category.label}
-            </span>
-            <SegmentedChoice
-              buttonClassName="x-nt-segmented-tab x-nt-wallpaper-tab"
-              className="x-nt-wallpaper-tabs x-nt-row-tabs"
-              indicatorClassName="x-nt-wallpaper-tabs-indicator"
-              indicatorRef="curatedCategoryIndicator"
-              name="curatedCategoryTabs"
-              onSelect={actions.selectCuratedCategory}
-              role="group"
-              segment={curated.category.tabs}
-              valueAttribute="data-curated-category"
-              visible={state.open && wallpaperOpen && wallpaper.activeTab === 'curated'}
-            />
-          </div>
-          <div className="x-nt-bing-recent">
-            <div className="x-nt-overlay-control-header">
-              <span {...ref('curatedListLabel')} className="x-nt-appearance-setting-title">{curated.listLabel}</span>
-              {curated.mix?.visible ? (
-                <CuratedMixSelect
-                  documentObj={documentObj}
-                  mix={curated.mix}
-                  onCheckedChange={actions.setCuratedMixCategory}
-                  registerControls={registerSelect}
-                />
-              ) : null}
-              <button
-                {...ref('curatedRefresh')}
-                {...tooltipHandlers(actions, curated.refreshLabel)}
-                aria-label={curated.refreshLabel || undefined}
-                className="x-nt-panel-icon-button x-nt-bing-refresh"
-                onClick={actions.showMoreCurated}
-                type="button"
-              >
-                <span
-                  aria-hidden="true"
-                  className="x-nt-bing-refresh-glyph"
-                >
-                  <RemixIcon name="ri-refresh-line" />
-                </span>
-              </button>
-            </div>
-            <div {...ref('curatedItemsHost')} className="x-nt-wallpaper-grid x-nt-wallpaper-grid--curated">
-              <OnlineTiles
-                actions={actions}
-                name="curated"
-                onSelect={actions.selectCuratedWallpaper}
-                tiles={curated.tiles}
-              />
-            </div>
-            <SelectedSource name="curated" source={curated.selected} />
-          </div>
         </div>
         <div className="x-nt-panel-divider x-nt-panel-divider--inset" />
         <div className="x-nt-effect-control">

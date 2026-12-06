@@ -2,7 +2,6 @@
 // and appearance panel parts in runtime/ together around one shared state.
 import * as LumnoExtensionRoutes from '../../domain/extension-routes';
 import * as SETTINGS from '../../domain/settings';
-import type { StorageAreaLike } from '../../domain/storage-port';
 import type { ToastTask } from '../../shared/ui/toast-screen';
 import type { FormatMessage, ShowToast, Translate } from '../newtab-types';
 import type { ThemeScope } from '../react/wallpaper-panel/panel-model';
@@ -11,19 +10,13 @@ import type { WallpaperEffectPrefs, WallpaperEffectStoragePrefs } from '../dom/w
 import type { SearchWidthConfig, SliderConfig } from './runtime/panel-settings';
 import type { CrtParameterKey } from './runtime/panel-state';
 import type { SectionPanelSettings } from './runtime/panel-actions';
-import type {
-  CachedWallpaperImage
-} from './runtime/wallpaper-runtime-types';
-import * as REMOTE_CONTENT from '../remote-content';
 import * as WALLPAPER_CUSTOM_WALLPAPERS from './runtime/custom-wallpapers';
-import * as WALLPAPER_DAILY_WALLPAPERS from './runtime/daily-wallpapers';
 import * as WALLPAPER_FAVICON_CHOOSER from './runtime/favicon-chooser';
 import * as WALLPAPER_PANEL_ACTIONS from './runtime/panel-actions';
 import * as WALLPAPER_PANEL_MOTION from './runtime/panel-motion';
 import * as WALLPAPER_PANEL_SETTINGS from './runtime/panel-settings';
 import * as WALLPAPER_PANEL_STATE from './runtime/panel-state';
 import { WallpaperPanelUi } from './runtime/panel-ui';
-import { OnlineWallpapers } from './runtime/online-wallpapers';
 import { WallpaperLibrary } from './runtime/wallpaper-library';
 import { WallpaperChoice } from './runtime/wallpaper-choice';
 import { InitialWallpaper } from './runtime/initial-wallpaper';
@@ -34,17 +27,14 @@ import * as WALLPAPER_WALLPAPER_SELECTION from './runtime/wallpaper-selection';
 import * as WALLPAPER_WALLPAPER_SOURCES from './runtime/wallpaper-sources';
 import * as WALLPAPER_WALLPAPER_STORAGE from './runtime/wallpaper-storage';
 import * as WALLPAPER_PRELOAD_CACHE from './runtime/wallpaper-preload-cache';
-import * as WALLPAPER_IMAGE_COPIES from './runtime/wallpaper-image-copies';
 import * as WALLPAPER_WALLPAPER_VISUAL from './runtime/wallpaper-visual';
 import * as WALLPAPER_ADAPTIVE_TONE from './wallpaper-adaptive-tone';
 import * as WALLPAPER_EFFECTS from '../dom/wallpaper-effects';
 import type { WallpaperEffects } from '../dom/wallpaper-effects';
 import { createEventBus } from '../../shared/state/events';
 import * as WALLPAPER_LOCAL_STORE from '../../shared/wallpaper-local-store';
-import * as WALLPAPER_CACHES from '../../shared/wallpaper-caches';
 import { readBootValue } from '../../platform/boot-handoff';
 import { newtabFavicon, newtabWallpaperEffect, newtabWallpaperOverlay } from '../../domain/settings/newtab-wallpaper';
-import { bingDailyCache } from '../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../platform/settings-store';
 import type { SettingPreview } from '../setting-preview';
 import { CRT_PARAMETER_PHYSICAL_MAX } from './wallpaper-options';
@@ -87,20 +77,17 @@ function normalizeWallpaperEffectStoragePrefs(value: unknown): WallpaperEffectSt
   return WALLPAPER_EFFECTS.normalizeStoragePrefs(value);
 }
 
-type StorageArea = Pick<StorageAreaLike, 'get' | 'set'>;
-
 // Whether a layout change is only shown or also saved.
 type PersistOptions = { persist: boolean };
 
 // The extension API parts the runtime reads.
 interface WallpaperChromeApi {
-  i18n?: { getUILanguage?: () => string };
   runtime?: { getURL?: (path: string) => string };
 }
 
 
-// What the page hands the runtime: its storage and the settings the panel
-// shows, read and written through the page.
+// What the page hands the runtime: the settings the panel shows, read and
+// written through the page.
 interface WallpaperRuntimeOptions {
   documentObj?: Document;
   windowObj?: Window & typeof globalThis;
@@ -108,7 +95,6 @@ interface WallpaperRuntimeOptions {
   extensionRoutes?: Pick<typeof LumnoExtensionRoutes, 'buildOptionsUrl'>;
   settings: SettingsStore;
   preview: SettingPreview;
-  localWallpaperStorageArea?: StorageArea | null;
   t?: Translate;
   formatMessage?: FormatMessage;
   getThemeMode?: () => string;
@@ -151,7 +137,6 @@ interface WallpaperRuntimeOptions {
   hideTopActionTooltip?: () => void;
   // The page's own adaptive tone targets.
   getAdaptiveToneTargets?: () => ReadonlyArray<AdaptiveToneTarget | null | undefined>;
-  fetchRemoteContent?: (url: string, init: RequestInit) => Promise<Response>;
   getSectionPanelSettings?: () => (SectionPanelSettings & { updateLanguage(): void }) | null | undefined;
 }
 
@@ -162,7 +147,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const window = windowObj;
   const chrome: WallpaperChromeApi = options.chromeObj || globalThis.chrome || {};
   const extensionRoutes = options.extensionRoutes || LumnoExtensionRoutes;
-  const localWallpaperStorageArea = options.localWallpaperStorageArea || null;
   const t: Translate = typeof options.t === 'function'
     ? options.t
     : function(_key, fallback) { return fallback || ''; };
@@ -316,16 +300,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     documentObj,
     windowObj
   });
-  const wallpaperImageCache = typeof WALLPAPER_CACHES.createWallpaperImageCache === 'function'
-    ? WALLPAPER_CACHES.createWallpaperImageCache({ windowObj })
-    : null;
-  // Without IndexedDB the tiles load from Picsum as before.
-  const wallpaperThumbnailCache = typeof WALLPAPER_CACHES.createWallpaperThumbnailCache === 'function' &&
-    typeof localWallpaperStore.buildTileThumbnail === 'function' && windowObj && windowObj.indexedDB
-    ? WALLPAPER_CACHES.createWallpaperThumbnailCache({ windowObj })
-    : null;
-  // Pages without IndexedDB (some private windows) simply have no local copies;
-  // any other failure of the stores is unexpected and worth a warning.
+  // Pages without IndexedDB (some private windows) simply have no local uploads;
+  // any other failure of the store is unexpected and worth a warning.
   function warnWallpaperStoreFailure(message: string): (error: unknown) => void {
     const warn = warnWallpaperFailure(message);
     return (error) => {
@@ -334,23 +310,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
       }
     };
   }
-  const remoteClient = REMOTE_CONTENT.createClient({
-    storageArea: localWallpaperStorageArea,
-    fetch: options.fetchRemoteContent,
-    getLanguage: () => document.documentElement && document.documentElement.lang ||
-      (chrome.i18n && chrome.i18n.getUILanguage ? chrome.i18n.getUILanguage() : 'en')
-  });
-
-  const cachedWallpaperImages = new Map<string, CachedWallpaperImage>();
-  // Per daily slot (bing-daily, curated-daily-*): the cached copy it last showed. When the day's new
-  // photo has no copy yet (after a weekend away, or Bing publishing overnight), the slot keeps
-  // showing this one until the new copy is cached, instead of a network thumbnail the page waits on.
-  const dailyWallpaperStandIns = new Map<string, CachedWallpaperImage>();
-  // Whether each network image loaded on this page: 'loaded' or 'failed'. A new tab tries again.
-  const wallpaperNetworkImageStates = new Map<string, 'loaded' | 'failed'>();
 
   const panelUi = new WallpaperPanelUi();
-  const online = new OnlineWallpapers();
   const library = new WallpaperLibrary();
   const choice = new WallpaperChoice(documentObj);
   const initialWallpaper = new InitialWallpaper();
@@ -358,7 +319,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const panelView = new WallpaperPanelView();
 
   const {
-    getLinkWallpaperById,
     normalizeWallpaperMode,
     getDefaultWallpaperPrefs,
     getDefaultLocalWallpaperOverrides,
@@ -370,23 +330,14 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     normalizeNewtabWallpaperId,
     getWallpaperLocalPath,
     getWallpaperRuntimePath,
-    getCachedWallpaperImage,
-    getShownWallpaperCopy,
     getWallpaperImageUrl,
-    isNetworkWallpaperImageUrl,
-    getDisplayedWallpaperImageUrl,
     getWallpaperSample,
     getWallpaperThumbnailUrl,
     getWallpaperDisplayName
   } = WALLPAPER_WALLPAPER_SOURCES.createWallpaperSources({
     library,
-    online,
     localWallpaperStore,
-    remoteClient,
-    cachedWallpaperImages,
-    dailyWallpaperStandIns,
     chrome,
-    wallpaperNetworkImageStates,
     t
   });
 
@@ -396,11 +347,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     mergeCustomWallpaperRecords,
     readStoredSetting,
     writeSetting,
-    isOnlineWallpaperId,
-    mergeOnlineWallpaperValue,
     writeSyncedWallpaperValue,
     writeLocalWallpaperValue,
-    getWallpaperStorageRawIds,
     getStoredCustomWallpaperIds,
     hasLoadedStoredCustomWallpaper,
     buildLocalWallpaperStorageValue,
@@ -408,7 +356,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     resolveLocalWallpaperOverride,
     getWallpaperLocalOverrideForMode,
     getEffectiveWallpaperIdForMode,
-    getWallpaperTileSelectionId,
     getWallpaperSelectionIdForUi,
     hasAnyWallpaperEnabled,
     normalizeWallpaperSourceTab,
@@ -442,7 +389,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     normalizeNewtabWallpaperId,
     getDefaultLocalWallpaperOverrides,
     getDefaultWallpaperPrefs,
-    getWallpaperById,
     localWallpaperStore
   });
 
@@ -468,7 +414,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
       documentObj,
       windowObj,
       getCurrentWallpaper: () => getWallpaperById(choice.state.shownId),
-      getWallpaperImageUrl: getDisplayedWallpaperImageUrl,
+      getWallpaperImageUrl: getWallpaperImageUrl,
       getWallpaperSample,
       shouldAnimateTransition,
       onRender
@@ -511,14 +457,10 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
   const { rememberWallpaperLuminance, writeWallpaperPreloadCache } = WALLPAPER_PRELOAD_CACHE.createWallpaperPreloadCache({
     isCustomWallpaperId,
     getWallpaperById,
-    getCachedWallpaperImage,
-    getShownWallpaperCopy,
     getWallpaperRuntimePath,
-    getDisplayedWallpaperImageUrl,
     getWallpaperImageUrl,
     getWallpaperSample,
     getEffectiveWallpaperIdForMode,
-    remoteClient,
     window,
     getEffectiveThemeMode,
     getWallpaperEffectStorageValue,
@@ -532,33 +474,22 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     }
   });
 
-  const {
-    events: imageCopyEvents,
-    fetchWallpaperFile,
-    takePreloadedCustomWallpaper,
-    readCachedWallpaperImages,
-    rememberCachedWallpaperImage,
-    cacheShownWallpaperImages,
-    cacheListedLinkWallpapers
-  } = WALLPAPER_IMAGE_COPIES.createWallpaperImageCopies({
-    writeWallpaperPreloadCache,
-    buildCustomWallpaperRecordFromFile,
-    mergeCustomWallpaperRecords,
-    getEffectiveWallpaperIdForMode,
-    getCachedWallpaperImage,
-    getWallpaperById,
-    getShownWallpaperCopy,
-    fetchRemoteContent: options.fetchRemoteContent,
-    windowObj,
-    window,
-    document,
-    cachedWallpaperImages,
-    dailyWallpaperStandIns,
-    wallpaperImageCache,
-    warnWallpaperStoreFailure,
-    library,
-    choice
-  });
+  // The preload already read the shown upload's record from the local wallpaper library;
+  // take it instead of opening the library again.
+  function takePreloadedCustomWallpaper(): Promise<void> {
+    const wallpaperPreload = readBootValue('wallpaperPreload');
+    const ready = wallpaperPreload && wallpaperPreload.customImageId && wallpaperPreload.imageReady;
+    if (!wallpaperPreload || !ready || typeof ready.then !== 'function') return Promise.resolve();
+    wallpaperPreload.imageReady = null;
+    return ready.then(() => {
+      const record = wallpaperPreload.cachedImageRecord;
+      if (record) {
+        mergeCustomWallpaperRecords([record]);
+      }
+    }, () => {
+      // The preload found no record; the runtime reads the library itself next.
+    });
+  }
 
   const {
     events: visualEvents,
@@ -581,9 +512,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getAdaptiveToneTargets,
     chrome,
     windowObj,
-    isNetworkWallpaperImageUrl,
-    wallpaperNetworkImageStates,
-    getDisplayedWallpaperImageUrl,
+    getWallpaperImageUrl,
     getWallpaperSample,
     wallpaperEffectPreload
   });
@@ -593,7 +522,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     windowObj,
     getTargets: getWallpaperAdaptiveToneTargets,
     getCurrentWallpaper: () => getWallpaperById(choice.state.shownId),
-    getWallpaperImageUrl: getDisplayedWallpaperImageUrl,
+    getWallpaperImageUrl: getWallpaperImageUrl,
     getWallpaperSample,
     getOverlayAlphaAtViewportY: getWallpaperOverlayAlphaAtViewportY,
     getOverlayLuminance: () => overlay.getResolvedMode() === 'dark' ? 0 : 1,
@@ -645,13 +574,10 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     initialWallpaper,
     choice,
     library,
-    online,
     getWallpaperById,
     waitForWallpaperImageReady,
     getWallpaperImageUrl,
-    readCachedWallpaperImages,
     readCustomWallpaperRecords,
-    cacheListedLinkWallpapers,
     normalizeCustomWallpaperRecord,
     normalizeNewtabWallpaperId,
     normalizeWallpaperMode,
@@ -659,9 +585,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     applyWallpaperVisualState,
     refreshWallpaperAdaptiveSampler: wallpaperAdaptiveTone.refresh,
     scheduleWallpaperVisualRefresh,
-    getDisplayedWallpaperImageUrl,
     getEffectiveWallpaperIdForMode,
-    cacheShownWallpaperImages,
     resolveSyncedWallpaperValue,
     resolveLocalWallpaperOverride,
     applyLocalWallpaperMigrations,
@@ -669,22 +593,16 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     synchronizeWallpaperEffectPrefsWithWallpaperModes,
     applyWallpaperEffectForResolvedMode,
     writeSyncedWallpaperValue,
-    getWallpaperStorageRawIds,
-    isOnlineWallpaperId,
     writeLocalWallpaperValue,
     buildLocalWallpaperStorageValue,
     settings: options.settings,
     getWallpaperEffectStorageValue,
     readStoredSetting,
-    mergeOnlineWallpaperValue,
     takePreloadedCustomWallpaper,
     getStoredCustomWallpaperIds,
     hasLoadedStoredCustomWallpaper,
     readCustomWallpaperRecordsByIds,
     warnWallpaperStoreFailure,
-    remoteClient,
-    getCachedWallpaperImage,
-    dailyWallpaperStandIns,
     window,
     getWritableWallpaperPrefs,
     getWritableLocalWallpaperOverrides,
@@ -700,68 +618,13 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperLocalOverrideForMode
   });
 
-  imageCopyEvents.on('cached', (copy) => {
-    if (copy.shown) {
-      applyResolvedNewtabWallpaper();
-    }
-  });
-
-  const {
-    formatBingCopyright,
-    getBingWallpaperLabel,
-    loadBingCatalog,
-    getActiveDailyWallpaperId,
-    setDailyWallpaperPick,
-    clearDailyWallpaperPick,
-    getCuratedTileItems,
-    showCuratedPageOfSelection,
-    getCuratedPhotoLabel,
-    getCuratedPhotoMeta,
-    getCuratedCategoryLabel,
-    isCuratedDailyWallpaperActive,
-    selectCuratedCategory,
-    setCuratedMixCategory,
-    showMoreCuratedWallpapers,
-    setCuratedDailyWallpaper,
-    selectBingWallpaper
-  } = WALLPAPER_DAILY_WALLPAPERS.createDailyWallpapers({
-    wallpaperEffects,
-    panelView,
-    choice,
-    online,
-    remoteClient,
-    getEffectiveWallpaperIdForMode,
-    applyResolvedNewtabWallpaper,
-    document,
-    window,
-    getWallpaperSelectionIdForUi,
-    writeSetting,
-    showToast,
-    t,
-    getWallpaperTileSelectionId,
-    formatMessage,
-    persistNewtabWallpaper,
-    getWallpaperById,
-    beginToast
-  });
-
   const {
     showLocalWallpaperLimitToast,
     importCustomWallpaperFile,
-    setCustomWallpaperUrlFormOpen,
-    isOnlineWallpaperMenuNode,
-    closeOnlineWallpaperMenu,
-    openOnlineWallpaperMenu,
-    submitCustomWallpaperUrl,
-    closeCustomWallpaperUrlForm,
     deleteCustomWallpaper
   } = WALLPAPER_CUSTOM_WALLPAPERS.createCustomWallpapers({
-    rememberCachedWallpaperImage,
-    readCachedWallpaperImages,
-    fetchWallpaperFile,
-    panelView,
-    library,
     panelUi,
+    library,
     showToast,
     formatMessage,
     beginToast,
@@ -770,21 +633,10 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     writeCustomWallpaperRecord,
     normalizeCustomWallpaperRecord,
     persistNewtabWallpaper,
-    windowObj,
-    getCachedWallpaperImage,
-    cachedWallpaperImages,
-    wallpaperImageCache,
-    warnWallpaperStoreFailure,
-    applyResolvedNewtabWallpaper,
-    writeSetting,
-    hideTopActionTooltip,
     getWritableWallpaperPrefs,
     setWallpaperPrefs,
     getWritableLocalWallpaperOverrides,
-    writeCurrentWallpaperPrefs,
-    remoteClient,
-    loadCustomWallpapers,
-    document,
+    applyResolvedNewtabWallpaper,
     getCustomWallpaperById,
     deleteCustomWallpaperRecord,
     writeLocalWallpaperValue,
@@ -870,15 +722,11 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     selectionEvents,
     panelView,
     choice,
-    online,
     panelUi,
     window,
     normalizeWallpaperSourceTab,
     loadCustomWallpapers,
-    loadBingCatalog,
     getWallpaperSelectionIdForUi,
-    getWallpaperById,
-    showCuratedPageOfSelection,
     getWallpaperSourceTabForId,
     normalizeWallpaperMode,
     document,
@@ -894,17 +742,14 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperButtonLabel,
     renderWallpaperPanelState,
     drawWallpaperPanelState,
-    isWallpaperTileSelected,
     getWallpaperStyleSliderValue
   } = WALLPAPER_PANEL_STATE.createPanelState({
-    imageCopyEvents,
     faviconStore,
     effectPrefsStore,
     panelView,
     overlay,
     choice,
     library,
-    online,
     panelUi,
     t,
     getNewtabFaviconUrl,
@@ -944,20 +789,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getShortcutLayoutDefault,
     getWallpaperThumbnailUrl,
     getWallpaperDisplayName,
-    getLinkWallpaperById,
-    getWallpaperById,
-    formatBingCopyright,
-    getBingWallpaperLabel,
-    remoteClient,
-    wallpaperThumbnailCache,
-    fetchWallpaperFile,
-    localWallpaperStore,
-    warnWallpaperStoreFailure,
-    getCuratedPhotoLabel,
-    isCuratedDailyWallpaperActive,
-    getCuratedCategoryLabel,
-    getCuratedPhotoMeta,
-    getCuratedTileItems,
     getWallpaperEffectPrefsForEditMode,
     getWallpaperEffectControlVisibility,
     getCrtParameterPercent,
@@ -970,7 +801,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperEffectTextureLabel,
     hasAnyWallpaperEnabled,
     getWallpaperSelectionIdForUi,
-    getWallpaperTileSelectionId,
     normalizeWallpaperMode,
     getWallpaperModeLabel,
     getWallpaperLocalPath,
@@ -989,11 +819,9 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     createWallpaperPanelActions,
   } = WALLPAPER_PANEL_ACTIONS.createPanelActions({
     drawWallpaperPanelState,
-    closeOnlineWallpaperMenu,
     panelView,
     overlay,
     choice,
-    library,
     panelUi,
     settings: options.settings,
     getWallpaperEffectPrefsForEditMode,
@@ -1001,9 +829,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getWallpaperStyleSliderValue,
     persistWallpaperEffectPrefs,
     getCrtParameterPhysicalValue,
-    getWallpaperById,
-    clearDailyWallpaperPick,
-    selectBingWallpaper,
     persistNewtabWallpaper,
     showTopActionTooltip,
     hideTopActionTooltip,
@@ -1043,18 +868,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     deleteCustomWallpaper,
     importCustomWallpaperFile,
     showLocalWallpaperLimitToast,
-    setCustomWallpaperUrlFormOpen,
-    openOnlineWallpaperMenu,
-    submitCustomWallpaperUrl,
-    getWallpaperSelectionIdForUi,
-    loadBingCatalog,
-    isWallpaperTileSelected,
-    setCuratedDailyWallpaper,
-    selectCuratedCategory,
-    setCuratedMixCategory,
-    showMoreCuratedWallpapers,
-    getActiveDailyWallpaperId,
-    setDailyWallpaperPick,
     persistNewtabFavicon,
     options,
     document,
@@ -1089,22 +902,11 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     syncWallpaperSourceTabToEditMode();
   }
 
-  // Another page's changes: the daily picture it fetched, custom files it
-  // added, the overlay, the chosen wallpaper and its lists, the effect and
-  // the tab icon. An invalid effect or icon is written back normalized.
+  // Another page's changes: custom files it added, the overlay, the chosen
+  // wallpaper, the effect and the tab icon. An invalid effect or icon is
+  // written back normalized.
   function followStoredWallpaper(): void {
     const { settings } = options;
-    settings.subscribe(bingDailyCache, () => {
-      if (!choice.state.loaded) {
-        return;
-      }
-      remoteClient.restoreWallpaper(REMOTE_CONTENT.BING_DAILY_ID).then(() => {
-        if (getEffectiveWallpaperIdForMode(choice.getResolvedWallpaperMode()) === REMOTE_CONTENT.BING_DAILY_ID) {
-          applyResolvedNewtabWallpaper();
-        }
-        online.remoteContentChanged();
-      }).catch(warnWallpaperFailure('Could not restore the daily Bing wallpaper another tab saved.'));
-    });
     settings.subscribe(SETTINGS.assetRevision, () => {
       void refreshCustomWallpapers().then(() => loadStoredWallpaperState());
     });
@@ -1113,13 +915,8 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     });
     settings.subscribe([
       SETTINGS.newtabWallpaper,
-      SETTINGS.newtabLocalWallpaper,
-      SETTINGS.newtabOnlineWallpaper,
-      SETTINGS.newtabLinkWallpapers,
-      SETTINGS.newtabDailyWallpaperPicks,
-      SETTINGS.newtabCuratedMixExcluded
+      SETTINGS.newtabLocalWallpaper
     ], () => {
-      online.dropSelections();
       const changeSeq = choice.beginStorageChange();
       void loadStoredWallpaperState({
         shouldApply: () => choice.isLatestStorageChange(changeSeq)
@@ -1166,9 +963,6 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     if (panelView.control && (target === panelView.control || panelView.control.contains(target))) {
       return true;
     }
-    if (isOnlineWallpaperMenuNode(target)) {
-      return true;
-    }
     return Boolean(panelView.controller && panelView.controller.containsSelectMenuTarget(target));
   }
 
@@ -1177,7 +971,7 @@ function createWallpaperRuntime(options: WallpaperRuntimeOptions) {
     getControlElement,
     containsTarget,
     closeOpenMenu: () => Boolean(panelView.controller &&
-      panelView.controller.closeOpenSelect({ restoreFocus: true })) || closeCustomWallpaperUrlForm(),
+      panelView.controller.closeOpenSelect({ restoreFocus: true })),
     isPanelOpen: isWallpaperPanelOpen,
     closePanel: closeWallpaperPanel,
     updateLanguageStrings: updateWallpaperLanguageStrings,

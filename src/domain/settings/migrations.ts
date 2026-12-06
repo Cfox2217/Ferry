@@ -15,7 +15,8 @@ import {
   LEGACY_SITE_SEARCH_ICON_KEYS,
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
-  REMOVED_AI_SYNC_KEYS
+  REMOVED_AI_SYNC_KEYS,
+  REMOVED_BING_CACHE_KEYS
 } from './removed';
 import { settingsSchemaVersion } from './sync-state';
 
@@ -131,6 +132,12 @@ const SETTINGS_MIGRATIONS: readonly SettingsMigration[] = Object.freeze([
       local: [NEWTAB_GLASS_THEME_KEY, newtabGlassStyle.key]
     },
     migrate: migrateNewtabGlassTheme
+  },
+  {
+    version: 7,
+    summary: 'Drop the Bing wallpaper caches of the removed online wallpapers.',
+    reads: NO_READS,
+    migrate: () => removeKeys({ local: REMOVED_BING_CACHE_KEYS })
   }
 ]);
 

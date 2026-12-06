@@ -17,7 +17,6 @@ const STYLESHEETS = [
   'src/newtab/newtab.css',
   'src/newtab/shortcuts/shortcut-dialog.css',
   'src/newtab/bookmarks/folder-color-picker.css',
-  'src/newtab/remote-content.css',
   'src/options/options.css',
   'src/overlay/suggestions-view.css',
   'src/shared/search/search-input.css',

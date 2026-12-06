@@ -7,7 +7,8 @@ import {
   LEGACY_SITE_SEARCH_ICON_KEYS,
   NEWTAB_GLASS_THEME_KEY,
   REMOVED_AI_LOCAL_KEYS,
-  REMOVED_AI_SYNC_KEYS
+  REMOVED_AI_SYNC_KEYS,
+  REMOVED_BING_CACHE_KEYS
 } from '../../src/domain/settings/removed';
 import { extensionIdFromManifestKey, isStringArray, listRepoFiles, readRepoJson, repoPath } from './repository';
 
@@ -54,7 +55,8 @@ describe('stored data safety', () => {
       LANGUAGE_MESSAGES_KEY,
       ...REMOVED_AI_LOCAL_KEYS,
       ...LEGACY_SITE_SEARCH_ICON_KEYS,
-      NEWTAB_GLASS_THEME_KEY
+      NEWTAB_GLASS_THEME_KEY,
+      ...REMOVED_BING_CACHE_KEYS
     ].sort());
   });
 

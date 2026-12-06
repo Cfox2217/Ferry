@@ -1,6 +1,6 @@
 // The appearance panel's state and handlers: which sections are open, the
-// slider value bubble, the upload and link inputs, and everything the
-// sections read from the panel state. Its result is what every section takes.
+// slider value bubble, the upload input, and everything the sections read
+// from the panel state. Its result is what every section takes.
 import { useRef, useState, useEffect } from 'react';
 import { useSliderValueBubble, type SliderBubble } from './panel-primitives';
 import {
@@ -31,14 +31,12 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
   const marks = model.marks || {};
   const { bubble, node: bubbleNode } = useSliderValueBubble(documentObj, state.open);
   const fileInput = useRef<HTMLInputElement>(null);
-  const urlInput = useRef<HTMLInputElement>(null);
   const [themeExpanded, setThemeExpanded] = useState(true);
   const [searchExpanded, setSearchExpanded] = useState(true);
   const [styleExpanded, setStyleExpanded] = useState(true);
   const [faviconExpanded, setFaviconExpanded] = useState(true);
   const [wallpaperExpanded, setWallpaperExpanded] = useState(true);
   const [shortcutsExpanded, setShortcutsExpanded] = useState(false);
-  const [urlDraft, setUrlDraft] = useState('');
   const shortcuts = state.shortcuts;
   const wallpaper = state.wallpaper;
   const shortcutsOpen = shortcutsExpanded && shortcuts.enabled;
@@ -50,15 +48,9 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
   useEffect(() => {
     if (!shortcuts.enabled) setShortcutsExpanded(false);
   }, [shortcuts.enabled]);
-  // A saved link clears the field for the next one.
-  useEffect(() => {
-    setUrlDraft('');
-  }, [wallpaper.local.url.clearToken]);
 
   const sliderBubble: SliderBubble = bubble;
   const local = wallpaper.local;
-  const bing = wallpaper.bing;
-  const curated = wallpaper.curated;
   const effect = wallpaper.effect;
   const sourceTabPanel = (tab: WallpaperSourceTab) => ({
     'aria-hidden': wallpaper.activeTab === tab ? 'false' as const : 'true' as const,
@@ -97,7 +89,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
     bubble,
     bubbleNode,
     fileInput,
-    urlInput,
     themeExpanded,
     setThemeExpanded,
     searchExpanded,
@@ -110,8 +101,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
     setWallpaperExpanded,
     shortcutsExpanded,
     setShortcutsExpanded,
-    urlDraft,
-    setUrlDraft,
     shortcuts,
     wallpaper,
     shortcutsOpen,
@@ -119,8 +108,6 @@ export function useWallpaperPanel(props: WallpaperPanelProps) {
     wallpaperOpen,
     sliderBubble,
     local,
-    bing,
-    curated,
     effect,
     sourceTabPanel,
     openFilePicker,

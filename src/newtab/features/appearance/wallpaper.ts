@@ -29,7 +29,7 @@ interface WallpaperPartDeps {
 }
 
 function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
-  const { formatMessage, localStorageArea, locale, preview, root, settings, t } = ctx;
+  const { formatMessage, locale, preview, root, settings, t } = ctx;
   const pageStructureRuntime = ctx.structure;
   const shortcutGrid = ctx.structure.shortcut.grid;
   const topContentContainer = ctx.structure.topContent;
@@ -132,7 +132,6 @@ function createWallpaperPart(ctx: PageContext, deps: WallpaperPartDeps) {
     sectionPanelSettings,
     settings,
     preview,
-    localStorageArea,
     t,
     formatMessage,
     getSelectedThemeMode,

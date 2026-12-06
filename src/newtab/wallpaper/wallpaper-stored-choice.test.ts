@@ -218,11 +218,10 @@ describe('deleting uploads', () => {
     await settleTasks();
     expect(activeTab()).toBe('local');
 
-    panelActions(runtime).selectSourceTab('bing');
+    // A theme change that keeps the choice keeps the tab.
     document.body.setAttribute('data-theme', 'dark');
     runtime.handleThemeModeChange();
     await settleTasks();
-    // Online wallpaper sources are gone; an old pick falls back to built-in.
-    expect(activeTab()).toBe('built-in');
+    expect(activeTab()).toBe('local');
   });
 });

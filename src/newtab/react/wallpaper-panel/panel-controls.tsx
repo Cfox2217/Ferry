@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from 'react';
 import { ref, type TooltipActions, tooltipHandlers } from './panel-primitives';
 import type { SelectMenuControls } from '../../../shared/react/select-menu';
-import { type PanelSelectModel, type CuratedMixState, CURATED_MIX_SELECT_ID } from './panel-model';
+import { type PanelSelectModel } from './panel-model';
 import { SelectMenu } from '../../../shared/react/select-menu';
 import { RemixIcon } from '../../../shared/react/remix-icon';
 
@@ -130,48 +130,6 @@ export function PanelSelect({
           documentObj={documentObj}
           host={host}
           registerControls={(controls) => registerControls(id, controls)}
-          windowObj={documentObj.defaultView || window}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-// A quiet text trigger in the photo list's header; each category toggles without closing the menu.
-export function CuratedMixSelect({
-  documentObj,
-  mix,
-  onCheckedChange,
-  registerControls
-}: {
-  documentObj: Document;
-  mix: CuratedMixState;
-  onCheckedChange(value: string, checked: boolean): void;
-  registerControls(id: string, controls: SelectMenuControls): void;
-}) {
-  const [host, setHost] = useState<HTMLDivElement | null>(null);
-  return (
-    <div
-      {...ref('curatedMixSelectHost')}
-      className="_x_extension_select_wrap_2024_unique_ _x_extension_custom_select_2024_unique_ x-nt-curated-mix-select"
-      ref={setHost}
-    >
-      {host ? (
-        <SelectMenu
-          config={{
-            id: CURATED_MIX_SELECT_ID,
-            ariaLabel: mix.ariaLabel,
-            options: mix.options,
-            triggerLabel: mix.label,
-            menuAlign: 'right',
-            menuPortal: true,
-            menuPortalZIndex: 10020,
-            menuWidth: 'content',
-            onCheckedChange
-          }}
-          documentObj={documentObj}
-          host={host}
-          registerControls={(controls) => registerControls(CURATED_MIX_SELECT_ID, controls)}
           windowObj={documentObj.defaultView || window}
         />
       ) : null}

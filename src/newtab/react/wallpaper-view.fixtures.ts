@@ -3,8 +3,6 @@ import type {
   QuoteSettingsModel,
   SectionSettingsActions,
   SectionSettingsModel,
-  DailyState,
-  SelectedSourceState,
   WallpaperPanelActions,
   WallpaperPanelState
 } from './wallpaper-view';
@@ -16,23 +14,16 @@ import type { SliderState, ToggleState } from './wallpaper-panel/panel-primitive
 // Every panel action, each one made by `make`; the type keeps the list complete.
 export function createPanelActions<F extends () => void>(make: () => F): Record<keyof WallpaperPanelActions, F> {
   return {
-    clearUrlInvalid: make(),
     deleteWallpaper: make(),
     hideTooltip: make(),
     importWallpaperFile: make(),
-    openOnlineWallpaperMenu: make(),
     primeWallpaper: make(),
-    refreshBing: make(),
     resetLiquidGlassTint: make(),
     resetShortcutGap: make(),
     resetShortcutSize: make(),
     resetTimeFontSize: make(),
     resetTimeFontWeight: make(),
     resetTimeOpacity: make(),
-    restoreDailyWallpaper: make(),
-    selectBingWallpaper: make(),
-    selectCuratedCategory: make(),
-    selectCuratedWallpaper: make(),
     selectEffect: make(),
     selectFavicon: make(),
     selectInkTone: make(),
@@ -43,9 +34,6 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     selectTopContent: make(),
     selectWallpaper: make(),
     selectWallpaperMode: make(),
-    setBingDaily: make(),
-    setCuratedDaily: make(),
-    setCuratedMixCategory: make(),
     setEffectParameter: make(),
     setGlassStyle: make(),
     setInputAutoFocus: make(),
@@ -69,11 +57,8 @@ export function createPanelActions<F extends () => void>(make: () => F): Record<
     setWallpaperEnabled: make(),
     showButtonTooltip: make(),
     showLocalWallpaperLimit: make(),
-    showMoreCurated: make(),
     showTooltip: make(),
-    submitWallpaperUrl: make(),
-    togglePanel: make(),
-    toggleUrlForm: make()
+    togglePanel: make()
   };
 }
 
@@ -92,16 +77,6 @@ const slider = (label: string, value: number, min: number, max: number, extra: P
 });
 
 const toggle = (label: string, checked = false): ToggleState => ({ checked, label });
-
-const daily = (label: string): DailyState => ({
-  infoTooltip: '',
-  label,
-  restoreLabel: '',
-  restoreVisible: false,
-  toggle: toggle(label)
-});
-
-const noSource: SelectedSourceState = { linkLabel: '', meta: '', title: '', url: '', visible: false };
 
 export function createDefaultPanelState(): WallpaperPanelState {
   const effectSlider = (label: string) => ({ ...slider(label, 50, 0, 100, { disabled: true }), visible: false });
@@ -227,27 +202,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
     },
     wallpaper: {
       activeTab: 'built-in',
-      bing: {
-        busy: false,
-        daily: { ...daily('Auto-update daily'), busy: false },
-        label: 'Bing',
-        loading: false,
-        recentLabel: '',
-        refresh: { busy: false, disabled: false, label: 'Refresh' },
-        selected: noSource,
-        status: '',
-        tiles: []
-      },
       builtIn: { label: 'Built-in', tiles: [] },
-      curated: {
-        category: { label: 'Category', tabs: { active: '', options: [] } },
-        daily: daily('Auto-update daily'),
-        label: 'Curated',
-        listLabel: '',
-        refreshLabel: '',
-        selected: noSource,
-        tiles: []
-      },
       effect: {
         inkTone: {
           label: 'Sample tones',
@@ -277,17 +232,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
         deleteLabel: '',
         label: 'Local',
         tiles: [],
-        upload: { label: 'Add local wallpaper', loading: false },
-        url: {
-          clearToken: 0,
-          disabled: false,
-          inputLabel: 'Add image link',
-          invalid: false,
-          open: false,
-          placeholder: '',
-          submitLabel: 'Add',
-          tileLabel: 'Add image link'
-        }
+        upload: { label: 'Add local wallpaper', loading: false }
       },
       mode: {
         label: 'Mode',
@@ -308,9 +253,7 @@ export function createDefaultPanelState(): WallpaperPanelState {
           active: 'built-in',
           options: [
             { label: 'Built-in', value: 'built-in' },
-            { label: 'Local', value: 'local' },
-            { label: 'Bing', value: 'bing' },
-            { label: 'Curated', value: 'curated' }
+            { label: 'Local', value: 'local' }
           ]
         }
       },

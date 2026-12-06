@@ -1,7 +1,6 @@
 // The data the wallpaper runtime's parts in this folder share: the
 // wallpapers they show and the preferences that pick them.
 import type { WallpaperRecord } from '../../../shared/wallpaper-records';
-import type { RemoteWallpaper } from '../../remote-content-types';
 import type { WallpaperMode } from '../wallpaper-preload-types';
 
 // A wallpaper bundled with the extension, in assets/wallpapers.
@@ -12,38 +11,12 @@ interface BuiltInWallpaper {
   file: string;
 }
 
-// A link wallpaper as synced: the image URL and when it was added.
-interface LinkWallpaperEntry {
-  id: string;
-  url: string;
-  addedAt: number;
-}
-
-// A downscaled copy of a network image (a link, an online photo) kept on
-// this device, under the URL it copies.
-interface CachedWallpaperImage {
-  id: string;
-  url: string;
-  imageDataUrl: string;
-  thumbnailDataUrl: string;
-  // The small copy effects sample; '' for copies cached before it existed.
-  sampleDataUrl: string;
-  width: number;
-  height: number;
-  cachedAt?: number;
-}
-
-// Any wallpaper the runtime shows: bundled, an upload, a link or an online
-// photo. The runtime tells them apart by ID and reads each one's fields.
+// Any wallpaper the runtime shows: bundled, or an upload. The runtime tells
+// them apart by ID and reads each one's fields.
 interface WallpaperItem extends
   Partial<Omit<BuiltInWallpaper, 'id'>>,
-  Partial<Omit<RemoteWallpaper, 'id'>>,
   Partial<Omit<WallpaperRecord, 'id'>> {
   id: string;
-  // A link's image URL.
-  url?: string;
-  // A daily slot showing the photo picked for today instead.
-  picked?: boolean;
 }
 
 // The synced wallpaper choice per color mode.
@@ -58,12 +31,6 @@ interface WallpaperPrefs {
 // value that turns wallpaper off here, or null to follow the synced choice.
 type LocalWallpaperOverrides = Record<WallpaperMode, string | null>;
 
-// The photo picked for each daily slot today.
-interface DailyWallpaperPicks {
-  day: string;
-  picks: Record<string, string>;
-}
-
 type AppearanceMode = 'system' | 'light' | 'dark';
 
 // The overlay's base opacity (percent) at the top, middle and bottom, per mode.
@@ -75,10 +42,7 @@ type DebouncedSaver = (key: string, write: () => void, options?: { final?: boole
 export type {
   AppearanceMode,
   BuiltInWallpaper,
-  CachedWallpaperImage,
-  DailyWallpaperPicks,
   DebouncedSaver,
-  LinkWallpaperEntry,
   LocalWallpaperOverrides,
   WallpaperItem,
   WallpaperMode,

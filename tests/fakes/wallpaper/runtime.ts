@@ -7,7 +7,7 @@ import { createWallpaperRuntime } from '../../../src/newtab/wallpaper/wallpaper'
 import type { WallpaperRuntime, WallpaperRuntimeOptions } from '../../../src/newtab/wallpaper/wallpaper';
 import { getRecordingPanel } from './view-recorder';
 import type { RecordingPanel } from './view-recorder';
-import type { OnlineTileState, TileState, WallpaperPanelActions, WallpaperPanelState } from '../../../src/newtab/react/wallpaper-view';
+import type { TileState, WallpaperPanelActions, WallpaperPanelState } from '../../../src/newtab/react/wallpaper-view';
 import { ALL_SETTINGS } from '../../../src/domain/settings/registry';
 import { createSettingsStore } from '../../../src/platform/settings-store';
 import type { SettingsStore } from '../../../src/platform/settings-store';
@@ -20,10 +20,6 @@ import { required } from '../dom';
 const STORAGE_KEYS = Object.freeze({
   wallpaper: '_x_extension_newtab_wallpaper_2026_unique_',
   localWallpaper: '_x_extension_newtab_local_wallpaper_2026_unique_',
-  onlineWallpaper: '_x_extension_newtab_online_wallpaper_2026_unique_',
-  linkWallpapers: '_x_extension_newtab_link_wallpapers_2026_unique_',
-  dailyPicks: '_x_extension_newtab_daily_wallpaper_picks_2026_unique_',
-  curatedMixExcluded: '_x_extension_newtab_curated_mix_excluded_2026_unique_',
   overlay: '_x_extension_newtab_wallpaper_overlay_2026_unique_',
   effect: '_x_extension_newtab_wallpaper_effect_2026_unique_',
   favicon: '_x_extension_newtab_favicon_2026_unique_',
@@ -153,7 +149,6 @@ async function createRuntime(options: RuntimeHarnessOptions = {}): Promise<Runti
   };
   const runtime = createWallpaperRuntime({
     chromeObj: browser,
-    localWallpaperStorageArea: browser.storage.local,
     t: (_key, fallback) => fallback || '',
     ...runtimeOptions,
     ...layoutSetters,
@@ -179,15 +174,13 @@ function openPanel(runtime: WallpaperRuntime): void {
   if (!runtime.isPanelOpen()) panelActions(runtime).togglePanel();
 }
 
-type SourcedTile = (TileState | OnlineTileState) & { source: 'built-in' | 'local' | 'bing' | 'curated' };
+type SourcedTile = TileState & { source: 'built-in' | 'local' };
 
 function findTile(runtime: WallpaperRuntime, id: string): SourcedTile | null {
   const { wallpaper } = panelState(runtime);
-  const sources: Array<[SourcedTile['source'], ReadonlyArray<TileState | OnlineTileState>]> = [
+  const sources: Array<[SourcedTile['source'], ReadonlyArray<TileState>]> = [
     ['built-in', wallpaper.builtIn.tiles],
-    ['local', wallpaper.local.tiles],
-    ['bing', wallpaper.bing.tiles],
-    ['curated', wallpaper.curated.tiles]
+    ['local', wallpaper.local.tiles]
   ];
   for (const [source, tiles] of sources) {
     const tile = tiles.find((item) => item.id === id);
@@ -197,11 +190,8 @@ function findTile(runtime: WallpaperRuntime, id: string): SourcedTile | null {
 }
 
 function clickTile(runtime: WallpaperRuntime, id: string): void {
-  const tile = required(findTile(runtime, id), `the ${id} tile`);
-  const actions = panelActions(runtime);
-  if (tile.source === 'bing') actions.selectBingWallpaper(id);
-  else if (tile.source === 'curated') actions.selectCuratedWallpaper(id);
-  else actions.selectWallpaper(id);
+  required(findTile(runtime, id), `the ${id} tile`);
+  panelActions(runtime).selectWallpaper(id);
 }
 
 // The wallpaper the page shows, as --x-nt-wallpaper-image holds it.

@@ -16,7 +16,7 @@ import type { SvgNode } from '../../../shared/ui/svg-tree';
 // the data and its storage. The bookmark and site card sections, and the quote
 // section, render from models of their own, which their runtimes hand the panel.
 
-export type WallpaperSourceTab = 'built-in' | 'local' | 'bing' | 'curated';
+export type WallpaperSourceTab = 'built-in' | 'local';
 export type WallpaperMode = 'light' | 'dark';
 export type ThemeScope = 'global' | 'home';
 export type TopContentMode = 'brand' | 'time' | 'off';
@@ -68,29 +68,6 @@ export interface TileState {
   path?: string;
   selected: boolean;
   thumbnailUrl: string;
-}
-
-export interface OnlineTileState extends TileState {
-  // Its context menu is open.
-  contextMenuOpen?: boolean;
-  disabled?: boolean;
-  tooltip: string;
-}
-
-export interface SelectedSourceState {
-  linkLabel: string;
-  meta: string;
-  title: string;
-  url: string;
-  visible: boolean;
-}
-
-export interface DailyState {
-  infoTooltip: string;
-  label: string;
-  restoreLabel: string;
-  restoreVisible: boolean;
-  toggle: ToggleState;
 }
 
 export interface PanelSelectModel {
@@ -182,32 +159,16 @@ export interface QuoteSettingsModel {
   actions: QuoteSettingsActions;
 }
 
-export interface CuratedMixState {
-  ariaLabel: string;
-  label: string;
-  options: SelectMenuOption[];
-  visible: boolean;
-}
-
 export interface WallpaperPanelActions extends TooltipActions {
-  clearUrlInvalid(): void;
   deleteWallpaper(id: string): void;
   importWallpaperFile(file: File): void;
-  /** Right-click on a Bing or curated photo. */
-  openOnlineWallpaperMenu(id: string, element: HTMLElement, point: { x: number; y: number }): void;
   primeWallpaper(id: string): void;
-  refreshBing(): void;
   resetLiquidGlassTint(theme: LiquidGlassTintTheme): void;
   resetShortcutGap(): void;
   resetShortcutSize(): void;
   resetTimeFontWeight(): void;
   resetTimeFontSize(): void;
   resetTimeOpacity(): void;
-  restoreDailyWallpaper(): void;
-  selectBingWallpaper(id: string): void;
-  selectCuratedCategory(category: string): void;
-  setCuratedMixCategory(category: string, included: boolean): void;
-  selectCuratedWallpaper(id: string): void;
   selectEffect(type: string): void;
   selectFavicon(id: string): void;
   selectInkTone(tone: string): void;
@@ -218,8 +179,6 @@ export interface WallpaperPanelActions extends TooltipActions {
   selectTopContent(mode: TopContentMode): void;
   selectWallpaper(id: string): void;
   selectWallpaperMode(mode: WallpaperMode): void;
-  setBingDaily(enabled: boolean): void;
-  setCuratedDaily(enabled: boolean): void;
   setEffectParameter(key: EffectSliderKey, value: number, change: SliderChange): void;
   setInputAutoFocus(enabled: boolean): void;
   setGlassAdaptive(enabled: boolean): void;
@@ -243,10 +202,7 @@ export interface WallpaperPanelActions extends TooltipActions {
   setWallpaperEnabled(enabled: boolean): void;
   showButtonTooltip(anchor: HTMLElement): void;
   showLocalWallpaperLimit(): void;
-  showMoreCurated(): void;
-  submitWallpaperUrl(url: string): void;
   togglePanel(): void;
-  toggleUrlForm(): void;
 }
 
 export interface WallpaperPanelState {
@@ -322,28 +278,7 @@ export interface WallpaperPanelState {
   };
   wallpaper: {
     activeTab: WallpaperSourceTab;
-    bing: {
-      busy: boolean;
-      daily: DailyState & { busy: boolean };
-      label: string;
-      loading: boolean;
-      recentLabel: string;
-      refresh: { busy: boolean; disabled: boolean; label: string };
-      selected: SelectedSourceState;
-      status: string;
-      tiles: OnlineTileState[];
-    };
     builtIn: { label: string; tiles: TileState[] };
-    curated: {
-      category: { label: string; tabs: SegmentState };
-      daily: DailyState;
-      label: string;
-      listLabel: string;
-      mix?: CuratedMixState;
-      refreshLabel: string;
-      selected: SelectedSourceState;
-      tiles: OnlineTileState[];
-    };
     effect: {
       inkTone: { label: string; tabs: SegmentState; visible: boolean };
       label: string;
@@ -356,16 +291,6 @@ export interface WallpaperPanelState {
       label: string;
       tiles: TileState[];
       upload: { full?: boolean; label: string; loading: boolean };
-      url: {
-        clearToken: number;
-        disabled: boolean;
-        inputLabel: string;
-        invalid: boolean;
-        open: boolean;
-        placeholder: string;
-        submitLabel: string;
-        tileLabel: string;
-      };
     };
     mode: { label: string; tabs: SegmentState<WallpaperMode>; visible: boolean };
     modeSync: { title: string; toggle: ToggleState };
@@ -378,16 +303,13 @@ export interface WallpaperPanelState {
 
 export const SOURCE_TAB_REFS: Record<WallpaperSourceTab, string> = {
   'built-in': 'builtInTab',
-  local: 'localTab',
-  bing: 'bingTab',
-  curated: 'curatedTab'
+  local: 'localTab'
 };
 
 export const sourceTabId = (tab: string) => `_x_extension_newtab_wallpaper_tab_${tab}_2026_unique_`;
 export const sourcePanelId = (tab: string) => `_x_extension_newtab_wallpaper_panel_${tab}_2026_unique_`;
 
 export const EFFECT_SELECT_ID = 'x-nt-wallpaper-effect';
-export const CURATED_MIX_SELECT_ID = 'x-nt-curated-mix';
 export const QUOTE_POSITION_SELECT_ID = 'x-nt-quote-position';
 export const QUOTE_FONT_SELECT_ID = 'x-nt-quote-font';
 export const BOOKMARK_VIEW_MODE_SELECT_ID = 'x-nt-bookmark-view-mode';
@@ -398,7 +320,6 @@ export const SELECT_HOST_REFS: Record<string, string> = {
   [GLASS_STYLE_SELECT_ID]: 'glassStyleSelectHost',
   [TIME_FONT_SELECT_ID]: 'timeFontSelectHost',
   [EFFECT_SELECT_ID]: 'effectSelectHost',
-  [CURATED_MIX_SELECT_ID]: 'curatedMixSelectHost',
   [QUOTE_POSITION_SELECT_ID]: 'quotePositionSelectHost',
   [QUOTE_FONT_SELECT_ID]: 'quoteFontSelectHost',
   [BOOKMARK_VIEW_MODE_SELECT_ID]: 'bookmarkViewModeSelectHost',

@@ -31,10 +31,10 @@ interface RecordingPanel {
 }
 
 const REF_NAMES = [
-  'appearanceOptions', 'builtInGrid', 'localGrid', 'bingPanel', 'curatedPanel', 'curatedItemsHost', 'modeRow',
+  'appearanceOptions', 'builtInGrid', 'localGrid', 'modeRow',
   'effectInkToneControl', 'effectStrengthControl', 'effectSizeControl', 'effectSpacingControl',
   'effectTextureControl', 'effectCrtBloomControl', 'effectCrtRgbOffsetControl', 'effectCrtCurvatureControl',
-  'urlTile', 'urlForm', 'quoteBody'
+  'quoteBody'
 ];
 
 const panels = new WeakMap<Element, RecordingPanel>();
@@ -60,7 +60,6 @@ function createRecordingWallpaperView(config: {
   const panel = create('div', 'x-nt-wallpaper-panel', 'panel', control);
   const button = create('button', 'x-nt-wallpaper-button', 'button', control);
   REF_NAMES.forEach((name) => create('div', '', name, panel));
-  create('input', '', 'urlInput', refs.urlForm || null);
   const controller: WallpaperViewController = {
     control,
     panel,

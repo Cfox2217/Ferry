@@ -11,20 +11,19 @@ import type { WallpaperItem } from './wallpaper-runtime-types';
 import { readBootValue } from '../../../platform/boot-handoff';
 import { NEWTAB_WALLPAPER_OVERLAY_STOPS } from '../wallpaper-options';
 import type { WallpaperPanelView } from './panel-view';
-import { afterNextPaint, waitForDocumentLoad } from './motion';
+import { afterNextPaint } from './motion';
 import { WALLPAPER_FILTER_TRANSITION_MS, WALLPAPER_VISUAL_TRANSITION_MS } from '../../dom/wallpaper-transition-layer';
 import { createEventBus } from '../../../shared/state/events';
 import type { WallpaperEffects } from '../../dom/wallpaper-effects';
 
 interface WallpaperVisualDeps extends
-  Pick<WallpaperSources, 'isNetworkWallpaperImageUrl' | 'getDisplayedWallpaperImageUrl' | 'getWallpaperSample'> {
+  Pick<WallpaperSources, 'getWallpaperImageUrl' | 'getWallpaperSample'> {
   document: Document;
   window: Window;
   // The page's own tone targets; the wallpaper button is added to them.
   getAdaptiveToneTargets?: () => ReadonlyArray<AdaptiveToneTarget | null | undefined>;
   chrome: { runtime?: { getURL?: (path: string) => string } } | null | undefined;
   windowObj: Window & typeof globalThis;
-  wallpaperNetworkImageStates: Map<string, 'loaded' | 'failed'>;
   wallpaperEffectPreload: WallpaperEffectPreloadRuntime | null;
   overlay: Pick<WallpaperOverlay, 'getResolvedMode' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
@@ -46,9 +45,7 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     getAdaptiveToneTargets,
     chrome,
     windowObj,
-    isNetworkWallpaperImageUrl,
-    wallpaperNetworkImageStates,
-    getDisplayedWallpaperImageUrl,
+    getWallpaperImageUrl,
     getWallpaperSample,
     wallpaperEffectPreload
   } = deps;
@@ -57,7 +54,6 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
 
   const WALLPAPER_VISUAL_REFRESH_DELAY_MS = 80;
   const WALLPAPER_IMAGE_READY_CACHE_LIMIT = 8;
-  const WALLPAPER_NETWORK_IMAGE_TIMEOUT_MS = 8000;
   let wallpaperVisualRefreshTimer = 0;
   const wallpaperImageReadyCache = new Map<string, Promise<void>>();
 
@@ -247,51 +243,29 @@ function createWallpaperVisual(deps: WallpaperVisualDeps) {
     if (cached) {
       return cached;
     }
-    const isNetwork = isNetworkWallpaperImageUrl(imageUrl);
-    const load = () => new Promise<void>((resolve) => {
+    const promise = new Promise<void>((resolve) => {
       const image = new Image();
-      let timer = 0;
-      let settled = false;
-      const finish = (loaded: boolean) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        window.clearTimeout(timer);
-        if (isNetwork) {
-          wallpaperNetworkImageStates.set(imageUrl, loaded ? 'loaded' : 'failed');
-        }
-        resolve();
-      };
-      if (isNetwork) {
-        timer = window.setTimeout(() => {
-          finish(false);
-          image.src = '';
-        }, WALLPAPER_NETWORK_IMAGE_TIMEOUT_MS);
-      }
       image.decoding = 'async';
       image.onload = () => {
         if (typeof image.decode === 'function') {
-          image.decode().then(() => finish(true)).catch(() => finish(true));
+          image.decode().then(() => resolve(), () => resolve());
           return;
         }
-        finish(true);
+        resolve();
       };
-      image.onerror = () => finish(false);
+      image.onerror = () => resolve();
       image.src = imageUrl;
     });
-    const promise = isNetwork ? waitForDocumentLoad(document, window).then(load) : load();
     cacheWallpaperImageReady(imageUrl, promise);
     return promise;
   }
 
-  // Network images start after the page has loaded, so they never hold the tab's spinner.
   let visualSeq = 0;
   let appliedVisual = { url: '', active: false };
 
   function applyWallpaperVisualState(wallpaper: WallpaperItem | null | undefined): string {
     const target = document.documentElement;
-    const imageUrl = wallpaper ? getDisplayedWallpaperImageUrl(wallpaper) : '';
+    const imageUrl = wallpaper ? getWallpaperImageUrl(wallpaper) : '';
     const wallpaperPreload = readBootValue('wallpaperPreload');
     if (wallpaperPreload && typeof wallpaperPreload === 'object') {
       // A copy the preload is still reading must not paint over the runtime's choice.

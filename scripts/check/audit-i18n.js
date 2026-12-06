@@ -23,7 +23,6 @@ const ALLOWLIST = [
   'Chinese search-intent tokens in the scoring dictionaries of src/domain/search/utils/',
   'generated traditional-to-simplified character table in src/domain/search/han-variants.generated.ts',
   'question filler words dropped from help center queries in src/domain/search/help-center/query.ts',
-  'photographer names credited in src/newtab/wallpaper/wallpaper-catalog.ts',
   'language names written in their own language in UI_LOCALES (src/domain/settings/locale.ts)'
 ];
 const I18N_CALL_RE = /(?:^|[^\w])(?:t|baseT|getMessage|formatMessage|updateSyncStatusText|attachPopconfirm|createPopconfirmWrap|createModeOption)\s*\(/;
@@ -125,9 +124,6 @@ function isAllowlistedLine(file, line) {
     return true;
   }
   if (file === 'src/onboarding/onboarding-content.ts') {
-    return true;
-  }
-  if (file === 'src/newtab/wallpaper/wallpaper-catalog.ts') {
     return true;
   }
   if (file === 'src/domain/settings/locale.ts' && /^\s*\['[A-Za-z_]+', '[^']+'(?:, true)?\],?$/.test(line)) {

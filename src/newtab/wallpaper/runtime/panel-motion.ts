@@ -3,15 +3,12 @@
 // scope change animation.
 import type { Translate } from '../../newtab-types';
 import type { ThemeScope, WallpaperSourceTab } from '../../react/wallpaper-panel/panel-model';
-import type { DailyWallpapers } from './daily-wallpapers';
 import type { PanelSettings } from './panel-settings';
 import type { WallpaperSelection } from './wallpaper-selection';
 import type { WallpaperSources } from './wallpaper-sources';
 import type { WallpaperStorage } from './wallpaper-storage';
-import * as REMOTE_CONTENT from '../../remote-content';
 import { WALLPAPER_SOURCE_TABS } from '../wallpaper-options';
 import type { WallpaperPanelUi } from './panel-ui';
-import type { OnlineWallpapers } from './online-wallpapers';
 import type { WallpaperChoice } from './wallpaper-choice';
 import type { WallpaperPanelView } from './panel-view';
 import { playEnterMotion, shouldReduceMotion } from './motion';
@@ -20,8 +17,7 @@ import { getAppearanceModeLabels } from './appearance-labels';
 interface PanelMotionDeps extends
   Pick<WallpaperStorage, 'normalizeWallpaperSourceTab' | 'getWallpaperSelectionIdForUi' | 'getWallpaperSourceTabForId'>,
   Pick<WallpaperSelection, 'loadCustomWallpapers'>,
-  Pick<DailyWallpapers, 'loadBingCatalog' | 'showCuratedPageOfSelection'>,
-  Pick<WallpaperSources, 'getWallpaperById' | 'normalizeWallpaperMode'>,
+  Pick<WallpaperSources, 'normalizeWallpaperMode'>,
   Pick<PanelSettings, 'getWallpaperAppearanceOptionButtons' | 'getWallpaperAppearanceOptionMotionElement'> {
   window: Window;
   document: Document;
@@ -29,7 +25,6 @@ interface PanelMotionDeps extends
   getThemeScope(): string;
   setThemeScope(scope: ThemeScope): void;
   panelUi: WallpaperPanelUi;
-  online: OnlineWallpapers;
   choice: WallpaperChoice;
   panelView: WallpaperPanelView;
   selectionEvents: WallpaperSelection['events'];
@@ -40,15 +35,11 @@ function createPanelMotion(deps: PanelMotionDeps) {
     selectionEvents,
     panelView,
     choice,
-    online,
     panelUi,
     window,
     normalizeWallpaperSourceTab,
     loadCustomWallpapers,
-    loadBingCatalog,
     getWallpaperSelectionIdForUi,
-    getWallpaperById,
-    showCuratedPageOfSelection,
     getWallpaperSourceTabForId,
     normalizeWallpaperMode,
     document,
@@ -174,8 +165,7 @@ function createPanelMotion(deps: PanelMotionDeps) {
     const previousTab = panelUi.state.tab;
     if (previousTab !== nextTab) {
       panelUi.setTab(nextTab);
-      if (nextTab === 'curated') showCuratedCategoryOfSelection();
-      playEnterMotion(window, 
+      playEnterMotion(window,
         getWallpaperGridForTab(nextTab),
         WALLPAPER_SOURCE_TABS.indexOf(nextTab) < WALLPAPER_SOURCE_TABS.indexOf(previousTab) ? 'enter-prev' : 'enter-next'
       );
@@ -183,22 +173,8 @@ function createPanelMotion(deps: PanelMotionDeps) {
     if (nextTab === 'local' && isWallpaperPanelOpen()) {
       void loadCustomWallpapers();
     }
-    if (nextTab === 'bing' && previousTab !== nextTab && isWallpaperPanelOpen()) void loadBingCatalog();
   }
-  function showCuratedCategoryOfSelection(): void {
-    const selectedId = getWallpaperSelectionIdForUi();
-    const selected = getWallpaperById(selectedId);
-    const slot = REMOTE_CONTENT.isDailyWallpaperId(selectedId) ? REMOTE_CONTENT.wallpaperFromId(selectedId) : null;
-    // A daily choice keeps its own category, which may be the random mix.
-    const category = selected && selected.provider === 'curated'
-      ? (slot ? slot.category : selected.category)
-      : '';
-    if (!category) {
-      return;
-    }
-    online.setCuratedCategory(category);
-    showCuratedPageOfSelection();
-  }
+
   // Follow the selection only when it moves, so storage reloads (deleting a
   // local wallpaper, syncs, theme changes) keep the tab the user is browsing.
   function syncWallpaperSourceTabToEditMode(options?: { force?: boolean } | null): void {
@@ -214,7 +190,6 @@ function createPanelMotion(deps: PanelMotionDeps) {
   }
 
   function setWallpaperActiveMode(mode: unknown): void {
-    online.dropSelections();
     const nextMode = normalizeWallpaperMode(mode);
     if (choice.state.editMode === nextMode) {
       return;
@@ -261,8 +236,6 @@ function createPanelMotion(deps: PanelMotionDeps) {
   }
   function getWallpaperGridForTab(tab: WallpaperSourceTab): HTMLElement | undefined {
     const refs = panelView.getRefs();
-    if (tab === 'bing') return refs.bingPanel;
-    if (tab === 'curated') return refs.curatedPanel;
     return tab === 'local' ? refs.localGrid : refs.builtInGrid;
   }
   function getAppearanceScopeDirection(scope: ThemeScope): number {

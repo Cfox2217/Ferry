@@ -273,9 +273,6 @@ describe('New Tab React wallpaper view', () => {
       expect(trigger.lastElementChild?.classList.contains('x-nt-wallpaper-panel-title')).toBe(true);
       expect(view.control.querySelector(`#${trigger.getAttribute('aria-controls')}`)).not.toBeNull();
     });
-    expect(refs().bingDailyInfoButton.closest('.x-nt-appearance-setting-title-group')).not.toBeNull();
-    expect(refs().bingSelectedLink.classList.contains('x-lumno-link-button')).toBe(true);
-    expect(refs().bingSelectedLink.getAttribute('target')).toBe('_blank');
     expect(refs().moreSettingsLink.querySelector('.ri-external-link-line')).not.toBeNull();
     const helpFooterLink = refs().helpFooterLink;
     expect(helpFooterLink.getAttribute('href')).toBe('https://lumno.kubai.design/help/newtab-wallpaper/');
@@ -285,9 +282,8 @@ describe('New Tab React wallpaper view', () => {
     expect(helpFooterLink.closest('.x-nt-wallpaper-panel-scroll')).toBeNull();
     expect(helpFooterLink.closest('.x-nt-wallpaper-panel')?.lastElementChild)
       .toBe(helpFooterLink.parentElement);
-    expect(refs().bingTab.textContent).toBe('Bing');
-    expect(refs().bingSelectedSource.hidden).toBe(true);
-    expect(refs().bingRefresh.closest('.x-nt-overlay-control-header')).not.toBeNull();
+    expect(refs().builtInTab.textContent).toBe('Built-in');
+    expect(refs().localTab.textContent).toBe('Local');
     expect(refs().effectSelectHost.closest('.x-nt-appearance-setting-row'))
       .toBe(refs().effectLabel.parentElement);
     const sliderRows = getElements(view.control, '.x-nt-range-slider-row');
@@ -420,16 +416,6 @@ describe('New Tab React wallpaper view', () => {
       draft.wallpaper.local.tiles = [
         { id: 'custom-1', label: 'Select Mine', selected: false, thumbnailUrl: 'data:image/png;base64,AA==' }
       ];
-      draft.wallpaper.bing.tiles = [
-        { id: 'bing-1', label: 'Select Bridge', selected: false, thumbnailUrl: '/b.jpg', tooltip: 'Bridge · 2026-10-01' }
-      ];
-      draft.wallpaper.curated.tiles = [
-        { id: 'picsum-28', label: 'Select Photo', selected: false, thumbnailUrl: '/c.jpg', tooltip: 'Photo' }
-      ];
-      draft.wallpaper.curated.category.tabs = {
-        active: 'nature',
-        options: [{ label: 'Nature', value: 'nature' }, { label: 'City', value: 'city' }]
-      };
     });
     mount(state);
     act(() => (expectTag(refs().button, 'button')).click());
@@ -442,30 +428,15 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.selectWallpaper).toHaveBeenCalledTimes(1);
     key(customTile, 'Enter');
     expect(actions.selectWallpaper).toHaveBeenLastCalledWith('custom-1');
-    act(() => getElement(refs().bingItemsHost, '[data-wallpaper-id="bing-1"]').click());
-    expect(actions.selectBingWallpaper).toHaveBeenCalledWith('bing-1');
-    act(() => {
-      getElement(refs().bingItemsHost, '[data-wallpaper-id="bing-1"]')
-        .dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    });
-    expect(actions.showTooltip).toHaveBeenCalledWith(expect.any(HTMLElement), 'Bridge · 2026-10-01');
     actions.hideTooltip.mockClear();
     act(() => {
       getElement(refs().panel, '.x-nt-wallpaper-panel-scroll').dispatchEvent(new Event('scroll'));
     });
     expect(actions.hideTooltip).toHaveBeenCalled();
-    act(() => getElement(refs().curatedItemsHost, '[data-wallpaper-id="picsum-28"]').click());
-    expect(actions.selectCuratedWallpaper).toHaveBeenCalledWith('picsum-28');
-    act(() => getElement(refs().curatedCategoryTabs, '[data-curated-category="city"]').click());
-    expect(actions.selectCuratedCategory).toHaveBeenCalledWith('city');
     act(() => (expectTag(refs().enabledToggle, 'input')).click());
     expect(actions.setWallpaperEnabled).toHaveBeenCalledWith(false);
     act(() => (expectTag(refs().modeSyncToggle, 'input')).click());
     expect(actions.setModeSync).toHaveBeenCalledWith(false);
-    act(() => (expectTag(refs().bingDailyToggle, 'input')).click());
-    expect(actions.setBingDaily).toHaveBeenCalledWith(true);
-    act(() => (expectTag(refs().bingRefresh, 'button')).click());
-    expect(actions.refreshBing).toHaveBeenCalled();
     act(() => getElement(refs().appearanceScopeTabs, '[data-theme-scope="home"]').click());
     expect(actions.selectThemeScope).toHaveBeenCalledWith('home');
     act(() => getElement(refs().appearanceOptions, '[data-theme-mode="dark"]').click());
@@ -489,34 +460,11 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.showTooltip).toHaveBeenLastCalledWith(refs().appearanceInfoButton, state.theme.infoTooltip);
   });
 
-  it('marks the photo whose context menu is open', () => {
-    const { state } = createState((draft) => {
-      draft.wallpaper.curated.tiles = [
-        { id: 'picsum-28', label: 'Bridge', selected: false, thumbnailUrl: '/28.jpg', tooltip: 'Bridge', contextMenuOpen: true },
-        { id: 'picsum-29', label: 'Lake', selected: false, thumbnailUrl: '/29.jpg', tooltip: 'Lake' }
-      ];
-    });
-    mount(state);
-    expect(getElement(refs().curatedItemsHost, '[data-wallpaper-id="picsum-28"]').dataset.contextMenuOpen).toBe('true');
-    expect(getElement(refs().curatedItemsHost, '[data-wallpaper-id="picsum-29"]').hasAttribute('data-context-menu-open')).toBe(false);
-  });
-
-  it('opens the save menu on a right-clicked photo and stops uploads at the limit', () => {
+  it('stops uploads at the limit', () => {
     const { actions, state } = createState((draft) => {
-      draft.wallpaper.curated.tiles = [
-        { id: 'picsum-28', label: 'Select Bridge', selected: false, thumbnailUrl: '/28.jpg', tooltip: 'Bridge' }
-      ];
       draft.wallpaper.local.upload.full = true;
     });
     mount(state);
-    const tile = getElement(refs().curatedItemsHost, '[data-wallpaper-id="picsum-28"]');
-    const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 60 });
-    act(() => {
-      tile.dispatchEvent(event);
-    });
-    expect(event.defaultPrevented).toBe(true);
-    expect(actions.hideTooltip).toHaveBeenCalled();
-    expect(actions.openOnlineWallpaperMenu).toHaveBeenCalledWith('picsum-28', tile, { x: 40, y: 60 });
     const fileInput = expectTag(refs().customInput, 'input');
     const pick = vi.spyOn(fileInput, 'click');
     act(() => refs().uploadTile.click());
@@ -542,41 +490,6 @@ describe('New Tab React wallpaper view', () => {
     expect(actions.selectEffect).toHaveBeenCalledWith('grain');
   });
 
-  it('shows the random mix categories as checkboxes that toggle without closing', () => {
-    const { actions, state } = createState((draft) => {
-      draft.wallpaper.activeTab = 'curated';
-      draft.wallpaper.curated.mix = {
-        ariaLabel: 'Categories in the mix',
-        label: '2 categories',
-        options: [
-          { value: 'nature', label: 'Nature', checkbox: true, checked: true },
-          { value: 'city', label: 'City', checkbox: true, checked: false }
-        ],
-        visible: true
-      };
-    });
-    mount(state);
-    const host = refs().curatedMixSelectHost;
-    expect(host.closest('.x-nt-overlay-control-header')?.contains(refs().curatedRefresh)).toBe(true);
-    expect(host.querySelector('._x_extension_select_label_2024_unique_')?.textContent).toBe('2 categories');
-    act(() => getTag(host, 'button', 'button').click());
-    const city = getElement(document, '[data-react-select-owner="x-nt-curated-mix"] [data-value="city"]');
-    expect(city.getAttribute('role')).toBe('menuitemcheckbox');
-    expect(city.getAttribute('aria-checked')).toBe('false');
-    expect(required(controller, 'controller').containsSelectMenuTarget(city)).toBe(true);
-    act(() => city.click());
-    expect(actions.setCuratedMixCategory).toHaveBeenCalledWith('city', true);
-    expect(host.dataset.open).toBe('true');
-  });
-
-  it('hides the mix categories outside the random tab', () => {
-    const { state } = createState((draft) => {
-      draft.wallpaper.curated.mix = { ariaLabel: '', label: '', options: [], visible: false };
-    });
-    mount(state);
-    expect(refs().curatedMixSelectHost).toBeUndefined();
-  });
-
   it('moves between source tabs with the arrow keys as one tab stop', () => {
     const { actions, state } = createState();
     mount(state);
@@ -584,9 +497,7 @@ describe('New Tab React wallpaper view', () => {
     expect(refs().tabs.getAttribute('role')).toBe('tablist');
     expect(tabs.map((tab) => [tab.dataset.wallpaperTab, tab.tabIndex, tab.getAttribute('aria-selected')])).toEqual([
       ['built-in', 0, 'true'],
-      ['local', -1, 'false'],
-      ['bing', -1, 'false'],
-      ['curated', -1, 'false']
+      ['local', -1, 'false']
     ]);
     tabs.forEach((tab) => {
       const panel = document.getElementById(tab.getAttribute('aria-controls') || '');
@@ -594,16 +505,16 @@ describe('New Tab React wallpaper view', () => {
       expect(panel?.getAttribute('aria-labelledby')).toBe(tab.id);
     });
     expect(refs().builtInGrid.getAttribute('aria-hidden')).toBe('false');
-    expect(refs().bingPanel.getAttribute('aria-hidden')).toBe('true');
+    expect(refs().localGrid.getAttribute('aria-hidden')).toBe('true');
 
     key(tabs[0], 'ArrowRight');
     expect(actions.selectSourceTab).toHaveBeenLastCalledWith('local');
     expect(document.activeElement).toBe(tabs[1]);
     key(tabs[0], 'ArrowLeft');
-    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('curated');
-    expect(document.activeElement).toBe(tabs[3]);
+    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('local');
+    expect(document.activeElement).toBe(tabs[1]);
     key(tabs[0], 'End');
-    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('curated');
+    expect(actions.selectSourceTab).toHaveBeenLastCalledWith('local');
     const callsBeforeHome = actions.selectSourceTab.mock.calls.length;
     key(tabs[0], 'Home');
     // Home lands on the tab that is already selected, so nothing changes.
@@ -611,13 +522,13 @@ describe('New Tab React wallpaper view', () => {
     expect(document.activeElement).toBe(tabs[0]);
 
     const { state: next } = createState((draft) => {
-      draft.wallpaper.activeTab = 'bing';
-      draft.wallpaper.source.tabs.active = 'bing';
+      draft.wallpaper.activeTab = 'local';
+      draft.wallpaper.source.tabs.active = 'local';
     });
     rerender(next);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0, -1]);
-    expect(refs().body.dataset.activeTab).toBe('bing');
-    expect(refs().bingPanel.getAttribute('aria-hidden')).toBe('false');
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0]);
+    expect(refs().body.dataset.activeTab).toBe('local');
+    expect(refs().localGrid.getAttribute('aria-hidden')).toBe('false');
     expect(refs().builtInGrid.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -625,7 +536,7 @@ describe('New Tab React wallpaper view', () => {
     // jsdom has no layout: give each source tab a box from its position in the row.
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const tab = (expectElement(this)).dataset?.wallpaperTab;
-      const index = ['built-in', 'local', 'bing', 'curated'].indexOf(tab || '');
+      const index = ['built-in', 'local'].indexOf(tab || '');
       const left = index >= 0 ? 10 + index * 60 : 0;
       const width = index >= 0 ? 56 : 300;
       return new DOMRect(left, 0, width, 30);
@@ -638,11 +549,11 @@ describe('New Tab React wallpaper view', () => {
     expect(indicator.style.transform).toBe('translateX(10px)');
     expect(indicator.dataset.ready).toBe('true');
     const { state: next } = createState((draft) => {
-      draft.wallpaper.activeTab = 'bing';
-      draft.wallpaper.source.tabs.active = 'bing';
+      draft.wallpaper.activeTab = 'local';
+      draft.wallpaper.source.tabs.active = 'local';
     });
     rerender(next);
-    expect(indicator.style.transform).toBe('translateX(130px)');
+    expect(indicator.style.transform).toBe('translateX(70px)');
     rect.mockRestore();
     offsetWidth.mockRestore();
   });
@@ -864,40 +775,6 @@ describe('New Tab React wallpaper view', () => {
     act(() => wallpaperTrigger.click());
     expect(refs().body.dataset.visible).toBe('false');
     expect(wallpaperTrigger.getAttribute('aria-expanded')).toBe('false');
-  });
-
-  it('submits the link form and clears it once the runtime saves the link', () => {
-    const { actions, state } = createState((draft) => {
-      draft.wallpaper.local.url = { ...draft.wallpaper.local.url, open: true, placeholder: 'Paste' };
-    });
-    mount(state);
-    expect(refs().urlForm.hidden).toBe(false);
-    expect(refs().urlTile.getAttribute('aria-expanded')).toBe('true');
-    expect(refs().urlTile.getAttribute('aria-controls')).toBe(refs().urlForm.id);
-    const input = expectTag(refs().urlInput, 'input');
-    typeInto(input, 'https://example.com/a.jpg');
-    act(() => {
-      refs().urlForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    });
-    expect(actions.submitWallpaperUrl).toHaveBeenCalledWith('https://example.com/a.jpg');
-    const { state: invalid } = createState((draft) => {
-      draft.wallpaper.local.url = { ...draft.wallpaper.local.url, invalid: true, open: true };
-    });
-    invalid.actions = actions;
-    rerender(invalid);
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(input.value).toBe('https://example.com/a.jpg');
-    typeInto(input, 'https://example.com/b.jpg');
-    expect(actions.clearUrlInvalid).toHaveBeenCalled();
-    const { state: saved } = createState((draft) => {
-      draft.wallpaper.local.url = { ...draft.wallpaper.local.url, clearToken: 1, open: false };
-    });
-    saved.actions = actions;
-    rerender(saved);
-    expect(refs().urlForm.hidden).toBe(true);
-    expect(input.value).toBe('');
-    act(() => refs().urlTile.click());
-    expect(actions.toggleUrlForm).toHaveBeenCalled();
   });
 
   it('draws the bookmark section once its runtime hands it over', () => {

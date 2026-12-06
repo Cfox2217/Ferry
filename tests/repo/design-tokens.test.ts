@@ -10,7 +10,7 @@ const TOKEN_STYLESHEETS = [
   ...readdirSync(repoPath('src/shared')).filter((file) => file.endsWith('.css')).map((file) => `src/shared/${file}`),
   'src/options/options.css', 'src/options/bookmark-sync-options.css', 'src/newtab/newtab.css',
   'src/newtab/shortcuts/shortcut-dialog.css', 'src/newtab/bookmarks/folder-color-picker.css',
-  'src/newtab/remote-content.css', 'src/overlay/suggestions-view.css'
+  'src/overlay/suggestions-view.css'
 ];
 
 // Stylesheets injected into web pages, which have no tokens there.

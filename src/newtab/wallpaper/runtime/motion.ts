@@ -1,4 +1,4 @@
-// Paint and load timing, and the reduced-motion preference the runtime's
+// Paint timing, and the reduced-motion preference the runtime's
 // animations follow.
 
 // Runs once the next frame has painted: the first frame's callback still runs
@@ -6,16 +6,6 @@
 function afterNextPaint(windowObj: Window, callback: () => void): void {
   windowObj.requestAnimationFrame(() => {
     windowObj.requestAnimationFrame(callback);
-  });
-}
-
-// Settles once the page has loaded, so network images wait behind it.
-function waitForDocumentLoad(document: Document, window: Window): Promise<void> {
-  if (!document || typeof document.readyState !== 'string' || document.readyState === 'complete') {
-    return Promise.resolve();
-  }
-  return new Promise<void>((resolve) => {
-    window.addEventListener('load', () => resolve(), { once: true });
   });
 }
 
@@ -42,4 +32,4 @@ function playEnterMotion(windowObj: Window, element: HTMLElement | null | undefi
   });
 }
 
-export { afterNextPaint, playEnterMotion, shouldReduceMotion, waitForDocumentLoad };
+export { afterNextPaint, playEnterMotion, shouldReduceMotion };

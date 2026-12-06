@@ -1,29 +1,25 @@
 // Wallpaper prefs in storage: synced and local values per mode, the
 // overrides kept on one device, and the custom wallpaper records.
 import type { Setting } from '../../../domain/settings/define';
-import { newtabLocalWallpaper, newtabOnlineWallpaper, newtabWallpaper } from '../../../domain/settings/newtab-wallpaper';
+import { newtabLocalWallpaper, newtabWallpaper } from '../../../domain/settings/newtab-wallpaper';
 import type { SettingsStore } from '../../../platform/settings-store';
 import type { WallpaperLocalStore, WallpaperRecord } from '../../../shared/wallpaper-records';
 import type { ShowToast, Translate } from '../../newtab-types';
 import type { WallpaperSourceTab } from '../../react/wallpaper-panel/panel-model';
 import type { WallpaperSources } from './wallpaper-sources';
-import * as REMOTE_CONTENT from '../../remote-content';
-import { NEWTAB_CUSTOM_WALLPAPER_ID, NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_MODE_LIGHT, NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION, WALLPAPER_SOURCE_TABS } from '../wallpaper-options';
+import type { WallpaperLibrary } from './wallpaper-library';
+import { NEWTAB_CUSTOM_WALLPAPER_ID, NEWTAB_LOCAL_WALLPAPER_DISABLED_VALUE, NEWTAB_WALLPAPER_DEFAULT_ID, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_MODE_LIGHT, NEWTAB_WALLPAPER_PREFS_STORAGE_VERSION } from '../wallpaper-options';
 import type {
   LocalWallpaperOverrides,
   WallpaperMode,
   WallpaperPrefs
 } from './wallpaper-runtime-types';
-import { isLinkWallpaperId } from './wallpaper-library';
-import type { WallpaperLibrary } from './wallpaper-library';
 import type { WallpaperChoice } from './wallpaper-choice';
 
 // A value read from storage, and whether the key held one.
 interface StoredValue {
   hasValue: boolean;
   value: unknown;
-  // Read from the key online picks live under.
-  fromOnlineKey?: boolean;
 }
 
 // The synced value: one ID for both modes, or an ID per mode.
@@ -55,8 +51,8 @@ interface SyncedModeResolution {
 interface WallpaperStorageDeps extends Pick<WallpaperSources,
   'normalizeWallpaperMode' | 'isCustomWallpaperId' | 'getCustomWallpaperById' | 'cloneWallpaperPrefs' |
   'cloneLocalWallpaperOverrides' | 'normalizeNewtabWallpaperId' | 'getDefaultLocalWallpaperOverrides' |
-  'getDefaultWallpaperPrefs' | 'getWallpaperById'> {
-  settings: Pick<SettingsStore, 'getStored' | 'include' | 'set' | 'setMany'>;
+  'getDefaultWallpaperPrefs'> {
+  settings: Pick<SettingsStore, 'getStored' | 'include' | 'set'>;
   showToast: ShowToast;
   t: Translate;
   localWallpaperStore: Pick<WallpaperLocalStore,
@@ -84,7 +80,6 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     normalizeNewtabWallpaperId,
     getDefaultLocalWallpaperOverrides,
     getDefaultWallpaperPrefs,
-    getWallpaperById,
     localWallpaperStore
   } = deps;
 
@@ -111,46 +106,8 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     });
   }
 
-  function isOnlineWallpaperId(value: unknown): boolean {
-    const id = String(getRawWallpaperId(value) || '').trim();
-    return Boolean(REMOTE_CONTENT.wallpaperFromId(id)) || isLinkWallpaperId(id);
-  }
-
-  // Versions without online wallpapers clear IDs they do not recognize, and that clear syncs to every device.
-  // Online picks therefore live in their own key, leaving a built-in stand-in under the shared key.
-  function buildSharedSyncedWallpaperValue(value: unknown): unknown {
-    if (!isRecord(value)) {
-      return isOnlineWallpaperId(value) ? NEWTAB_WALLPAPER_DEFAULT_ID : value;
-    }
-    const shared: Record<string, unknown> = { ...value };
-    NEWTAB_WALLPAPER_MODES.forEach((mode) => {
-      if (isOnlineWallpaperId(shared[mode])) {
-        shared[mode] = NEWTAB_WALLPAPER_DEFAULT_ID;
-      }
-    });
-    return shared;
-  }
-
-  // The online pick only counts while the shared key still holds its stand-in; any other value
-  // means an older version changed the wallpaper since, and that newer choice wins.
-  function mergeOnlineWallpaperValue(synced: StoredValue, online: StoredValue | null | undefined): StoredValue {
-    const entry = online && online.hasValue ? online.value : null;
-    if (!isRecord(entry) || !synced.hasValue ||
-        !getWallpaperStorageRawIds(entry.value).some(isOnlineWallpaperId) ||
-        getComparableSyncedWallpaperStorageValue(entry.shared) !==
-          getComparableSyncedWallpaperStorageValue(synced.value)) {
-      return synced;
-    }
-    return { hasValue: true, value: entry.value, fromOnlineKey: true };
-  }
-
   function writeSyncedWallpaperValue(value: unknown, options?: { showError?: boolean } | null): void {
-    const hasOnlineWallpaper = getWallpaperStorageRawIds(value).some(isOnlineWallpaperId);
-    const shared = hasOnlineWallpaper ? buildSharedSyncedWallpaperValue(value) : value;
-    void settings.setMany([
-      [newtabWallpaper, shared],
-      [newtabOnlineWallpaper, hasOnlineWallpaper ? { value, shared } : '']
-    ]).catch(() => {
+    void settings.set(newtabWallpaper, value).catch(() => {
       if (options && options.showError) {
         showToast(t('newtab_wallpaper_save_error', 'Failed to save wallpaper'), true);
       }
@@ -433,13 +390,6 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     return getSyncedWallpaperIdForMode(mode);
   }
 
-  // Daily mode highlights the photo it currently resolves to.
-  function getWallpaperTileSelectionId(id: string): string {
-    if (!REMOTE_CONTENT.isDailyWallpaperId(id)) return id;
-    const daily = getWallpaperById(id);
-    return daily && daily.dailyId || id;
-  }
-
   function getWallpaperSelectionIdForUi(): string {
     return getEffectiveWallpaperIdForMode(choice.getWallpaperEditMode());
   }
@@ -449,13 +399,11 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
   }
 
   function normalizeWallpaperSourceTab(tab: unknown): WallpaperSourceTab {
-    return WALLPAPER_SOURCE_TABS.find((sourceTab) => sourceTab === tab) || 'built-in';
+    return tab === 'local' ? 'local' : 'built-in';
   }
 
   function getWallpaperSourceTabForId(id: unknown): WallpaperSourceTab {
-    const provider = REMOTE_CONTENT.getWallpaperProvider(id);
-    if (provider) return normalizeWallpaperSourceTab(provider);
-    return isCustomWallpaperId(id) || isLinkWallpaperId(id) ? 'local' : 'built-in';
+    return isCustomWallpaperId(id) ? 'local' : 'built-in';
   }
 
   function getWallpaperModeLabel(mode: unknown): string {
@@ -593,8 +541,6 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     mergeCustomWallpaperRecords,
     readStoredSetting,
     writeSetting,
-    isOnlineWallpaperId,
-    mergeOnlineWallpaperValue,
     writeSyncedWallpaperValue,
     writeLocalWallpaperValue,
     getWallpaperStorageRawIds,
@@ -605,7 +551,6 @@ function createWallpaperStorage(deps: WallpaperStorageDeps) {
     resolveLocalWallpaperOverride,
     getWallpaperLocalOverrideForMode,
     getEffectiveWallpaperIdForMode,
-    getWallpaperTileSelectionId,
     getWallpaperSelectionIdForUi,
     hasAnyWallpaperEnabled,
     normalizeWallpaperSourceTab,

@@ -108,6 +108,10 @@ describe('settings registry', () => {
     expect(RELEASED_BROWSER_SYNC_KEYS.filter((key) => !BROWSER_SYNC_KEYS.includes(key))).toEqual([
       '_x_extension_recent_mode_2024_unique_',
       '_x_extension_recent_count_2024_unique_',
+      '_x_extension_newtab_online_wallpaper_2026_unique_',
+      '_x_extension_newtab_link_wallpapers_2026_unique_',
+      '_x_extension_newtab_daily_wallpaper_picks_2026_unique_',
+      '_x_extension_newtab_curated_mix_excluded_2026_unique_',
       '_x_extension_newtab_pinned_recent_sites_2026_unique_',
       '_x_extension_newtab_hidden_recent_sites_2026_unique_',
       '_x_extension_newtab_glass_theme_2026_unique_',

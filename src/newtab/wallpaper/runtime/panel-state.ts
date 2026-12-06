@@ -1,16 +1,10 @@
 // The appearance panel's view model: the panel header, the theme, search
-// and shortcut sections, each wallpaper source's tiles, effects, favicons,
+// and shortcut sections, the wallpaper sources' tiles, effects, favicons,
 // and drawing the model into the React view.
 import type * as LumnoExtensionRoutes from '../../../domain/extension-routes';
-import type { WallpaperLocalStore } from '../../../shared/wallpaper-records';
-import type { WallpaperThumbnailCache } from '../../../shared/wallpaper-caches';
 import type { FormatMessage, Translate } from '../../newtab-types';
 import type {
   TileState,
-  OnlineTileState,
-  SelectedSourceState,
-  DailyState,
-  CuratedMixState,
   ThemeScope,
   TimeInk,
   TopContentMode,
@@ -20,10 +14,6 @@ import type {
   WallpaperSourceTab
 } from '../../react/wallpaper-panel/panel-model';
 import type { SegmentOption, SliderChange, SliderState, ToggleState } from '../../react/wallpaper-panel/panel-primitives';
-import type { RemoteContentClient } from '../../remote-content';
-import type { RemoteWallpaper } from '../../remote-content-types';
-import type { WallpaperImageCopies } from './wallpaper-image-copies';
-import type { DailyWallpapers } from './daily-wallpapers';
 import type { FaviconChooser } from './favicon-chooser';
 import type { PanelSettings, SliderConfig } from './panel-settings';
 import type { WallpaperEffectPrefsRuntime } from './wallpaper-effect-prefs';
@@ -41,10 +31,8 @@ import type { SettingsStore } from '../../../platform/settings-store';
 import type { SettingPreview } from '../../setting-preview';
 import { NEWTAB_TOP_CONTENT_SETTINGS, newtabTime12Hour, newtabTimeFont, newtabTimeFontSize, newtabTimeFontWeight, newtabTimeInk, newtabTimeOpacity, newtabTimeSecondsVisible, newtabTopContentMode } from '../../../domain/settings/newtab-time';
 import * as SETTINGS from '../../../domain/settings';
-import * as REMOTE_CONTENT from '../../remote-content';
 import { BLOCK_PARAMETER_MAX, NEWTAB_FAVICON_OPTIONS, NEWTAB_FAVICON_SVG_MAIN_PATH, NEWTAB_FAVICON_SVG_SHADOW_PATH, NEWTAB_WALLPAPER_EFFECT_INK_TONES, NEWTAB_WALLPAPER_EFFECT_TYPES, NEWTAB_WALLPAPER_MODES, NEWTAB_WALLPAPER_MODE_DARK, NEWTAB_WALLPAPER_OPTIONS } from '../wallpaper-options';
 import type { WallpaperPanelUi } from './panel-ui';
-import type { OnlineWallpapers } from './online-wallpapers';
 import type { WallpaperLibrary } from './wallpaper-library';
 import type { WallpaperChoice } from './wallpaper-choice';
 import { createWallpaperViewController } from '../../react/wallpaper-view';
@@ -53,7 +41,6 @@ import { createViewStore } from '../../../shared/react/view-store';
 import type { Store } from '../../../shared/state/store';
 import type { WallpaperPanelView } from './panel-view';
 import { getAppearanceModeLabels } from './appearance-labels';
-import { isLinkWallpaperId } from './wallpaper-library';
 import { NEWTAB_SHORTCUT_GRID_SETTINGS } from '../../../domain/settings/newtab-shortcuts';
 import { newtabGlassAdaptive, newtabGlassStyle, newtabInputAutoFocusEnabled, newtabLiquidGlassTintDark, newtabLiquidGlassTintLight, newtabSearchWidth, newtabWidthMode } from '../../../domain/settings/newtab-page';
 
@@ -68,19 +55,14 @@ interface PanelStateDeps extends
     'formatSearchWidthValue' | 'normalizeShortcutColumnsValue' | 'getShortcutColumnsMin' |
     'getShortcutColumnsMax' | 'getShortcutLayoutMin' | 'getShortcutLayoutMax' | 'getShortcutLayoutDefault'>,
   Pick<WallpaperSources,
-    'getWallpaperThumbnailUrl' | 'getWallpaperDisplayName' | 'getWallpaperById' | 'normalizeWallpaperMode' |
+    'getWallpaperThumbnailUrl' | 'getWallpaperDisplayName' | 'normalizeWallpaperMode' |
     'getWallpaperLocalPath'>,
-  Pick<WallpaperImageCopies, 'fetchWallpaperFile'>,
-  Pick<WallpaperSources, 'getLinkWallpaperById'>,
-  Pick<DailyWallpapers,
-    'formatBingCopyright' | 'getBingWallpaperLabel' | 'getCuratedPhotoLabel' | 'isCuratedDailyWallpaperActive' |
-    'getCuratedCategoryLabel' | 'getCuratedPhotoMeta' | 'getCuratedTileItems'>,
   Pick<WallpaperEffectPrefsRuntime,
     'getWallpaperEffectPrefsForEditMode' | 'getWallpaperEffectControlVisibility' | 'getWallpaperEffectLabel' |
     'getWallpaperEffectInkToneForUi' | 'getWallpaperEffectInkToneLabel' | 'getWallpaperEffectStrengthLabel' |
     'getWallpaperEffectSizeLabel' | 'getWallpaperEffectSpacingLabel' | 'getWallpaperEffectTextureLabel'>,
   Pick<WallpaperStorage,
-    'hasAnyWallpaperEnabled' | 'getWallpaperSelectionIdForUi' | 'getWallpaperTileSelectionId' | 'getWallpaperModeLabel'>,
+    'hasAnyWallpaperEnabled' | 'getWallpaperSelectionIdForUi' | 'getWallpaperModeLabel'>,
   Pick<FaviconChooser, 'getNewtabFaviconUrl' | 'buildNewtabFaviconState'> {
   t: Translate;
   formatMessage: FormatMessage;
@@ -104,10 +86,6 @@ interface PanelStateDeps extends
   getShortcutColumns(): unknown;
   getGlassStyle(): string;
   getGlassAdaptive(): unknown;
-  remoteClient: Pick<RemoteContentClient, 'getWallpaper'>;
-  wallpaperThumbnailCache: WallpaperThumbnailCache | null;
-  localWallpaperStore: Pick<WallpaperLocalStore, 'buildTileThumbnail'>;
-  warnWallpaperStoreFailure(message: string): (error: unknown) => void;
   getCrtParameterPercent(key: CrtParameterKey, value: unknown): number;
   // Runs a change to the open panel while animating its height.
   animateWallpaperPanelResize(mutate: () => void): void;
@@ -116,47 +94,25 @@ interface PanelStateDeps extends
   chrome: { runtime?: { getURL?: (path: string) => string } } | null | undefined;
   window: Window;
   panelUi: WallpaperPanelUi;
-  online: OnlineWallpapers;
   library: WallpaperLibrary;
   choice: WallpaperChoice;
   overlay: Pick<WallpaperOverlay, 'store' | 'getOpacityForCurrentMode'>;
   panelView: WallpaperPanelView;
   effectPrefsStore: WallpaperEffectPrefsRuntime['store'];
   faviconStore: FaviconChooser['store'];
-  imageCopyEvents: WallpaperImageCopies['events'];
 }
 
 const WALLPAPER_APPEARANCE_MODES: readonly AppearanceMode[] = ['system', 'light', 'dark'];
 const THEME_SCOPES: readonly ThemeScope[] = ['global', 'home'];
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object';
-}
-
-// A cached panel tile: the thumbnail's URL and the data URL drawn from it.
-interface TileThumbnailRecord {
-  id: string;
-  url: string;
-  dataUrl: string;
-}
-
-function readTileThumbnailRecord(value: unknown): TileThumbnailRecord | null {
-  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.dataUrl !== 'string' || !value.dataUrl) {
-    return null;
-  }
-  return { id: value.id, url: typeof value.url === 'string' ? value.url : '', dataUrl: value.dataUrl };
-}
-
 function createPanelState(deps: PanelStateDeps) {
   const {
-    imageCopyEvents,
     faviconStore,
     effectPrefsStore,
     panelView,
     overlay,
     choice,
     library,
-    online,
     panelUi,
     t,
     getNewtabFaviconUrl,
@@ -196,20 +152,6 @@ function createPanelState(deps: PanelStateDeps) {
     getShortcutLayoutDefault,
     getWallpaperThumbnailUrl,
     getWallpaperDisplayName,
-    getLinkWallpaperById,
-    getWallpaperById,
-    formatBingCopyright,
-    getBingWallpaperLabel,
-    remoteClient,
-    wallpaperThumbnailCache,
-    fetchWallpaperFile,
-    localWallpaperStore,
-    warnWallpaperStoreFailure,
-    getCuratedPhotoLabel,
-    isCuratedDailyWallpaperActive,
-    getCuratedCategoryLabel,
-    getCuratedPhotoMeta,
-    getCuratedTileItems,
     getWallpaperEffectPrefsForEditMode,
     getWallpaperEffectControlVisibility,
     getCrtParameterPercent,
@@ -222,7 +164,6 @@ function createPanelState(deps: PanelStateDeps) {
     getWallpaperEffectTextureLabel,
     hasAnyWallpaperEnabled,
     getWallpaperSelectionIdForUi,
-    getWallpaperTileSelectionId,
     normalizeWallpaperMode,
     getWallpaperModeLabel,
     getWallpaperLocalPath,
@@ -240,15 +181,7 @@ function createPanelState(deps: PanelStateDeps) {
   // A closed panel is drawn again only when it next opens; meanwhile this records that its
   // drawn state is out of date.
   let wallpaperPanelDrawPending = false;
-  // Per curated photo: its panel tile from the thumbnail cache, '' while it is read or downloaded,
-  // or null when that failed and the tile loads from Picsum as before.
-  const curatedTileThumbnails = new Map<string, string | null>();
-  // Shown while a tile is being read, so the tile does not start a Picsum request it may not need.
-  const EMPTY_TILE_IMAGE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  const BING_RECENT_TILE_LIMIT = 6;
-  const BING_DAILY_HINT = 'A new Bing photo every day. A photo you pick while this is on stays for the rest of the day.';
-  const CURATED_DAILY_HINT = 'A new photo every day from the category shown when you turn this on, ' +
-    'the same on every synced device. A photo you pick stays for the rest of the day.';
+
   function getWallpaperButtonLabel(): string {
     return t('settings_tab_appearance', 'Appearance');
   }
@@ -548,38 +481,13 @@ function createPanelState(deps: PanelStateDeps) {
     };
   }
 
-  const NO_SELECTED_SOURCE: SelectedSourceState = Object.freeze({ visible: false, title: '', meta: '', url: '', linkLabel: '' });
-
-  function buildSelectedSourceState(title: string, meta: string, url: string): SelectedSourceState {
-    return {
-      visible: true,
-      title,
-      meta,
-      url,
-      linkLabel: `${title} · ${t('newtab_bing_source', 'View wallpaper source')}`
-    };
-  }
-
-  function buildDailyState(toggleChecked: boolean, hint: string, selected: WallpaperItem | null): DailyState {
-    const label = t('newtab_bing_daily', 'Auto-update daily');
-    return {
-      label,
-      infoTooltip: hint,
-      restoreLabel: t('newtab_daily_restore', "Back to today's wallpaper"),
-      restoreVisible: Boolean(selected && selected.picked),
-      toggle: buildPanelToggle(toggleChecked, label)
-    };
-  }
-
   function getLocalWallpaperItems(): WallpaperItem[] {
-    const { uploads, links } = library.state;
-    return [...uploads, ...links.map((item) => getLinkWallpaperById(item.id))]
-      .filter((item): item is WallpaperItem => Boolean(item))
+    return [...library.state.uploads]
+      .filter((item) => Boolean(item))
       .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
   }
 
   function buildLocalWallpaperState(label: string, selectedTileId: string): WallpaperPanelState['wallpaper']['local'] {
-    const urlLabel = t('newtab_wallpaper_add_url', 'Add image link');
     return {
       label,
       deleteLabel: t('newtab_wallpaper_delete_local', 'Delete imported wallpaper'),
@@ -588,201 +496,7 @@ function createPanelState(deps: PanelStateDeps) {
         loading: panelUi.state.importing,
         full: library.isFull()
       },
-      url: {
-        open: panelUi.state.urlFormOpen,
-        invalid: panelUi.state.urlInvalid,
-        clearToken: panelUi.state.urlClearToken,
-        disabled: panelUi.state.importing,
-        tileLabel: urlLabel,
-        inputLabel: urlLabel,
-        placeholder: t('newtab_wallpaper_url_placeholder', 'Paste an image link (https://…)'),
-        submitLabel: t('newtab_wallpaper_url_submit', 'Add')
-      },
       tiles: getLocalWallpaperItems().map((item) => buildWallpaperTileState(item, selectedTileId))
-    };
-  }
-
-  function buildBingWallpaperState(selectedId: string, selectedTileId: string): WallpaperPanelState['wallpaper']['bing'] {
-    const selected = REMOTE_CONTENT.getWallpaperProvider(selectedId) === 'bing'
-      ? getWallpaperById(selectedId)
-      : null;
-    const busy = online.state.bingLoading || online.state.bingSelecting;
-    // Bing skips some days, so cap the list to two full rows instead of leaving a ragged last row.
-    const recent: WallpaperItem[] = online.state.bingItems;
-    const items = (selected && selectedId !== REMOTE_CONTENT.BING_DAILY_ID &&
-      !online.state.bingItems.some((item) => item.id === selectedId)
-      ? [selected, ...recent]
-      : recent).slice(0, BING_RECENT_TILE_LIMIT);
-    const daily = buildDailyState(
-      selectedId === REMOTE_CONTENT.BING_DAILY_ID,
-      t('newtab_bing_daily_hint', BING_DAILY_HINT),
-      selected
-    );
-    return {
-      label: 'Bing',
-      busy,
-      loading: online.state.bingLoading && !online.state.bingItems.length,
-      daily: Object.assign(daily, { busy: online.state.bingSelecting }),
-      recentLabel: t('newtab_bing_recent', 'Recent wallpapers'),
-      refresh: { label: t('newtab_bing_refresh', 'Refresh'), busy: online.state.bingLoading, disabled: busy },
-      status: online.state.bingStatus === 'loading' && !online.state.bingItems.length
-        ? t('newtab_bing_loading', 'Loading wallpapers…')
-        : online.state.bingStatus === 'error'
-          ? t('newtab_bing_error', 'Could not load wallpapers. Please try again.') : '',
-      selected: selected && selected.date
-        ? Object.assign(buildSelectedSourceState(selected.name || '', formatBingCopyright(selected.copyright),
-          selected.sourceUrl || ''), {
-          linkLabel: `${getBingWallpaperLabel(selected)} · ${t('newtab_bing_source', 'View wallpaper source')}`
-        })
-        : NO_SELECTED_SOURCE,
-      tiles: items.map((item): OnlineTileState => {
-        const wallpaper = remoteClient.getWallpaper(item.id);
-        const label = getBingWallpaperLabel(wallpaper);
-        return {
-          id: item.id,
-          thumbnailUrl: getWallpaperThumbnailUrl(wallpaper),
-          selected: item.id === selectedTileId,
-          contextMenuOpen: item.id === panelUi.state.onlineMenuId,
-          disabled: online.state.bingSelecting,
-          tooltip: label,
-          label: getWallpaperSelectLabel(label)
-        };
-      })
-    };
-  }
-
-  function getCuratedTileThumbnailUrl(item: RemoteWallpaper): string {
-    const url = getWallpaperThumbnailUrl(item);
-    // A photo with a cached wallpaper copy already shows that copy's thumbnail.
-    if (!wallpaperThumbnailCache || url !== item.thumbnailUrl) return url;
-    const tile = curatedTileThumbnails.get(item.id);
-    // The closed panel keeps its grid in the page, where a Picsum URL would load on every new tab;
-    // a tile not read yet stays empty until the curated tab shows it.
-    return tile === null ? url : tile || EMPTY_TILE_IMAGE;
-  }
-
-  // Tiles the curated tab shows come from this device's thumbnail cache; a tile seen for the
-  // first time downloads once and is kept, so reopening the panel, even days later, asks Picsum
-  // only for photos it has not shown before.
-  function loadCuratedTileThumbnails(items: RemoteWallpaper[]): RemoteWallpaper[] {
-    if (!wallpaperThumbnailCache || !panelUi.state.open || panelUi.state.tab !== 'curated') return items;
-    const pending = items.filter((item) => item.thumbnailUrl && !curatedTileThumbnails.has(item.id) &&
-      getWallpaperThumbnailUrl(item) === item.thumbnailUrl);
-    if (!pending.length) return items;
-    pending.forEach((item) => curatedTileThumbnails.set(item.id, ''));
-    void wallpaperThumbnailCache.readByIds(pending.map((item) => item.id)).catch((): unknown[] => []).then((records) => {
-      const stored = new Map(records.flatMap((value): Array<[string, TileThumbnailRecord]> => {
-        const record = readTileThumbnailRecord(value);
-        return record ? [[record.id, record]] : [];
-      }));
-      pending.forEach((item) => {
-        const record = stored.get(item.id);
-        if (record && record.url === item.thumbnailUrl) {
-          curatedTileThumbnails.set(item.id, record.dataUrl);
-        } else {
-          downloadCuratedTileThumbnail(item);
-        }
-      });
-      renderWallpaperPanelState();
-    });
-    return items;
-  }
-
-  function downloadCuratedTileThumbnail(item: RemoteWallpaper): void {
-    const thumbnailUrl = item.thumbnailUrl;
-    const cache = wallpaperThumbnailCache;
-    if (!thumbnailUrl || !cache) {
-      return;
-    }
-    void fetchWallpaperFile(thumbnailUrl)
-      .then((file) => localWallpaperStore.buildTileThumbnail(file))
-      .then((dataUrl) => {
-        curatedTileThumbnails.set(item.id, dataUrl);
-        cache.write({ id: item.id, url: thumbnailUrl, dataUrl })
-          .catch(warnWallpaperStoreFailure('Could not cache a wallpaper thumbnail.'));
-      }, () => {
-        curatedTileThumbnails.set(item.id, null);
-      })
-      .then(() => renderWallpaperPanelState());
-  }
-
-  function buildCuratedWallpaperState(
-    label: string,
-    selectedId: string,
-    selectedTileId: string
-  ): WallpaperPanelState['wallpaper']['curated'] {
-    const selected = REMOTE_CONTENT.getWallpaperProvider(selectedId) === 'curated'
-      ? getWallpaperById(selectedId)
-      : null;
-    const categoryLabel = t('newtab_curated_category', 'Category');
-    const photoLabel = selected && selected.imageUrl ? getCuratedPhotoLabel(selected) : '';
-    return {
-      label,
-      daily: buildDailyState(
-        isCuratedDailyWallpaperActive(),
-        t('newtab_curated_daily_hint', CURATED_DAILY_HINT),
-        selected
-      ),
-      category: {
-        label: categoryLabel,
-        tabs: {
-          active: online.state.curatedCategory,
-          label: categoryLabel,
-          options: REMOTE_CONTENT.CURATED_CATEGORIES.map((value) => ({
-            value,
-            label: getCuratedCategoryLabel(value)
-          }))
-        }
-      },
-      listLabel: t('newtab_curated_list', 'Photos'),
-      mix: buildCuratedMixState(),
-      refreshLabel: t('newtab_curated_more', 'Show others'),
-      selected: photoLabel && selected
-        ? buildSelectedSourceState(photoLabel, getCuratedPhotoMeta(selected), selected.sourceUrl || '')
-        : NO_SELECTED_SOURCE,
-      tiles: loadCuratedTileThumbnails(getCuratedTileItems()).map((item): OnlineTileState => {
-        const wallpaper = remoteClient.getWallpaper(item.id);
-        const tileLabel = [getCuratedPhotoLabel(wallpaper), wallpaper && wallpaper.title ? wallpaper.name : '']
-          .filter(Boolean)
-          .join(' · ');
-        return {
-          id: item.id,
-          thumbnailUrl: getCuratedTileThumbnailUrl(item),
-          selected: item.id === selectedTileId,
-          contextMenuOpen: item.id === panelUi.state.onlineMenuId,
-          tooltip: tileLabel,
-          label: getWallpaperSelectLabel(tileLabel)
-        };
-      })
-    };
-  }
-
-  // Shown on the random tab only: which categories the mix, and its daily photo, draw from.
-  function buildCuratedMixState(): CuratedMixState {
-    const included = REMOTE_CONTENT.getRandomMixCategories();
-    const categories = REMOTE_CONTENT.CURATED_CATEGORIES.filter((value) => value !== REMOTE_CONTENT.RANDOM_CATEGORY);
-    const names = included.map((value) => getCuratedCategoryLabel(value));
-    let label = t('newtab_curated_mix_all', 'All categories');
-    if (included.length < categories.length) {
-      label = included.length <= 2
-        ? names.join(t('newtab_curated_mix_separator', ', '))
-        : formatMessage('newtab_curated_mix_count', '{count} categories', { count: included.length });
-    }
-    return {
-      visible: online.state.curatedCategory === REMOTE_CONTENT.RANDOM_CATEGORY,
-      label,
-      ariaLabel: t('newtab_curated_mix_aria', 'Categories in the mix'),
-      options: categories.map((value) => {
-        const checked = included.includes(value);
-        return {
-          value,
-          label: getCuratedCategoryLabel(value),
-          checkbox: true,
-          checked,
-          // The mix keeps at least one category.
-          disabled: checked && included.length === 1
-        };
-      })
     };
   }
 
@@ -889,11 +603,9 @@ function createPanelState(deps: PanelStateDeps) {
   function buildWallpaperSectionState(): WallpaperPanelState['wallpaper'] {
     const enabled = hasAnyWallpaperEnabled();
     const selectedId = getWallpaperSelectionIdForUi();
-    const selectedTileId = getWallpaperTileSelectionId(selectedId);
     const split = Boolean(choice.state.prefs && choice.state.prefs.sameForModes === false);
     const builtInLabel = t('newtab_wallpaper_builtin_section', 'Built-in');
     const localLabel = t('newtab_wallpaper_local_section', 'Local');
-    const curatedLabel = t('newtab_wallpaper_curated_section', 'Curated');
     const sourceLabel = t('newtab_wallpaper_source_title', 'Source');
     return {
       title: t('newtab_wallpaper_title', 'Wallpaper'),
@@ -933,22 +645,18 @@ function createPanelState(deps: PanelStateDeps) {
           label: sourceLabel,
           options: withAriaLabels<WallpaperSourceTab>([
             { value: 'built-in', label: builtInLabel },
-            { value: 'local', label: localLabel },
-            { value: 'bing', label: 'Bing' },
-            { value: 'curated', label: curatedLabel }
+            { value: 'local', label: localLabel }
           ])
         }
       },
       builtIn: {
         label: builtInLabel,
         tiles: NEWTAB_WALLPAPER_OPTIONS.map((item) => Object.assign(
-          buildWallpaperTileState(item, selectedTileId),
+          buildWallpaperTileState(item, selectedId),
           { path: getWallpaperLocalPath(item) }
         ))
       },
-      local: buildLocalWallpaperState(localLabel, selectedTileId),
-      bing: buildBingWallpaperState(selectedId, selectedTileId),
-      curated: buildCuratedWallpaperState(curatedLabel, selectedId, selectedTileId),
+      local: buildLocalWallpaperState(localLabel, selectedId),
       overlay: {
         label: t('newtab_wallpaper_overlay_opacity', 'Mask effect'),
         value: overlay.getOpacityForCurrentMode(),
@@ -1042,8 +750,7 @@ function createPanelState(deps: PanelStateDeps) {
     return JSON.stringify([
       wallpaper.activeTab,
       wallpaper.mode.visible ? wallpaper.mode.tabs.active : '',
-      wallpaper.local.tiles.length,
-      wallpaper.curated.category.tabs.active
+      wallpaper.local.tiles.length
     ]);
   }
 
@@ -1116,7 +823,7 @@ function createPanelState(deps: PanelStateDeps) {
     const layoutChanged = Boolean(previous) && layoutKey !== drawnLayoutKey;
     drawnState = state;
     drawnLayoutKey = layoutKey;
-    // Rows that show or hide (mode, link form, effect controls) animate their own height
+    // Rows that show or hide (mode, effect controls) animate their own height
     // through .x-nt-panel-collapsible.
     const apply = () => stateStore.setState({ state });
     if (layoutChanged) {
@@ -1128,10 +835,6 @@ function createPanelState(deps: PanelStateDeps) {
 
   function getWallpaperPanelRefs(): Readonly<Partial<Record<string, HTMLElement>>> {
     return panelView.controller ? panelView.controller.getRefs() : {};
-  }
-
-  function isWallpaperTileSelected(id: string): boolean {
-    return getWallpaperTileSelectionId(getWallpaperSelectionIdForUi()) === id;
   }
 
   // Overlay and filter sliders snap to their marks while dragged.
@@ -1163,18 +866,11 @@ function createPanelState(deps: PanelStateDeps) {
 
   // The panel draws whatever it shows as soon as that changes.
   panelUi.store.subscribe(() => renderWallpaperPanelState());
-  online.store.subscribe(() => renderWallpaperPanelState());
   library.store.subscribe(() => renderWallpaperPanelState());
   choice.store.subscribe(() => renderWallpaperPanelState());
   overlay.store.subscribe(() => renderWallpaperPanelState());
   effectPrefsStore.subscribe(() => renderWallpaperPanelState());
   faviconStore.subscribe(() => renderWallpaperPanelState());
-  // A link's tile shows its copy once cached.
-  imageCopyEvents.on('cached', (copy) => {
-    if (library.state.uploadsLoaded && isLinkWallpaperId(copy.photoId)) {
-      renderWallpaperPanelState();
-    }
-  });
   // The settings the panel shows, whoever changed them, and the sliders' previews.
   settings.subscribe(
     [
@@ -1201,7 +897,6 @@ function createPanelState(deps: PanelStateDeps) {
     renderWallpaperPanelState,
     drawWallpaperPanelState,
     getWallpaperPanelRefs,
-    isWallpaperTileSelected,
     getWallpaperStyleSliderValue
   };
 }

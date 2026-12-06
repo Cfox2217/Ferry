@@ -112,10 +112,9 @@ describe('the wallpaper preload', () => {
 
   it.each([
     'https://picsum.photos/id/28/2560/1440',
-    'https://www.bing.com/th?id=OHR.Example_1920x1080.jpg&pid=hp',
-    'https://evil.example/id/28/2560/1440'
-  ])('never waits on the network for an online photo an older version cached (%s)', async (url) => {
-    cacheWallpaperPreload(lightPreloadCache({ id: 'picsum-28', url }));
+    'https://www.bing.com/th?id=OHR.Example_1920x1080.jpg&pid=hp'
+  ])('never waits on the network for an online photo copy an older version cached (%s)', async (url) => {
+    cacheWallpaperPreload(lightPreloadCache({ id: 'picsum-28', cachedImage: { id: 'picsum-28', url } }));
     await runWallpaperPreload();
     expect(shownImage()).toBe('');
   });
