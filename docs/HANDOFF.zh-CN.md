@@ -29,7 +29,7 @@ Manifest V3 Chromium 扩展，上游为 kubai087/lumno-extension v1.4.5 的深�
 
 ## 2. 仓库与发布状态
 
-- 远端：`git@github.com:Cfox2217/Lumno.git`；分支 `refactor/pure-core`（已推送并跟踪远端），`main` 仍是上游旧状态
+- 远端：`git@github.com:Cfox2217/Lumno.git`；只有 `refactor/pure-core` 一个分支，也是默认分支（`main` 与 `feat/webdav-bookmark-sync` 已于 2026-12-14 删除，两者都是它的祖先，没有提交丢失）
 - 纯内核三轮改造共 25 个提交（`95b0bb63..79cb0ef2`）；最近两轮的 16 个：
 
   ```
