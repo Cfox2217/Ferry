@@ -6,9 +6,10 @@
 
 ## 0. 一句话现状
 
-纯内核重构（三轮反馈驱动）已全部完成并发布：分支 `refactor/pure-core` 与远端同步
-（HEAD `79cb0ef2`），Release [v1.4.5-pure.1](https://github.com/Cfox2217/Lumno/releases/tag/v1.4.5-pure.1)
-已发布。维护者 Ethan 正在深度体验，**下一件事是集中处理他的体验反馈**——流程与纪律见 §5。
+纯内核重构（三轮反馈驱动）已完成并发布，第一轮体验反馈（书签同步）也已修完：分支
+`refactor/pure-core`（唯一分支，也是默认分支）与远端同步，最新 Release
+[v1.4.5-pure.2](https://github.com/Cfox2217/Lumno/releases/tag/v1.4.5-pure.2) 对应提交 `f7c822a1`。
+**下一步是等 Ethan 的下一批体验反馈**——流程与纪律见 §5。
 
 ## 1. 产品定位与功能边界
 
@@ -30,6 +31,7 @@ Manifest V3 Chromium 扩展，上游为 kubai087/lumno-extension v1.4.5 的深�
 ## 2. 仓库与发布状态
 
 - 远端：`git@github.com:Cfox2217/Lumno.git`；只有 `refactor/pure-core` 一个分支，也是默认分支（`main` 与 `feat/webdav-bookmark-sync` 已于 2026-12-14 删除，两者都是它的祖先，没有提交丢失）
+- 仓库名 2026-12-14 由 `Ferry` 改回 `Lumno`；旧地址 `github.com/Cfox2217/Ferry` 仍 301 跳转
 - 纯内核三轮改造共 25 个提交（`95b0bb63..79cb0ef2`）；最近两轮的 16 个：
 
   ```
@@ -51,11 +53,12 @@ Manifest V3 Chromium 扩展，上游为 kubai087/lumno-extension v1.4.5 的深�
   79cb0ef2  标题拼写 LumnoTab 修正（R3）
   ```
 
-- Release：`v1.4.5-pure.1`，附件 `lumno-chrome-v1.4.5-pure.1.zip`（13 MB）。命名约定见 §5
+- 上述重构之后的代码提交 3 个：`a6d8bec2` 锁过期判定加兜底、`81581616` 账号同步检测与提示、`f7c822a1` 首次同步以云端为准；其余为文档提交（README 重写、仓库改名、分支清理）
+- Release：最新 `v1.4.5-pure.2`（提交 `f7c822a1`），附件 `lumno-chrome-v1.4.5-pure.2.zip`（13 MB）；上一版 `v1.4.5-pure.1`（提交 `79cb0ef2`）。命名约定见 §5
 - 工作区干净；`.zcode/` 由 `.git/info/exclude` 本地排除，临时脚本不入库
 
-门禁基线（发布时）：**308 个测试文件 / 2179 用例全绿；check:static 0 错误 / 222 警告；
-语言包每语言 332 键；12 个构建入口；设置迁移 v16；dist 约 25 MB**。
+门禁基线（`-pure.2` 发布时）：**311 个测试文件 / 2200 用例全绿；check:static 0 错误 / 222 警告；
+语言包每语言 336 键；12 个构建入口；设置迁移 v16；dist 约 25 MB**。
 任何改动后不允许低于这个水位（警告数不增、用例不减）。
 
 ## 3. 架构速览（改哪去哪找）
@@ -64,10 +67,11 @@ Manifest V3 Chromium 扩展，上游为 kubai087/lumno-extension v1.4.5 的深�
 - `src/newtab/` — 新标签页。`app/context.ts` 组装 part；`features/appearance/*` 各外观 part；`wallpaper/wallpaper-adaptive-tone.ts` 是壁纸取墨引擎（文字/控件墨色跟随壁纸明暗，文字元素须注册为取色目标，见 `dom/adaptive-tone-targets.ts`）；`top-content/top-content.ts` + `react/wordmark.tsx` 是品牌字 / 时钟；`bookmarks/`、`shortcuts/`、`styles/`
 - `src/options/` — 设置页（构建产物在 `src/options/options.html`，**不是仓库根的 options.html**）。行模型在 `react/settings-rows-view.tsx`，外观页行定义在 `features/appearance/newtab-look-rows.ts`，样式在 `options.css`
 - `src/overlay/` — 网页聚焦搜索浮层（注入页）
-- `src/background/` — service worker；`bookmark-sync/`（WebDAV / XBEL）、搜索、favicon
+- `src/background/` — service worker；`bookmark-sync/`（WebDAV / XBEL）、搜索、favicon。同步内部：`webdav.ts` 传输与锁、`service.ts` 一次同步的编排（`applyFirstSyncStash` 是首次同步的搬移）、`local-bookmarks.ts` 本地读写与 `stashLocalTree`、`store.ts` 状态/映射/缓存
+- `src/domain/bookmark-sync/` — 纯逻辑：`engine.ts` 三路合并、`pairing.ts` 配对、`lock.ts` 取锁过期判定、`account-sync.ts` 账号同步检测、`xbel.ts` / `tree.ts` / `mappings.ts` / `config.ts`
 - `src/shared/` — `i18n/surface-locale.ts`（语言跟随 `chrome.i18n.getUILanguage()`，zh* → zh_CN，其余 → en）、UI 组件、`tokens.css`（系统字体栈 `--lumno-font-sans` 唯一来源）
 - `tests/` — `pages/`（jsdom 整页测试）、`repo/`（仓库守护测试：locale 死键、迁移清单、样式守护等）、`e2e/`（CDP 真机驱动，`driver/browser.ts` + `flow.ts`）
-- 语言包 `_locales/{zh_CN,en}/messages.json`，当前每语言 332 键
+- 语言包 `_locales/{zh_CN,en}/messages.json`，当前每语言 336 键
 
 ## 4. 开发与验证手册
 
@@ -106,19 +110,26 @@ npm run test:e2e           # 全部真机 e2e
 2. **删功能 = 连根删**：逻辑、资源、文案（两语言包）、样式、测试一起删，不留"以后可能用"；语言包死键零容忍（`tests/repo/locale-messages-usage.test.ts` 守护，allow-list 为空）
 3. 删设置项的标准流程：删定义与读取 → 控件删除 → 键登记进 `domain/settings/removed.ts` → `migrations.ts` 新增下一个版本号（当前 v16）→ 同步更新 migrations / registry / storage-data-safety 测试
 4. commit message：英文祈使句 + 范围前缀（`refactor(scope):` / `fix(scope):` / `feat(scope):` / `docs:`），署名 Ethan <245093115+Cfox2217@users.noreply.github.com>
-5. **版本与 release**：manifest 版本仍为 1.4.5（未动）；release tag 用 `v1.4.5-pure.N` 递增（下一个 `-pure.2`）。发版配方：`npm run build` → `cd dist/chrome && zip -qr <file>.zip . -x ".*"`（manifest 必须在 zip 根）→ `gh release create <tag> <zip> --target refactor/pure-core --notes-file notes.md`
+5. **版本与 release**：manifest 版本仍为 1.4.5（未动）；release tag 用 `v1.4.5-pure.N` 递增（下一个 `-pure.3`）。发版配方：`npm run build` → `cd dist/chrome && zip -qr <file>.zip . -x ".*"`（manifest 必须在 zip 根）→ `gh release create <tag> <zip> --target refactor/pure-core --notes-file notes.md`
 6. 处理 Ethan 反馈轮的节奏：先复述意图对齐 → 可删项按主题打包成多选让他勾（效率最高）→ 分阶段实施，每阶段一个提交 → 视觉改动全部截图验证 → 最后全门禁 + 构建 + （他发话后）release
 
 ## 6. 已知限制与未验证项
 
 - 时钟的衬线 / 等宽只在 macOS 实测（New York / SF Mono）；Windows 会回落到 Palatino Linotype / Cascadia Mono / Consolas，**观感未验证**
 - manifest 版本号与上游同为 1.4.5，与上游的 v1.4.5 是两个东西，靠 release tag 区分
+- **Chrome 账号书签同步与扩展同步并行会产生重复**：Chrome 按条目、按 sync GUID 登记，不按 URL 去重；公司机器断网期间新建的书签只有扩展这一条通道有身份，Chrome 一旦恢复就会把同一份内容登记成第二条。扩展**无法**代为关闭账号同步（没有对应 API），只能在设置页检测并提示，需手动在 `chrome://settings/syncSetup` 关掉「书签」
+- 首次同步只有"云端为准"一种策略，没有"以本地为准覆盖云端"；触发条件是 `lastSync === 0`、服务器文件非空、镜像文件夹有内容。搬移只移动不删除，**没有自动回滚**——中途失败时书签仍在那个日期文件夹里
+- 账号同步检测读 Chrome 的 `syncing` 标记，不上报该标记的环境一律不告警（宁漏不误报）
+- 明确不做：导入 / 导出（Ethan 决定用浏览器自带）；服务器端快照备份（WebDAV 厂商自带历史版本）
+- 未做视觉验证的两处界面：设置页的账号同步告警行、首次同步的搬移提示（真实 profile 里命中不了触发条件）
 - 历史遗留候选（Ethan 未点名，勿擅自做）：搜索引擎双轨统一（回车走浏览器默认接口 vs 浮层走"自动学习上次引擎"）、双 Tab 作用域菜单（只剩书签一项）、设置页外观标签与新标签页面板双入口重复
 
 ## 7. 当前待办
 
-1. **Ethan 深度体验反馈的集中处理**（他 12-07 起体验，反馈内容以他届时给出的清单为准）
-2. 反馈轮结束后：按需发 `v1.4.5-pure.2`
+1. **等 Ethan 的下一批体验反馈**（12-14 已处理完第一轮：锁过期兜底、首次同步以云端为准、账号同步提示，并发出 `-pure.2`）
+2. 按需发 `v1.4.5-pure.3`
+3. 已明确不做：导入 / 导出（用浏览器自带）；服务器端快照备份（WebDAV 厂商自带历史版本）
+4. 待定：`docs/README.zh-CN.md` 是否保留——根 README 已重写为"衍生项目背景"，两份内容有重叠
 
 ## 8. 安全注意
 
