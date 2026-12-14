@@ -7,7 +7,7 @@
 ## 0. 一句话现状
 
 纯内核重构（三轮反馈驱动）已全部完成并发布：分支 `refactor/pure-core` 与远端同步
-（HEAD `79cb0ef2`），Release [v1.4.5-pure.1](https://github.com/Cfox2217/Ferry/releases/tag/v1.4.5-pure.1)
+（HEAD `79cb0ef2`），Release [v1.4.5-pure.1](https://github.com/Cfox2217/Lumno/releases/tag/v1.4.5-pure.1)
 已发布。维护者 Ethan 正在深度体验，**下一件事是集中处理他的体验反馈**——流程与纪律见 §5。
 
 ## 1. 产品定位与功能边界
@@ -29,7 +29,7 @@ Manifest V3 Chromium 扩展，上游为 kubai087/lumno-extension v1.4.5 的深�
 
 ## 2. 仓库与发布状态
 
-- 远端：`git@github.com:Cfox2217/Ferry.git`；分支 `refactor/pure-core`（已推送并跟踪远端），`main` 仍是上游旧状态
+- 远端：`git@github.com:Cfox2217/Lumno.git`；分支 `refactor/pure-core`（已推送并跟踪远端），`main` 仍是上游旧状态
 - 纯内核三轮改造共 25 个提交（`95b0bb63..79cb0ef2`）；最近两轮的 16 个：
 
   ```
