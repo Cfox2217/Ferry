@@ -839,6 +839,15 @@
   "bookmark_sync_desc": {
     "message": "Mirror a bookmark folder to your own WebDAV server. Bookmarks only: Lumno settings stay on this device."
   },
+  "bookmark_sync_stash_folder": {
+    "message": "Local bookmarks"
+  },
+  "bookmark_sync_stash_result": {
+    "message": "First sync done: the {moved} bookmarks that were here are now in \"{folder}\", and the server copy is in place."
+  },
+  "bookmark_sync_stash_kept": {
+    "message": "The bookmarks that were here are now in \"{folder}\"."
+  },
   "bookmark_sync_account_sync_warning": {
     "message": "Chrome is still syncing bookmarks to your account. Two carriers at once duplicate bookmarks: turn off Bookmarks in chrome://settings/syncSetup before turning this sync on."
   },

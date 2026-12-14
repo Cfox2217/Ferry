@@ -82,6 +82,9 @@ interface BookmarkSyncResult extends BookmarkSyncSummary {
   // Why the sync failed; empty when it worked.
   error: string;
   lastSync: number;
+  // First sync only: the bookmarks this profile already had were moved here,
+  // outside the mirrored folder, so the server's copy could take their place.
+  stashed?: { path: string; moved: number };
 }
 
 // A folder the user can choose to sync, as the options page lists it.

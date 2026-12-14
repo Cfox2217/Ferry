@@ -7,9 +7,9 @@ import type { BookmarkSyncItem, BookmarkSyncMappings, BookmarkSyncReply, Bookmar
 import { normalizeConfig, normalizeInterval } from '../../domain/bookmark-sync/config';
 import { planBookmarkSync } from '../../domain/bookmark-sync/engine';
 import { createMappings, unbindLocal, unbindRemote } from '../../domain/bookmark-sync/mappings';
-import { indexTree, serializeTree } from '../../domain/bookmark-sync/tree';
+import { countItems, indexTree, serializeTree } from '../../domain/bookmark-sync/tree';
 import { createRoot, parseXbel, serializeXbel } from '../../domain/bookmark-sync/xbel';
-import { applyLocalPlan, listSyncFolders, readAccountSync, readLocalTree, type BookmarkSyncChromeApi } from './local-bookmarks';
+import { applyLocalPlan, listSyncFolders, readAccountSync, readLocalTree, stashLocalTree, type BookmarkSyncChromeApi } from './local-bookmarks';
 import { createWebDavClient, WebDavError } from './webdav';
 import {
   clearAll,
@@ -25,6 +25,19 @@ import type { BookmarkSyncStorageChromeApi } from './store';
 
 const ALARM_NAME = 'lumno-bookmark-sync';
 const LOCAL_CHANGE_DELAY_MS = 8000;
+const STASH_TITLE_KEY = 'bookmark_sync_stash_folder';
+
+// The folder the first sync leaves this device's own bookmarks in. The
+// browser's language decides the word; the English one only answers a worker
+// that has no messages at all, which is a test.
+function stashFolderName(now: Date): string {
+  const label = (typeof chrome !== 'undefined' && chrome.i18n && chrome.i18n.getMessage
+    ? chrome.i18n.getMessage(STASH_TITLE_KEY)
+    : '') || 'Local bookmarks';
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${label} ${stamp}`;
+}
 
 interface BookmarkSyncChrome extends BookmarkSyncChromeApi {
   storage: BookmarkSyncStorageChromeApi['storage'];
@@ -203,6 +216,7 @@ class BookmarkSyncService {
 
     const client = createWebDavClient(config);
     let lockHeld = false;
+    let stashed: BookmarkSyncResult['stashed'];
     try {
       await client.lock();
       lockHeld = true;
@@ -216,7 +230,7 @@ class BookmarkSyncService {
         highestId = parsed.highestId;
       }
 
-      const localRoot = await readLocalTree(this.chromeApi, state.rootId);
+      let localRoot = await readLocalTree(this.chromeApi, state.rootId);
       let mappings = await readMappings(this.chromeApi);
       let cache = await readCache(this.chromeApi);
       if (!downloaded.exists || (cache && cache.rootId !== state.rootId)) {
@@ -226,6 +240,16 @@ class BookmarkSyncService {
         cache = null;
         await clearCache(this.chromeApi);
       }
+
+      const firstSync = await this.applyFirstSyncStash({
+        state,
+        hasBase: Boolean(cache),
+        serverHasCopy: downloaded.exists,
+        remoteRoot,
+        localRoot
+      });
+      localRoot = firstSync.localRoot;
+      stashed = firstSync.stashed;
 
       const plan = planBookmarkSync({
         localRoot,
@@ -266,16 +290,40 @@ class BookmarkSyncService {
         }
       };
       await writeState(this.chromeApi, state);
-      return { ...result, state };
+      return { ...result, state, stashed };
     } catch (error) {
       const failure = errorCode(error);
-      return this.fail(state, failure, error);
+      return this.fail(state, failure, error, stashed);
     } finally {
       if (lockHeld) await client.unlock().catch(() => undefined);
     }
   }
 
-  private async fail(state: BookmarkSyncState, code: string, error?: unknown): Promise<BookmarkSyncResultLike> {
+  // The very first sync onto a device that already has bookmarks: the
+  // server's copy is the truth there, so what sits in the folder is moved
+  // aside instead of being merged into it. Without a server copy there is
+  // nothing to prefer, and the local tree is what gets uploaded.
+  private async applyFirstSyncStash(input: {
+    state: BookmarkSyncState;
+    hasBase: boolean;
+    serverHasCopy: boolean;
+    remoteRoot: BookmarkSyncItem;
+    localRoot: BookmarkSyncItem;
+  }): Promise<{ localRoot: BookmarkSyncItem; stashed?: BookmarkSyncResult['stashed'] }> {
+    const keep = { localRoot: input.localRoot };
+    if (input.hasBase || input.state.lastSync || !input.serverHasCopy) return keep;
+    if (countItems(input.remoteRoot) < 1 || input.localRoot.children.length < 1) return keep;
+    const stash = await stashLocalTree(this.chromeApi, input.state.rootId, stashFolderName(new Date()));
+    if (!stash) return keep;
+    return { localRoot: await readLocalTree(this.chromeApi, input.state.rootId), stashed: stash };
+  }
+
+  private async fail(
+    state: BookmarkSyncState,
+    code: string,
+    error?: unknown,
+    stashed?: BookmarkSyncResult['stashed']
+  ): Promise<BookmarkSyncResultLike> {
     const failed: BookmarkSyncState = {
       ...state,
       status: 'error',
@@ -287,7 +335,7 @@ class BookmarkSyncService {
       failed.lastError = 'webdav-auth';
       await writeState(this.chromeApi, failed);
     }
-    return { ...emptyResult(code), state: failed };
+    return { ...emptyResult(code), state: failed, stashed };
   }
 
   async handle(request: BookmarkSyncRequestLike): Promise<BookmarkSyncReply> {

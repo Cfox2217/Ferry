@@ -107,6 +107,84 @@ async function readAccountSync(chromeApi: BookmarkSyncChromeApi): Promise<boolea
   }
 }
 
+// The root folders a first-sync stash may land in, best first.
+const STASH_ROOTS = ['1', '2'];
+
+interface LocalStash {
+  // Where the folder landed, as "Other bookmarks / Local bookmarks 2026-12-14".
+  path: string;
+  moved: number;
+}
+
+function indexNodes(root: BookmarkNode): Map<string, BookmarkNode> {
+  const nodes = new Map<string, BookmarkNode>();
+  const visit = (node: BookmarkNode): void => {
+    nodes.set(String(node.id), node);
+    (node.children || []).forEach(visit);
+  };
+  visit(root);
+  return nodes;
+}
+
+// Whether nodeId sits anywhere below ancestorId.
+function isBelow(nodes: Map<string, BookmarkNode>, ancestorId: string, nodeId: string): boolean {
+  let current = nodes.get(nodeId);
+  let guard = 0;
+  while (current && current.parentId && guard < 1000) {
+    if (current.parentId === ancestorId) return true;
+    current = nodes.get(current.parentId);
+    guard += 1;
+  }
+  return false;
+}
+
+// A root the mirrored folder is not part of: a stash inside the mirror would
+// be uploaded as a second copy of everything, on every device.
+function stashRoot(nodes: Map<string, BookmarkNode>, rootId: string): BookmarkNode | null {
+  for (const id of STASH_ROOTS) {
+    if (id === rootId) continue;
+    const root = nodes.get(id);
+    if (!root || typeof root.url !== 'undefined') continue;
+    if (isBelow(nodes, id, rootId)) continue;
+    return root;
+  }
+  return null;
+}
+
+function createFolder(chromeApi: BookmarkSyncChromeApi, parentId: string, title: string): Promise<BookmarkNode> {
+  return new Promise((resolve, reject) => {
+    chromeApi.bookmarks.create({ parentId, title }, (node) => {
+      const error = lastError(chromeApi);
+      if (error) reject(error);
+      else resolve(node);
+    });
+  });
+}
+
+// First sync onto a device that already holds bookmarks: the server's copy is
+// the truth, so what is here is moved aside rather than merged into it. They
+// are moved, never deleted, and they land outside the mirrored folder, which
+// keeps them off the server and out of the other devices.
+async function stashLocalTree(
+  chromeApi: BookmarkSyncChromeApi,
+  rootId: string,
+  title: string
+): Promise<LocalStash | null> {
+  const nodes = indexNodes(await getTree(chromeApi));
+  const source = nodes.get(rootId);
+  const children = source && source.children ? source.children.slice() : [];
+  if (!children.length) return null;
+  const destination = stashRoot(nodes, rootId);
+  if (!destination) return null;
+  const folder = await createFolder(chromeApi, String(destination.id), title);
+  let moved = 0;
+  for (const child of children) {
+    await callMove(chromeApi, String(child.id), String(folder.id), moved);
+    moved += 1;
+  }
+  return { path: `${destination.title || destination.id} / ${folder.title || title}`, moved };
+}
+
 function rootKind(node: BookmarkNode): string {
   if (node.folderType) return node.folderType;
   switch (String(node.id)) {
@@ -263,6 +341,7 @@ export {
   applyLocalPlan,
   listSyncFolders,
   readAccountSync,
+  stashLocalTree,
   readLocalTree
 };
 export type { BookmarkSyncChromeApi };

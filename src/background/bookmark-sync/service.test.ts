@@ -161,6 +161,24 @@ describe('bookmark sync service', () => {
     expect(storage.local.values).toHaveProperty('_x_lumno_bookmark_sync_cache_2026_unique_');
   });
 
+  it('moves the bookmarks already here aside when the server has a copy', async () => {
+    const dav = createDav();
+    dav.files.set(FILE, { text: XBEL, lastModified: Date.now() });
+    vi.stubGlobal('fetch', dav.fetchImpl);
+    const { bookmarks, service } = createHarness();
+
+    const reply = await service.handle({ operation: 'save', config: config() });
+
+    expect(reply).toMatchObject({ ok: true });
+    expect(reply.result?.stashed).toMatchObject({ moved: 1 });
+    // The mirror now holds the server's copy, not a merge of both sides.
+    expect(bookmarks.titles('1')).toEqual(['One', 'Remote']);
+    // What was here survived, outside the mirrored folder.
+    expect(bookmarks.titles('2')).toHaveLength(1);
+    const stashFolder = bookmarks.find('2')?.children?.[0];
+    expect((stashFolder?.children || []).map((child) => child.title)).toEqual(['One']);
+  });
+
   it('creates the local tree from a server file on the first sync, folders first', async () => {
     const dav = createDav();
     dav.files.set(FILE, {

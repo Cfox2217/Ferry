@@ -106,7 +106,18 @@ function accountSyncWarning(t: ReturnType<typeof useMessages>): string {
 }
 
 function resultCopy(t: ReturnType<typeof useMessages>, result: BookmarkSyncResult): string {
-  if (!result.ok && result.error) return errorCopy(t, result.error);
+  if (!result.ok && result.error) {
+    const failure = errorCopy(t, result.error);
+    // Say where the bookmarks went even when the run failed after moving them.
+    return result.stashed
+      ? `${failure} ${t('bookmark_sync_stash_kept', '原有的本地书签已移到「{folder}」。').replace('{folder}', result.stashed.path)}`
+      : failure;
+  }
+  if (result.stashed) {
+    return t('bookmark_sync_stash_result', '首次同步完成：本地原有的 {moved} 项已移到「{folder}」，云端书签已就位。')
+      .replace('{moved}', String(result.stashed.moved))
+      .replace('{folder}', result.stashed.path);
+  }
   return t('bookmark_sync_result', '完成：本地 {local} 项、服务器 {remote} 项变更，冲突 {conflicts} 个。')
     .replace('{local}', String(result.localChanges))
     .replace('{remote}', String(result.remoteChanges))
