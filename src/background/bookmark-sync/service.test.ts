@@ -22,18 +22,25 @@ function response(status: number, text = ''): Response {
 
 // A WebDAV collection in memory: PROPFIND, GET/PUT/DELETE, and the MOVE a
 // staged write uses. Everything is one host, so paths key the files.
-function createDav() {
+// A server that answers without Last-Modified, as the ones that used to
+// leave a lock nobody could expire do.
+function undatedResponse(status: number, text = ''): Response {
+  return new Response(text, { status });
+}
+
+function createDav(options: { dated?: boolean } = {}) {
   const files = new Map<string, FakeFile>();
+  const answer = options.dated === false ? undatedResponse : response;
   const fetchImpl = vi.fn(async (url: string, init: RequestInit = {}) => {
     const method = String(init.method || 'GET').toUpperCase();
-    if (method === 'PROPFIND') return response(207);
+    if (method === 'PROPFIND') return answer(207);
     if (method === 'GET') {
       const file = files.get(url);
-      return file ? response(200, file.text) : response(404);
+      return file ? answer(200, file.text) : answer(404);
     }
     if (method === 'PUT') {
       files.set(url, { text: String(init.body || ''), lastModified: Date.now() });
-      return response(201);
+      return answer(201);
     }
     if (method === 'MOVE') {
       const headers = new Headers(init.headers);
@@ -41,13 +48,13 @@ function createDav() {
       const file = files.get(url);
       if (file) files.set(destination, { text: file.text, lastModified: Date.now() });
       files.delete(url);
-      return response(201);
+      return answer(201);
     }
     if (method === 'DELETE') {
       files.delete(url);
-      return response(204);
+      return answer(204);
     }
-    return response(405);
+    return answer(405);
   });
   return { files, fetchImpl };
 }
@@ -210,6 +217,35 @@ describe('bookmark sync service', () => {
     const reply = await service.handle({ operation: 'sync' });
     expect(reply).toMatchObject({ ok: false, error: 'webdav-locked' });
     expect(storage.local.values['_x_lumno_bookmark_sync_state_2026_unique_']).toMatchObject({ status: 'error' });
+  });
+
+  // The regression this guards: a lock left behind on a server that does not
+  // date its answers used to read as "another device is syncing" for good.
+  it('takes over a lock the server never dates, instead of blocking every device', async () => {
+    const dav = createDav({ dated: false });
+    vi.stubGlobal('fetch', dav.fetchImpl);
+    const { service } = createHarness();
+    await service.handle({ operation: 'save', config: config() });
+    dav.files.set(LOCK, {
+      text: `Lumno bookmark sync lock ${new Date(Date.now() - 60 * 60 * 1000).toISOString()}`,
+      lastModified: Date.now()
+    });
+
+    const reply = await service.handle({ operation: 'sync' });
+    expect(reply).toMatchObject({ ok: true });
+    expect(dav.files.has(LOCK)).toBe(false);
+  });
+
+  it('takes over a lock that carries no date anywhere', async () => {
+    const dav = createDav({ dated: false });
+    vi.stubGlobal('fetch', dav.fetchImpl);
+    const { service } = createHarness();
+    await service.handle({ operation: 'save', config: config() });
+    dav.files.set(LOCK, { text: '', lastModified: Date.now() });
+
+    const reply = await service.handle({ operation: 'sync' });
+    expect(reply).toMatchObject({ ok: true });
+    expect(dav.files.has(LOCK)).toBe(false);
   });
 
   it('recreates a server file that disappeared instead of deleting local bookmarks', async () => {

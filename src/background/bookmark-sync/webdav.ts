@@ -3,11 +3,9 @@
 // MOVE so a reader never sees half a document. This follows floccus's
 // WebDAV adapter, minus encryption, HTML files and the native branches.
 import type { BookmarkSyncConfig } from '../../domain/bookmark-sync/config';
+import { LOCK_TIMEOUT_MS, decideLock } from '../../domain/bookmark-sync/lock';
 
 const REQUEST_TIMEOUT_MS = 30_000;
-// A lock older than this is considered abandoned (the same 15 minutes
-// floccus uses).
-const LOCK_TIMEOUT_MS = 15 * 60 * 1000;
 const XBEL_CONTENT_TYPE = 'application/xml';
 
 class WebDavError extends Error {
@@ -167,23 +165,23 @@ class WebDavClient {
 
   // Takes the advisory lock, or fails with 'webdav-locked' while another
   // device's lock is young enough to be alive. An abandoned lock is
-  // overwritten.
+  // overwritten; how old is old enough is decideLock's business, so a lock
+  // the server does not date still expires instead of blocking every device.
   async lock(): Promise<void> {
     const response = await this.readLock();
-    if (response.status === 200) {
-      const lastModified = response.headers.get('last-modified');
-      const lockedAt = lastModified ? Date.parse(lastModified) : Number.NaN;
-      if (!Number.isFinite(lockedAt) || Date.now() - lockedAt < LOCK_TIMEOUT_MS) {
-        throw new WebDavError('webdav-locked', 423);
-      }
-      await this.writeLock();
-      return;
-    }
     if (response.status === 404) {
       await this.writeLock();
       return;
     }
-    throw statusError(response.status, 'lock');
+    if (response.status !== 200) throw statusError(response.status, 'lock');
+    const body = await response.text().catch(() => '');
+    const decision = decideLock({
+      lastModified: response.headers.get('last-modified'),
+      body,
+      now: Date.now()
+    }, LOCK_TIMEOUT_MS);
+    if (decision.held) throw new WebDavError('webdav-locked', 423);
+    await this.writeLock();
   }
 
   async unlock(): Promise<void> {
