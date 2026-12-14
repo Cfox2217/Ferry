@@ -116,6 +116,9 @@ interface BookmarkSyncReply {
   folders?: BookmarkSyncFolderOption[];
   result?: BookmarkSyncResult;
   error?: string;
+  // Status only: Chrome still mirrors bookmarks to an account, which the
+  // page warns about because two carriers duplicate items.
+  accountSync?: boolean;
 }
 
 // A failure the UI can translate: a stable code plus the HTTP status when

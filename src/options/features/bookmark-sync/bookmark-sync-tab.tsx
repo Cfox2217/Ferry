@@ -100,6 +100,11 @@ function errorCopy(t: ReturnType<typeof useMessages>, code: string): string {
   return t('bookmark_sync_error_generic', '同步失败：{reason}').replace('{reason}', code);
 }
 
+function accountSyncWarning(t: ReturnType<typeof useMessages>): string {
+  return t('bookmark_sync_account_sync_warning',
+    '检测到 Chrome 账号仍在同步书签。两条通道同时开启会产生重复书签，请在 chrome://settings/syncSetup 关闭「书签」后再开启本扩展的同步。');
+}
+
 function resultCopy(t: ReturnType<typeof useMessages>, result: BookmarkSyncResult): string {
   if (!result.ok && result.error) return errorCopy(t, result.error);
   return t('bookmark_sync_result', '完成：本地 {local} 项、服务器 {remote} 项变更，冲突 {conflicts} 个。')
@@ -116,6 +121,9 @@ export function BookmarkSyncTab() {
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState<Notice>({ text: '', tone: '' });
   const [confirmForget, setConfirmForget] = useState(false);
+  // Chrome still mirrors bookmarks to an account: the second carrier that
+  // duplicates items, so the page says so before the sync is turned on.
+  const [accountSync, setAccountSync] = useState(false);
 
   const applyState = (next: BookmarkSyncState | undefined): void => {
     if (!next) return;
@@ -129,6 +137,7 @@ export function BookmarkSyncTab() {
       .then(([statusReply, folderReply]) => {
         if (cancelled) return;
         applyState(statusReply.state);
+        setAccountSync(Boolean(statusReply.accountSync));
         const list = folderReply.folders || [];
         setFolders(list);
         setForm((current) => {
@@ -198,7 +207,11 @@ export function BookmarkSyncTab() {
       const reply = await send({ operation: 'save', config: { ...form, enabled: true } });
       applyState(reply.state);
       if (reply.result) {
-        setNotice({ text: resultCopy(t, reply.result), tone: reply.result.ok ? 'success' : 'danger' });
+        // Turning the sync on while the account still carries bookmarks is
+        // the moment duplicates start, so the warning outranks the summary.
+        setNotice(reply.result.ok && accountSync
+          ? { text: accountSyncWarning(t), tone: 'danger' }
+          : { text: resultCopy(t, reply.result), tone: reply.result.ok ? 'success' : 'danger' });
       } else if (reply.ok) {
         setNotice({ text: t('bookmark_sync_saved', '已保存并开启同步。'), tone: 'success' });
       } else {
@@ -258,6 +271,12 @@ export function BookmarkSyncTab() {
       <p className="lumno-bookmark-sync-hint">
         {t('bookmark_sync_url_hint', '地址要填到可写目录。坚果云的 /dav/ 根目录不可写，请使用 /dav/我的坚果云/ 这类子目录。')}
       </p>
+
+      {accountSync ? (
+        <p className="lumno-bookmark-sync-notice" data-tone="danger">
+          {accountSyncWarning(t)}
+        </p>
+      ) : null}
 
       <div className="lumno-bookmark-sync-form">
         <label className="lumno-bookmark-sync-field">

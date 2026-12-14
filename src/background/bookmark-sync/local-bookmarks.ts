@@ -3,6 +3,7 @@
 // mappings translate them to XBEL ids.
 import type { BookmarkSyncFolderOption, BookmarkSyncItem, BookmarkSyncMappings } from '../../domain/bookmark-sync/types';
 import type { BookmarkSyncLocalPlan, LocalCreateAction, LocalUpdateAction } from '../../domain/bookmark-sync/engine';
+import { hasAccountBookmarks } from '../../domain/bookmark-sync/account-sync';
 import { rebindLocal } from '../../domain/bookmark-sync/mappings';
 import { normalizeUrl } from '../../domain/bookmark-sync/tree';
 
@@ -90,6 +91,20 @@ async function readLocalTree(chromeApi: BookmarkSyncChromeApi, rootId: string): 
     tags: [],
     children: (node.children || []).map((child) => nodeToItem(child, String(node.id)))
   };
+}
+
+// Whether Chrome still mirrors bookmarks to an account on this profile. The
+// whole tree is read, because any account bookmark means the second carrier
+// is writing, whichever folder this profile mirrors.
+async function readAccountSync(chromeApi: BookmarkSyncChromeApi): Promise<boolean> {
+  try {
+    const tree = await getTree(chromeApi);
+    return hasAccountBookmarks([tree]);
+  } catch (error) {
+    // The warning only decorates the page; failing to read it must not fail
+    // the status the page needs.
+    return false;
+  }
 }
 
 function rootKind(node: BookmarkNode): string {
@@ -247,6 +262,7 @@ async function applyLocalPlan(
 export {
   applyLocalPlan,
   listSyncFolders,
+  readAccountSync,
   readLocalTree
 };
 export type { BookmarkSyncChromeApi };

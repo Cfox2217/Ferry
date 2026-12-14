@@ -839,6 +839,9 @@
   "bookmark_sync_desc": {
     "message": "Mirror a bookmark folder to your own WebDAV server. Bookmarks only: Lumno settings stay on this device."
   },
+  "bookmark_sync_account_sync_warning": {
+    "message": "Chrome is still syncing bookmarks to your account. Two carriers at once duplicate bookmarks: turn off Bookmarks in chrome://settings/syncSetup before turning this sync on."
+  },
   "bookmark_sync_url_label": {
     "message": "WebDAV URL"
   },

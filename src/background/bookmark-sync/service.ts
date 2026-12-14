@@ -9,7 +9,7 @@ import { planBookmarkSync } from '../../domain/bookmark-sync/engine';
 import { createMappings, unbindLocal, unbindRemote } from '../../domain/bookmark-sync/mappings';
 import { indexTree, serializeTree } from '../../domain/bookmark-sync/tree';
 import { createRoot, parseXbel, serializeXbel } from '../../domain/bookmark-sync/xbel';
-import { applyLocalPlan, listSyncFolders, readLocalTree, type BookmarkSyncChromeApi } from './local-bookmarks';
+import { applyLocalPlan, listSyncFolders, readAccountSync, readLocalTree, type BookmarkSyncChromeApi } from './local-bookmarks';
 import { createWebDavClient, WebDavError } from './webdav';
 import {
   clearAll,
@@ -295,7 +295,7 @@ class BookmarkSyncService {
     switch (operation) {
       case 'status': {
         const state = await readState(this.chromeApi);
-        return { ok: true, state };
+        return { ok: true, state, accountSync: await readAccountSync(this.chromeApi) };
       }
       case 'folders': {
         return { ok: true, folders: await listSyncFolders(this.chromeApi) };

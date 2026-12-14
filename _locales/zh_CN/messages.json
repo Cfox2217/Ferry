@@ -839,6 +839,9 @@
   "bookmark_sync_desc": {
     "message": "把选中的书签文件夹同步到你自己的 WebDAV 服务器。只同步书签；设置只保存在本机。"
   },
+  "bookmark_sync_account_sync_warning": {
+    "message": "Chrome 账号仍在同步书签。两条通道同时开启会产生重复书签，请在 chrome://settings/syncSetup 关闭「书签」后再开启这里的同步。"
+  },
   "bookmark_sync_url_label": {
     "message": "WebDAV 地址"
   },

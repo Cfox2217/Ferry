@@ -11,6 +11,9 @@ type Listener = (...args: never[]) => unknown;
 
 interface BookmarkInput {
   id?: string;
+  // Whether the bookmark belongs to a Chrome account; false unless a test
+  // says otherwise.
+  syncing?: boolean;
   title: string;
   url?: string;
   dateAdded?: number;
@@ -80,7 +83,7 @@ function createBookmarksFake(options: BookmarksFakeOptions = {}) {
   let nextId = 1000;
   const adopt = (node: BookmarkInput, parentId: string | undefined, index: number): FakeBookmarkNode => {
     const id = node.id || String(nextId += 1);
-    const adopted: FakeBookmarkNode = { id, parentId, index, title: node.title, syncing: false, dateAdded: node.dateAdded || 1 };
+    const adopted: FakeBookmarkNode = { id, parentId, index, title: node.title, syncing: node.syncing === true, dateAdded: node.dateAdded || 1 };
     if (node.url) adopted.url = node.url;
     if (node.children) adopted.children = node.children.map((child, childIndex) => adopt(child, id, childIndex));
     return adopted;

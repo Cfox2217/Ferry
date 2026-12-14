@@ -122,6 +122,30 @@ describe('bookmark sync service', () => {
     vi.unstubAllGlobals();
   });
 
+  it('reports no account bookmarks when Chrome does not sync them', async () => {
+    const { service } = createHarness();
+    const reply = await service.handle({ operation: 'status' });
+    expect(reply.accountSync).toBe(false);
+  });
+
+  it('reports that the account still carries bookmarks', async () => {
+    // A bookmark that belongs to the account is what the page warns about:
+    // while it is there, Chrome uploads and pulls a second copy of everything.
+    const bookmarks = createBookmarksFake({
+      bar: [{ id: 'b1', title: 'One', url: 'https://one.example/', syncing: true }]
+    });
+    const storage = createStorage();
+    const chromeApi = {
+      bookmarks: bookmarks.api,
+      storage: { local: storage.area },
+      runtime: { lastError: null },
+      alarms: { create() {}, onAlarm: { addListener() {} } }
+    };
+    const service = createBookmarkSyncService(chromeApi);
+    const reply = await service.handle({ operation: 'status' });
+    expect(reply.accountSync).toBe(true);
+  });
+
   it('saves a WebDAV profile and uploads the selected folder on the first sync', async () => {
     const dav = createDav();
     vi.stubGlobal('fetch', dav.fetchImpl);
